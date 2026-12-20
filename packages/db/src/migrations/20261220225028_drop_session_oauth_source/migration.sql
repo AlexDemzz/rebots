@@ -1,0 +1,1 @@
+ALTER TABLE `session` DROP COLUMN `oauth_source_id`;

@@ -9,7 +9,6 @@ import { requeueUnsent } from "../inbox/items";
 import {
   createSource,
   deleteSource,
-  grantSourceToSession,
   updateSourceReply,
 } from "../inbox/sources";
 import { protectedProcedure, router } from "../index";
@@ -148,27 +147,13 @@ export const sourcesRouter = router({
       return sendTestEvent(ctx.inbox, row);
     }),
 
-  // The OAuth consent page: the grant being approved will act as this source.
-  grantTo: protectedProcedure
-    .input(
-      z.union([
-        z.object({ sourceId: z.string().min(1) }),
-        z.object({ name: z.string().trim().min(1).max(60) }),
-      ])
-    )
-    .mutation(async ({ ctx, input }) => {
-      const userId = ctx.session.user.id;
-      const granted =
-        "sourceId" in input
-          ? await loadOwned(ctx, userId, input.sourceId)
-          : await createSource(ctx.inbox.db, userId, input.name);
-      await grantSourceToSession(
-        ctx.inbox.db,
-        ctx.session.session.id,
-        granted.id
-      );
-      return { sourceId: granted.id };
-    }),
+  create: protectedProcedure
+    .input(z.object({ name: z.string().trim().min(1).max(60) }))
+    .mutation(async ({ ctx, input }) =>
+      publicSource(
+        await createSource(ctx.inbox.db, ctx.session.user.id, input.name)
+      )
+    ),
 
   delete: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
     await loadOwned(ctx, ctx.session.user.id, input.id);

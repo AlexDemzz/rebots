@@ -4,7 +4,6 @@ import {
   oauthAccessToken,
   oauthConsent,
   oauthRefreshToken,
-  session,
 } from "@openloops/db/schema/auth";
 import { source } from "@openloops/db/schema/inbox";
 import { and, eq } from "drizzle-orm";
@@ -66,25 +65,9 @@ export const updateSourceReply = async (
   return updated;
 };
 
-// The consent page stores the picked source on the session; Better Auth reads
-// it from there as the consent reference and puts it in the tokens.
-export const grantSourceToSession = (
-  db: InboxDatabase,
-  sessionId: string,
-  sourceId: string
-) =>
-  db
-    .update(session)
-    .set({ oauthSourceId: sourceId })
-    .where(eq(session.id, sessionId));
-
 // Revokes the source's grants first, so its agents go back through consent
 // instead of being handed a token for a source that no longer exists.
 export const deleteSource = async (db: InboxDatabase, sourceId: string) => {
-  await db
-    .update(session)
-    .set({ oauthSourceId: null })
-    .where(eq(session.oauthSourceId, sourceId));
   await db
     .delete(oauthAccessToken)
     .where(eq(oauthAccessToken.referenceId, sourceId));

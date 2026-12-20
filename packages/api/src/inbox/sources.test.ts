@@ -1,15 +1,190 @@
+import { createAuth } from "@openloops/auth";
+import {
+  CONSENT_SOURCE_HEADER,
+  SOURCE_CLAIM,
+  mcpResource,
+} from "@openloops/auth/mcp-grant";
 import {
   oauthClient,
   oauthConsent,
   oauthRefreshToken,
-  session,
+  user,
 } from "@openloops/db/schema/auth";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 
 import { createSource, deleteSource } from "./sources";
 import { createTestRuntime } from "./test-support";
 
-const DAY = 24 * 60 * 60 * 1000;
+const redirectSchema = z.object({
+  redirect: z.literal(true),
+  url: z.url(),
+});
+
+const tokenResponseSchema = z.object({
+  access_token: z.string(),
+});
+
+const jwtPayloadSchema = z.object({
+  [SOURCE_CLAIM]: z.string(),
+});
+
+const sha256Base64Url = async (value: string) => {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(value)
+  );
+  return Buffer.from(digest).toString("base64url");
+};
+
+const decodeJwtPayload = (jwt: string) => {
+  const [, payload = ""] = jwt.split(".");
+  return jwtPayloadSchema.parse(
+    JSON.parse(Buffer.from(payload, "base64url").toString("utf-8"))
+  );
+};
+
+const setupOAuthTest = async () => {
+  const { runtime } = await createTestRuntime();
+  const { db, baseUrl } = runtime;
+  let lastCode = "";
+  const auth = createAuth(
+    {
+      BETTER_AUTH_URL: baseUrl,
+      BETTER_AUTH_SECRET: "test-secret-with-plenty-of-entropy-for-signing",
+    },
+    db,
+    ({ code }) => {
+      lastCode = code;
+      return Promise.resolve();
+    }
+  );
+
+  const call = (
+    path: string,
+    init: {
+      method?: string;
+      headers?: Record<string, string>;
+      body?: string;
+    } = {}
+  ) =>
+    auth.handler(
+      new Request(`${baseUrl}${path}`, {
+        method: init.method ?? "GET",
+        headers: init.headers,
+        body: init.body,
+      })
+    );
+
+  // Sign in as usr_1 (owner@example.test) to obtain a real session cookie.
+  const sent = await call("/api/auth/email-otp/send-verification-otp", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email: "owner@example.test", type: "sign-in" }),
+  });
+
+  expect(sent.status).toBe(200);
+
+  const signedIn = await call("/api/auth/sign-in/email-otp", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email: "owner@example.test", otp: lastCode }),
+  });
+
+  expect(signedIn.status).toBe(200);
+
+  const cookie = signedIn.headers
+    .getSetCookie()
+    .map((entry) => entry.split(";")[0])
+    .join("; ");
+
+  const registerClient = async (name: string) => {
+    const response = await call("/api/auth/oauth2/register", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        client_name: name,
+        redirect_uris: ["https://agent.example.test/callback"],
+        grant_types: ["authorization_code", "refresh_token"],
+        response_types: ["code"],
+        token_endpoint_auth_method: "none",
+      }),
+    });
+
+    expect(response.status).toBe(201);
+
+    return z.object({ client_id: z.string() }).parse(await response.json())
+      .client_id;
+  };
+
+  const startAuthorize = async (clientId: string, verifier: string) => {
+    const challenge = await sha256Base64Url(verifier);
+    const params = new URLSearchParams({
+      response_type: "code",
+      client_id: clientId,
+      redirect_uri: "https://agent.example.test/callback",
+      scope: "openid offline_access",
+      resource: mcpResource(baseUrl),
+      code_challenge: challenge,
+      code_challenge_method: "S256",
+      state: `state-${clientId}`,
+    });
+    const response = await call(`/api/auth/oauth2/authorize?${params}`, {
+      headers: { cookie },
+    });
+
+    expect(response.status).toBe(302);
+
+    const location = response.headers.get("location") ?? "";
+    const consentUrl = new URL(location, baseUrl);
+
+    expect(consentUrl.pathname).toBe("/oauth/consent");
+
+    return consentUrl.search.slice(1);
+  };
+
+  const approveConsent = (oauthQuery: string, sourceId?: string) =>
+    call("/api/auth/oauth2/consent", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie,
+        ...(sourceId ? { [CONSENT_SOURCE_HEADER]: sourceId } : {}),
+      },
+      body: JSON.stringify({ accept: true, oauth_query: oauthQuery }),
+    });
+
+  const exchangeCode = async (
+    clientId: string,
+    code: string,
+    verifier: string
+  ) => {
+    const response = await call("/api/auth/oauth2/token", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "authorization_code",
+        client_id: clientId,
+        code,
+        redirect_uri: "https://agent.example.test/callback",
+        code_verifier: verifier,
+        resource: mcpResource(baseUrl),
+      }).toString(),
+    });
+
+    expect(response.status).toBe(200);
+
+    return tokenResponseSchema.parse(await response.json());
+  };
+
+  return {
+    db,
+    registerClient,
+    startAuthorize,
+    approveConsent,
+    exchangeCode,
+  };
+};
 
 describe(deleteSource, () => {
   it("revokes the source's OAuth grants and leaves the others", async () => {
@@ -17,20 +192,11 @@ describe(deleteSource, () => {
     const { db } = runtime;
     const deleted = await createSource(db, "usr_1", "OpenBot");
     const kept = await createSource(db, "usr_1", "Grok Bot");
-    const now = runtime.now();
 
     await db.insert(oauthClient).values({
       id: "cli_row",
       clientId: "cli_1",
       redirectUris: ["https://agent.example.test/callback"],
-    });
-    await db.insert(session).values({
-      id: "ses_1",
-      token: "session-token",
-      userId: "usr_1",
-      expiresAt: new Date(now.getTime() + DAY),
-      updatedAt: now,
-      oauthSourceId: deleted.id,
     });
     const sourceIds = [deleted.id, kept.id];
     await db.insert(oauthConsent).values(
@@ -55,12 +221,78 @@ describe(deleteSource, () => {
 
     await deleteSource(db, deleted.id);
 
-    const sessions = await db.select().from(session);
     const consents = await db.select().from(oauthConsent);
     const tokens = await db.select().from(oauthRefreshToken);
 
-    expect(sessions.map((row) => row.oauthSourceId)).toStrictEqual([null]);
     expect(consents.map((row) => row.referenceId)).toStrictEqual([kept.id]);
     expect(tokens.map((row) => row.referenceId)).toStrictEqual([kept.id]);
+  });
+});
+
+describe("OAuth consent source binding", () => {
+  it("refuses consent without a source header or for another owner's source", async () => {
+    const { db, registerClient, startAuthorize, approveConsent } =
+      await setupOAuthTest();
+    await db.insert(user).values({
+      id: "usr_2",
+      name: "Other",
+      email: "other@example.test",
+    });
+    const otherSource = await createSource(db, "usr_2", "Other Platform");
+    const clientId = await registerClient("Claude");
+    const oauthQuery = await startAuthorize(
+      clientId,
+      "verifier-reject-checks-12345678901234567890"
+    );
+
+    const missing = await approveConsent(oauthQuery);
+
+    expect(missing.status).toBe(400);
+
+    const foreign = await approveConsent(oauthQuery, otherSource.id);
+
+    expect(foreign.status).toBe(400);
+  });
+
+  it("isolates concurrent consent tabs in the same session", async () => {
+    const { db, registerClient, startAuthorize, approveConsent, exchangeCode } =
+      await setupOAuthTest();
+    const sourceA = await createSource(db, "usr_1", "OpenBot");
+    const sourceB = await createSource(db, "usr_1", "Grok Bot");
+    const clientA = await registerClient("Agent A");
+    const clientB = await registerClient("Agent B");
+    const verifierA = "verifier-tab-a-123456789012345678901234567890";
+    const verifierB = "verifier-tab-b-123456789012345678901234567890";
+
+    const [queryA, queryB] = await Promise.all([
+      startAuthorize(clientA, verifierA),
+      startAuthorize(clientB, verifierB),
+    ]);
+
+    const [consentA, consentB] = await Promise.all([
+      approveConsent(queryA, sourceA.id),
+      approveConsent(queryB, sourceB.id),
+    ]);
+
+    expect([consentA.status, consentB.status]).toStrictEqual([200, 200]);
+
+    const codeA = new URL(
+      redirectSchema.parse(await consentA.json()).url
+    ).searchParams.get("code");
+    const codeB = new URL(
+      redirectSchema.parse(await consentB.json()).url
+    ).searchParams.get("code");
+
+    expect([Boolean(codeA), Boolean(codeB)]).toStrictEqual([true, true]);
+
+    const [tokenA, tokenB] = await Promise.all([
+      exchangeCode(clientA, codeA ?? "", verifierA),
+      exchangeCode(clientB, codeB ?? "", verifierB),
+    ]);
+
+    expect([
+      decodeJwtPayload(tokenA.access_token)[SOURCE_CLAIM],
+      decodeJwtPayload(tokenB.access_token)[SOURCE_CLAIM],
+    ]).toStrictEqual([sourceA.id, sourceB.id]);
   });
 });

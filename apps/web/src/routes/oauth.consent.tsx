@@ -1,3 +1,4 @@
+import { CONSENT_SOURCE_HEADER } from "@openloops/auth/mcp-grant";
 import { Button } from "@openloops/ui/components/button";
 import {
   Field,
@@ -38,10 +39,12 @@ const useClientName = (clientId: string) =>
     },
   });
 
-// Better Auth signs the query it sends here; the consent call carries it back.
-const answerConsent = async (accept: boolean) => {
+// Better Auth signs the query it sends here; the consent call carries it back
+// along with the chosen source in a per-request header.
+const answerConsent = async (accept: boolean, sourceId?: string) => {
   const { data, error } = await authClient.$fetch("/oauth2/consent", {
     method: "POST",
+    headers: sourceId ? { [CONSENT_SOURCE_HEADER]: sourceId } : undefined,
     body: { accept },
   });
   const next = oauthRedirect(data);
@@ -61,15 +64,19 @@ const ConsentPage = () => {
   const picked = choice ?? sources.data?.[0]?.id ?? NEW_SOURCE;
   const newName = name.trim() || clientName;
 
-  const grantTo = useMutation(trpc.sources.grantTo.mutationOptions());
+  const createSource = useMutation(trpc.sources.create.mutationOptions());
   const answer = useMutation({
     mutationFn: async (accept: boolean) => {
-      if (accept) {
-        await grantTo.mutateAsync(
-          picked === NEW_SOURCE ? { name: newName } : { sourceId: picked }
-        );
+      if (!accept) {
+        await answerConsent(false);
+        return;
       }
-      await answerConsent(accept);
+      let sourceId = picked;
+      if (picked === NEW_SOURCE) {
+        const created = await createSource.mutateAsync({ name: newName });
+        sourceId = created.id;
+      }
+      await answerConsent(true, sourceId);
     },
     onError: (error) => {
       toast.error(error.message);
