@@ -41,6 +41,8 @@ After a schema change: `pnpm db:generate`. Alchemy applies migrations on dev and
 
 ## Deploy
 
+Every push to `main` deploys the `prod` stage through GitHub Actions (`.github/workflows/deploy.yml`). The workflow needs the repo secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `BETTER_AUTH_SECRET`. To deploy by hand:
+
 ```sh
 cd packages/infra && NODE_ENV=production npx alchemy deploy --stage prod --yes
 ```
