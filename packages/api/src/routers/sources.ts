@@ -1,5 +1,4 @@
 import { REPLY_AUTH_FORMATS } from "@openloops/db/inbox-types";
-import { session } from "@openloops/db/schema/auth";
 import { delivery, item, source } from "@openloops/db/schema/inbox";
 import { TRPCError } from "@trpc/server";
 import { and, count, desc, eq } from "drizzle-orm";
@@ -7,7 +6,12 @@ import { z } from "zod";
 
 import { sendTestEvent } from "../inbox/deliveries";
 import { requeueUnsent } from "../inbox/items";
-import { createSource, updateSourceReply } from "../inbox/sources";
+import {
+  createSource,
+  deleteSource,
+  grantSourceToSession,
+  updateSourceReply,
+} from "../inbox/sources";
 import { protectedProcedure, router } from "../index";
 import { toTrpcError, viewCondition } from "./inbox";
 
@@ -158,16 +162,17 @@ export const sourcesRouter = router({
         "sourceId" in input
           ? await loadOwned(ctx, userId, input.sourceId)
           : await createSource(ctx.inbox.db, userId, input.name);
-      await ctx.inbox.db
-        .update(session)
-        .set({ oauthSourceId: granted.id })
-        .where(eq(session.id, ctx.session.session.id));
+      await grantSourceToSession(
+        ctx.inbox.db,
+        ctx.session.session.id,
+        granted.id
+      );
       return { sourceId: granted.id };
     }),
 
   delete: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
     await loadOwned(ctx, ctx.session.user.id, input.id);
-    await ctx.inbox.db.delete(source).where(eq(source.id, input.id));
+    await deleteSource(ctx.inbox.db, input.id);
     return { ok: true };
   }),
 });

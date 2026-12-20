@@ -1,7 +1,5 @@
 import { TOOLS } from "@openloops/api/inbox/tools";
 
-export const mcpUrl = (origin: string) => `${origin}/mcp`;
-
 export const ANSWERS_ROUTINE_RULES = `## Inbox answers routine (OpenLoops)
 
 This routine wakes when the owner's inbox POSTs an event to it. It hands each answer to the bot that asked. It doesn't act on answers itself.

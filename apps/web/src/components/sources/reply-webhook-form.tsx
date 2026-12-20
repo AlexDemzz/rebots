@@ -1,3 +1,4 @@
+import { TOOLS } from "@openloops/api/inbox/tools";
 import { Button } from "@openloops/ui/components/button";
 import {
   Field,
@@ -178,7 +179,8 @@ export const ReplyWebhookForm = ({
                         Bots pick them up
                       </FieldTitle>
                       <FieldDescription>
-                        Bots call list_answers when they run. Nothing to expose.
+                        Bots call {TOOLS.listAnswers} when they run. Nothing to
+                        expose.
                       </FieldDescription>
                     </FieldContent>
                   </Field>

@@ -1,10 +1,9 @@
 import { AGENT_LINE } from "@openloops/api/inbox/agent-rules";
+import { mcpResource } from "@openloops/auth/mcp-grant";
 import type { ReactNode } from "react";
 
 import { CopyButton } from "@/components/copy-button";
 import { useOrigin } from "@/lib/use-origin";
-
-import { mcpUrl } from "./instructions";
 
 const CopyField = ({
   label,
@@ -32,7 +31,7 @@ const CopyField = ({
 export const McpServerUrl = () => (
   <CopyField
     label="MCP server URL"
-    value={mcpUrl(useOrigin())}
+    value={mcpResource(useOrigin())}
     help="Add it as a remote MCP server (Streamable HTTP). Its tools and rules load on their own."
   />
 );

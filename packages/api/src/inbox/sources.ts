@@ -1,12 +1,17 @@
 import type { InboxDatabase } from "@openloops/db";
 import type { ReplyAuthFormat } from "@openloops/db/inbox-types";
+import {
+  oauthAccessToken,
+  oauthConsent,
+  oauthRefreshToken,
+  session,
+} from "@openloops/db/schema/auth";
 import { source } from "@openloops/db/schema/inbox";
 import { and, eq } from "drizzle-orm";
 
 import { encryptSecret, newId } from "./crypto";
 import { InboxError } from "./errors";
-
-type SourceRow = typeof source.$inferSelect;
+import type { SourceRow } from "./items";
 
 const LAST_SEEN_THROTTLE_MS = 60 * 1000;
 
@@ -59,6 +64,35 @@ export const updateSourceReply = async (
     throw new InboxError("not_found", "Source not found");
   }
   return updated;
+};
+
+// The consent page stores the picked source on the session; Better Auth reads
+// it from there as the consent reference and puts it in the tokens.
+export const grantSourceToSession = (
+  db: InboxDatabase,
+  sessionId: string,
+  sourceId: string
+) =>
+  db
+    .update(session)
+    .set({ oauthSourceId: sourceId })
+    .where(eq(session.id, sessionId));
+
+// Revokes the source's grants first, so its agents go back through consent
+// instead of being handed a token for a source that no longer exists.
+export const deleteSource = async (db: InboxDatabase, sourceId: string) => {
+  await db
+    .update(session)
+    .set({ oauthSourceId: null })
+    .where(eq(session.oauthSourceId, sourceId));
+  await db
+    .delete(oauthAccessToken)
+    .where(eq(oauthAccessToken.referenceId, sourceId));
+  await db
+    .delete(oauthRefreshToken)
+    .where(eq(oauthRefreshToken.referenceId, sourceId));
+  await db.delete(oauthConsent).where(eq(oauthConsent.referenceId, sourceId));
+  await db.delete(source).where(eq(source.id, sourceId));
 };
 
 const recordCall = async (db: InboxDatabase, row: SourceRow, now: Date) => {

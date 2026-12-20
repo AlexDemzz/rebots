@@ -23,6 +23,7 @@ import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";
 
 const NEW_SOURCE = "new";
+const UNNAMED_CLIENT = "This agent";
 
 const publicClientSchema = z.object({ client_name: z.string().optional() });
 
@@ -33,7 +34,7 @@ const useClientName = (clientId: string) =>
       const { data } = await authClient.$fetch("/oauth2/public-client", {
         query: { client_id: clientId },
       });
-      return publicClientSchema.parse(data ?? {}).client_name ?? "This agent";
+      return publicClientSchema.parse(data ?? {}).client_name ?? UNNAMED_CLIENT;
     },
   });
 
@@ -53,7 +54,7 @@ const answerConsent = async (accept: boolean) => {
 const ConsentPage = () => {
   const { client_id: clientId } = Route.useSearch();
   const trpc = useTRPC();
-  const clientName = useClientName(clientId).data ?? "This agent";
+  const clientName = useClientName(clientId).data ?? UNNAMED_CLIENT;
   const sources = useQuery(trpc.sources.list.queryOptions());
   const [choice, setChoice] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -141,7 +142,10 @@ const ConsentPage = () => {
           >
             Deny
           </Button>
-          <Button type="submit" disabled={answer.isPending}>
+          <Button
+            type="submit"
+            disabled={answer.isPending || sources.isPending}
+          >
             {answer.isPending ? "Connecting…" : "Allow"}
           </Button>
         </div>

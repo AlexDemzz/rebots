@@ -4,6 +4,11 @@ import { mcp } from "@better-auth/mcp";
 import type { Database } from "@openloops/db";
 import * as schema from "@openloops/db/schema/auth";
 import { betterAuth } from "better-auth";
+import {
+  APIError,
+  createAuthMiddleware,
+  getSessionFromCtx,
+} from "better-auth/api";
 import { emailOTP, jwt } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 
@@ -24,6 +29,20 @@ const CODE_LIFETIME_SECONDS = 600;
 
 const MCP_SCOPES = ["openid", "offline_access"];
 
+// A grant without a source would issue tokens that reach nothing, and its
+// stored consent would skip the consent page on every later connect.
+const requireGrantedSource = createAuthMiddleware(async (ctx) => {
+  if (ctx.path !== "/oauth2/consent" || ctx.body?.accept !== true) {
+    return;
+  }
+  const current = await getSessionFromCtx(ctx);
+  if (!current?.session.oauthSourceId) {
+    throw new APIError("BAD_REQUEST", {
+      message: "Pick a platform for this agent first.",
+    });
+  }
+});
+
 export const createAuth = (
   env: AuthConfig,
   database: Database,
@@ -35,6 +54,7 @@ export const createAuth = (
       schema,
     }),
     trustedOrigins: [env.BETTER_AUTH_URL],
+    hooks: { before: requireGrantedSource },
     emailAndPassword: { enabled: false },
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,

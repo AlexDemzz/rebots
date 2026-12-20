@@ -17,8 +17,6 @@ import { toPublicItem } from "./public";
 import type { InboxRuntime } from "./runtime";
 import { mapSequentially } from "./sequential";
 
-// What a connected source can do. REST and MCP are two doors to these.
-
 export const listItemsQuerySchema = z.object({
   status: z
     .array(z.enum(ITEM_STATUSES))
@@ -31,29 +29,13 @@ export const listItemsQuerySchema = z.object({
 export const listAnswersQuerySchema = z.object({
   since: z
     .string()
+    .regex(/^\d+$/u, "Pass the next_cursor from your previous call")
     .optional()
     .describe("next_cursor from your previous call. Omit on the first call."),
   limit: z.number().int().min(1).max(200).default(50),
 });
 
-const parseCursor = (cursor: string | undefined): Date => {
-  if (!cursor) {
-    return new Date(0);
-  }
-  const asNumber = Number(cursor);
-  const date = Number.isFinite(asNumber)
-    ? new Date(asNumber)
-    : new Date(cursor);
-  if (Number.isNaN(date.getTime())) {
-    throw new InboxError(
-      "invalid_request",
-      "since must be a next_cursor from a previous call or an ISO date"
-    );
-  }
-  return date;
-};
-
-export const sourceApi = (runtime: InboxRuntime, owner: SourceRow) => ({
+export const sourceApi = (runtime: InboxRuntime, caller: SourceRow) => ({
   fileItems: async (inputs: ItemInput[]) => {
     for (const [index, input] of inputs.entries()) {
       const problem = findBundledAsks(input);
@@ -66,13 +48,13 @@ export const sourceApi = (runtime: InboxRuntime, owner: SourceRow) => ({
     }
 
     const results = await mapSequentially(inputs, (input) =>
-      fileItem(runtime.db, owner, normalizeItem(input))
+      fileItem(runtime.db, caller, normalizeItem(input))
     );
     runtime.waitUntil(
       notifyNewItems(
         { db: runtime.db, fetch: runtime.fetch, baseUrl: runtime.baseUrl },
-        owner.userId,
-        owner.name,
+        caller.userId,
+        caller.name,
         results
           .filter(
             ({ outcome }) => outcome === "created" || outcome === "reopened"
@@ -87,7 +69,7 @@ export const sourceApi = (runtime: InboxRuntime, owner: SourceRow) => ({
   },
 
   listItems: async (query: z.infer<typeof listItemsQuerySchema>) => {
-    const rows = await listSourceItems(runtime.db, owner.id, {
+    const rows = await listSourceItems(runtime.db, caller.id, {
       statuses: query.status,
       bot: query.bot,
       limit: query.limit,
@@ -97,8 +79,8 @@ export const sourceApi = (runtime: InboxRuntime, owner: SourceRow) => ({
 
   listAnswers: async (query: z.infer<typeof listAnswersQuerySchema>) => {
     const rows = await listAnswers(runtime.db, {
-      sourceId: owner.id,
-      since: parseCursor(query.since),
+      sourceId: caller.id,
+      since: new Date(Number(query.since ?? 0)),
       limit: query.limit,
       now: runtime.now(),
     });
@@ -113,13 +95,13 @@ export const sourceApi = (runtime: InboxRuntime, owner: SourceRow) => ({
 
   resolveItem: async (itemId: string) =>
     toPublicItem(
-      await resolveItem(runtime.db, owner.id, itemId, runtime.now()),
+      await resolveItem(runtime.db, caller.id, itemId, runtime.now()),
       runtime.baseUrl
     ),
 
   withdrawItem: async (itemId: string) =>
     toPublicItem(
-      await withdrawItem(runtime.db, owner.id, itemId),
+      await withdrawItem(runtime.db, caller.id, itemId),
       runtime.baseUrl
     ),
 });

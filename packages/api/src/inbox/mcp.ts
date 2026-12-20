@@ -1,6 +1,6 @@
 import { McpServer, createMcpHandler } from "@modelcontextprotocol/server";
 import type { CallToolResult } from "@modelcontextprotocol/server";
-import { SOURCE_CLAIM } from "@openloops/auth/mcp-grant";
+import { SOURCE_CLAIM, mcpResourceMetadata } from "@openloops/auth/mcp-grant";
 import { z } from "zod";
 
 import { AGENT_RULES } from "./agent-rules";
@@ -39,8 +39,8 @@ const itemIdSchema = z.object({
   id: z.string().min(1).describe("The item id, itm_…"),
 });
 
-const createServer = (runtime: InboxRuntime, owner: SourceRow) => {
-  const api = sourceApi(runtime, owner);
+const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
+  const api = sourceApi(runtime, caller);
   const server = new McpServer(
     { name: "openloops", title: "OpenLoops inbox", version: "1.0.0" },
     { instructions: AGENT_RULES }
@@ -115,27 +115,29 @@ export type VerifyOAuth = (
   serve: (claims: Record<string, unknown>) => Promise<Response>
 ) => Promise<Response>;
 
-const unauthorized = (error: InboxError) =>
+const unauthorized = (runtime: InboxRuntime, error: InboxError) =>
   Response.json(toErrorBody(error), {
     status: error.status,
-    headers: { "www-authenticate": 'Bearer error="invalid_token"' },
+    headers: {
+      "www-authenticate": `Bearer error="invalid_token", resource_metadata="${mcpResourceMetadata(runtime.baseUrl)}"`,
+    },
   });
 
 const serveSource = async (
   runtime: InboxRuntime,
   request: Request,
-  findOwner: () => Promise<SourceRow>
+  findCaller: () => Promise<SourceRow>
 ) => {
-  let owner: SourceRow;
+  let caller: SourceRow;
   try {
-    owner = await findOwner();
+    caller = await findCaller();
   } catch (error) {
     if (error instanceof InboxError) {
-      return unauthorized(error);
+      return unauthorized(runtime, error);
     }
     throw error;
   }
-  return createMcpHandler(() => createServer(runtime, owner)).fetch(request);
+  return createMcpHandler(() => createServer(runtime, caller)).fetch(request);
 };
 
 export const handleMcp = (
