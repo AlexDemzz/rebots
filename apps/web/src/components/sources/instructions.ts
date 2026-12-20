@@ -38,6 +38,23 @@ Never ask the owner questions, decisions, approvals or to-dos in chat. File each
 - If an ask no longer matters: POST ${input.apiBase}/api/v1/items/<id>/withdraw
 - A 422 "bundled_asks" error means you put several asks in one item: split them and send an array.`;
 
+const SETUP_DEDUPE_KEY = "openloops-setup";
+
+export const setupPrompt = (input: {
+  apiBase: string;
+  key: string;
+  name: string;
+  replyMode: ReplyMode;
+}) =>
+  `Connect ${input.name} to my OpenLoops inbox. From now on, don't ask me questions, decisions, approvals or to-dos in chat: file them to the inbox.
+
+1. Save this key as a secret named OPENLOOPS_KEY. Don't repeat it in chat or in notes:
+   ${input.key}
+2. Add the rules below to the standing instructions of every bot on ${input.name} that asks me things.
+3. Test it now: file one item with bot "<your name>", dedupe_key "${SETUP_DEDUPE_KEY}", kind "question", title "Can you see this test?" and actions [{"id": "yes", "label": "Yes"}]. Tell me the HTTP status you got.
+
+${botRules({ apiBase: input.apiBase, replyMode: input.replyMode })}`;
+
 export const answersRoutineRules = (apiBase: string) =>
   `## Inbox answers routine (OpenLoops)
 

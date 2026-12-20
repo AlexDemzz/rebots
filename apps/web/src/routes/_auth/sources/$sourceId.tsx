@@ -1,5 +1,6 @@
 import {
   Alert,
+  AlertAction,
   AlertDescription,
   AlertTitle,
 } from "@openloops/ui/components/alert";
@@ -20,16 +21,22 @@ import { Spinner } from "@openloops/ui/components/spinner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { TriangleAlertIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
 import type { SourceDetail } from "@/components/inbox/types";
+import { openConnect } from "@/components/sources/connect-dialog";
 import { KeyPanel } from "@/components/sources/key-panel";
 import { countOf } from "@/components/sources/plural";
 import {
   ReplyWebhookForm,
   TestWebhookButton,
 } from "@/components/sources/reply-webhook-form";
+import {
+  clearSetupKey,
+  storeSetupKey,
+  useSetupKey,
+} from "@/components/sources/setup-key";
 import { TeachBots } from "@/components/sources/teach-bots";
 import { relativeTime, shortTime } from "@/lib/format";
 import { toast } from "@/lib/toast";
@@ -176,6 +183,7 @@ const DisconnectSection = ({ source }: { source: SourceDetail }) => {
   const remove = useMutation(
     trpc.sources.delete.mutationOptions({
       onSuccess: async () => {
+        clearSetupKey(source.id);
         await queryClient.invalidateQueries();
         navigate({ to: "/sources" });
       },
@@ -219,11 +227,49 @@ const DisconnectSection = ({ source }: { source: SourceDetail }) => {
   );
 };
 
+// Opens on its own only on first render, so saving the form never snaps it shut.
+const Advanced = ({
+  defaultOpen,
+  children,
+}: {
+  defaultOpen: boolean;
+  children: ReactNode;
+}) => {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <details
+      open={open}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary className="focus-visible:ring-ring/40 w-fit cursor-pointer rounded-sm text-sm font-semibold outline-none focus-visible:ring-2">
+        Advanced
+      </summary>
+      <div className="flex flex-col gap-8 pt-6">{children}</div>
+    </details>
+  );
+};
+
 const SourcePage = () => {
   const { sourceId } = Route.useParams();
   const trpc = useTRPC();
-  const [revealedKey, setRevealedKey] = useState<string | null>(null);
   const source = useQuery(trpc.sources.get.queryOptions({ id: sourceId }));
+  const connected = (source.data?.itemCount ?? 0) > 0;
+  const setupKey = useSetupKey(sourceId);
+  // Once connected, a rotated key is shown only until the page is left.
+  const [rotated, setRotated] = useState<{ id: string; key: string } | null>(
+    null
+  );
+  if (rotated && rotated.id !== sourceId) {
+    // The route keeps this component when only the source changes.
+    setRotated(null);
+  }
+  useEffect(() => {
+    if (connected) {
+      clearSetupKey(sourceId);
+    }
+  }, [connected, sourceId]);
+  const rotatedHere = rotated?.key ?? null;
+  const revealedKey = connected ? rotatedHere : setupKey;
 
   if (!source.data) {
     return (
@@ -269,6 +315,20 @@ const SourcePage = () => {
           </Button>
         </header>
 
+        {data.lastSeenAt ? null : (
+          <Alert>
+            <AlertTitle>Not connected yet</AlertTitle>
+            <AlertDescription>
+              No bot on {data.name} has used its key.
+            </AlertDescription>
+            <AlertAction>
+              <Button size="sm" onClick={() => openConnect(data.id)}>
+                Finish setup
+              </Button>
+            </AlertAction>
+          </Alert>
+        )}
+
         {data.replyDisabledAt ? (
           <Alert variant="destructive">
             <TriangleAlertIcon />
@@ -290,23 +350,10 @@ const SourcePage = () => {
             sourceName={data.name}
             keyPrefix={data.keyPrefix}
             revealedKey={revealedKey}
-            onRotated={setRevealedKey}
-          />
-        </Section>
-
-        <Separator />
-
-        <Section
-          title="Answers"
-          description="Where the inbox sends your answers for this platform's bots."
-        >
-          <ReplyWebhookForm
-            key={data.updatedAt.getTime()}
-            source={data}
-            renderAfter={({ unsaved }) =>
-              data.replyUrl ? (
-                <TestWebhookButton sourceId={data.id} disabled={unsaved} />
-              ) : null
+            onRotated={(key) =>
+              connected
+                ? setRotated({ id: data.id, key })
+                : storeSetupKey(data.id, key)
             }
           />
         </Section>
@@ -320,14 +367,33 @@ const SourcePage = () => {
           <TeachBots replyMode={replyMode} apiKey={revealedKey ?? undefined} />
         </Section>
 
-        {replyMode === "webhook" ? (
-          <>
-            <Separator />
+        <Separator />
+
+        <Advanced
+          key={data.id}
+          defaultOpen={Boolean(data.replyUrl || data.replyDisabledAt)}
+        >
+          <Section
+            title="Answers"
+            description="Bots pick answers up when they run. Add a webhook to push each answer to them instead."
+          >
+            <ReplyWebhookForm
+              key={data.updatedAt.getTime()}
+              source={data}
+              renderAfter={({ unsaved }) =>
+                data.replyUrl ? (
+                  <TestWebhookButton sourceId={data.id} disabled={unsaved} />
+                ) : null
+              }
+            />
+          </Section>
+
+          {replyMode === "webhook" ? (
             <Section title="Recent deliveries">
               <Deliveries source={data} />
             </Section>
-          </>
-        ) : null}
+          ) : null}
+        </Advanced>
 
         <Separator />
 

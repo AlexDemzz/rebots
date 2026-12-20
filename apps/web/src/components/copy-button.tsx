@@ -3,6 +3,8 @@ import { CheckIcon, CopyIcon } from "lucide-react";
 import { useState } from "react";
 import type { ComponentProps } from "react";
 
+import { toast } from "@/lib/toast";
+
 export const CopyButton = ({
   value,
   label = "Copy",
@@ -18,7 +20,12 @@ export const CopyButton = ({
       size="sm"
       {...props}
       onClick={async () => {
-        await navigator.clipboard.writeText(value);
+        try {
+          await navigator.clipboard.writeText(value);
+        } catch {
+          toast.error("Couldn't copy. Select the text and copy it by hand.");
+          return;
+        }
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);
       }}

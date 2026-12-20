@@ -44,18 +44,40 @@ export const useInboxHotkeys = (input: {
   close: () => void;
   replyRef: RefObject<HTMLTextAreaElement | null>;
   openSnooze: () => void;
+  paused: boolean;
 }) => {
   const { current, triage } = input;
-  const answerable = isAnswerable(current);
+  const on = !input.paused;
+  const answerable = on && isAnswerable(current);
   const first = input.hasSelection ? null : 0;
 
   useHotkeys([
-    { hotkey: "J", callback: () => input.step(first ?? 1) },
-    { hotkey: "ArrowDown", callback: () => input.step(first ?? 1) },
-    { hotkey: "K", callback: () => input.step(first ?? -1) },
-    { hotkey: "ArrowUp", callback: () => input.step(first ?? -1) },
-    { hotkey: "Escape", callback: input.close },
-    { hotkey: "Z", callback: () => triage.undoLast() },
+    {
+      hotkey: "J",
+      callback: () => input.step(first ?? 1),
+      options: { enabled: on },
+    },
+    {
+      hotkey: "ArrowDown",
+      callback: () => input.step(first ?? 1),
+      options: { enabled: on },
+    },
+    {
+      hotkey: "K",
+      callback: () => input.step(first ?? -1),
+      options: { enabled: on },
+    },
+    {
+      hotkey: "ArrowUp",
+      callback: () => input.step(first ?? -1),
+      options: { enabled: on },
+    },
+    { hotkey: "Escape", callback: input.close, options: { enabled: on } },
+    {
+      hotkey: "Z",
+      callback: () => triage.undoLast(),
+      options: { enabled: on },
+    },
     {
       hotkey: "R",
       callback: () => input.replyRef.current?.focus(),
@@ -83,14 +105,14 @@ export const useInboxHotkeys = (input: {
           triage.close(targetOf(current));
         }
       }),
-      options: { enabled: canMarkDone(current) },
+      options: { enabled: on && canMarkDone(current) },
     },
     {
       hotkey: "O",
       callback: () =>
         current?.openUrl &&
         window.open(current.openUrl, "_blank", "noreferrer"),
-      options: { enabled: Boolean(current?.openUrl) },
+      options: { enabled: on && Boolean(current?.openUrl) },
     },
     ...ACTION_KEYS.map((key, position) => ({
       hotkey: key,

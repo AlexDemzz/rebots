@@ -29,6 +29,11 @@ import { useTRPC } from "@/utils/trpc";
 import type { InboxView } from "./inbox/types";
 import { navItem } from "./nav-item";
 import { ShortcutsDialog } from "./shortcuts-dialog";
+import {
+  ConnectDialog,
+  openConnect,
+  useConnectOpen,
+} from "./sources/connect-dialog";
 import { useNewItemNotifications } from "./use-new-item-notifications";
 
 const VIEWS = [
@@ -111,7 +116,7 @@ const MobileNav = ({ counts }: { counts: Counts }) => (
             <DropdownMenuItem render={<Link to="/sources" />}>
               Sources
             </DropdownMenuItem>
-            <DropdownMenuItem render={<Link to="/sources/new" />}>
+            <DropdownMenuItem onSelect={() => openConnect()}>
               Connect a platform
             </DropdownMenuItem>
             <DropdownMenuItem render={<Link to="/settings" />}>
@@ -147,7 +152,10 @@ const MobileNav = ({ counts }: { counts: Counts }) => (
 
 const SourcesNav = () => {
   const trpc = useTRPC();
-  const sources = useQuery(trpc.sources.list.queryOptions());
+  const sources = useQuery({
+    ...trpc.sources.list.queryOptions(),
+    refetchInterval: 15_000,
+  });
   return (
     <nav aria-label="Sources" className="flex flex-col gap-0.5">
       <div className="flex min-h-6 items-center justify-between ps-2">
@@ -161,7 +169,7 @@ const SourcesNav = () => {
           size="icon-xs"
           variant="ghost"
           aria-label="Connect a platform"
-          render={<Link to="/sources/new" />}
+          onClick={() => openConnect()}
         >
           <PlusIcon />
         </Button>
@@ -175,6 +183,11 @@ const SourcesNav = () => {
           className={navItem}
         >
           <span className="flex-1 truncate">{source.name}</span>
+          {source.lastSeenAt ? null : (
+            <span>
+              <span className="sr-only">, </span>Set up
+            </span>
+          )}
           {source.openCount ? (
             <span className="tabular-nums">{source.openCount}</span>
           ) : null}
@@ -194,11 +207,14 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
   useWindowBadge(counts.data?.needs);
   useNewItemNotifications();
 
-  useHotkey(["G", "I"], () =>
-    navigate({ to: "/inbox", search: { view: "needs" } })
+  const hotkeys = { enabled: !useConnectOpen() };
+  useHotkey(
+    ["G", "I"],
+    () => navigate({ to: "/inbox", search: { view: "needs" } }),
+    hotkeys
   );
-  useHotkey(["G", "S"], () => navigate({ to: "/sources" }));
-  useHotkey(["G", ","], () => navigate({ to: "/settings" }));
+  useHotkey(["G", "S"], () => navigate({ to: "/sources" }), hotkeys);
+  useHotkey(["G", ","], () => navigate({ to: "/settings" }), hotkeys);
 
   return (
     <div className="grid h-dvh grid-cols-1 grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[13rem_minmax(0,1fr)] md:grid-rows-1 xl:grid-cols-[15rem_minmax(0,1fr)]">
@@ -244,6 +260,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
       <MobileNav counts={counts.data} />
 
       <main className="min-h-0 min-w-0 overflow-hidden">{children}</main>
+      <ConnectDialog />
     </div>
   );
 };

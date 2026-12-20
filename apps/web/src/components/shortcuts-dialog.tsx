@@ -11,6 +11,7 @@ import { KeyboardIcon } from "lucide-react";
 import { useState } from "react";
 
 import { navItem } from "./nav-item";
+import { useConnectOpen } from "./sources/connect-dialog";
 
 interface Shortcut {
   keys: readonly string[];
@@ -66,7 +67,8 @@ const Keys = ({ shortcut }: { shortcut: Shortcut }) => (
 
 export const ShortcutsDialog = () => {
   const [open, setOpen] = useState(false);
-  useHotkey("?", () => setOpen(true));
+  const connecting = useConnectOpen();
+  useHotkey("?", () => setOpen(true), { enabled: !connecting });
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

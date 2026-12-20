@@ -17,6 +17,10 @@ import type {
 import { useInboxHotkeys } from "@/components/inbox/use-inbox-hotkeys";
 import { useTriage } from "@/components/inbox/use-triage";
 import type { Triage } from "@/components/inbox/use-triage";
+import {
+  openConnect,
+  useConnectOpen,
+} from "@/components/sources/connect-dialog";
 import { useTRPC } from "@/utils/trpc";
 
 const searchSchema = z.object({
@@ -53,22 +57,41 @@ const ListSkeleton = () => (
   </ul>
 );
 
+interface UnconnectedSource {
+  id: string;
+  name: string;
+}
+
 const EmptyList = ({
   view,
   noSources,
+  unconnected,
 }: {
   view: InboxView;
   noSources: boolean;
+  unconnected: UnconnectedSource | undefined;
 }) => {
   if (noSources && view === "needs") {
     return (
       <div className="flex flex-col items-start gap-3 px-6 py-8 text-xs/relaxed">
         <p className="text-foreground font-medium">No platform connected</p>
         <p className="text-muted-foreground">
-          Connect OpenBot, Grok Bot or any agent that can call a URL. Its bots
-          then file their asks here, one per item.
+          Connect any platform whose bots can call a URL. They then file their
+          asks here, one per item.
         </p>
-        <Button render={<Link to="/sources/new" />}>Connect a platform</Button>
+        <Button onClick={() => openConnect()}>Connect a platform</Button>
+      </div>
+    );
+  }
+  if (unconnected && view === "needs") {
+    return (
+      <div className="flex flex-col items-start gap-3 px-6 py-8 text-xs/relaxed">
+        <p className="text-muted-foreground">
+          {unconnected.name} isn&apos;t connected yet.
+        </p>
+        <Button onClick={() => openConnect(unconnected.id)}>
+          Finish setup
+        </Button>
       </div>
     );
   }
@@ -86,6 +109,7 @@ const ItemList = ({
   items,
   isPending,
   noSources,
+  unconnected,
 }: {
   view: InboxView;
   source: string | undefined;
@@ -93,12 +117,15 @@ const ItemList = ({
   items: InboxListItem[];
   isPending: boolean;
   noSources: boolean;
+  unconnected: UnconnectedSource | undefined;
 }) => {
   if (isPending) {
     return <ListSkeleton />;
   }
   if (items.length === 0) {
-    return <EmptyList view={view} noSources={noSources} />;
+    return (
+      <EmptyList view={view} noSources={noSources} unconnected={unconnected} />
+    );
   }
   return (
     <ul>
@@ -188,6 +215,7 @@ const InboxPage = () => {
   const queryClient = useQueryClient();
   const replyRef = useRef<HTMLTextAreaElement>(null);
   const [snoozeOpen, setSnoozeOpen] = useState(false);
+  const connectOpen = useConnectOpen();
 
   const list = useQuery({
     ...trpc.inbox.list.queryOptions({ view, sourceId: source }),
@@ -254,9 +282,11 @@ const InboxPage = () => {
     close: () => select(undefined),
     replyRef,
     openSnooze: () => setSnoozeOpen(true),
+    paused: connectOpen,
   });
 
-  const sourceName = sources.data?.find((entry) => entry.id === source)?.name;
+  const filtered = sources.data?.find((entry) => entry.id === source);
+  const sourceName = filtered?.name;
 
   return (
     <div className="grid h-full min-h-0 grid-cols-1 lg:grid-cols-[minmax(18rem,22rem)_minmax(0,1fr)] xl:grid-cols-[minmax(20rem,26rem)_minmax(0,1fr)]">
@@ -290,6 +320,9 @@ const InboxPage = () => {
             items={items}
             isPending={list.isPending}
             noSources={sources.data?.length === 0}
+            unconnected={
+              filtered && !filtered.lastSeenAt ? filtered : undefined
+            }
           />
         </div>
       </section>

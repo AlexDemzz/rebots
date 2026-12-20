@@ -5,6 +5,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
 
 import type { SourceListItem } from "@/components/inbox/types";
+import { openConnect } from "@/components/sources/connect-dialog";
 import { countOf } from "@/components/sources/plural";
 import { relativeTime } from "@/lib/format";
 import { useTRPC } from "@/utils/trpc";
@@ -19,16 +20,7 @@ const replyText = (source: SourceListItem) => {
   return source.replyDisabledAt ? "Webhook paused" : "Webhook";
 };
 
-const LastCall = ({
-  lastSeenAt,
-  now,
-}: {
-  lastSeenAt: Date | null;
-  now: number;
-}) => {
-  if (!lastSeenAt) {
-    return <span>No call yet</span>;
-  }
+const LastCall = ({ lastSeenAt, now }: { lastSeenAt: Date; now: number }) => {
   const days = Math.floor((now - lastSeenAt.getTime()) / DAY_MS);
   if (days >= STALE_AFTER_DAYS) {
     return (
@@ -47,7 +39,7 @@ const SourceRow = ({
   source: SourceListItem;
   now: number;
 }) => (
-  <li className="has-[:focus-visible]:ring-ring/40 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/50 relative flex items-baseline gap-4 py-3 has-[:focus-visible]:ring-2">
+  <li className="has-[a:focus-visible]:ring-ring/40 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/50 relative flex items-baseline gap-4 py-3 has-[a:focus-visible]:ring-2">
     <div className="flex min-w-0 flex-1 flex-col gap-0.5 ps-2">
       <Link
         to="/sources/$sourceId"
@@ -56,17 +48,32 @@ const SourceRow = ({
       >
         {source.name}
       </Link>
-      <p className="text-muted-foreground flex flex-wrap gap-x-2 text-xs">
-        <LastCall lastSeenAt={source.lastSeenAt} now={now} />
-        <span aria-hidden>·</span>
-        <span
-          data-paused={Boolean(source.replyDisabledAt) || undefined}
-          className="data-paused:text-destructive"
-        >
-          {replyText(source)}
-        </span>
-      </p>
+      {source.lastSeenAt ? (
+        <p className="text-muted-foreground flex flex-wrap gap-x-2 text-xs">
+          <LastCall lastSeenAt={source.lastSeenAt} now={now} />
+          <span aria-hidden>·</span>
+          <span
+            data-paused={Boolean(source.replyDisabledAt) || undefined}
+            className="data-paused:text-destructive"
+          >
+            {replyText(source)}
+          </span>
+        </p>
+      ) : (
+        <p className="text-muted-foreground text-xs">Not connected</p>
+      )}
     </div>
+    {source.lastSeenAt ? null : (
+      <Button
+        size="sm"
+        variant="outline"
+        className="relative z-10 me-2 self-center"
+        aria-label={`Finish setup for ${source.name}`}
+        onClick={() => openConnect(source.id)}
+      >
+        Finish setup
+      </Button>
+    )}
     {source.openCount > 0 ? (
       <span className="pe-2 text-xs tabular-nums">
         {countOf(source.openCount, "item needs you", "items need you")}
@@ -126,7 +133,7 @@ const SourcesPage = () => {
               its own way.
             </p>
           </div>
-          <Button render={<Link to="/sources/new" />}>
+          <Button onClick={() => openConnect()}>
             <PlusIcon data-icon="inline-start" />
             Connect a platform
           </Button>

@@ -10,7 +10,7 @@ import {
   AlertDialogTrigger,
 } from "@openloops/ui/components/alert-dialog";
 import { Button } from "@openloops/ui/components/button";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
@@ -55,10 +55,16 @@ export const KeyPanel = ({
   onRotated: (key: string) => void;
 }) => {
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState(false);
   const rotate = useMutation(
     trpc.sources.rotateKey.mutationOptions({
-      onSuccess: (result) => onRotated(result.key),
+      onSuccess: async (result) => {
+        onRotated(result.key);
+        await queryClient.invalidateQueries({
+          queryKey: trpc.sources.get.queryKey({ id: sourceId }),
+        });
+      },
       onError: (error) => {
         toast.error(error.message);
       },
