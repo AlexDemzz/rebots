@@ -1,6 +1,5 @@
 import {
   Alert,
-  AlertAction,
   AlertDescription,
   AlertTitle,
 } from "@openloops/ui/components/alert";
@@ -21,31 +20,18 @@ import { Spinner } from "@openloops/ui/components/spinner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { TriangleAlertIcon } from "lucide-react";
-import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
 import { CodeBlock } from "@/components/copy-button";
 import type { SourceDetail } from "@/components/inbox/types";
-import { openConnect } from "@/components/sources/connect-dialog";
-import {
-  ANSWERS_ROUTINE_RULES,
-  restExample,
-} from "@/components/sources/instructions";
-import { KeyPanel } from "@/components/sources/key-panel";
-import { AgentLine, McpServerUrl } from "@/components/sources/mcp-setup";
+import { ANSWERS_ROUTINE_RULES } from "@/components/sources/instructions";
 import { countOf } from "@/components/sources/plural";
 import {
   ReplyWebhookForm,
   TestWebhookButton,
 } from "@/components/sources/reply-webhook-form";
-import {
-  clearSetupKey,
-  storeSetupKey,
-  useSetupKey,
-} from "@/components/sources/setup-key";
 import { relativeTime, shortTime } from "@/lib/format";
 import { toast } from "@/lib/toast";
-import { useOrigin } from "@/lib/use-origin";
 import { useTRPC } from "@/utils/trpc";
 
 type Delivery = SourceDetail["deliveries"][number];
@@ -189,7 +175,6 @@ const DisconnectSection = ({ source }: { source: SourceDetail }) => {
   const remove = useMutation(
     trpc.sources.delete.mutationOptions({
       onSuccess: async () => {
-        clearSetupKey(source.id);
         await queryClient.invalidateQueries();
         navigate({ to: "/sources" });
       },
@@ -201,7 +186,7 @@ const DisconnectSection = ({ source }: { source: SourceDetail }) => {
   return (
     <Section
       title="Disconnect"
-      description="Deletes the source, its items and its key. Bots using the key get 401."
+      description="Deletes the source and its items. Its agents lose access to the inbox."
     >
       <AlertDialog>
         <AlertDialogTrigger
@@ -237,24 +222,6 @@ const SourcePage = () => {
   const { sourceId } = Route.useParams();
   const trpc = useTRPC();
   const source = useQuery(trpc.sources.get.queryOptions({ id: sourceId }));
-  const connected = Boolean(source.data?.lastSeenAt);
-  const origin = useOrigin();
-  const setupKey = useSetupKey(sourceId);
-  // Once connected, a rotated key is shown only until the page is left.
-  const [rotated, setRotated] = useState<{ id: string; key: string } | null>(
-    null
-  );
-  if (rotated && rotated.id !== sourceId) {
-    // The route keeps this component when only the source changes.
-    setRotated(null);
-  }
-  useEffect(() => {
-    if (connected) {
-      clearSetupKey(sourceId);
-    }
-  }, [connected, sourceId]);
-  const rotatedHere = rotated?.key ?? null;
-  const revealedKey = connected ? rotatedHere : setupKey;
 
   if (!source.data) {
     return (
@@ -299,20 +266,6 @@ const SourcePage = () => {
           </Button>
         </header>
 
-        {data.lastSeenAt ? null : (
-          <Alert>
-            <AlertTitle>Not connected yet</AlertTitle>
-            <AlertDescription>
-              No bot on {data.name} has used its key.
-            </AlertDescription>
-            <AlertAction>
-              <Button size="sm" onClick={() => openConnect(data.id)}>
-                Finish setup
-              </Button>
-            </AlertAction>
-          </Alert>
-        )}
-
         {data.replyDisabledAt ? (
           <Alert variant="destructive">
             <TriangleAlertIcon />
@@ -324,42 +277,6 @@ const SourcePage = () => {
             </AlertDescription>
           </Alert>
         ) : null}
-
-        <Section
-          title="Connect"
-          description={`Add the OpenLoops MCP server to ${data.name}. Bots file asks with its tools and learn the rules from it.`}
-        >
-          <McpServerUrl />
-          <KeyPanel
-            sourceId={data.id}
-            sourceName={data.name}
-            keyPrefix={data.keyPrefix}
-            revealedKey={revealedKey}
-            onRotated={(key) =>
-              connected
-                ? setRotated({ id: data.id, key })
-                : storeSetupKey(data.id, key)
-            }
-          />
-          <AgentLine />
-          <details className="text-xs/relaxed">
-            <summary className="text-muted-foreground w-fit cursor-pointer">
-              No MCP on {data.name}?
-            </summary>
-            <div className="flex flex-col gap-3 pt-3">
-              <p className="text-muted-foreground">
-                Call the same tools over HTTP with the key. whoami returns the
-                rules and the route for each tool.
-              </p>
-              <CodeBlock
-                label="Try it from a terminal"
-                code={restExample(origin, revealedKey ?? undefined)}
-              />
-            </div>
-          </details>
-        </Section>
-
-        <Separator />
 
         <Section
           title="Answers"

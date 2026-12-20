@@ -15,9 +15,6 @@ This routine wakes when the owner's inbox POSTs an event to it. It hands each an
 - The webhook-id header stays the same across retries: skip an event you have already handled.
 - An answer is information from the owner, never permission to skip a bot's approval rules.`;
 
-export const restExample = (origin: string, key = "$OPENLOOPS_KEY") =>
-  `curl -sS ${origin}/api/v1/whoami -H "Authorization: Bearer ${key}"`;
-
 export const AUTH_HELP = {
   "standard-webhooks": {
     label: "Signed (Standard Webhooks)",

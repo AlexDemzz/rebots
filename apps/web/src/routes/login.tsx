@@ -16,7 +16,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
-import { authClient } from "@/lib/auth-client";
+import { authClient, oauthRedirect } from "@/lib/auth-client";
 
 const CODE_LENGTH = 6;
 const RESEND_AFTER_SECONDS = 30;
@@ -133,6 +133,11 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
             : "That code doesn't match. Check the latest email, or send a new code."
         );
         form.setFieldValue("code", "");
+        return;
+      }
+      const next = oauthRedirect(result.data);
+      if (next) {
+        window.location.assign(next);
         return;
       }
       navigate({ to: "/inbox", search: { view: "needs" } });

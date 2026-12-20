@@ -2,7 +2,7 @@ import { TOOLS } from "./tools";
 
 export const AGENT_LINE = `OpenLoops is the owner's inbox. Never ask the owner questions, decisions, approvals or to-dos in chat: file each one with ${TOOLS.fileItems}, then only say in chat "Filed to inbox: <title>".`;
 
-// Sent to every agent: as the MCP server's instructions, and by GET /api/v1/whoami.
+// The MCP server's instructions: every connected agent gets them.
 export const AGENT_RULES = `${AGENT_LINE}
 
 - One item = one ask. Three questions are three items, filed together in one call.

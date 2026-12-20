@@ -1,19 +1,6 @@
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
-const INGEST_KEY_PREFIX = "olk_";
-const KEY_ALPHABET =
-  "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-
-const randomString = (length: number): string => {
-  const bytes = crypto.getRandomValues(new Uint8Array(length));
-  let out = "";
-  for (const byte of bytes) {
-    out += KEY_ALPHABET[byte % KEY_ALPHABET.length];
-  }
-  return out;
-};
-
 export const newId = (prefix: string): string =>
   `${prefix}_${crypto.randomUUID().replaceAll("-", "")}`;
 
@@ -34,23 +21,6 @@ export const fromBase64 = (value: string): Uint8Array<ArrayBuffer> => {
   }
   return bytes;
 };
-
-const toHex = (bytes: ArrayBuffer): string =>
-  [...new Uint8Array(bytes)]
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
-
-export const sha256Hex = async (value: string): Promise<string> =>
-  toHex(await crypto.subtle.digest("SHA-256", encoder.encode(value)));
-
-export const generateIngestKey = (): { key: string; prefix: string } => {
-  const key = `${INGEST_KEY_PREFIX}${randomString(40)}`;
-  return { key, prefix: key.slice(0, INGEST_KEY_PREFIX.length + 6) };
-};
-
-export const looksLikeIngestKey = (value: string): boolean =>
-  value.startsWith(INGEST_KEY_PREFIX) &&
-  value.length > INGEST_KEY_PREFIX.length + 20;
 
 const secretKey = async (masterSecret: string): Promise<CryptoKey> => {
   const material = await crypto.subtle.importKey(

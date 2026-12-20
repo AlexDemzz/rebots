@@ -1,0 +1,162 @@
+import { Button } from "@openloops/ui/components/button";
+import {
+  Field,
+  FieldContent,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  FieldTitle,
+} from "@openloops/ui/components/field";
+import { Input } from "@openloops/ui/components/input";
+import {
+  RadioGroup,
+  RadioGroupItem,
+} from "@openloops/ui/components/radio-group";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { useState } from "react";
+import { z } from "zod";
+
+import { getUser } from "@/functions/get-user";
+import { authClient, oauthRedirect } from "@/lib/auth-client";
+import { toast } from "@/lib/toast";
+import { useTRPC } from "@/utils/trpc";
+
+const NEW_SOURCE = "new";
+
+const publicClientSchema = z.object({ client_name: z.string().optional() });
+
+const useClientName = (clientId: string) =>
+  useQuery({
+    queryKey: ["oauth-client", clientId],
+    queryFn: async () => {
+      const { data } = await authClient.$fetch("/oauth2/public-client", {
+        query: { client_id: clientId },
+      });
+      return publicClientSchema.parse(data ?? {}).client_name ?? "This agent";
+    },
+  });
+
+// Better Auth signs the query it sends here; the consent call carries it back.
+const answerConsent = async (accept: boolean) => {
+  const { data, error } = await authClient.$fetch("/oauth2/consent", {
+    method: "POST",
+    body: { accept },
+  });
+  const next = oauthRedirect(data);
+  if (error || !next) {
+    throw new Error(error?.message ?? "The authorization request expired.");
+  }
+  window.location.assign(next);
+};
+
+const ConsentPage = () => {
+  const { client_id: clientId } = Route.useSearch();
+  const trpc = useTRPC();
+  const clientName = useClientName(clientId).data ?? "This agent";
+  const sources = useQuery(trpc.sources.list.queryOptions());
+  const [choice, setChoice] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const picked = choice ?? sources.data?.[0]?.id ?? NEW_SOURCE;
+  const newName = name.trim() || clientName;
+
+  const grantTo = useMutation(trpc.sources.grantTo.mutationOptions());
+  const answer = useMutation({
+    mutationFn: async (accept: boolean) => {
+      if (accept) {
+        await grantTo.mutateAsync(
+          picked === NEW_SOURCE ? { name: newName } : { sourceId: picked }
+        );
+      }
+      await answerConsent(accept);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  return (
+    <main className="grid min-h-dvh place-items-center px-4 py-10">
+      <form
+        className="flex w-full max-w-sm flex-col gap-6"
+        onSubmit={(event) => {
+          event.preventDefault();
+          answer.mutate(true);
+        }}
+      >
+        <div className="flex flex-col gap-2">
+          <h1 className="text-sm font-semibold">
+            Connect {clientName} to OpenLoops
+          </h1>
+          <p className="text-muted-foreground text-xs/relaxed">
+            It will file asks to your inbox and read your answers. Its items
+            show under the platform you pick.
+          </p>
+        </div>
+        <FieldSet>
+          <FieldLegend variant="label">Platform</FieldLegend>
+          <RadioGroup value={picked} onValueChange={setChoice}>
+            {sources.data?.map((source) => (
+              <FieldLabel key={source.id} htmlFor={`source-${source.id}`}>
+                <Field orientation="horizontal">
+                  <RadioGroupItem
+                    value={source.id}
+                    id={`source-${source.id}`}
+                  />
+                  <FieldContent>
+                    <FieldTitle>{source.name}</FieldTitle>
+                  </FieldContent>
+                </Field>
+              </FieldLabel>
+            ))}
+            <FieldLabel htmlFor="source-new">
+              <Field orientation="horizontal">
+                <RadioGroupItem value={NEW_SOURCE} id="source-new" />
+                <FieldContent>
+                  <FieldTitle>A new platform</FieldTitle>
+                </FieldContent>
+              </Field>
+            </FieldLabel>
+          </RadioGroup>
+          {picked === NEW_SOURCE ? (
+            <Field>
+              <FieldLabel htmlFor="source-name">Name</FieldLabel>
+              <Input
+                id="source-name"
+                autoComplete="off"
+                maxLength={60}
+                placeholder={clientName}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+              />
+            </Field>
+          ) : null}
+        </FieldSet>
+        <div className="flex justify-end gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={answer.isPending}
+            onClick={() => answer.mutate(false)}
+          >
+            Deny
+          </Button>
+          <Button type="submit" disabled={answer.isPending}>
+            {answer.isPending ? "Connecting…" : "Allow"}
+          </Button>
+        </div>
+      </form>
+    </main>
+  );
+};
+
+export const Route = createFileRoute("/oauth/consent")({
+  ssr: false,
+  validateSearch: z.object({ client_id: z.string().catch("") }).loose(),
+  beforeLoad: async () => {
+    if (!(await getUser())) {
+      throw redirect({ to: "/login" });
+    }
+  },
+  component: ConsentPage,
+});

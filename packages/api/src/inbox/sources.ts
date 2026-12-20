@@ -3,14 +3,10 @@ import type { ReplyAuthFormat } from "@openloops/db/inbox-types";
 import { source } from "@openloops/db/schema/inbox";
 import { and, eq } from "drizzle-orm";
 
-import {
-  encryptSecret,
-  generateIngestKey,
-  looksLikeIngestKey,
-  newId,
-  sha256Hex,
-} from "./crypto";
+import { encryptSecret, newId } from "./crypto";
 import { InboxError } from "./errors";
+
+type SourceRow = typeof source.$inferSelect;
 
 const LAST_SEEN_THROTTLE_MS = 60 * 1000;
 
@@ -19,38 +15,14 @@ export const createSource = async (
   userId: string,
   name: string
 ) => {
-  const { key, prefix } = generateIngestKey();
   const [created] = await db
     .insert(source)
-    .values({
-      id: newId("src"),
-      userId,
-      name,
-      keyPrefix: prefix,
-      keyHash: await sha256Hex(key),
-    })
+    .values({ id: newId("src"), userId, name })
     .returning();
   if (!created) {
     throw new InboxError("conflict", "Could not create the source");
   }
-  return { source: created, key };
-};
-
-export const rotateSourceKey = async (
-  db: InboxDatabase,
-  userId: string,
-  sourceId: string
-) => {
-  const { key, prefix } = generateIngestKey();
-  const [updated] = await db
-    .update(source)
-    .set({ keyPrefix: prefix, keyHash: await sha256Hex(key) })
-    .where(and(eq(source.id, sourceId), eq(source.userId, userId)))
-    .returning();
-  if (!updated) {
-    throw new InboxError("not_found", "Source not found");
-  }
-  return { source: updated, key };
+  return created;
 };
 
 export const updateSourceReply = async (
@@ -89,29 +61,7 @@ export const updateSourceReply = async (
   return updated;
 };
 
-export const authenticateSource = async (
-  db: InboxDatabase,
-  authorization: string | null,
-  now: Date
-) => {
-  const token = authorization
-    ?.match(/^Bearer\s+(?<token>.+)$/iu)
-    ?.groups?.token?.trim();
-  if (!(token && looksLikeIngestKey(token))) {
-    throw new InboxError("unauthorized", "Missing or malformed source key", {
-      hint: "Send the key from the inbox as 'Authorization: Bearer olk_…'.",
-    });
-  }
-  const [row] = await db
-    .select()
-    .from(source)
-    .where(eq(source.keyHash, await sha256Hex(token)))
-    .limit(1);
-  if (!row) {
-    throw new InboxError("unauthorized", "Unknown source key", {
-      hint: "The key may have been rotated. Copy the current one from the source's page.",
-    });
-  }
+const recordCall = async (db: InboxDatabase, row: SourceRow, now: Date) => {
   if (
     !row.lastSeenAt ||
     now.getTime() - row.lastSeenAt.getTime() > LAST_SEEN_THROTTLE_MS
@@ -122,4 +72,28 @@ export const authenticateSource = async (
       .where(eq(source.id, row.id));
   }
   return row;
+};
+
+// An OAuth grant names its user and the source the owner picked on consent.
+export const authenticateGrant = async (
+  db: InboxDatabase,
+  grant: { userId: unknown; sourceId: unknown },
+  now: Date
+) => {
+  const [row] =
+    typeof grant.userId === "string" && typeof grant.sourceId === "string"
+      ? await db
+          .select()
+          .from(source)
+          .where(
+            and(eq(source.id, grant.sourceId), eq(source.userId, grant.userId))
+          )
+          .limit(1)
+      : [];
+  if (!row) {
+    throw new InboxError("unauthorized", "This grant has no source", {
+      hint: "Connect again and pick a source on the consent page.",
+    });
+  }
+  return recordCall(db, row, now);
 };

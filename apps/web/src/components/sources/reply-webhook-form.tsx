@@ -178,8 +178,7 @@ export const ReplyWebhookForm = ({
                         Bots pick them up
                       </FieldTitle>
                       <FieldDescription>
-                        Bots call GET /api/v1/answers when they run. Nothing to
-                        expose.
+                        Bots call list_answers when they run. Nothing to expose.
                       </FieldDescription>
                     </FieldContent>
                   </Field>

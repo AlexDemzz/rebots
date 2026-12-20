@@ -183,11 +183,6 @@ const SourcesNav = () => {
           className={navItem}
         >
           <span className="flex-1 truncate">{source.name}</span>
-          {source.lastSeenAt ? null : (
-            <span>
-              <span className="sr-only">, </span>Set up
-            </span>
-          )}
           {source.openCount ? (
             <span className="tabular-nums">{source.openCount}</span>
           ) : null}

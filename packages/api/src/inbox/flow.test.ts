@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { decryptSecret, encryptSecret } from "./crypto";
 import { runDueDeliveries } from "./deliveries";
+import { itemInputSchema } from "./item-input";
 import {
   answerItem,
   expireDueItems,
@@ -12,25 +13,12 @@ import {
   snoozeItem,
   undoAnswer,
 } from "./items";
-import type { PublicItem } from "./public";
-import { handleInboxApi } from "./rest";
+import { sourceApi } from "./source-api";
 import { createSource, updateSourceReply } from "./sources";
 import { createTestRuntime } from "./test-support";
 
 const SIGNING_SECRET = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw";
 const MINUTE = 60_000;
-
-interface AnswersBody {
-  items: PublicItem[];
-  next_cursor: string | null;
-}
-
-interface ApiBody {
-  outcome: string;
-  item: PublicItem;
-  items: { outcome: string; item: PublicItem }[];
-  error: { code: string; message: string; hint?: string; details?: unknown };
-}
 
 const setup = async ({ webhook = true }: { webhook?: boolean } = {}) => {
   const harness = await createTestRuntime();
@@ -38,35 +26,24 @@ const setup = async ({ webhook = true }: { webhook?: boolean } = {}) => {
   if (webhook) {
     await updateSourceReply(harness.runtime.db, {
       userId: "usr_1",
-      sourceId: created.source.id,
+      sourceId: created.id,
       replyUrl: "https://hooks.example.test/answers",
       replyAuth: "standard-webhooks",
       replySecret: SIGNING_SECRET,
       masterSecret: harness.runtime.masterSecret,
     });
   }
-
-  const call = async <Body = ApiBody>(
-    method: string,
-    path: string,
-    body?: unknown,
-    key = created.key
-  ) => {
-    const response = await handleInboxApi(
-      harness.runtime,
-      new Request(`${harness.runtime.baseUrl}${path}`, {
-        method,
-        headers: {
-          authorization: `Bearer ${key}`,
-          "content-type": "application/json",
-        },
-        body: body === undefined ? undefined : JSON.stringify(body),
-      })
-    );
-    return { status: response.status, json: await response.json<Body>() };
+  const api = sourceApi(harness.runtime, created);
+  const file = (...inputs: unknown[]) =>
+    api.fileItems(inputs.map((input) => itemInputSchema.parse(input)));
+  const fileOne = async (input: unknown) => {
+    const [result] = await file(input);
+    if (!result) {
+      throw new Error("Nothing was filed");
+    }
+    return result;
   };
-
-  return { ...harness, sourceId: created.source.id, call };
+  return { ...harness, sourceId: created.id, api, file, fileOne };
 };
 
 const ask = {
@@ -82,58 +59,50 @@ const ask = {
 };
 
 describe("filing items", () => {
-  it("creates an item", async () => {
-    const { call } = await setup();
-    const first = await call("POST", "/api/v1/items", ask);
-
-    expect(first.status).toBe(201);
-    expect(first.json.outcome).toBe("created");
-  });
-
   it("returns the same item, updated, when the bot asks again", async () => {
-    const { call } = await setup();
-    const first = await call("POST", "/api/v1/items", ask);
+    const { fileOne } = await setup();
+    const first = await fileOne(ask);
 
-    const again = await call("POST", "/api/v1/items", {
+    const again = await fileOne({
       ...ask,
       title: "Publish the Q4 post today, before 6pm?",
     });
 
-    expect(again.status).toBe(200);
-    expect(again.json.outcome).toBe("updated");
-    expect(again.json.item.id).toBe(first.json.item.id);
-    expect(again.json.item.title).toBe(
-      "Publish the Q4 post today, before 6pm?"
-    );
+    expect(first.outcome).toBe("created");
+    expect(again).toMatchObject({
+      outcome: "updated",
+      item: {
+        id: first.item.id,
+        title: "Publish the Q4 post today, before 6pm?",
+      },
+    });
   });
 
-  it("refuses a bundle of questions with a 422 that tells the bot how to split", async () => {
-    const { call } = await setup();
-    const response = await call("POST", "/api/v1/items", {
-      ...ask,
-      body: "1. Publish today?\n2. Also tweet it?",
-    });
+  it("refuses a bundle of questions and says where it is", async () => {
+    const { fileOne } = await setup();
 
-    expect(response.status).toBe(422);
-    expect(response.json.error).toMatchObject({
+    await expect(
+      fileOne({ ...ask, body: "1. Publish today?\n2. Also tweet it?" })
+    ).rejects.toMatchObject({
       code: "bundled_asks",
-      details: { path: "body" },
+      details: { index: 0, path: "body" },
     });
   });
 
-  it("files several asks sent as an array as separate items", async () => {
-    const { call } = await setup();
-    const response = await call("POST", "/api/v1/items", [
-      ask,
-      { ...ask, dedupe_key: "tweet-post-42", title: "Tweet the Q4 post?" },
-    ]);
+  it("files several asks in one call as separate items", async () => {
+    const { file } = await setup();
 
-    expect(response.status).toBe(201);
-    expect(response.json.items).toHaveLength(2);
+    const results = await file(ask, {
+      ...ask,
+      dedupe_key: "tweet-post-42",
+      title: "Tweet the Q4 post?",
+    });
+
+    expect(new Set(results.map((result) => result.item.id)).size).toBe(2);
   });
 
   it("stores blocks as sent and clears them when the bot asks again without them", async () => {
-    const { call } = await setup();
+    const { api, fileOne } = await setup();
     const blocks = [
       {
         type: "stats",
@@ -147,39 +116,23 @@ describe("filing items", () => {
         rows: [["openloops", 12]],
       },
     ];
-    const first = await call("POST", "/api/v1/items", {
-      ...ask,
-      body: "Signups lag the goal.",
-      blocks,
-    });
-    const read = await call("GET", `/api/v1/items/${first.json.item.id}`);
-    const again = await call("POST", "/api/v1/items", ask);
+    await fileOne({ ...ask, body: "Signups lag the goal.", blocks });
+    const [stored] = await api.listItems({ limit: 1 });
+    const again = await fileOne(ask);
 
-    expect(read.json.item.blocks).toStrictEqual(blocks);
-    expect(again.json.item.blocks).toStrictEqual([]);
-  });
-
-  it("rejects a wrong key", async () => {
-    const { call } = await setup();
-    const response = await call(
-      "POST",
-      "/api/v1/items",
-      ask,
-      "olk_thisKeyDoesNotExistAnywhere1234567890"
-    );
-
-    expect(response.status).toBe(401);
+    expect(stored?.blocks).toStrictEqual(blocks);
+    expect(again.item.blocks).toStrictEqual([]);
   });
 });
 
 const answerAndDeliver = async () => {
   const harness = await setup();
-  const { runtime, call, requests, advance } = harness;
-  const filed = await call("POST", "/api/v1/items", ask);
+  const { runtime, fileOne, requests, advance } = harness;
+  const filed = await fileOne(ask);
 
   await answerItem(runtime.db, {
     userId: "usr_1",
-    itemId: filed.json.item.id,
+    itemId: filed.item.id,
     action: "hold",
     text: "Wait for the new screenshots",
     by: "owner",
@@ -225,21 +178,22 @@ describe("answering and delivery", () => {
   });
 
   it("shows the bot its answer when it asks again", async () => {
-    const { call } = await answerAndDeliver();
+    const { fileOne } = await answerAndDeliver();
 
-    const again = await call("POST", "/api/v1/items", ask);
+    const again = await fileOne(ask);
 
-    expect(again.json.outcome).toBe("already_answered");
-    expect(again.json.item.status).toBe("delivered");
-    expect(again.json.item.answer?.action).toBe("hold");
+    expect(again).toMatchObject({
+      outcome: "already_answered",
+      item: { status: "delivered", answer: { action: "hold" } },
+    });
   });
 
   it("keeps retrying while the host is offline, with the same webhook id", async () => {
-    const { runtime, call, requests, respondWith, advance } = await setup();
-    const filed = await call("POST", "/api/v1/items", ask);
+    const { runtime, fileOne, requests, respondWith, advance } = await setup();
+    const filed = await fileOne(ask);
     await answerItem(runtime.db, {
       userId: "usr_1",
-      itemId: filed.json.item.id,
+      itemId: filed.item.id,
       action: "publish",
       text: null,
       by: "owner",
@@ -265,17 +219,17 @@ describe("answering and delivery", () => {
     const [row] = await runtime.db
       .select()
       .from(item)
-      .where(eq(item.id, filed.json.item.id));
+      .where(eq(item.id, filed.item.id));
 
     expect(row?.status).toBe("delivered");
   });
 
   it("pauses replies to a source whose endpoint answers 410", async () => {
-    const { runtime, call, respondWith, advance, sourceId } = await setup();
-    const filed = await call("POST", "/api/v1/items", ask);
+    const { runtime, fileOne, respondWith, advance, sourceId } = await setup();
+    const filed = await fileOne(ask);
     await answerItem(runtime.db, {
       userId: "usr_1",
-      itemId: filed.json.item.id,
+      itemId: filed.item.id,
       action: "publish",
       text: null,
       by: "owner",
@@ -292,18 +246,14 @@ describe("answering and delivery", () => {
       .where(eq(source.id, sourceId));
 
     expect(row?.replyDisabledAt).not.toBeNull();
-
-    const whoami = await call<{ replies: string }>("GET", "/api/v1/whoami");
-
-    expect(whoami.json.replies).toBe("paused");
   });
 
   it("lets the owner undo before the answer leaves", async () => {
-    const { runtime, call, requests, advance } = await setup();
-    const filed = await call("POST", "/api/v1/items", ask);
+    const { runtime, fileOne, requests, advance } = await setup();
+    const filed = await fileOne(ask);
     await answerItem(runtime.db, {
       userId: "usr_1",
-      itemId: filed.json.item.id,
+      itemId: filed.item.id,
       action: "publish",
       text: null,
       by: "owner",
@@ -312,7 +262,7 @@ describe("answering and delivery", () => {
     });
     const reopened = await undoAnswer(runtime.db, {
       userId: "usr_1",
-      itemId: filed.json.item.id,
+      itemId: filed.item.id,
       now: runtime.now(),
     });
 
@@ -330,12 +280,12 @@ describe("answering and delivery", () => {
 });
 
 describe("pull-only sources", () => {
-  it("serves answers through /answers with a cursor", async () => {
-    const { runtime, call, advance } = await setup({ webhook: false });
-    const filed = await call("POST", "/api/v1/items", ask);
+  it("serves answers through list_answers with a cursor", async () => {
+    const { runtime, api, fileOne, advance } = await setup({ webhook: false });
+    const filed = await fileOne(ask);
     await answerItem(runtime.db, {
       userId: "usr_1",
-      itemId: filed.json.item.id,
+      itemId: filed.item.id,
       action: "publish",
       text: null,
       by: "owner",
@@ -344,26 +294,25 @@ describe("pull-only sources", () => {
     });
 
     advance(10_000);
-    const page = await call<AnswersBody>("GET", "/api/v1/answers");
-
-    expect(page.json.items).toHaveLength(1);
-    expect(page.json.items[0]?.answer?.action).toBe("publish");
-
+    const page = await api.listAnswers({ limit: 50 });
     advance(MINUTE);
-    const next = await call<AnswersBody>(
-      "GET",
-      `/api/v1/answers?since=${page.json.next_cursor}`
-    );
+    const next = await api.listAnswers({
+      since: page.next_cursor ?? undefined,
+      limit: 50,
+    });
 
-    expect(next.json.items).toHaveLength(0);
+    expect(page.items.map((answered) => answered.answer?.action)).toStrictEqual(
+      ["publish"]
+    );
+    expect(next.items).toHaveLength(0);
   });
 });
 
 describe("deadlines", () => {
   it("answers with the default action when the deadline passes", async () => {
-    const { runtime, call } = await setup();
+    const { runtime, fileOne } = await setup();
     const deadline = new Date(runtime.now().getTime() + 60 * MINUTE);
-    const filed = await call("POST", "/api/v1/items", {
+    const filed = await fileOne({
       ...ask,
       default_action: "hold",
       expires_at: deadline.toISOString(),
@@ -380,7 +329,7 @@ describe("deadlines", () => {
     const [row] = await runtime.db
       .select()
       .from(item)
-      .where(eq(item.id, filed.json.item.id));
+      .where(eq(item.id, filed.item.id));
 
     expect(row?.answer).toMatchObject({ action: "hold", by: "default" });
   });
@@ -432,13 +381,13 @@ const itemRow = async (
 describe("answers that don't arrive", () => {
   it("marks an answer as failed when the webhook rejects it for good", async () => {
     const harness = await setup();
-    const filed = await harness.call("POST", "/api/v1/items", ask);
-    await answerAs(harness, filed.json.item.id);
+    const filed = await harness.fileOne(ask);
+    await answerAs(harness, filed.item.id);
     harness.respondWith(() => new Response(null, { status: 401 }));
     harness.advance(10_000);
     await runDueDeliveries(harness.runtime);
 
-    const row = await itemRow(harness, filed.json.item.id);
+    const row = await itemRow(harness, filed.item.id);
 
     expect(row?.status).toBe("answered");
     expect(row?.deliveryState).toBe("failed");
@@ -446,8 +395,8 @@ describe("answers that don't arrive", () => {
 
   it("re-sends stranded answers once the webhook is saved again", async () => {
     const harness = await setup({ webhook: false });
-    const filed = await harness.call("POST", "/api/v1/items", ask);
-    await answerAs(harness, filed.json.item.id);
+    const filed = await harness.fileOne(ask);
+    await answerAs(harness, filed.item.id);
     await updateSourceReply(harness.runtime.db, {
       userId: "usr_1",
       sourceId: harness.sourceId,
@@ -467,36 +416,36 @@ describe("answers that don't arrive", () => {
     expect(requeued).toBe(1);
     expect(harness.requests).toHaveLength(1);
     await expect(
-      itemRow(harness, filed.json.item.id).then((row) => row?.status)
+      itemRow(harness, filed.item.id).then((row) => row?.status)
     ).resolves.toBe("delivered");
   });
 });
 
 describe("pull pickup and undo", () => {
-  it("hides an answer from /answers while it can still be undone", async () => {
+  it("hides an answer from list_answers while it can still be undone", async () => {
     const harness = await setup({ webhook: false });
-    const filed = await harness.call("POST", "/api/v1/items", ask);
-    await answerAs(harness, filed.json.item.id);
+    const filed = await harness.fileOne(ask);
+    await answerAs(harness, filed.item.id);
 
-    const page = await harness.call<AnswersBody>("GET", "/api/v1/answers");
+    const page = await harness.api.listAnswers({ limit: 50 });
 
-    expect(page.json.items).toHaveLength(0);
+    expect(page.items).toHaveLength(0);
   });
 
   it("records the pickup so the answer can no longer be undone", async () => {
     const harness = await setup({ webhook: false });
-    const filed = await harness.call("POST", "/api/v1/items", ask);
-    await answerAs(harness, filed.json.item.id);
+    const filed = await harness.fileOne(ask);
+    await answerAs(harness, filed.item.id);
     harness.advance(10_000);
-    await harness.call<AnswersBody>("GET", "/api/v1/answers");
+    await harness.api.listAnswers({ limit: 50 });
 
     await expect(
-      itemRow(harness, filed.json.item.id).then((row) => row?.deliveryState)
+      itemRow(harness, filed.item.id).then((row) => row?.deliveryState)
     ).resolves.toBe("picked_up");
     await expect(
       undoAnswer(harness.runtime.db, {
         userId: "usr_1",
-        itemId: filed.json.item.id,
+        itemId: filed.item.id,
         now: harness.runtime.now(),
       })
     ).rejects.toThrow("Too late to undo");
@@ -506,27 +455,27 @@ describe("pull pickup and undo", () => {
 describe("owner-side closing", () => {
   it("resolves a dismissed item once the bot has it", async () => {
     const harness = await setup();
-    const filed = await harness.call("POST", "/api/v1/items", ask);
-    await answerAs(harness, filed.json.item.id, "dismissed");
+    const filed = await harness.fileOne(ask);
+    await answerAs(harness, filed.item.id, "dismissed");
     harness.advance(10_000);
     await runDueDeliveries(harness.runtime);
 
     await expect(
-      itemRow(harness, filed.json.item.id).then((row) => row?.status)
+      itemRow(harness, filed.item.id).then((row) => row?.status)
     ).resolves.toBe("resolved");
   });
 
   it("never snoozes past the deadline", async () => {
     const harness = await setup();
     const deadline = new Date(harness.runtime.now().getTime() + 2 * MINUTE);
-    const filed = await harness.call("POST", "/api/v1/items", {
+    const filed = await harness.fileOne({
       ...ask,
       expires_at: deadline.toISOString(),
     });
 
     const snoozed = await snoozeItem(harness.runtime.db, {
       userId: "usr_1",
-      itemId: filed.json.item.id,
+      itemId: filed.item.id,
       until: new Date(deadline.getTime() + 24 * 60 * MINUTE),
     });
 

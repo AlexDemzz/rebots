@@ -16,7 +16,7 @@ import {
 import type { SQL } from "drizzle-orm";
 import { z } from "zod";
 
-import { retryDeliveryNow } from "../inbox/deliveries";
+import { retryDeliveryNow, scheduleDelivery } from "../inbox/deliveries";
 import { InboxError } from "../inbox/errors";
 import {
   answerItem,
@@ -25,7 +25,6 @@ import {
   snoozeItem,
   undoAnswer,
 } from "../inbox/items";
-import { scheduleDelivery } from "../inbox/rest";
 import { UNDO_WINDOW_MS } from "../inbox/retry";
 import { protectedProcedure, router } from "../index";
 

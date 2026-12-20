@@ -7,6 +7,7 @@ import { statusAfterArrival } from "./items";
 import { pushToOwner } from "./notify";
 import { itemUrl, testEvent } from "./public";
 import { classifyResponse, describeStatus, nextAttemptAt } from "./retry";
+import type { InboxRuntime } from "./runtime";
 import { buildReplyHeaders } from "./signing";
 
 export interface DeliveryDeps {
@@ -303,4 +304,15 @@ export const sendTestEvent = async (
     deliveredAt: result.ok ? deps.now() : null,
   });
   return result;
+};
+
+export const scheduleDelivery = (
+  runtime: InboxRuntime,
+  deliveryId: string,
+  notBefore: Date
+) => {
+  const wait = Math.max(0, notBefore.getTime() - runtime.now().getTime());
+  const { promise: elapsed, resolve } = Promise.withResolvers<undefined>();
+  setTimeout(resolve, wait + 250);
+  runtime.waitUntil(elapsed.then(() => attemptDelivery(runtime, deliveryId)));
 };

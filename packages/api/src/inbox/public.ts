@@ -40,10 +40,7 @@ export const toPublicItem = (row: ItemRow, baseUrl: string) => ({
   resolved_at: iso(row.resolvedAt),
   created_at: iso(row.createdAt),
   updated_at: iso(row.updatedAt),
-  links: {
-    inbox: itemUrl(baseUrl, row.id),
-    api: new URL(`/api/v1/items/${row.id}`, baseUrl).toString(),
-  },
+  url: itemUrl(baseUrl, row.id),
 });
 
 export type PublicItem = ReturnType<typeof toPublicItem>;

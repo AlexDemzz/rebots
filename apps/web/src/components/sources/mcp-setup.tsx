@@ -44,19 +44,3 @@ export const AgentLine = () => (
     help="An MCP server can't make a bot call it. This line does."
   />
 );
-
-export const KeyField = ({ value }: { value: string }) => (
-  <CopyField
-    label="Key"
-    value={value}
-    help={
-      <>
-        Send it as{" "}
-        <code className="text-foreground font-mono">
-          Authorization: Bearer {"<key>"}
-        </code>
-        . The inbox keeps only a hash, so it can&apos;t show it again.
-      </>
-    }
-  />
-);

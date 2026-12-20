@@ -57,19 +57,12 @@ const ListSkeleton = () => (
   </ul>
 );
 
-interface UnconnectedSource {
-  id: string;
-  name: string;
-}
-
 const EmptyList = ({
   view,
   noSources,
-  unconnected,
 }: {
   view: InboxView;
   noSources: boolean;
-  unconnected: UnconnectedSource | undefined;
 }) => {
   if (noSources && view === "needs") {
     return (
@@ -80,18 +73,6 @@ const EmptyList = ({
           their asks here, one per item.
         </p>
         <Button onClick={() => openConnect()}>Connect a platform</Button>
-      </div>
-    );
-  }
-  if (unconnected && view === "needs") {
-    return (
-      <div className="flex flex-col items-start gap-3 px-6 py-8 text-xs/relaxed">
-        <p className="text-muted-foreground">
-          {unconnected.name} isn&apos;t connected yet.
-        </p>
-        <Button onClick={() => openConnect(unconnected.id)}>
-          Finish setup
-        </Button>
       </div>
     );
   }
@@ -109,7 +90,6 @@ const ItemList = ({
   items,
   isPending,
   noSources,
-  unconnected,
 }: {
   view: InboxView;
   source: string | undefined;
@@ -117,15 +97,12 @@ const ItemList = ({
   items: InboxListItem[];
   isPending: boolean;
   noSources: boolean;
-  unconnected: UnconnectedSource | undefined;
 }) => {
   if (isPending) {
     return <ListSkeleton />;
   }
   if (items.length === 0) {
-    return (
-      <EmptyList view={view} noSources={noSources} unconnected={unconnected} />
-    );
+    return <EmptyList view={view} noSources={noSources} />;
   }
   return (
     <ul>
@@ -320,9 +297,6 @@ const InboxPage = () => {
             items={items}
             isPending={list.isPending}
             noSources={sources.data?.length === 0}
-            unconnected={
-              filtered && !filtered.lastSeenAt ? filtered : undefined
-            }
           />
         </div>
       </section>

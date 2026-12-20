@@ -1,5 +1,6 @@
 import { McpServer, createMcpHandler } from "@modelcontextprotocol/server";
 import type { CallToolResult } from "@modelcontextprotocol/server";
+import { SOURCE_CLAIM } from "@openloops/auth/mcp-grant";
 import { z } from "zod";
 
 import { AGENT_RULES } from "./agent-rules";
@@ -12,7 +13,7 @@ import {
   listItemsQuerySchema,
   sourceApi,
 } from "./source-api";
-import { authenticateSource } from "./sources";
+import { authenticateGrant } from "./sources";
 import { TOOLS } from "./tools";
 
 const asResult = (value: unknown): CallToolResult => ({
@@ -107,25 +108,47 @@ const createServer = (runtime: InboxRuntime, owner: SourceRow) => {
   return server;
 };
 
-export const handleMcp = async (
+// Verifies the OAuth access token and serves the request with its claims, or
+// answers with the challenge that starts the OAuth flow.
+export type VerifyOAuth = (
+  request: Request,
+  serve: (claims: Record<string, unknown>) => Promise<Response>
+) => Promise<Response>;
+
+const unauthorized = (error: InboxError) =>
+  Response.json(toErrorBody(error), {
+    status: error.status,
+    headers: { "www-authenticate": 'Bearer error="invalid_token"' },
+  });
+
+const serveSource = async (
   runtime: InboxRuntime,
-  request: Request
-): Promise<Response> => {
+  request: Request,
+  findOwner: () => Promise<SourceRow>
+) => {
   let owner: SourceRow;
   try {
-    owner = await authenticateSource(
-      runtime.db,
-      request.headers.get("authorization"),
-      runtime.now()
-    );
+    owner = await findOwner();
   } catch (error) {
-    if (!(error instanceof InboxError)) {
-      throw error;
+    if (error instanceof InboxError) {
+      return unauthorized(error);
     }
-    return Response.json(toErrorBody(error), {
-      status: error.status,
-      headers: { "www-authenticate": 'Bearer realm="OpenLoops"' },
-    });
+    throw error;
   }
   return createMcpHandler(() => createServer(runtime, owner)).fetch(request);
 };
+
+export const handleMcp = (
+  runtime: InboxRuntime,
+  request: Request,
+  verifyOAuth: VerifyOAuth
+): Promise<Response> =>
+  verifyOAuth(request, (claims) =>
+    serveSource(runtime, request, () =>
+      authenticateGrant(
+        runtime.db,
+        { userId: claims.sub, sourceId: claims[SOURCE_CLAIM] },
+        runtime.now()
+      )
+    )
+  );

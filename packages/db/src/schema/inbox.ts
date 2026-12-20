@@ -37,8 +37,6 @@ export const source = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
-    keyPrefix: text("key_prefix").notNull(),
-    keyHash: text("key_hash").notNull().unique(),
     replyUrl: text("reply_url"),
     replyAuth: text("reply_auth", { enum: REPLY_AUTH_FORMATS })
       .default("standard-webhooks")

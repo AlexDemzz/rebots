@@ -1,9 +1,13 @@
+import { cimd } from "@better-auth/cimd";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
+import { mcp } from "@better-auth/mcp";
 import type { Database } from "@openloops/db";
 import * as schema from "@openloops/db/schema/auth";
 import { betterAuth } from "better-auth";
-import { emailOTP } from "better-auth/plugins";
+import { emailOTP, jwt } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
+
+import { SOURCE_CLAIM, mcpResource } from "./mcp-grant";
 
 export interface AuthConfig {
   BETTER_AUTH_URL: string;
@@ -17,6 +21,8 @@ export type SendSignInCode = (input: {
 }) => Promise<void>;
 
 const CODE_LIFETIME_SECONDS = 600;
+
+const MCP_SCOPES = ["openid", "offline_access"];
 
 export const createAuth = (
   env: AuthConfig,
@@ -32,6 +38,11 @@ export const createAuth = (
     emailAndPassword: { enabled: false },
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
+    session: {
+      additionalFields: {
+        oauthSourceId: { type: "string", required: false, input: false },
+      },
+    },
     plugins: [
       emailOTP({
         otpLength: 6,
@@ -48,8 +59,35 @@ export const createAuth = (
           });
         },
       }),
+      jwt(),
+      mcp({
+        resource: mcpResource(env.BETTER_AUTH_URL),
+        loginPage: "/login",
+        consentPage: "/oauth/consent",
+        scopes: MCP_SCOPES,
+        allowDynamicClientRegistration: true,
+        allowUnauthenticatedClientRegistration: true,
+        // The owner picks the source on the consent page, which stores it on the
+        // session; the grant and its tokens carry it from there.
+        postLogin: {
+          page: "/oauth/consent",
+          shouldRedirect: () => false,
+          consentReferenceId: ({ session }) =>
+            typeof session.oauthSourceId === "string"
+              ? session.oauthSourceId
+              : undefined,
+        },
+        customAccessTokenClaims: ({ referenceId }) =>
+          referenceId ? { [SOURCE_CLAIM]: referenceId } : {},
+      }),
+      cimd({
+        // Workers' fetch only reaches public addresses (global_fetch_strictly_public).
+        fetchClientMetadataResource: (input, init) => fetch(input, init),
+        metadataProfile: "mcp-2026-07-28",
+      }),
       tanstackStartCookies(),
     ],
   });
 
-export type Session = ReturnType<typeof createAuth>["$Infer"]["Session"];
+export type Auth = ReturnType<typeof createAuth>;
+export type Session = Auth["$Infer"]["Session"];

@@ -63,17 +63,6 @@ const SourceRow = ({
         <p className="text-muted-foreground text-xs">Not connected</p>
       )}
     </div>
-    {source.lastSeenAt ? null : (
-      <Button
-        size="sm"
-        variant="outline"
-        className="relative z-10 me-2 self-center"
-        aria-label={`Finish setup for ${source.name}`}
-        onClick={() => openConnect(source.id)}
-      >
-        Finish setup
-      </Button>
-    )}
     {source.openCount > 0 ? (
       <span className="pe-2 text-xs tabular-nums">
         {countOf(source.openCount, "item needs you", "items need you")}

@@ -109,11 +109,6 @@ export const itemInputSchema = z
 
 export type ItemInput = z.infer<typeof itemInputSchema>;
 
-export const fileRequestSchema = z.union([
-  itemInputSchema,
-  z.array(itemInputSchema).min(1).max(LIMITS.batch),
-]);
-
 const LIST_MARKER = /^\s*(?:\d+[.)]|[-*•])\s+/u;
 
 export interface BundleProblem {

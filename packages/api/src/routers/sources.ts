@@ -1,4 +1,5 @@
 import { REPLY_AUTH_FORMATS } from "@openloops/db/inbox-types";
+import { session } from "@openloops/db/schema/auth";
 import { delivery, item, source } from "@openloops/db/schema/inbox";
 import { TRPCError } from "@trpc/server";
 import { and, count, desc, eq } from "drizzle-orm";
@@ -6,11 +7,7 @@ import { z } from "zod";
 
 import { sendTestEvent } from "../inbox/deliveries";
 import { requeueUnsent } from "../inbox/items";
-import {
-  createSource,
-  rotateSourceKey,
-  updateSourceReply,
-} from "../inbox/sources";
+import { createSource, updateSourceReply } from "../inbox/sources";
 import { protectedProcedure, router } from "../index";
 import { toTrpcError, viewCondition } from "./inbox";
 
@@ -35,7 +32,7 @@ const replyInput = z
   );
 
 const publicSource = (row: typeof source.$inferSelect) => {
-  const { keyHash: _keyHash, replySecret, ...rest } = row;
+  const { replySecret, ...rest } = row;
   return { ...rest, hasReplySecret: Boolean(replySecret) };
 };
 
@@ -104,17 +101,6 @@ export const sourcesRouter = router({
     };
   }),
 
-  create: protectedProcedure
-    .input(z.object({ name: z.string().trim().min(1).max(60) }))
-    .mutation(async ({ ctx, input }) => {
-      const created = await createSource(
-        ctx.inbox.db,
-        ctx.session.user.id,
-        input.name
-      );
-      return { source: publicSource(created.source), key: created.key };
-    }),
-
   rename: protectedProcedure
     .input(
       z.object({
@@ -151,22 +137,32 @@ export const sourcesRouter = router({
       return { ...publicSource(updated), requeued };
     }),
 
-  rotateKey: protectedProcedure
-    .input(idInput)
-    .mutation(async ({ ctx, input }) => {
-      const rotated = await rotateSourceKey(
-        ctx.inbox.db,
-        ctx.session.user.id,
-        input.id
-      ).catch(toTrpcError);
-      return { source: publicSource(rotated.source), key: rotated.key };
-    }),
-
   testReply: protectedProcedure
     .input(idInput)
     .mutation(async ({ ctx, input }) => {
       const row = await loadOwned(ctx, ctx.session.user.id, input.id);
       return sendTestEvent(ctx.inbox, row);
+    }),
+
+  // The OAuth consent page: the grant being approved will act as this source.
+  grantTo: protectedProcedure
+    .input(
+      z.union([
+        z.object({ sourceId: z.string().min(1) }),
+        z.object({ name: z.string().trim().min(1).max(60) }),
+      ])
+    )
+    .mutation(async ({ ctx, input }) => {
+      const userId = ctx.session.user.id;
+      const granted =
+        "sourceId" in input
+          ? await loadOwned(ctx, userId, input.sourceId)
+          : await createSource(ctx.inbox.db, userId, input.name);
+      await ctx.inbox.db
+        .update(session)
+        .set({ oauthSourceId: granted.id })
+        .where(eq(session.id, ctx.session.session.id));
+      return { sourceId: granted.id };
     }),
 
   delete: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {

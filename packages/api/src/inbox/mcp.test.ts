@@ -2,12 +2,14 @@ import {
   Client,
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
+import { SOURCE_CLAIM } from "@openloops/auth/mcp-grant";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import { AGENT_RULES } from "./agent-rules";
 import { answerItem } from "./items";
 import { handleMcp } from "./mcp";
+import type { VerifyOAuth } from "./mcp";
 import { createSource } from "./sources";
 import { createTestRuntime } from "./test-support";
 import { TOOLS } from "./tools";
@@ -21,7 +23,22 @@ const filedOneSchema = z.tuple([
   }),
 ]);
 
-const connect = async (key?: string) => {
+const TOKEN = "oauth-access-token";
+
+// Stands in for Better Auth: TOKEN is valid and carries these claims.
+const grantOf =
+  (claims: Record<string, unknown>): VerifyOAuth =>
+  (request, serve) =>
+    request.headers.get("authorization") === `Bearer ${TOKEN}`
+      ? serve(claims)
+      : Promise.resolve(new Response(null, { status: 401 }));
+
+const connect = async (
+  claimsFor: (sourceId: string) => Record<string, unknown> = (sourceId) => ({
+    sub: "usr_1",
+    [SOURCE_CLAIM]: sourceId,
+  })
+) => {
   const harness = await createTestRuntime();
   const created = await createSource(harness.runtime.db, "usr_1", "OpenBot");
   const client = new Client({ name: "test-agent", version: "1.0.0" });
@@ -30,10 +47,12 @@ const connect = async (key?: string) => {
       new URL(`${harness.runtime.baseUrl}/mcp`),
       {
         fetch: (url, init) =>
-          handleMcp(harness.runtime, new Request(url, init)),
-        requestInit: {
-          headers: { authorization: `Bearer ${key ?? created.key}` },
-        },
+          handleMcp(
+            harness.runtime,
+            new Request(url, init),
+            grantOf(claimsFor(created.id))
+          ),
+        requestInit: { headers: { authorization: `Bearer ${TOKEN}` } },
       }
     )
   );
@@ -142,7 +161,9 @@ describe("MCP", () => {
     expect(JSON.stringify(result.content)).toContain("items.0.blocks.0");
   });
 
-  it("refuses an unknown key", async () => {
-    await expect(connect("olk_wrong")).rejects.toThrow("unauthorized");
+  it("refuses a grant for another owner's source", async () => {
+    await expect(
+      connect((sourceId) => ({ sub: "usr_2", [SOURCE_CLAIM]: sourceId }))
+    ).rejects.toThrow("This grant has no source");
   });
 });

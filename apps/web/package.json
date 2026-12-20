@@ -10,6 +10,8 @@
     "env:generate": "varlock codegen"
   },
   "dependencies": {
+    "@better-auth/mcp": "1.7.30",
+    "@better-auth/oauth-provider": "1.7.30",
     "@libsql/client": "catalog:",
     "@openloops/api": "workspace:*",
     "@openloops/auth": "workspace:*",
