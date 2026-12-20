@@ -16,12 +16,12 @@ import { TOOLS } from "./tools";
 
 const MINUTE = 60_000;
 
-const filedOneSchema = z.tuple([
-  z.object({
-    outcome: z.string(),
-    item: z.object({ id: z.string(), blocks: z.unknown() }),
-  }),
-]);
+const filedItemSchema = z.object({
+  outcome: z.string(),
+  item: z.object({ id: z.string(), blocks: z.unknown() }),
+});
+
+const filedOneSchema = z.tuple([filedItemSchema]);
 
 const TOKEN = "oauth-access-token";
 
@@ -132,6 +132,37 @@ describe("MCP", () => {
       id: first.item.id,
       status: "resolved",
     });
+  });
+
+  it("files a single ask via item and rejects empty or ambiguous calls", async () => {
+    const { client, call } = await connect();
+
+    const { tools } = await client.listTools();
+    const fileTool = tools.find((tool) => tool.name === TOOLS.fileItems);
+
+    expect(fileTool?.inputSchema).toMatchObject({
+      type: "object",
+      properties: { item: {}, items: {} },
+    });
+
+    const filed = await call(TOOLS.fileItems, { item: ask });
+    const parsed = filedItemSchema.parse(filed.body);
+
+    expect(parsed).toStrictEqual({
+      outcome: "created",
+      item: { id: parsed.item.id, blocks: ask.blocks },
+    });
+
+    const empty = await client.callTool({
+      name: TOOLS.fileItems,
+      arguments: {},
+    });
+    const both = await client.callTool({
+      name: TOOLS.fileItems,
+      arguments: { item: ask, items: [ask] },
+    });
+
+    expect([empty.isError, both.isError]).toStrictEqual([true, true]);
   });
 
   it("returns the bundled-asks fix as a tool error", async () => {

@@ -39,6 +39,25 @@ const itemIdSchema = z.object({
   id: z.string().min(1).describe("The item id, itm_…"),
 });
 
+const fileItemsInputSchema = z
+  .object({
+    item: itemInputSchema.optional().describe("One ask to file."),
+    items: z
+      .array(itemInputSchema)
+      .min(1)
+      .max(LIMITS.batch)
+      .optional()
+      .describe("Several asks to file in one call."),
+  })
+  .superRefine((input, ctx) => {
+    if (Boolean(input.item) === Boolean(input.items)) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Pass either item (one ask) or items (a list of asks).",
+      });
+    }
+  });
+
 const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
   const api = sourceApi(runtime, caller);
   const server = new McpServer(
@@ -51,12 +70,17 @@ const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
     {
       title: "File asks to the owner's inbox",
       description:
-        "File one or more asks (question, decision, approval, to-do) to the owner's inbox. One item per ask. Returns each item with its outcome: created, updated, reopened, or already_answered with the owner's answer.",
-      inputSchema: z.object({
-        items: z.array(itemInputSchema).min(1).max(LIMITS.batch),
-      }),
+        "File one ask (item) or a batch of up to 25 asks (items) to the owner's inbox. One item per ask. Returns each item with its outcome: created, updated, reopened, or already_answered with the owner's answer.",
+      inputSchema: fileItemsInputSchema,
     },
-    ({ items }) => run(() => api.fileItems(items))
+    ({ item, items }) =>
+      run(async () => {
+        if (item) {
+          const [first] = await api.fileItems([item]);
+          return first;
+        }
+        return api.fileItems(items ?? []);
+      })
   );
 
   server.registerTool(

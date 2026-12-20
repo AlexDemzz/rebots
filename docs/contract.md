@@ -22,7 +22,7 @@ The server's `instructions` carry the rules every bot follows, and the tool sche
 
 | Tool | Does |
 | --- | --- |
-| `file_items` | Files up to 25 items. Returns each with its `outcome`. |
+| `file_items` | Files one ask (`item`) or up to 25 asks (`items`). Returns each with its `outcome`. |
 | `list_items` | This source's items, oldest first. Filter by `status`, `bot`, `limit`. |
 | `list_answers` | Answered items since a cursor, oldest first, with `next_cursor`. The pull route for platforms without a webhook. |
 | `resolve_item` | The bot acted on the answer. The item moves to Done. |
