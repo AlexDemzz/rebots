@@ -41,7 +41,7 @@ After a schema change: `pnpm db:generate`. Alchemy applies migrations on dev and
 
 ## Deploy
 
-Every push to `main` deploys the `prod` stage through GitHub Actions (`.github/workflows/deploy.yml`). The workflow needs the repo secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `BETTER_AUTH_SECRET`. To deploy by hand:
+Every push to `main` deploys the `prod` stage through Cloudflare Workers Builds, connected to the `openloops-web-prod-…` Worker. Its deploy command is `cd packages/infra && CI=true CLOUDFLARE_API_TOKEN=$OPENLOOPS_CF_TOKEN pnpm exec alchemy deploy --stage prod --yes`, and its build variables are `NODE_ENV`, `NODE_VERSION`, `CLOUDFLARE_ACCOUNT_ID`, plus the secrets `BETTER_AUTH_SECRET` and `OPENLOOPS_CF_TOKEN` (the "openloops deploy" API token). To deploy by hand:
 
 ```sh
 cd packages/infra && NODE_ENV=production npx alchemy deploy --stage prod --yes
