@@ -29,7 +29,7 @@ interface ApiBody {
   outcome: string;
   item: PublicItem;
   items: { outcome: string; item: PublicItem }[];
-  error: { code: string; message: string; hint?: string };
+  error: { code: string; message: string; hint?: string; details?: unknown };
 }
 
 const setup = async ({ webhook = true }: { webhook?: boolean } = {}) => {
@@ -115,8 +115,10 @@ describe("filing items", () => {
     });
 
     expect(response.status).toBe(422);
-    expect(response.json.error.code).toBe("bundled_asks");
-    expect(response.json.error.message).toContain("one item per question");
+    expect(response.json.error).toMatchObject({
+      code: "bundled_asks",
+      details: { path: "body" },
+    });
   });
 
   it("files several asks sent as an array as separate items", async () => {
@@ -290,6 +292,10 @@ describe("answering and delivery", () => {
       .where(eq(source.id, sourceId));
 
     expect(row?.replyDisabledAt).not.toBeNull();
+
+    const whoami = await call<{ replies: string }>("GET", "/api/v1/whoami");
+
+    expect(whoami.json.replies).toBe("paused");
   });
 
   it("lets the owner undo before the answer leaves", async () => {

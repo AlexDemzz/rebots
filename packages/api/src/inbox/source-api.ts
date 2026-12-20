@@ -53,91 +53,75 @@ const parseCursor = (cursor: string | undefined): Date => {
   return date;
 };
 
-export const fileItems = async (
-  runtime: InboxRuntime,
-  owner: SourceRow,
-  inputs: ItemInput[]
-) => {
-  for (const [index, input] of inputs.entries()) {
-    const problem = findBundledAsks(input);
-    if (problem) {
-      throw new InboxError("bundled_asks", problem.message, {
-        hint: "One item = one ask. File several items in one call.",
-        details: { index, path: problem.path },
-      });
+export const sourceApi = (runtime: InboxRuntime, owner: SourceRow) => ({
+  fileItems: async (inputs: ItemInput[]) => {
+    for (const [index, input] of inputs.entries()) {
+      const problem = findBundledAsks(input);
+      if (problem) {
+        throw new InboxError("bundled_asks", problem.message, {
+          hint: "One item = one ask. File several items in one call.",
+          details: { index, path: problem.path },
+        });
+      }
     }
-  }
 
-  const results = await mapSequentially(inputs, (input) =>
-    fileItem(runtime.db, owner, normalizeItem(input))
-  );
-  runtime.waitUntil(
-    notifyNewItems(
-      { db: runtime.db, fetch: runtime.fetch, baseUrl: runtime.baseUrl },
-      owner.userId,
-      owner.name,
-      results
-        .filter(
-          ({ outcome }) => outcome === "created" || outcome === "reopened"
-        )
-        .map((result) => result.item)
-    )
-  );
-  return results.map(({ outcome, item }) => ({
-    outcome,
-    item: toPublicItem(item, runtime.baseUrl),
-  }));
-};
+    const results = await mapSequentially(inputs, (input) =>
+      fileItem(runtime.db, owner, normalizeItem(input))
+    );
+    runtime.waitUntil(
+      notifyNewItems(
+        { db: runtime.db, fetch: runtime.fetch, baseUrl: runtime.baseUrl },
+        owner.userId,
+        owner.name,
+        results
+          .filter(
+            ({ outcome }) => outcome === "created" || outcome === "reopened"
+          )
+          .map((result) => result.item)
+      )
+    );
+    return results.map(({ outcome, item }) => ({
+      outcome,
+      item: toPublicItem(item, runtime.baseUrl),
+    }));
+  },
 
-export const listItems = async (
-  runtime: InboxRuntime,
-  owner: SourceRow,
-  query: z.infer<typeof listItemsQuerySchema>
-) => {
-  const rows = await listSourceItems(runtime.db, owner.id, {
-    statuses: query.status,
-    bot: query.bot,
-    limit: query.limit,
-  });
-  return rows.map((row) => toPublicItem(row, runtime.baseUrl));
-};
+  listItems: async (query: z.infer<typeof listItemsQuerySchema>) => {
+    const rows = await listSourceItems(runtime.db, owner.id, {
+      statuses: query.status,
+      bot: query.bot,
+      limit: query.limit,
+    });
+    return rows.map((row) => toPublicItem(row, runtime.baseUrl));
+  },
 
-export const answersSince = async (
-  runtime: InboxRuntime,
-  owner: SourceRow,
-  query: z.infer<typeof listAnswersQuerySchema>
-) => {
-  const rows = await listAnswers(runtime.db, {
-    sourceId: owner.id,
-    since: parseCursor(query.since),
-    limit: query.limit,
-    now: runtime.now(),
-  });
-  const last = rows.at(-1);
-  return {
-    items: rows.map((row) => toPublicItem(row, runtime.baseUrl)),
-    next_cursor: last?.answeredAt
-      ? String(last.answeredAt.getTime())
-      : (query.since ?? null),
-  };
-};
+  listAnswers: async (query: z.infer<typeof listAnswersQuerySchema>) => {
+    const rows = await listAnswers(runtime.db, {
+      sourceId: owner.id,
+      since: parseCursor(query.since),
+      limit: query.limit,
+      now: runtime.now(),
+    });
+    const last = rows.at(-1);
+    return {
+      items: rows.map((row) => toPublicItem(row, runtime.baseUrl)),
+      next_cursor: last?.answeredAt
+        ? String(last.answeredAt.getTime())
+        : (query.since ?? null),
+    };
+  },
 
-export const resolve = async (
-  runtime: InboxRuntime,
-  owner: SourceRow,
-  itemId: string
-) =>
-  toPublicItem(
-    await resolveItem(runtime.db, owner.id, itemId, runtime.now()),
-    runtime.baseUrl
-  );
+  resolveItem: async (itemId: string) =>
+    toPublicItem(
+      await resolveItem(runtime.db, owner.id, itemId, runtime.now()),
+      runtime.baseUrl
+    ),
 
-export const withdraw = async (
-  runtime: InboxRuntime,
-  owner: SourceRow,
-  itemId: string
-) =>
-  toPublicItem(
-    await withdrawItem(runtime.db, owner.id, itemId),
-    runtime.baseUrl
-  );
+  withdrawItem: async (itemId: string) =>
+    toPublicItem(
+      await withdrawItem(runtime.db, owner.id, itemId),
+      runtime.baseUrl
+    ),
+});
+
+export type SourceApi = ReturnType<typeof sourceApi>;

@@ -1,9 +1,10 @@
+import { AGENT_LINE } from "@openloops/api/inbox/agent-rules";
 import type { ReactNode } from "react";
 
 import { CopyButton } from "@/components/copy-button";
 import { useOrigin } from "@/lib/use-origin";
 
-import { AGENT_LINE, mcpUrl } from "./instructions";
+import { mcpUrl } from "./instructions";
 
 const CopyField = ({
   label,
@@ -20,7 +21,7 @@ const CopyField = ({
       <code className="bg-muted/40 min-w-0 flex-1 rounded-md border px-2 py-1 font-mono text-xs/relaxed [overflow-wrap:anywhere]">
         {value}
       </code>
-      <CopyButton value={value} />
+      <CopyButton value={value} aria-label={`Copy ${label}`} />
     </div>
     {help ? (
       <p className="text-muted-foreground text-xs/relaxed">{help}</p>

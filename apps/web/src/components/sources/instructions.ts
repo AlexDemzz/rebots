@@ -1,7 +1,6 @@
-export const mcpUrl = (origin: string) => `${origin}/mcp`;
+import { TOOLS } from "@openloops/api/inbox/tools";
 
-export const AGENT_LINE =
-  "Never ask the owner questions, decisions, approvals or to-dos in chat: file them with the OpenLoops file_items tool.";
+export const mcpUrl = (origin: string) => `${origin}/mcp`;
 
 export const ANSWERS_ROUTINE_RULES = `## Inbox answers routine (OpenLoops)
 
@@ -9,7 +8,7 @@ This routine wakes when the owner's inbox POSTs an event to it. It hands each an
 
 - Read "type" first.
 - "inbox.item.answered": read data.bot, data.dedupe_key, data.answer ({"action", "action_label", "text", "by"}) and data.context. Hand the answer, the dedupe_key and the context to the bot named in data.bot.
-- That bot acts on the answer, then calls the OpenLoops resolve_item tool with data.item_id.
+- That bot acts on the answer, then calls the OpenLoops ${TOOLS.resolveItem} tool with data.item_id.
 - "inbox.item.expired": the deadline passed and no answer came. Tell data.bot to use its fallback for data.dedupe_key.
 - "inbox.test": a test sent from the inbox. Reply 2xx and do nothing else.
 - Reply 2xx once the event is handed over. Other statuses make the inbox retry or report a failure.

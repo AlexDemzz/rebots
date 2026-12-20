@@ -2,22 +2,20 @@ import { z } from "zod";
 
 import { AGENT_RULES } from "./agent-rules";
 import { attemptDelivery } from "./deliveries";
-import { InboxError } from "./errors";
+import { InboxError, toErrorBody } from "./errors";
 import { fileRequestSchema } from "./item-input";
 import { getSourceItem } from "./items";
 import type { SourceRow } from "./items";
 import { toPublicItem } from "./public";
 import type { InboxRuntime } from "./runtime";
 import {
-  answersSince,
-  fileItems,
   listAnswersQuerySchema,
-  listItems,
   listItemsQuerySchema,
-  resolve,
-  withdraw,
+  sourceApi,
 } from "./source-api";
+import type { SourceApi } from "./source-api";
 import { authenticateSource } from "./sources";
+import { TOOLS } from "./tools";
 
 const MAX_BODY_BYTES = 256 * 1024;
 
@@ -25,11 +23,11 @@ const ITEM_PATH =
   /^\/api\/v1\/items\/(?<id>[\w-]+)(?:\/(?<verb>resolve|withdraw))?$/u;
 
 const ROUTES = {
-  file_items: "POST /api/v1/items",
-  list_items: "GET /api/v1/items?status=open,snoozed&bot=…&limit=…",
-  list_answers: "GET /api/v1/answers?since=…",
-  resolve_item: "POST /api/v1/items/:id/resolve",
-  withdraw_item: "POST /api/v1/items/:id/withdraw",
+  [TOOLS.fileItems]: "POST /api/v1/items",
+  [TOOLS.listItems]: "GET /api/v1/items?status=open,snoozed&bot=…&limit=…",
+  [TOOLS.listAnswers]: "GET /api/v1/answers?since=…",
+  [TOOLS.resolveItem]: "POST /api/v1/items/:id/resolve",
+  [TOOLS.withdrawItem]: "POST /api/v1/items/:id/withdraw",
 };
 
 const json = (body: unknown, status = 200): Response =>
@@ -42,17 +40,14 @@ const json = (body: unknown, status = 200): Response =>
   });
 
 const errorResponse = (error: InboxError): Response =>
-  json(
-    {
-      error: {
-        code: error.code,
-        message: error.message,
-        ...(error.hint ? { hint: error.hint } : {}),
-        ...(error.details === undefined ? {} : { details: error.details }),
-      },
-    },
-    error.status
-  );
+  json(toErrorBody(error), error.status);
+
+const replyMode = (owner: SourceRow) => {
+  if (!owner.replyUrl) {
+    return "pull";
+  }
+  return owner.replyDisabledAt ? "paused" : "webhook";
+};
 
 const readJson = async (request: Request): Promise<unknown> => {
   const text = await request.text();
@@ -80,11 +75,7 @@ const searchParams = (url: URL) => {
   };
 };
 
-const postItems = async (
-  runtime: InboxRuntime,
-  owner: SourceRow,
-  request: Request
-) => {
+const postItems = async (api: SourceApi, request: Request) => {
   const parsed = fileRequestSchema.safeParse(await readJson(request));
   if (!parsed.success) {
     throw new InboxError(
@@ -93,9 +84,10 @@ const postItems = async (
       { details: z.treeifyError(parsed.error) }
     );
   }
-  const batch = Array.isArray(parsed.data);
-  const inputs = Array.isArray(parsed.data) ? parsed.data : [parsed.data];
-  const results = await fileItems(runtime, owner, inputs);
+  const { batch, inputs } = Array.isArray(parsed.data)
+    ? { batch: true, inputs: parsed.data }
+    : { batch: false, inputs: [parsed.data] };
+  const results = await api.fileItems(inputs);
   const status = results.some(({ outcome }) => outcome === "created")
     ? 201
     : 200;
@@ -105,6 +97,7 @@ const postItems = async (
 const routeItem = async (
   runtime: InboxRuntime,
   owner: SourceRow,
+  api: SourceApi,
   { id, verb, method }: { id: string; verb: string | undefined; method: string }
 ): Promise<Response | null> => {
   if (!verb && method === "GET") {
@@ -116,10 +109,10 @@ const routeItem = async (
     });
   }
   if (verb === "resolve" && method === "POST") {
-    return json({ item: await resolve(runtime, owner, id) });
+    return json({ item: await api.resolveItem(id) });
   }
   if (verb === "withdraw" && method === "POST") {
-    return json({ item: await withdraw(runtime, owner, id) });
+    return json({ item: await api.withdrawItem(id) });
   }
   return null;
 };
@@ -136,51 +129,38 @@ const route = async (
     request.headers.get("authorization"),
     runtime.now()
   );
+  const api = sourceApi(runtime, owner);
 
   if (pathname === "/api/v1/items" && method === "POST") {
-    return postItems(runtime, owner, request);
+    return postItems(api, request);
   }
   if (pathname === "/api/v1/whoami" && method === "GET") {
     return json({
       source: { id: owner.id, name: owner.name },
-      replies: owner.replyUrl ? "webhook" : "pull",
+      replies: replyMode(owner),
       instructions: AGENT_RULES,
       routes: ROUTES,
     });
   }
   if (pathname === "/api/v1/items" && method === "GET") {
     return json({
-      items: await listItems(
-        runtime,
-        owner,
-        listItemsQuerySchema.parse(searchParams(url))
-      ),
+      items: await api.listItems(listItemsQuerySchema.parse(searchParams(url))),
     });
   }
   if (pathname === "/api/v1/answers" && method === "GET") {
     return json(
-      await answersSince(
-        runtime,
-        owner,
-        listAnswersQuerySchema.parse(searchParams(url))
-      )
+      await api.listAnswers(listAnswersQuerySchema.parse(searchParams(url)))
     );
   }
 
   const { id, verb } = pathname.match(ITEM_PATH)?.groups ?? {};
   const response = id
-    ? await routeItem(runtime, owner, { id, verb, method })
+    ? await routeItem(runtime, owner, api, { id, verb, method })
     : null;
   return (
     response ??
-    json(
-      {
-        error: {
-          code: "not_found",
-          message: `No route for ${method} ${pathname}`,
-        },
-      },
-      404
+    errorResponse(
+      new InboxError("not_found", `No route for ${method} ${pathname}`)
     )
   );
 };
@@ -212,8 +192,7 @@ export const scheduleDelivery = (
   notBefore: Date
 ) => {
   const wait = Math.max(0, notBefore.getTime() - runtime.now().getTime());
-  const { promise: elapsed, resolve: elapse } =
-    Promise.withResolvers<undefined>();
-  setTimeout(elapse, wait + 250);
+  const { promise: elapsed, resolve } = Promise.withResolvers<undefined>();
+  setTimeout(resolve, wait + 250);
   runtime.waitUntil(elapsed.then(() => attemptDelivery(runtime, deliveryId)));
 };

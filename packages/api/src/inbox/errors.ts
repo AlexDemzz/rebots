@@ -34,3 +34,12 @@ export class InboxError extends Error {
     this.details = options.details;
   }
 }
+
+export const toErrorBody = (error: InboxError) => ({
+  error: {
+    code: error.code,
+    message: error.message,
+    ...(error.hint ? { hint: error.hint } : {}),
+    ...(error.details === undefined ? {} : { details: error.details }),
+  },
+});

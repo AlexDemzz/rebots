@@ -3,20 +3,17 @@ import type { CallToolResult } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import { AGENT_RULES } from "./agent-rules";
-import { InboxError } from "./errors";
+import { InboxError, toErrorBody } from "./errors";
 import { LIMITS, itemInputSchema } from "./item-input";
 import type { SourceRow } from "./items";
 import type { InboxRuntime } from "./runtime";
 import {
-  answersSince,
-  fileItems,
   listAnswersQuerySchema,
-  listItems,
   listItemsQuerySchema,
-  resolve,
-  withdraw,
+  sourceApi,
 } from "./source-api";
 import { authenticateSource } from "./sources";
+import { TOOLS } from "./tools";
 
 const asResult = (value: unknown): CallToolResult => ({
   content: [{ type: "text", text: JSON.stringify(value) }],
@@ -31,14 +28,7 @@ const run = async (work: () => Promise<unknown>): Promise<CallToolResult> => {
       throw error;
     }
     return {
-      ...asResult({
-        error: {
-          code: error.code,
-          message: error.message,
-          hint: error.hint,
-          details: error.details,
-        },
-      }),
+      ...asResult(toErrorBody(error)),
       isError: true,
     };
   }
@@ -49,13 +39,14 @@ const itemIdSchema = z.object({
 });
 
 const createServer = (runtime: InboxRuntime, owner: SourceRow) => {
+  const api = sourceApi(runtime, owner);
   const server = new McpServer(
     { name: "openloops", title: "OpenLoops inbox", version: "1.0.0" },
     { instructions: AGENT_RULES }
   );
 
   server.registerTool(
-    "file_items",
+    TOOLS.fileItems,
     {
       title: "File asks to the owner's inbox",
       description:
@@ -64,11 +55,11 @@ const createServer = (runtime: InboxRuntime, owner: SourceRow) => {
         items: z.array(itemInputSchema).min(1).max(LIMITS.batch),
       }),
     },
-    ({ items }) => run(() => fileItems(runtime, owner, items))
+    ({ items }) => run(() => api.fileItems(items))
   );
 
   server.registerTool(
-    "list_items",
+    TOOLS.listItems,
     {
       title: "List filed items",
       description:
@@ -76,33 +67,33 @@ const createServer = (runtime: InboxRuntime, owner: SourceRow) => {
       inputSchema: listItemsQuerySchema,
       annotations: { readOnlyHint: true },
     },
-    (query) => run(() => listItems(runtime, owner, query))
+    (query) => run(() => api.listItems(query))
   );
 
   server.registerTool(
-    "list_answers",
+    TOOLS.listAnswers,
     {
       title: "Pick up answers",
       description:
         "Answered items since a cursor, oldest first, for platforms without a reply webhook. Keep next_cursor and pass it as since next time.",
       inputSchema: listAnswersQuerySchema,
     },
-    (query) => run(() => answersSince(runtime, owner, query))
+    (query) => run(() => api.listAnswers(query))
   );
 
   server.registerTool(
-    "resolve_item",
+    TOOLS.resolveItem,
     {
       title: "Mark an item done",
       description: "Call once you have acted on the owner's answer.",
       inputSchema: itemIdSchema,
       annotations: { idempotentHint: true },
     },
-    ({ id }) => run(() => resolve(runtime, owner, id))
+    ({ id }) => run(() => api.resolveItem(id))
   );
 
   server.registerTool(
-    "withdraw_item",
+    TOOLS.withdrawItem,
     {
       title: "Withdraw an ask",
       description:
@@ -110,7 +101,7 @@ const createServer = (runtime: InboxRuntime, owner: SourceRow) => {
       inputSchema: itemIdSchema,
       annotations: { idempotentHint: true },
     },
-    ({ id }) => run(() => withdraw(runtime, owner, id))
+    ({ id }) => run(() => api.withdrawItem(id))
   );
 
   return server;
@@ -131,13 +122,10 @@ export const handleMcp = async (
     if (!(error instanceof InboxError)) {
       throw error;
     }
-    return Response.json(
-      { error: { code: error.code, message: error.message, hint: error.hint } },
-      {
-        status: error.status,
-        headers: { "www-authenticate": 'Bearer realm="OpenLoops"' },
-      }
-    );
+    return Response.json(toErrorBody(error), {
+      status: error.status,
+      headers: { "www-authenticate": 'Bearer realm="OpenLoops"' },
+    });
   }
   return createMcpHandler(() => createServer(runtime, owner)).fetch(request);
 };

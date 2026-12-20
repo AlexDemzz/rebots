@@ -3,14 +3,23 @@ import {
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 
+import { AGENT_RULES } from "./agent-rules";
 import { answerItem } from "./items";
 import { handleMcp } from "./mcp";
-import type { PublicItem } from "./public";
 import { createSource } from "./sources";
 import { createTestRuntime } from "./test-support";
+import { TOOLS } from "./tools";
 
 const MINUTE = 60_000;
+
+const filedOneSchema = z.tuple([
+  z.object({
+    outcome: z.string(),
+    item: z.object({ id: z.string(), blocks: z.unknown() }),
+  }),
+]);
 
 const connect = async (key?: string) => {
   const harness = await createTestRuntime();
@@ -28,12 +37,16 @@ const connect = async (key?: string) => {
       }
     )
   );
-  const call = async <Body>(name: string, args: Record<string, unknown>) => {
+  const call = async (name: string, args: Record<string, unknown>) => {
     const result = await client.callTool({ name, arguments: args });
-    const [first] = result.content as { type: string; text: string }[];
+    const [first] = result.content;
+    if (!first || first.type !== "text") {
+      throw new Error(`Expected text content from ${name}`);
+    }
+    const body: unknown = JSON.parse(first.text);
     return {
       isError: result.isError ?? false,
-      body: JSON.parse(first?.text ?? "null") as Body,
+      body,
     };
   };
   return { ...harness, client, call };
@@ -63,26 +76,19 @@ const ask = {
 };
 
 describe("MCP", () => {
-  it("tells the agent the rules when it connects", async () => {
-    const { client } = await connect();
-
-    expect(client.getInstructions()).toContain("Never ask the owner");
-  });
-
   it("files with blocks, lists, picks up the answer and resolves", async () => {
-    const { runtime, call, advance } = await connect();
+    const { runtime, client, call, advance } = await connect();
 
-    const filed = await call<{ outcome: string; item: PublicItem }[]>(
-      "file_items",
-      { items: [ask] }
-    );
-    const [first] = filed.body;
-    const waiting = await call<PublicItem[]>("list_items", {
+    expect(client.getInstructions()).toBe(AGENT_RULES);
+
+    const filed = await call(TOOLS.fileItems, { items: [ask] });
+    const [first] = filedOneSchema.parse(filed.body);
+    const waiting = await call(TOOLS.listItems, {
       status: ["open"],
     });
     await answerItem(runtime.db, {
       userId: "usr_1",
-      itemId: first?.item.id ?? "",
+      itemId: first.item.id,
       action: "yes",
       text: null,
       by: "owner",
@@ -90,42 +96,43 @@ describe("MCP", () => {
       now: runtime.now(),
     });
     advance(MINUTE);
-    const answers = await call<{ items: PublicItem[]; next_cursor: string }>(
-      "list_answers",
-      {}
-    );
-    const resolved = await call<PublicItem>("resolve_item", {
-      id: first?.item.id,
+    const answers = await call(TOOLS.listAnswers, {});
+    const resolved = await call(TOOLS.resolveItem, {
+      id: first.item.id,
     });
 
-    expect(first?.outcome).toBe("created");
-    expect(first?.item.blocks).toStrictEqual(ask.blocks);
-    expect(waiting.body.map((item) => item.id)).toStrictEqual([first?.item.id]);
-    expect(answers.body.items[0]?.answer?.action).toBe("yes");
-    expect(resolved.body.status).toBe("resolved");
+    expect(first).toStrictEqual({
+      outcome: "created",
+      item: { id: first.item.id, blocks: ask.blocks },
+    });
+    expect(waiting.body).toMatchObject([{ id: first.item.id }]);
+    expect(answers.body).toMatchObject({
+      items: [{ id: first.item.id, answer: { action: "yes" } }],
+    });
+    expect(resolved.body).toMatchObject({
+      id: first.item.id,
+      status: "resolved",
+    });
   });
 
   it("returns the bundled-asks fix as a tool error", async () => {
     const { call } = await connect();
 
-    const result = await call<{ error: { code: string; message: string } }>(
-      "file_items",
-      {
-        items: [
-          { ...ask, blocks: [], body: "- Raise the budget?\n- Hire a writer?" },
-        ],
-      }
-    );
+    const result = await call(TOOLS.fileItems, {
+      items: [
+        { ...ask, blocks: [], body: "- Raise the budget?\n- Hire a writer?" },
+      ],
+    });
 
     expect(result.isError).toBeTruthy();
-    expect(result.body.error.code).toBe("bundled_asks");
+    expect(result.body).toMatchObject({ error: { code: "bundled_asks" } });
   });
 
   it("names the field to fix when an item breaks the schema", async () => {
     const { client } = await connect();
 
     const result = await client.callTool({
-      name: "file_items",
+      name: TOOLS.fileItems,
       arguments: {
         items: [{ ...ask, blocks: [{ ...ask.blocks[0], curve: "monotone" }] }],
       },
