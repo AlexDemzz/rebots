@@ -73,7 +73,7 @@ const readJson = async (request: Request): Promise<unknown> => {
   const text = await request.text();
   if (text.length > MAX_BODY_BYTES) {
     throw new InboxError("invalid_request", "Body too large", {
-      hint: "Keep each request under 256 KB.",
+      hint: "Keep each request under 256 KB. Split a large batch into several requests.",
     });
   }
   try {

@@ -32,6 +32,8 @@
     "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-markdown": "^10.1.0",
+    "recharts": "3.8.0",
     "superjson": "^2.2.7",
     "tailwindcss": "catalog:",
     "varlock": "catalog:",

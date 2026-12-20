@@ -27,6 +27,7 @@ export const toPublicItem = (row: ItemRow, baseUrl: string) => ({
   kind: row.kind,
   title: row.title,
   body: row.body,
+  blocks: row.blocks ?? [],
   actions: row.actions,
   allow_text: row.allowText,
   default_action: row.defaultAction,

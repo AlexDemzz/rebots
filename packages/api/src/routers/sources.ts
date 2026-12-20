@@ -206,6 +206,7 @@ export const sourcesRouter = router({
         kind: "decision",
         title: "Is this how you want bots to ask you things?",
         body: "This is a sample item. Bots file items like this one through the API. Pick an answer to see where it goes.",
+        blocks: null,
         actions: [
           { id: "yes", label: "Looks good", style: "primary" },
           { id: "no", label: "Not yet" },

@@ -28,6 +28,12 @@ Never ask the owner questions, decisions, approvals or to-dos in chat. File each
     "open_url": "<for approvals: the link where the owner approves>",
     "context": {<anything you need back with the answer>}
   }
+- To show the evidence behind an ask, add "blocks" (8 max). The owner sees them under the body, which is then required:
+  {"type": "markdown", "text": "<bold, italic, lists, links>"}
+  {"type": "stats", "items": [{"value": "2/week", "label": "Signups", "note": "Goal 5/week", "tone": "good" | "bad" | "neutral"}]}
+  {"type": "chart", "chart": "line" | "bar", "title": "<what>", "unit": "<unit>", "x": ["<label>", ...], "series": [{"name": "<series>", "values": [<number or null per label>]}], "target": {"value": 5, "label": "Goal"}, "better": "higher" | "lower"}
+  {"type": "table", "columns": ["<name>", ...], "rows": [["<cell>", 12], ...]}
+  Use real numbers only. Anything else is a 400 that names the field to fix.
 - Asking again with the same dedupe_key never makes a duplicate: you get the existing item back, with the owner's answer if there is one.
 - Before asking, check what is already waiting: GET ${input.apiBase}/api/v1/items?bot=<your name>&status=open,snoozed
 - If filing fails, tell the owner in chat, with the ask itself, so it isn't lost.

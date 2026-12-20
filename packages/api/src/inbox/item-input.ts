@@ -1,6 +1,8 @@
 import { ITEM_KINDS } from "@openloops/db/inbox-types";
-import type { ItemAction } from "@openloops/db/inbox-types";
+import type { ItemAction, ItemBlock } from "@openloops/db/inbox-types";
 import { z } from "zod";
+
+import { blocksSchema } from "./blocks";
 
 export const LIMITS = {
   title: 140,
@@ -33,6 +35,7 @@ export const itemInputSchema = z
     kind: z.enum(ITEM_KINDS).default("question"),
     title: z.string().trim().min(1).max(LIMITS.title),
     body: z.string().trim().max(LIMITS.body).optional(),
+    blocks: blocksSchema.default([]),
     actions: z.array(actionSchema).max(LIMITS.actions).default([]),
     allow_text: z.boolean().default(true),
     default_action: z.string().trim().min(1).optional(),
@@ -63,6 +66,14 @@ export const itemInputSchema = z
         code: "custom",
         path: ["default_action"],
         message: "default_action must be the id of one of the actions",
+      });
+    }
+    if (input.blocks.length > 0 && !input.body) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["body"],
+        message:
+          "Items with blocks need a body: a sentence or two saying what the blocks show",
       });
     }
     if (
@@ -114,8 +125,14 @@ const QUOTED = /"[^"]*"|“[^”]*”|'[^']*'|‘[^’]*’/gu;
 
 const withoutQuotes = (value: string) => value.replaceAll(QUOTED, "");
 
+const countListedQuestions = (text: string) =>
+  text
+    .split("\n")
+    .filter((line) => LIST_MARKER.test(line) && line.trim().endsWith("?"))
+    .length;
+
 export const findBundledAsks = (
-  input: Pick<ItemInput, "title" | "body">
+  input: Pick<ItemInput, "title" | "body"> & Partial<Pick<ItemInput, "blocks">>
 ): BundleProblem | null => {
   const titleQuestions = (withoutQuotes(input.title).match(/\?/gu) ?? [])
     .length;
@@ -126,15 +143,18 @@ export const findBundledAsks = (
     };
   }
 
-  const listedQuestions = (input.body ?? "")
-    .split("\n")
-    .filter(
-      (line) => LIST_MARKER.test(line) && line.trim().endsWith("?")
-    ).length;
+  const inBody = countListedQuestions(input.body ?? "");
+  let inBlocks = 0;
+  for (const block of input.blocks ?? []) {
+    if (block.type === "markdown") {
+      inBlocks += countListedQuestions(block.text);
+    }
+  }
+  const listedQuestions = inBody + inBlocks;
   if (listedQuestions > 1) {
     return {
-      path: "body",
-      message: `The body lists ${listedQuestions} questions. File one item per question, together as an array.`,
+      path: inBody > 1 ? "body" : "blocks",
+      message: `The item lists ${listedQuestions} questions. File one item per question, together as an array.`,
     };
   }
 
@@ -147,6 +167,7 @@ export interface NormalizedItem {
   kind: ItemInput["kind"];
   title: string;
   body: string | null;
+  blocks: ItemBlock[] | null;
   actions: ItemAction[];
   allowText: boolean;
   defaultAction: string | null;
@@ -161,6 +182,7 @@ export const normalizeItem = (input: ItemInput): NormalizedItem => ({
   kind: input.kind,
   title: input.title,
   body: input.body || null,
+  blocks: input.blocks.length > 0 ? input.blocks : null,
   actions: input.actions,
   allowText: input.allow_text,
   defaultAction: input.default_action ?? null,

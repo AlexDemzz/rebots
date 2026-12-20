@@ -14,7 +14,7 @@ import {
   ITEM_STATUSES,
   REPLY_AUTH_FORMATS,
 } from "../inbox-types";
-import type { ItemAction, ItemAnswer } from "../inbox-types";
+import type { ItemAction, ItemAnswer, ItemBlock } from "../inbox-types";
 import { user } from "./auth";
 
 const nowMs = sql`(cast(unixepoch('subsecond') * 1000 as integer))`;
@@ -68,6 +68,7 @@ export const item = sqliteTable(
     kind: text("kind", { enum: ITEM_KINDS }).notNull(),
     title: text("title").notNull(),
     body: text("body"),
+    blocks: text("blocks", { mode: "json" }).$type<ItemBlock[]>(),
     actions: text("actions", { mode: "json" }).$type<ItemAction[]>().notNull(),
     allowText: integer("allow_text", { mode: "boolean" })
       .default(true)

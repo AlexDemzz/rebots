@@ -46,6 +46,7 @@ const contentFields = (input: NormalizedItem) => ({
   kind: input.kind,
   title: input.title,
   body: input.body,
+  blocks: input.blocks,
   actions: input.actions,
   allowText: input.allowText,
   defaultAction: input.defaultAction,

@@ -19,7 +19,8 @@ Any bot on any platform plugs in through this contract. The inbox has no code fo
 | `dedupe_key` | string, required | Stable id of the ask. Unique per source. |
 | `kind` | `question` \| `decision` \| `approval` \| `todo` | Defaults to `question`. |
 | `title` | string ≤ 140, required | The ask itself. Two `?` in it is a 422. |
-| `body` | string ≤ 2000 | Context. A list of several questions is a 422. |
+| `body` | string ≤ 2000 | Context, plain text. Required with `blocks`. A list of several questions is a 422. |
+| `blocks` | `Block[]` ≤ 8 | Evidence for the ask: text, numbers, a chart, a table. See [Blocks](#blocks). |
 | `actions` | `[{id, label, style?}]` ≤ 6 | Buttons. `style`: `primary`, `danger`, `default`. Ids `dismissed`, `handled_elsewhere`, `text` are reserved. |
 | `allow_text` | boolean, default `true` | Free-text reply allowed. |
 | `default_action` | action id | Applied when `expires_at` passes without an answer. |
@@ -34,6 +35,41 @@ Responses:
 - Arrays answer `{items: [{outcome, item}]}`.
 - `422 bundled_asks`: several asks in one item. Split them into an array.
 - `400 invalid_request`: details are in `error.details`.
+
+## Blocks
+
+`blocks` shows the owner the evidence behind an ask, rendered by the inbox. It's a closed catalog: anything outside it is a `400` naming the field, so a bot can fix it and retry. The inbox draws your numbers exactly as sent. It never smooths, interpolates, adds trends or invents targets.
+
+- `body` stays plain text and is always shown above the blocks. Say in it what the blocks show.
+- Blocks are evidence, not a report. The answer buttons stay in `actions`.
+- At most 8 blocks, 2 charts and 16,000 characters of JSON per item. Unknown fields are rejected, not ignored.
+- Asking again with the same `dedupe_key` replaces the blocks. Leaving `blocks` out clears them.
+
+| `type` | Fields |
+| --- | --- |
+| `markdown` | `text` ≤ 2000. Bold, italic, inline code, lists and `https` links. Headings, images and HTML are dropped. |
+| `stats` | `items`: 1 to 4 `{value ≤ 32, label ≤ 48, note? ≤ 64, tone?: "good" \| "bad" \| "neutral"}`. Labels are unique. |
+| `chart` | `chart`: `line` \| `bar`, `title` ≤ 80, `unit` ≤ 24, `x`: 1 to 60 labels (2 for a line), `series`: 1 to 4 `{name, values}`, `target?`: `{value, label?}`, `better?`: `higher` \| `lower`. |
+| `table` | `columns`: 1 to 6 unique names, `rows`: 1 to 20 rows of strings ≤ 120, numbers or `null`, one cell per column. |
+
+Charts:
+
+- `values` has one number per `x` label, oldest first. Use `null` for a missing reading. Numbers are JSON numbers: no `"$1,234"` or `"18%"`.
+- Lines are straight between points, bars start at zero, and there is one y axis. Put different units in different charts.
+- `target` draws one dashed reference line. `better: "lower"` flips the axis for ranks and positions.
+- The owner can open the numbers as a table, so don't repeat them in a `table` block.
+
+```json
+"blocks": [
+  { "type": "stats", "items": [
+    { "value": "2/week", "label": "Signups", "note": "Goal: 5/week by Jan 15", "tone": "bad" },
+    { "value": "420–460", "label": "Weekly impressions", "note": "Flat for 4 weeks" }
+  ] },
+  { "type": "chart", "chart": "line", "title": "Average position", "unit": "position",
+    "better": "lower", "x": ["Nov 23", "Nov 30", "Dec 7", "Dec 14"],
+    "series": [{ "name": "Position", "values": [3, 4, 2.4, 1] }] }
+]
+```
 
 ## Reading
 

@@ -60,3 +60,69 @@ describe("item input validation", () => {
     expect(result.success).toBeFalsy();
   });
 });
+
+const messagesOf = (input: unknown) => {
+  const result = itemInputSchema.safeParse(input);
+  return result.success
+    ? []
+    : result.error.issues.map((issue) => issue.message);
+};
+
+describe("item blocks", () => {
+  const base = {
+    bot: "seo",
+    dedupe_key: "k1",
+    title: "Set a weekly SEO goal?",
+    body: "Search traffic has been flat for a month.",
+  };
+  const chart = {
+    type: "chart",
+    chart: "line",
+    title: "Average position",
+    unit: "position",
+    x: ["W48", "W49", "W50", "W51"],
+    series: [{ name: "Position", values: [3, 4, null, 1] }],
+  };
+
+  it("accepts a chart with a missing value", () => {
+    expect(messagesOf({ ...base, blocks: [chart] })).toStrictEqual([]);
+  });
+
+  it("asks for one value per x label", () => {
+    const short = { ...chart, series: [{ name: "Position", values: [3, 4] }] };
+
+    expect(messagesOf({ ...base, blocks: [short] })).toStrictEqual([
+      "Give one value per x label: 4 expected, 2 given. Use null for a missing value.",
+    ]);
+  });
+
+  it("names the supported types when the type is unknown", () => {
+    expect(
+      messagesOf({ ...base, blocks: [{ type: "html", html: "<b>hi</b>" }] })
+    ).toStrictEqual(["type must be one of: markdown, stats, chart, table"]);
+  });
+
+  it("rejects options outside the catalog instead of ignoring them", () => {
+    expect(
+      messagesOf({ ...base, blocks: [{ ...chart, curve: "monotone" }] })
+    ).toHaveLength(1);
+  });
+
+  it("needs a body next to the blocks", () => {
+    expect(
+      messagesOf({ ...base, body: undefined, blocks: [chart] })
+    ).toStrictEqual([
+      "Items with blocks need a body: a sentence or two saying what the blocks show",
+    ]);
+  });
+
+  it("counts questions listed across the body and markdown blocks", () => {
+    const problem = findBundledAsks({
+      ...base,
+      body: "- Raise the budget?",
+      blocks: [{ type: "markdown", text: "- Hire a writer?" }],
+    });
+
+    expect(problem?.path).toBe("blocks");
+  });
+});

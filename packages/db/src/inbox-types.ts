@@ -45,6 +45,58 @@ export interface ItemAction {
   style?: "primary" | "danger" | "default";
 }
 
+export const BLOCK_TYPES = ["markdown", "stats", "chart", "table"] as const;
+export type BlockType = (typeof BLOCK_TYPES)[number];
+
+export const CHART_KINDS = ["line", "bar"] as const;
+export type ChartKind = (typeof CHART_KINDS)[number];
+
+export const STAT_TONES = ["good", "bad", "neutral"] as const;
+export type StatTone = (typeof STAT_TONES)[number];
+
+export interface MarkdownBlock {
+  type: "markdown";
+  text: string;
+}
+
+export interface Stat {
+  value: string;
+  label: string;
+  note?: string;
+  tone?: StatTone;
+}
+
+export interface StatsBlock {
+  type: "stats";
+  items: Stat[];
+}
+
+export interface ChartSeries {
+  name: string;
+  values: (number | null)[];
+}
+
+export interface ChartBlock {
+  type: "chart";
+  chart: ChartKind;
+  title: string;
+  unit: string;
+  x: string[];
+  series: ChartSeries[];
+  target?: { value: number; label?: string };
+  better?: "higher" | "lower";
+}
+
+export type TableCell = string | number | null;
+
+export interface TableBlock {
+  type: "table";
+  columns: string[];
+  rows: TableCell[][];
+}
+
+export type ItemBlock = MarkdownBlock | StatsBlock | ChartBlock | TableBlock;
+
 export interface ItemAnswer {
   action: string | null;
   actionLabel: string | null;

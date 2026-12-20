@@ -6,6 +6,7 @@ import {
   count,
   desc,
   eq,
+  getColumns,
   gt,
   inArray,
   lte,
@@ -30,6 +31,8 @@ import { protectedProcedure, router } from "../index";
 
 export const INBOX_VIEWS = ["needs", "snoozed", "waiting", "done"] as const;
 export type InboxView = (typeof INBOX_VIEWS)[number];
+
+const { blocks: _detailOnly, ...listColumns } = getColumns(item);
 
 const undelivered = and(
   eq(item.status, "answered"),
@@ -129,7 +132,7 @@ export const inboxRouter = router({
         conditions.push(eq(item.kind, input.kind));
       }
       const rows = await ctx.inbox.db
-        .select({ item, sourceName: source.name })
+        .select({ ...listColumns, sourceName: source.name })
         .from(item)
         .innerJoin(source, eq(source.id, item.sourceId))
         .where(and(...conditions))
@@ -143,7 +146,7 @@ export const inboxRouter = router({
             : [desc(item.updatedAt)])
         )
         .limit(input.limit);
-      return rows.map((row) => ({ ...row.item, sourceName: row.sourceName }));
+      return rows;
     }),
 
   get: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {

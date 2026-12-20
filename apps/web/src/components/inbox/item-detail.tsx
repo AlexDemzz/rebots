@@ -25,6 +25,7 @@ import {
   wakeLabel,
 } from "@/lib/format";
 
+import { ItemBlocks } from "./blocks/item-blocks";
 import { TONE_CLASS, outcomeLine } from "./outcome";
 import { ReplyForm } from "./reply-form";
 import { KIND_LABEL } from "./types";
@@ -458,6 +459,8 @@ export const ItemDetail = ({
           {item.body}
         </p>
       ) : null}
+
+      {item.blocks?.length ? <ItemBlocks blocks={item.blocks} /> : null}
 
       {answerable ? (
         <section aria-label="Your answer" className="flex flex-col gap-4">

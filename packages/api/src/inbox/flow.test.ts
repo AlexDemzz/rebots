@@ -130,6 +130,33 @@ describe("filing items", () => {
     expect(response.json.items).toHaveLength(2);
   });
 
+  it("stores blocks as sent and clears them when the bot asks again without them", async () => {
+    const { call } = await setup();
+    const blocks = [
+      {
+        type: "stats",
+        items: [
+          { value: "2/wk", label: "Signups", note: "Goal 5", tone: "bad" },
+        ],
+      },
+      {
+        type: "table",
+        columns: ["Query", "Clicks"],
+        rows: [["openloops", 12]],
+      },
+    ];
+    const first = await call("POST", "/api/v1/items", {
+      ...ask,
+      body: "Signups lag the goal.",
+      blocks,
+    });
+    const read = await call("GET", `/api/v1/items/${first.json.item.id}`);
+    const again = await call("POST", "/api/v1/items", ask);
+
+    expect(read.json.item.blocks).toStrictEqual(blocks);
+    expect(again.json.item.blocks).toStrictEqual([]);
+  });
+
   it("rejects a wrong key", async () => {
     const { call } = await setup();
     const response = await call(
