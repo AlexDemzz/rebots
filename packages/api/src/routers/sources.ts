@@ -1,11 +1,11 @@
 import { REPLY_AUTH_FORMATS } from "@openloops/db/inbox-types";
 import { delivery, item, source } from "@openloops/db/schema/inbox";
 import { TRPCError } from "@trpc/server";
-import { and, count, desc, eq, max, ne } from "drizzle-orm";
+import { and, count, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { sendTestEvent } from "../inbox/deliveries";
-import { SAMPLE_BOT, fileItem, requeueUnsent } from "../inbox/items";
+import { requeueUnsent } from "../inbox/items";
 import {
   createSource,
   rotateSourceKey,
@@ -83,8 +83,7 @@ export const sourcesRouter = router({
 
   get: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
     const row = await loadOwned(ctx, ctx.session.user.id, input.id);
-    const realItems = and(eq(item.sourceId, row.id), ne(item.bot, SAMPLE_BOT));
-    const [deliveries, bots, sample, delivered, pickedUp] = await Promise.all([
+    const [deliveries, bots] = await Promise.all([
       ctx.inbox.db
         .select()
         .from(delivery)
@@ -94,38 +93,12 @@ export const sourcesRouter = router({
       ctx.inbox.db
         .select({ bot: item.bot, value: count() })
         .from(item)
-        .where(realItems)
+        .where(eq(item.sourceId, row.id))
         .groupBy(item.bot),
-      ctx.inbox.db
-        .select({ id: item.id })
-        .from(item)
-        .where(and(eq(item.sourceId, row.id), eq(item.bot, SAMPLE_BOT)))
-        .limit(1),
-      ctx.inbox.db
-        .select({ at: max(delivery.deliveredAt) })
-        .from(delivery)
-        .where(
-          and(
-            eq(delivery.sourceId, row.id),
-            eq(delivery.eventType, "inbox.item.answered"),
-            eq(delivery.status, "delivered")
-          )
-        ),
-      ctx.inbox.db
-        .select({ at: max(item.updatedAt) })
-        .from(item)
-        .where(and(realItems, eq(item.deliveryState, "picked_up"))),
     ]);
-    const reachedTimes = [delivered[0]?.at, pickedUp[0]?.at]
-      .filter((value): value is Date => value instanceof Date)
-      .map((value) => value.getTime());
     return {
       ...publicSource(row),
       itemCount: bots.reduce((sum, entry) => sum + entry.value, 0),
-      sampleFiled: sample.length > 0,
-      lastAnswerReachedAt: reachedTimes.length
-        ? new Date(Math.max(...reachedTimes))
-        : null,
       bots: bots.map((entry) => ({ name: entry.bot, items: entry.value })),
       deliveries: deliveries.map(({ payload: _payload, ...rest }) => rest),
     };
@@ -194,30 +167,6 @@ export const sourcesRouter = router({
     .mutation(async ({ ctx, input }) => {
       const row = await loadOwned(ctx, ctx.session.user.id, input.id);
       return sendTestEvent(ctx.inbox, row);
-    }),
-
-  fileSample: protectedProcedure
-    .input(idInput)
-    .mutation(async ({ ctx, input }) => {
-      const row = await loadOwned(ctx, ctx.session.user.id, input.id);
-      const result = await fileItem(ctx.inbox.db, row, {
-        bot: SAMPLE_BOT,
-        dedupeKey: `sample-${row.id}`,
-        kind: "decision",
-        title: "Is this how you want bots to ask you things?",
-        body: "This is a sample item. Bots file items like this one through the API. Pick an answer to see where it goes.",
-        blocks: null,
-        actions: [
-          { id: "yes", label: "Looks good", style: "primary" },
-          { id: "no", label: "Not yet" },
-        ],
-        allowText: true,
-        defaultAction: null,
-        expiresAt: null,
-        openUrl: null,
-        context: { sample: true },
-      });
-      return { itemId: result.item.id, outcome: result.outcome };
     }),
 
   delete: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {

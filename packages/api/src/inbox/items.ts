@@ -19,8 +19,6 @@ export type FileOutcome =
   | "reopened"
   | "already_answered";
 
-export const SAMPLE_BOT = "openloops-onboarding";
-
 const ANSWERED_STATUSES = ["answered", "delivered", "resolved"] as const;
 const OPEN_STATUSES = ["open", "snoozed"] as const;
 const UNSENT_STATES: DeliveryState[] = [
@@ -253,21 +251,6 @@ export const answerItem = async (
     text,
     by: input.by,
   };
-
-  if (row.bot === SAMPLE_BOT) {
-    const [resolved] = await db
-      .update(item)
-      .set({
-        status: "resolved",
-        answer,
-        answeredAt: input.now,
-        resolvedAt: input.now,
-        snoozedUntil: null,
-      })
-      .where(eq(item.id, row.id))
-      .returning();
-    return { item: resolved ?? row, deliveryId: null };
-  }
 
   const owner = await loadSource(db, row.sourceId);
   const [answered] = await db
