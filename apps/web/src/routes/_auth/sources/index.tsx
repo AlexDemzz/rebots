@@ -118,8 +118,8 @@ const SourcesPage = () => {
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <h1 className="text-sm font-semibold">Sources</h1>
             <p className="text-muted-foreground text-xs/relaxed">
-              Each platform files items with its own key and gets answers back
-              its own way.
+              Each platform files items over MCP and gets answers back its own
+              way.
             </p>
           </div>
           <Button onClick={() => openConnect()}>

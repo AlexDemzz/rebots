@@ -25,6 +25,7 @@ import type { ReactNode } from "react";
 import { CodeBlock } from "@/components/copy-button";
 import type { SourceDetail } from "@/components/inbox/types";
 import { ANSWERS_ROUTINE_RULES } from "@/components/sources/instructions";
+import { AgentLine, McpServerUrl } from "@/components/sources/mcp-setup";
 import { countOf } from "@/components/sources/plural";
 import {
   ReplyWebhookForm,
@@ -277,6 +278,14 @@ const SourcePage = () => {
             </AlertDescription>
           </Alert>
         ) : null}
+
+        <Section
+          title="Connect"
+          description={`Add this MCP server to any agent that files under ${data.name}, then pick ${data.name} on the consent page.`}
+        >
+          <McpServerUrl />
+          <AgentLine />
+        </Section>
 
         <Section
           title="Answers"
