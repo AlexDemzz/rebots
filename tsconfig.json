@@ -1,0 +1,3 @@
+{
+  "extends": "@openloops/config/tsconfig.base.json"
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@openloops/api",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@openloops/auth": "workspace:*",
+    "@openloops/db": "workspace:*",
+    "@trpc/client": "catalog:",
+    "@trpc/server": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@openloops/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}
