@@ -16,7 +16,8 @@
     "destroy": "pnpm --filter @openloops/infra destroy",
     "env:generate": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
     "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
-    "check": "oxlint && oxfmt --write"
+    "check": "ultracite check",
+    "fix": "ultracite fix"
   },
   "dependencies": {
     "zod": "catalog:"
@@ -24,10 +25,12 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261214.1",
     "@openloops/config": "workspace:*",
+    "@shadcn/lint": "^0.2.5",
     "@types/node": "^26.6.12",
-    "oxfmt": "^0.83.0",
+    "oxfmt": "^0.82.0",
     "oxlint": "^1.98.0",
     "typescript": "catalog:",
+    "ultracite": "8.4.0",
     "varlock": "catalog:"
   },
   "packageManager": "pnpm@11.0.8"

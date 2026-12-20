@@ -1,0 +1,53 @@
+export const REPLY_AUTH_FORMATS = [
+  "standard-webhooks",
+  "bearer",
+  "none",
+] as const;
+export type ReplyAuthFormat = (typeof REPLY_AUTH_FORMATS)[number];
+
+export const ITEM_KINDS = ["question", "decision", "approval", "todo"] as const;
+export type ItemKind = (typeof ITEM_KINDS)[number];
+
+export const ITEM_STATUSES = [
+  "open",
+  "snoozed",
+  "answered",
+  "delivered",
+  "resolved",
+  "expired",
+  "withdrawn",
+] as const;
+export type ItemStatus = (typeof ITEM_STATUSES)[number];
+
+export const DELIVERY_STATUSES = [
+  "pending",
+  "delivered",
+  "failed",
+  "abandoned",
+  "cancelled",
+] as const;
+export type DeliveryStatus = (typeof DELIVERY_STATUSES)[number];
+
+export const DELIVERY_STATES = [
+  "sending",
+  "retrying",
+  "failed",
+  "not_sent",
+  "awaiting_pickup",
+  "delivered",
+  "picked_up",
+] as const;
+export type DeliveryState = (typeof DELIVERY_STATES)[number];
+
+export interface ItemAction {
+  id: string;
+  label: string;
+  style?: "primary" | "danger" | "default";
+}
+
+export interface ItemAnswer {
+  action: string | null;
+  actionLabel: string | null;
+  text: string | null;
+  by: "owner" | "default";
+}

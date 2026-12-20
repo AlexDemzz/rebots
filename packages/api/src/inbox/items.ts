@@ -1,0 +1,640 @@
+import type { InboxDatabase } from "@openloops/db";
+import type { DeliveryState, ItemAnswer } from "@openloops/db/inbox-types";
+import { delivery, item, source } from "@openloops/db/schema/inbox";
+import { and, asc, eq, gt, inArray, isNotNull, lte } from "drizzle-orm";
+
+import { newId } from "./crypto";
+import { InboxError } from "./errors";
+import type { NormalizedItem } from "./item-input";
+import { answerEvent, expiredEvent } from "./public";
+import type { InboxEvent, ItemRow } from "./public";
+import { UNDO_WINDOW_MS } from "./retry";
+import { mapSequentially } from "./sequential";
+
+export type SourceRow = typeof source.$inferSelect;
+
+export type FileOutcome =
+  | "created"
+  | "updated"
+  | "reopened"
+  | "already_answered";
+
+export const SAMPLE_BOT = "openloops-onboarding";
+
+const ANSWERED_STATUSES = ["answered", "delivered", "resolved"] as const;
+const OPEN_STATUSES = ["open", "snoozed"] as const;
+const UNSENT_STATES: DeliveryState[] = [
+  "failed",
+  "not_sent",
+  "awaiting_pickup",
+];
+
+export const RESERVED_ACTIONS = {
+  dismissed: "Dismissed",
+  handled_elsewhere: "Done in the platform",
+} as const;
+
+const TODO_DONE = { id: "done", label: "Done" } as const;
+
+const CLOSING_ACTIONS = new Set<string>(Object.keys(RESERVED_ACTIONS));
+
+const isOpen = (status: string) =>
+  (OPEN_STATUSES as readonly string[]).includes(status);
+
+const contentFields = (input: NormalizedItem) => ({
+  bot: input.bot,
+  kind: input.kind,
+  title: input.title,
+  body: input.body,
+  actions: input.actions,
+  allowText: input.allowText,
+  defaultAction: input.defaultAction,
+  expiresAt: input.expiresAt,
+  openUrl: input.openUrl,
+  context: input.context,
+});
+
+const findByDedupeKey = async (
+  db: InboxDatabase,
+  sourceId: string,
+  dedupeKey: string
+) => {
+  const [row] = await db
+    .select()
+    .from(item)
+    .where(and(eq(item.sourceId, sourceId), eq(item.dedupeKey, dedupeKey)))
+    .limit(1);
+  return row;
+};
+
+export const fileItem = async (
+  db: InboxDatabase,
+  owner: Pick<SourceRow, "id" | "userId">,
+  input: NormalizedItem
+): Promise<{ outcome: FileOutcome; item: ItemRow }> => {
+  const existing = await findByDedupeKey(db, owner.id, input.dedupeKey);
+
+  if (!existing) {
+    const [created] = await db
+      .insert(item)
+      .values({
+        id: newId("itm"),
+        userId: owner.userId,
+        sourceId: owner.id,
+        dedupeKey: input.dedupeKey,
+        ...contentFields(input),
+      })
+      .onConflictDoNothing()
+      .returning();
+    if (created) {
+      return { outcome: "created", item: created };
+    }
+    const raced = await findByDedupeKey(db, owner.id, input.dedupeKey);
+    if (!raced) {
+      throw new InboxError("conflict", "Could not file the item, try again");
+    }
+    return { outcome: "updated", item: raced };
+  }
+
+  if ((ANSWERED_STATUSES as readonly string[]).includes(existing.status)) {
+    return { outcome: "already_answered", item: existing };
+  }
+
+  if (isOpen(existing.status)) {
+    const [updated] = await db
+      .update(item)
+      .set(contentFields(input))
+      .where(eq(item.id, existing.id))
+      .returning();
+    return { outcome: "updated", item: updated ?? existing };
+  }
+
+  const [reopened] = await db
+    .update(item)
+    .set({
+      ...contentFields(input),
+      status: "open",
+      answer: null,
+      answeredAt: null,
+      deliveryState: null,
+      resolvedAt: null,
+      seenAt: null,
+      snoozedUntil: null,
+    })
+    .where(eq(item.id, existing.id))
+    .returning();
+  return { outcome: "reopened", item: reopened ?? existing };
+};
+
+export const enqueueEvent = async (
+  db: InboxDatabase,
+  input: {
+    userId: string;
+    sourceId: string;
+    itemId: string | null;
+    event: InboxEvent;
+    notBefore: Date;
+  }
+): Promise<string> => {
+  const id = newId("msg");
+  await db.insert(delivery).values({
+    id,
+    userId: input.userId,
+    sourceId: input.sourceId,
+    itemId: input.itemId,
+    eventType: input.event.type,
+    payload: JSON.stringify(input.event),
+    nextAttemptAt: input.notBefore,
+  });
+  return id;
+};
+
+const loadSource = async (db: InboxDatabase, sourceId: string) => {
+  const [row] = await db
+    .select()
+    .from(source)
+    .where(eq(source.id, sourceId))
+    .limit(1);
+  return row;
+};
+
+const canSendReplies = (row: SourceRow | undefined): row is SourceRow =>
+  Boolean(row?.replyUrl) && !row?.replyDisabledAt;
+
+const routeFor = (row: SourceRow | undefined): DeliveryState => {
+  if (!row?.replyUrl) {
+    return "awaiting_pickup";
+  }
+  return row.replyDisabledAt ? "not_sent" : "sending";
+};
+
+const loadOwnedItem = async (
+  db: InboxDatabase,
+  userId: string,
+  itemId: string
+) => {
+  const [row] = await db
+    .select()
+    .from(item)
+    .where(and(eq(item.id, itemId), eq(item.userId, userId)))
+    .limit(1);
+  if (!row) {
+    throw new InboxError("not_found", "Item not found");
+  }
+  return row;
+};
+
+const resolveLabel = (row: ItemRow, action: string | null) => {
+  if (!action) {
+    return { known: true, label: null };
+  }
+  const declared = row.actions.find((entry) => entry.id === action);
+  if (declared) {
+    return { known: true, label: declared.label };
+  }
+  if (action in RESERVED_ACTIONS) {
+    return {
+      known: true,
+      label: RESERVED_ACTIONS[action as keyof typeof RESERVED_ACTIONS],
+    };
+  }
+  if (action === TODO_DONE.id && row.kind === "todo") {
+    return { known: true, label: TODO_DONE.label };
+  }
+  return { known: false, label: null };
+};
+
+const validateAnswer = (
+  row: ItemRow,
+  action: string | null,
+  text: string | null
+) => {
+  const { known, label } = resolveLabel(row, action);
+  if (!known) {
+    throw new InboxError("invalid_request", `Unknown action "${action}"`);
+  }
+  if (!(action || text)) {
+    throw new InboxError("invalid_request", "Pick an action or write a reply");
+  }
+  if (text && !action && !row.allowText) {
+    throw new InboxError(
+      "invalid_request",
+      "This bot only accepts its listed actions"
+    );
+  }
+  return label;
+};
+
+export const answerItem = async (
+  db: InboxDatabase,
+  input: {
+    userId: string;
+    itemId: string;
+    action: string | null;
+    text: string | null;
+    by: ItemAnswer["by"];
+    baseUrl: string;
+    now: Date;
+  }
+): Promise<{ item: ItemRow; deliveryId: string | null }> => {
+  const row = await loadOwnedItem(db, input.userId, input.itemId);
+  if (!isOpen(row.status)) {
+    throw new InboxError(
+      "not_answerable",
+      "This item already has an answer, maybe from its deadline"
+    );
+  }
+
+  const text = input.text?.trim() || null;
+  const answer: ItemAnswer = {
+    action: input.action,
+    actionLabel: validateAnswer(row, input.action, text),
+    text,
+    by: input.by,
+  };
+
+  if (row.bot === SAMPLE_BOT) {
+    const [resolved] = await db
+      .update(item)
+      .set({
+        status: "resolved",
+        answer,
+        answeredAt: input.now,
+        resolvedAt: input.now,
+        snoozedUntil: null,
+      })
+      .where(eq(item.id, row.id))
+      .returning();
+    return { item: resolved ?? row, deliveryId: null };
+  }
+
+  const owner = await loadSource(db, row.sourceId);
+  const [answered] = await db
+    .update(item)
+    .set({
+      status: "answered",
+      answer,
+      answeredAt: input.now,
+      deliveryState: routeFor(owner),
+      snoozedUntil: null,
+    })
+    .where(and(eq(item.id, row.id), inArray(item.status, [...OPEN_STATUSES])))
+    .returning();
+  if (!answered) {
+    throw new InboxError(
+      "not_answerable",
+      "This item already has an answer, maybe from its deadline"
+    );
+  }
+  if (!canSendReplies(owner)) {
+    return { item: answered, deliveryId: null };
+  }
+
+  const delay = input.by === "owner" ? UNDO_WINDOW_MS : 0;
+  const deliveryId = await enqueueEvent(db, {
+    userId: answered.userId,
+    sourceId: answered.sourceId,
+    itemId: answered.id,
+    event: answerEvent(answered, input.baseUrl, input.now),
+    notBefore: new Date(input.now.getTime() + delay),
+  });
+  return { item: answered, deliveryId };
+};
+
+export const undoAnswer = async (
+  db: InboxDatabase,
+  input: { userId: string; itemId: string; now: Date }
+): Promise<ItemRow> => {
+  const row = await loadOwnedItem(db, input.userId, input.itemId);
+  const answeredAt = row.answeredAt?.getTime() ?? 0;
+  const stillInWindow = input.now.getTime() - answeredAt < UNDO_WINDOW_MS;
+  if (row.status !== "answered" || !stillInWindow) {
+    throw new InboxError(
+      "not_answerable",
+      "Too late to undo: the answer has left"
+    );
+  }
+  const [attempted] = await db
+    .select({ id: delivery.id })
+    .from(delivery)
+    .where(and(eq(delivery.itemId, row.id), gt(delivery.attempts, 0)))
+    .limit(1);
+  if (attempted) {
+    throw new InboxError(
+      "not_answerable",
+      "Too late to undo: the answer has left"
+    );
+  }
+  await db
+    .update(delivery)
+    .set({ status: "cancelled", nextAttemptAt: null })
+    .where(and(eq(delivery.itemId, row.id), eq(delivery.status, "pending")));
+  const [reopened] = await db
+    .update(item)
+    .set({
+      status: "open",
+      answer: null,
+      answeredAt: null,
+      deliveryState: null,
+    })
+    .where(eq(item.id, row.id))
+    .returning();
+  return reopened ?? row;
+};
+
+export const closeItem = async (
+  db: InboxDatabase,
+  input: { userId: string; itemId: string; now: Date }
+): Promise<ItemRow> => {
+  const row = await loadOwnedItem(db, input.userId, input.itemId);
+  if (row.status !== "answered" && row.status !== "delivered") {
+    throw new InboxError("not_answerable", "Only answered items can be closed");
+  }
+  await db
+    .update(delivery)
+    .set({ status: "cancelled", nextAttemptAt: null })
+    .where(and(eq(delivery.itemId, row.id), eq(delivery.status, "pending")));
+  const [closed] = await db
+    .update(item)
+    .set({ status: "resolved", resolvedAt: input.now })
+    .where(eq(item.id, row.id))
+    .returning();
+  return closed ?? row;
+};
+
+export const snoozeItem = async (
+  db: InboxDatabase,
+  input: { userId: string; itemId: string; until: Date | null }
+): Promise<ItemRow> => {
+  const row = await loadOwnedItem(db, input.userId, input.itemId);
+  if (!isOpen(row.status)) {
+    throw new InboxError(
+      "not_answerable",
+      "This item already has an answer, maybe from its deadline"
+    );
+  }
+  const { until } = input;
+  const capped =
+    until && row.expiresAt && until > row.expiresAt ? row.expiresAt : until;
+  const [updated] = await db
+    .update(item)
+    .set(
+      capped
+        ? { status: "snoozed", snoozedUntil: capped }
+        : { status: "open", snoozedUntil: null }
+    )
+    .where(eq(item.id, row.id))
+    .returning();
+  return updated ?? row;
+};
+
+export const markSeen = async (
+  db: InboxDatabase,
+  userId: string,
+  itemId: string,
+  now: Date
+) => {
+  await db
+    .update(item)
+    .set({ seenAt: now })
+    .where(and(eq(item.id, itemId), eq(item.userId, userId)));
+};
+
+const loadSourceItem = async (
+  db: InboxDatabase,
+  sourceId: string,
+  itemId: string
+) => {
+  const [row] = await db
+    .select()
+    .from(item)
+    .where(and(eq(item.id, itemId), eq(item.sourceId, sourceId)))
+    .limit(1);
+  if (!row) {
+    throw new InboxError("not_found", "Item not found for this source");
+  }
+  return row;
+};
+
+export const getSourceItem = (
+  db: InboxDatabase,
+  sourceId: string,
+  itemId: string
+) => loadSourceItem(db, sourceId, itemId);
+
+export const resolveItem = async (
+  db: InboxDatabase,
+  sourceId: string,
+  itemId: string,
+  now: Date
+): Promise<ItemRow> => {
+  const row = await loadSourceItem(db, sourceId, itemId);
+  if (row.status === "resolved" || row.status === "withdrawn") {
+    return row;
+  }
+  const [resolved] = await db
+    .update(item)
+    .set({ status: "resolved", resolvedAt: now, snoozedUntil: null })
+    .where(eq(item.id, itemId))
+    .returning();
+  return resolved ?? row;
+};
+
+export const withdrawItem = async (
+  db: InboxDatabase,
+  sourceId: string,
+  itemId: string
+): Promise<ItemRow> => {
+  const row = await loadSourceItem(db, sourceId, itemId);
+  if (row.status === "resolved" || row.status === "withdrawn") {
+    return row;
+  }
+  await db
+    .update(delivery)
+    .set({ status: "cancelled", nextAttemptAt: null })
+    .where(and(eq(delivery.itemId, itemId), eq(delivery.status, "pending")));
+  const [withdrawn] = await db
+    .update(item)
+    .set({ status: "withdrawn", snoozedUntil: null })
+    .where(eq(item.id, itemId))
+    .returning();
+  return withdrawn ?? row;
+};
+
+export const listSourceItems = (
+  db: InboxDatabase,
+  sourceId: string,
+  filters: { statuses?: string[]; bot?: string; limit: number }
+) => {
+  const conditions = [eq(item.sourceId, sourceId)];
+  if (filters.statuses?.length) {
+    conditions.push(
+      inArray(item.status, filters.statuses as ItemRow["status"][])
+    );
+  }
+  if (filters.bot) {
+    conditions.push(eq(item.bot, filters.bot));
+  }
+  return db
+    .select()
+    .from(item)
+    .where(and(...conditions))
+    .orderBy(asc(item.createdAt))
+    .limit(filters.limit);
+};
+
+export const statusAfterArrival = (row: Pick<ItemRow, "answer">) =>
+  row.answer?.action && CLOSING_ACTIONS.has(row.answer.action)
+    ? ("resolved" as const)
+    : ("delivered" as const);
+
+export const listAnswers = async (
+  db: InboxDatabase,
+  input: { sourceId: string; since: Date; limit: number; now: Date }
+) => {
+  const settledBefore = new Date(input.now.getTime() - UNDO_WINDOW_MS);
+  const rows = await db
+    .select()
+    .from(item)
+    .where(
+      and(
+        eq(item.sourceId, input.sourceId),
+        isNotNull(item.answeredAt),
+        gt(item.answeredAt, input.since),
+        lte(item.answeredAt, settledBefore)
+      )
+    )
+    .orderBy(asc(item.answeredAt))
+    .limit(input.limit);
+
+  const fresh = rows.filter((row) => row.status === "answered");
+  await mapSequentially(fresh, (row) =>
+    db
+      .update(item)
+      .set({
+        status: statusAfterArrival(row),
+        deliveryState: "picked_up",
+        resolvedAt: statusAfterArrival(row) === "resolved" ? input.now : null,
+      })
+      .where(and(eq(item.id, row.id), eq(item.status, "answered")))
+  );
+  return rows;
+};
+
+export const requeueUnsent = async (
+  db: InboxDatabase,
+  input: { sourceId: string; baseUrl: string; now: Date }
+): Promise<number> => {
+  const owner = await loadSource(db, input.sourceId);
+  if (!canSendReplies(owner)) {
+    return 0;
+  }
+  const stranded = await db
+    .select()
+    .from(item)
+    .where(
+      and(
+        eq(item.sourceId, input.sourceId),
+        eq(item.status, "answered"),
+        inArray(item.deliveryState, UNSENT_STATES)
+      )
+    );
+  await mapSequentially(stranded, async (row) => {
+    await db
+      .update(delivery)
+      .set({ status: "cancelled", nextAttemptAt: null })
+      .where(and(eq(delivery.itemId, row.id), eq(delivery.status, "pending")));
+    await enqueueEvent(db, {
+      userId: row.userId,
+      sourceId: row.sourceId,
+      itemId: row.id,
+      event: answerEvent(row, input.baseUrl, input.now),
+      notBefore: input.now,
+    });
+    await db
+      .update(item)
+      .set({ deliveryState: "sending" })
+      .where(eq(item.id, row.id));
+  });
+  return stranded.length;
+};
+
+export type SettleOutcome =
+  | { kind: "answered"; item: ItemRow }
+  | { kind: "expired"; item: ItemRow }
+  | { kind: "skipped" };
+
+const settleDueItem = async (
+  db: InboxDatabase,
+  row: ItemRow,
+  baseUrl: string,
+  now: Date
+): Promise<SettleOutcome> => {
+  if (row.defaultAction) {
+    try {
+      const result = await answerItem(db, {
+        userId: row.userId,
+        itemId: row.id,
+        action: row.defaultAction,
+        text: null,
+        by: "default",
+        baseUrl,
+        now,
+      });
+      return { kind: "answered", item: result.item };
+    } catch (error) {
+      if (!(error instanceof InboxError)) {
+        throw error;
+      }
+      return { kind: "skipped" };
+    }
+  }
+
+  const [updated] = await db
+    .update(item)
+    .set({ status: "expired", snoozedUntil: null })
+    .where(and(eq(item.id, row.id), inArray(item.status, [...OPEN_STATUSES])))
+    .returning();
+  if (!updated) {
+    return { kind: "skipped" };
+  }
+  const owner = await loadSource(db, row.sourceId);
+  if (canSendReplies(owner)) {
+    await enqueueEvent(db, {
+      userId: row.userId,
+      sourceId: row.sourceId,
+      itemId: row.id,
+      event: expiredEvent(updated, baseUrl, now),
+      notBefore: now,
+    });
+  }
+  return { kind: "expired", item: updated };
+};
+
+export const expireDueItems = async (
+  db: InboxDatabase,
+  baseUrl: string,
+  now: Date,
+  limit = 100
+) => {
+  const due = await db
+    .select()
+    .from(item)
+    .where(
+      and(
+        inArray(item.status, [...OPEN_STATUSES]),
+        isNotNull(item.expiresAt),
+        lte(item.expiresAt, now)
+      )
+    )
+    .limit(limit);
+
+  return mapSequentially(due, (row) => settleDueItem(db, row, baseUrl, now));
+};
+
+export const wakeSnoozedItems = (db: InboxDatabase, now: Date) =>
+  db
+    .update(item)
+    .set({ status: "open", snoozedUntil: null, seenAt: null })
+    .where(and(eq(item.status, "snoozed"), lte(item.snoozedUntil, now)))
+    .returning();

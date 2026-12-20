@@ -1,0 +1,249 @@
+import { Button } from "@openloops/ui/components/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@openloops/ui/components/dropdown-menu";
+import { useHotkey } from "@tanstack/react-hotkeys";
+import { useQuery } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import {
+  CheckCheckIcon,
+  ClockIcon,
+  EllipsisIcon,
+  HourglassIcon,
+  InboxIcon,
+  PlusIcon,
+  SettingsIcon,
+} from "lucide-react";
+import { useEffect } from "react";
+import type { ReactNode } from "react";
+
+import { authClient } from "@/lib/auth-client";
+import { useTRPC } from "@/utils/trpc";
+
+import type { InboxView } from "./inbox/types";
+import { navItem } from "./nav-item";
+import { ShortcutsDialog } from "./shortcuts-dialog";
+import { useNewItemNotifications } from "./use-new-item-notifications";
+
+const VIEWS = [
+  { view: "needs", label: "Needs you", short: "Needs you", icon: InboxIcon },
+  { view: "snoozed", label: "Snoozed", short: "Snoozed", icon: ClockIcon },
+  {
+    view: "waiting",
+    label: "Waiting on bots",
+    short: "Waiting",
+    icon: HourglassIcon,
+  },
+  { view: "done", label: "Done", short: "Done", icon: CheckCheckIcon },
+] as const;
+
+const useWindowBadge = (count: number | undefined) => {
+  useEffect(() => {
+    document.title = count ? `(${count}) OpenLoops` : "OpenLoops";
+  }, [count]);
+};
+
+type Counts = Record<InboxView, number> | undefined;
+
+const AccountMenuItems = () => {
+  const navigate = useNavigate();
+  const { data: session } = authClient.useSession();
+  return (
+    <DropdownMenuGroup>
+      <DropdownMenuLabel>{session?.user.email}</DropdownMenuLabel>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem
+        variant="destructive"
+        onSelect={() =>
+          authClient.signOut({
+            fetchOptions: { onSuccess: () => navigate({ to: "/login" }) },
+          })
+        }
+      >
+        Sign out
+      </DropdownMenuItem>
+    </DropdownMenuGroup>
+  );
+};
+
+const UserMenu = () => {
+  const { data: session } = authClient.useSession();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={<Button variant="ghost" className="w-full justify-start" />}
+      >
+        <span className="truncate">
+          {session?.user.name || session?.user.email || "Account"}
+        </span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" className="w-56">
+        <AccountMenuItems />
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
+
+const MobileNav = ({ counts }: { counts: Counts }) => (
+  <header data-safe-top className="border-b md:hidden">
+    <div className="flex items-center gap-2 px-4 py-2">
+      <Link
+        to="/inbox"
+        search={{ view: "needs" }}
+        className="me-auto text-sm font-semibold"
+      >
+        OpenLoops
+      </Link>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={<Button variant="ghost" size="icon" aria-label="More" />}
+        >
+          <EllipsisIcon />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuGroup>
+            <DropdownMenuItem render={<Link to="/sources" />}>
+              Sources
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link to="/sources/new" />}>
+              Connect a platform
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link to="/settings" />}>
+              Settings
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <AccountMenuItems />
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+    <nav
+      aria-label="Inbox"
+      className="grid grid-cols-4 gap-1 px-2 pb-2 text-center"
+    >
+      {VIEWS.map(({ view, short }) => (
+        <Link
+          key={view}
+          to="/inbox"
+          search={{ view }}
+          activeOptions={{ includeSearch: true }}
+          className="text-muted-foreground data-[status=active]:bg-accent data-[status=active]:text-foreground focus-visible:outline-foreground flex min-h-9 items-center justify-center gap-1 rounded-md text-xs outline-none focus-visible:outline-2"
+        >
+          {short}
+          {counts?.[view] ? (
+            <span className="tabular-nums opacity-70">{counts[view]}</span>
+          ) : null}
+        </Link>
+      ))}
+    </nav>
+  </header>
+);
+
+const SourcesNav = () => {
+  const trpc = useTRPC();
+  const sources = useQuery(trpc.sources.list.queryOptions());
+  return (
+    <nav aria-label="Sources" className="flex flex-col gap-0.5">
+      <div className="flex min-h-6 items-center justify-between ps-2">
+        <Link
+          to="/sources"
+          className="text-muted-foreground hover:text-foreground text-xs"
+        >
+          Sources
+        </Link>
+        <Button
+          size="icon-xs"
+          variant="ghost"
+          aria-label="Connect a platform"
+          render={<Link to="/sources/new" />}
+        >
+          <PlusIcon />
+        </Button>
+      </div>
+      {sources.data?.map((source) => (
+        <Link
+          key={source.id}
+          to="/inbox"
+          search={{ view: "needs", source: source.id }}
+          activeOptions={{ includeSearch: true }}
+          className={navItem}
+        >
+          <span className="flex-1 truncate">{source.name}</span>
+          {source.openCount ? (
+            <span className="tabular-nums">{source.openCount}</span>
+          ) : null}
+        </Link>
+      ))}
+    </nav>
+  );
+};
+
+export const AppShell = ({ children }: { children: ReactNode }) => {
+  const trpc = useTRPC();
+  const navigate = useNavigate();
+  const counts = useQuery({
+    ...trpc.inbox.counts.queryOptions(),
+    refetchInterval: 15_000,
+  });
+  useWindowBadge(counts.data?.needs);
+  useNewItemNotifications();
+
+  useHotkey(["G", "I"], () =>
+    navigate({ to: "/inbox", search: { view: "needs" } })
+  );
+  useHotkey(["G", "S"], () => navigate({ to: "/sources" }));
+  useHotkey(["G", ","], () => navigate({ to: "/settings" }));
+
+  return (
+    <div className="grid h-dvh grid-cols-1 grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[13rem_minmax(0,1fr)] md:grid-rows-1 xl:grid-cols-[15rem_minmax(0,1fr)]">
+      <aside className="bg-sidebar hidden flex-col gap-5 overflow-y-auto border-e px-2 py-3 md:flex">
+        <Link
+          to="/inbox"
+          search={{ view: "needs" }}
+          className="px-2 py-1 text-sm font-semibold"
+        >
+          OpenLoops
+        </Link>
+
+        <nav aria-label="Inbox" className="flex flex-col gap-0.5">
+          {VIEWS.map(({ view, label, icon: Icon }) => (
+            <Link
+              key={view}
+              to="/inbox"
+              search={{ view }}
+              activeOptions={{ includeSearch: true }}
+              className={navItem}
+            >
+              <Icon aria-hidden />
+              <span className="flex-1 truncate">{label}</span>
+              {counts.data?.[view] ? (
+                <span className="tabular-nums">{counts.data[view]}</span>
+              ) : null}
+            </Link>
+          ))}
+        </nav>
+
+        <SourcesNav />
+
+        <div className="mt-auto flex flex-col gap-0.5">
+          <Link to="/settings" className={navItem}>
+            <SettingsIcon aria-hidden />
+            Settings
+          </Link>
+          <ShortcutsDialog />
+          <UserMenu />
+        </div>
+      </aside>
+
+      <MobileNav counts={counts.data} />
+
+      <main className="min-h-0 min-w-0 overflow-hidden">{children}</main>
+    </div>
+  );
+};

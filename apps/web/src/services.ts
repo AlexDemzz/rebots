@@ -1,11 +1,10 @@
 import { createAuth as createConfiguredAuth } from "@openloops/auth";
-import { type Database, createDb } from "@openloops/db";
+import { createDb } from "@openloops/db";
+import type { Database } from "@openloops/db";
 
 import { ENV } from "./env.server";
+import { sendSignInCode } from "./sign-in-email";
 
-export function getDb(): Database {
-  return createDb(ENV);
-}
-export async function createAuth(database?: Database) {
-  return createConfiguredAuth(ENV, database ?? (await getDb()));
-}
+export const getDb = (): Database => createDb(ENV);
+export const createAuth = async (database?: Database) =>
+  createConfiguredAuth(ENV, database ?? (await getDb()), sendSignInCode);

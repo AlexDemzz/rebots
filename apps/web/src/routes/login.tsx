@@ -1,19 +1,244 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { Button } from "@openloops/ui/components/button";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@openloops/ui/components/field";
+import { Input } from "@openloops/ui/components/input";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@openloops/ui/components/input-otp";
+import { useForm } from "@tanstack/react-form";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { z } from "zod";
 
-import SignInForm from "@/components/sign-in-form";
-import SignUpForm from "@/components/sign-up-form";
+import { authClient } from "@/lib/auth-client";
 
-export const Route = createFileRoute("/login")({
-  component: RouteComponent,
+const CODE_LENGTH = 6;
+const RESEND_AFTER_SECONDS = 30;
+
+const emailSchema = z.object({
+  email: z.email("Enter the email you want codes sent to"),
 });
 
-function RouteComponent() {
-  const [showSignIn, setShowSignIn] = useState(false);
+const codeSchema = z.object({
+  code: z
+    .string()
+    .regex(/^\d{6}$/u, `Enter the ${CODE_LENGTH} digits from the email`),
+});
 
-  return showSignIn ? (
-    <SignInForm onSwitchToSignUp={() => setShowSignIn(false)} />
-  ) : (
-    <SignUpForm onSwitchToSignIn={() => setShowSignIn(true)} />
+const useNow = () => {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return now;
+};
+
+const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
+  const [error, setError] = useState<string | null>(null);
+  const form = useForm({
+    defaultValues: { email: "" },
+    validators: { onSubmit: emailSchema },
+    onSubmit: async ({ value }) => {
+      setError(null);
+      const email = value.email.trim().toLowerCase();
+      const result = await authClient.emailOtp.sendVerificationOtp({
+        email,
+        type: "sign-in",
+      });
+      if (result.error) {
+        setError(result.error.message ?? "Unable to send the code. Try again.");
+        return;
+      }
+      onSent(email);
+    },
+  });
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        form.handleSubmit();
+      }}
+      className="flex flex-col gap-4"
+    >
+      <form.Field name="email">
+        {(field) => (
+          <Field
+            data-invalid={
+              field.state.meta.errors.length > 0 || error !== null || undefined
+            }
+          >
+            <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+            <Input
+              id={field.name}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoFocus
+              placeholder="you@example.com"
+              value={field.state.value}
+              onBlur={field.handleBlur}
+              onChange={(event) => field.handleChange(event.target.value)}
+            />
+            <FieldDescription>
+              We email you a 6-digit code. No password to remember.
+            </FieldDescription>
+            <FieldError
+              errors={error ? [{ message: error }] : field.state.meta.errors}
+            />
+          </Field>
+        )}
+      </form.Field>
+      <form.Subscribe selector={(state) => state.isSubmitting}>
+        {(isSubmitting) => (
+          <Button type="submit" size="lg" disabled={isSubmitting}>
+            {isSubmitting ? "Sending…" : "Send code"}
+          </Button>
+        )}
+      </form.Subscribe>
+    </form>
   );
-}
+};
+
+const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
+  const navigate = useNavigate();
+  const [error, setError] = useState<string | null>(null);
+  const [sentAt, setSentAt] = useState(() => Date.now());
+  const now = useNow();
+  const resendIn = Math.max(
+    0,
+    RESEND_AFTER_SECONDS - Math.floor((now - sentAt) / 1000)
+  );
+
+  const form = useForm({
+    defaultValues: { code: "" },
+    validators: { onSubmit: codeSchema },
+    onSubmit: async ({ value }) => {
+      setError(null);
+      const result = await authClient.signIn.emailOtp({
+        email,
+        otp: value.code,
+      });
+      if (result.error) {
+        setError(
+          result.error.code === "TOO_MANY_ATTEMPTS"
+            ? "Too many tries. Send a new code."
+            : "That code doesn't match. Check the latest email, or send a new code."
+        );
+        form.setFieldValue("code", "");
+        return;
+      }
+      navigate({ to: "/inbox", search: { view: "needs" } });
+    },
+  });
+
+  const resend = async () => {
+    setError(null);
+    const result = await authClient.emailOtp.sendVerificationOtp({
+      email,
+      type: "sign-in",
+    });
+    if (result.error) {
+      setError(result.error.message ?? "Unable to send the code. Try again.");
+      return;
+    }
+    setSentAt(Date.now());
+  };
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        form.handleSubmit();
+      }}
+      className="flex flex-col gap-4"
+    >
+      <form.Field name="code">
+        {(field) => (
+          <Field
+            data-invalid={
+              field.state.meta.errors.length > 0 || error !== null || undefined
+            }
+          >
+            <FieldLabel htmlFor="code">Code</FieldLabel>
+            <InputOTP
+              id="code"
+              name="code"
+              maxLength={CODE_LENGTH}
+              pattern="digits"
+              autoComplete="one-time-code"
+              autoFocus
+              value={field.state.value}
+              onValueChange={(value) => {
+                field.handleChange(value);
+                if (value.length === CODE_LENGTH) {
+                  form.handleSubmit();
+                }
+              }}
+            >
+              <InputOTPGroup>
+                {Array.from({ length: CODE_LENGTH }, (_, index) => (
+                  <InputOTPSlot key={`slot-${index}`} index={index} />
+                ))}
+              </InputOTPGroup>
+            </InputOTP>
+            <FieldDescription>
+              Sent to {email}. It expires in 10 minutes.
+            </FieldDescription>
+            <FieldError
+              errors={error ? [{ message: error }] : field.state.meta.errors}
+            />
+          </Field>
+        )}
+      </form.Field>
+      <form.Subscribe selector={(state) => state.isSubmitting}>
+        {(isSubmitting) => (
+          <Button type="submit" size="lg" disabled={isSubmitting}>
+            {isSubmitting ? "Signing in…" : "Sign in"}
+          </Button>
+        )}
+      </form.Subscribe>
+      <div className="flex items-center justify-between gap-2">
+        <Button type="button" variant="link" onClick={onBack}>
+          Use another email
+        </Button>
+        <Button
+          type="button"
+          variant="link"
+          disabled={resendIn > 0}
+          onClick={resend}
+        >
+          {resendIn > 0 ? `Send again in ${resendIn}s` : "Send a new code"}
+        </Button>
+      </div>
+    </form>
+  );
+};
+
+const LoginPage = () => {
+  const [email, setEmail] = useState<string | null>(null);
+
+  return (
+    <main className="grid min-h-dvh place-items-center px-4 py-10">
+      <div className="flex w-full max-w-xs flex-col gap-6">
+        <h1 className="text-sm font-semibold">OpenLoops</h1>
+        {email ? (
+          <CodeStep email={email} onBack={() => setEmail(null)} />
+        ) : (
+          <EmailStep onSent={setEmail} />
+        )}
+      </div>
+    </main>
+  );
+};
+
+export const Route = createFileRoute("/login")({
+  component: LoginPage,
+});

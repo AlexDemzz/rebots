@@ -1,127 +1,61 @@
-# openloops
+# OpenLoops
 
-This project was created with [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack), a modern TypeScript stack that combines React, TanStack Start, Self, TRPC, and more.
+One inbox for everything your bots are waiting on. Bots from any platform (OpenBot, Grok Bot, n8n, a cron script) file their questions, decisions, approvals and to-dos as separate items. You answer with a button, a key or a sentence, and the answer goes back to the bot that asked.
 
-## Features
+It exists because a bot that sends "1. … 2. … 3. …" in a chat gets two answers and loses the third. Here every point is its own item with a status, and it stays in front of you until it is answered, expired, withdrawn or resolved.
 
-- **TypeScript** - For type safety and improved developer experience
-- **TanStack Start** - SSR framework with TanStack Router
-- **TailwindCSS** - Utility-first CSS for rapid UI development
-- **Shared UI package** - shadcn/ui primitives live in `packages/ui`
-- **tRPC** - End-to-end type-safe APIs
-- **Drizzle** - TypeScript-first ORM
-- **Cloudflare D1** - Database engine
-- **Authentication** - Better-Auth
-- **Oxlint** - Oxlint + Oxfmt (linting & formatting)
+## How it plugs in
 
-## Getting Started
+- No adapter per platform. A platform is a **source** with an ingest key and, optionally, a reply webhook. Everything is configured in the UI (Sources › Connect a platform).
+- Bots file items over HTTPS (`POST /api/v1/items`). The server refuses bundled asks with a 422 that tells the bot to split them.
+- Answers go back as a signed webhook (Standard Webhooks, Bearer or a secret URL), retried for about three days. Bots without inbound webhooks pull them from `/api/v1/answers`.
+- Deadlines with a default action close loops on their own.
 
-First, install the dependencies:
+The full contract is in [docs/contract.md](docs/contract.md). The product research behind it is in [docs/benchmark](docs/benchmark/README.md).
 
-```bash
+## Stack
+
+TanStack Start, tRPC and TanStack Query, TanStack Form, TanStack Hotkeys, zod, Drizzle on Cloudflare D1, Better Auth (email codes only, no passwords), shadcn on ui-sdk (`ui-sdk-mira`), Ultracite (Oxlint + Oxfmt). It deploys to Cloudflare Workers with Alchemy, and a per-minute cron runs retries and deadlines. `apps/desktop` is an Electron window around the web app.
+
+```
+apps/web        TanStack Start app, public API under /api/v1, cron entry in src/server.ts
+apps/desktop    Electron wrapper (dock badge, notifications, ⌘⇧O to show)
+packages/api    tRPC routers and the inbox domain (filing, answers, deliveries, signing)
+packages/db     Drizzle schema and migrations
+packages/ui     shadcn components (ui-sdk base)
+packages/infra  Alchemy stack: D1 database, Worker, cron
+```
+
+## Develop
+
+```sh
 pnpm install
+pnpm dev:web                         # Alchemy dev: Worker + local D1 on http://localhost:3001
+pnpm --filter @openloops/api test    # domain tests on an in-memory SQLite
+pnpm exec ultracite check            # lint and format check
 ```
 
-## Database Setup
+Alchemy needs a Cloudflare profile (`npx alchemy profile edit --add Cloudflare`, run from `packages/infra`). State lives in a dedicated `openloops-state` store on the account.
 
-This project uses Cloudflare D1 (SQLite) with Drizzle ORM.
+After a schema change: `pnpm db:generate`. Alchemy applies migrations on dev and deploy.
 
-Runtime database access uses the Cloudflare `DB` binding from `packages/infra/alchemy.run.ts`. If a local `DATABASE_URL` is present, it is only for database tooling.
+## Deploy
 
-Alchemy provisions the D1 database and applies migrations during `deploy`.
-
-1. Generate migration files:
-
-```bash
-pnpm run db:generate
+```sh
+cd packages/infra && NODE_ENV=production npx alchemy deploy --stage prod --yes
 ```
 
-Then, run the development server:
+The production `BETTER_AUTH_SECRET` also encrypts the reply secrets stored in D1. Keep it stable: rotating it logs everyone out and makes saved webhook secrets unreadable.
 
-```bash
-pnpm run dev
+## Sign-in
+
+There are no passwords. People enter their email, get a 6-digit code (valid 10 minutes, 5 tries) and are signed in; a first sign-in creates the account. Codes are sent with Cloudflare Email Sending from `codes@mail.alexandrejoly.me`; the sending subdomain is provisioned by the `prod` stage only. Under `alchemy dev`, emails are not sent: the dev log prints the subject (which contains the code) and the message lands in `packages/infra/.alchemy/local/email`.
+
+## Desktop
+
+```sh
+pnpm --filter @openloops/desktop start   # asks for the server URL on first launch
+pnpm --filter @openloops/desktop dist    # builds a .dmg
 ```
 
-Open [http://localhost:3001](http://localhost:3001) in your browser to see the fullstack application.
-
-## UI Customization
-
-React web apps in this stack share shadcn/ui primitives through `packages/ui`.
-
-- Change design tokens and global styles in `packages/ui/src/styles/globals.css`
-- Update shared primitives in `packages/ui/src/components/*`
-- Adjust shadcn aliases or style config in `packages/ui/components.json` and `apps/web/components.json`
-
-### Add more shared components
-
-Run this from the project root to add more primitives to the shared UI package:
-
-```bash
-npx shadcn@latest add accordion dialog popover sheet table -c packages/ui
-```
-
-Import shared components like this:
-
-```tsx
-import { Button } from "@openloops/ui/components/button";
-```
-
-### Add app-specific blocks
-
-If you want to add app-specific blocks instead of shared primitives, run the shadcn CLI from `apps/web`.
-
-## Environment Configuration
-
-Each app owns its environment schema in `.env.schema`. Varlock generates `src/env.ts` during installation. Run `pnpm run env:generate` after changing a schema. Commit schemas, and keep secrets in ignored env files or your deployment platform.
-
-Import the generated `ENV` accessor in application code. Shared database and auth packages receive configuration or initialized clients from the application. See [Varlock's monorepo guide](https://varlock.dev/guides/monorepos/).
-
-For Cloudflare, Alchemy loads and validates deployment inputs with `varlock/auto-load` in its Node/Bun deployment process. Worker code reads native bindings; web clients use the framework's public env API through `src/env.public.ts` where needed. Alchemy supplies resource URLs and managed database credentials. In-Worker Varlock protections are deferred until an official Alchemy integration is available; see [the non-Wrangler deployment guidance](https://varlock.dev/integrations/cloudflare/#non-wrangler-deploy-tools-alchemy-sst-pulumi).
-
-Bun's automatic env loading is disabled in `bunfig.toml`. The framework integration or server bootstrap loads Varlock. Node deployments must include Varlock and its dependencies alongside the app schema.
-
-Run standalone Node/Bun tools that use Varlock from the owning app directory so they load that app's schema and env files. `env:generate` only generates TypeScript files; it does not initialize environment values in a subsequent command.
-
-## Deployment
-
-### Alchemy
-
-- Target: web on Cloudflare
-- Configure provider accounts: `cd packages/infra && pnpm exec alchemy profile edit`
-- Dev: pnpm run dev
-- Deploy: pnpm run deploy
-- Destroy: pnpm run destroy
-
-`alchemy profile edit` stores the selected Axiom, Cloudflare, Neon, PlanetScale, and/or Prisma provider profiles under `~/.alchemy`; no provider-specific setup command is required by this scaffold.
-
-Development defaults to `dev_<username>`. Deploy and destroy default to `live_<username>`. Set `ALCHEMY_STAGE` to override the default. For production, run the deploy with an explicit stage from `packages/infra`:
-
-```bash
-cd packages/infra && pnpm exec alchemy deploy --stage production
-```
-
-## Git Hooks and Formatting
-
-- Run checks: `pnpm run check`
-
-## Project Structure
-
-```
-openloops/
-├── apps/
-│   └── web/         # Fullstack application (React + TanStack Start)
-├── packages/
-│   ├── ui/          # Shared shadcn/ui components and styles
-│   ├── api/         # API layer / business logic
-│   ├── auth/        # Authentication configuration & logic
-│   └── db/          # Database schema & queries
-```
-
-## Available Scripts
-
-- `pnpm run dev`: Start all applications in development mode
-- `pnpm run build`: Build all applications
-- `pnpm run dev:web`: Start only the web application
-- `pnpm run check-types`: Check TypeScript types across all apps
-- `pnpm run db:generate`: Generate database client/types
-- `pnpm run check`: Run Oxlint and Oxfmt
+`OPENLOOPS_URL=http://localhost:3001` skips the prompt during development.

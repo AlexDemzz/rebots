@@ -1,0 +1,139 @@
+import { sql } from "drizzle-orm";
+import {
+  index,
+  integer,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
+
+import {
+  DELIVERY_STATES,
+  DELIVERY_STATUSES,
+  ITEM_KINDS,
+  ITEM_STATUSES,
+  REPLY_AUTH_FORMATS,
+} from "../inbox-types";
+import type { ItemAction, ItemAnswer } from "../inbox-types";
+import { user } from "./auth";
+
+const nowMs = sql`(cast(unixepoch('subsecond') * 1000 as integer))`;
+
+const timestamp = (name: string) => integer(name, { mode: "timestamp_ms" });
+
+const createdAt = () => timestamp("created_at").default(nowMs).notNull();
+
+const updatedAt = () =>
+  timestamp("updated_at")
+    .default(nowMs)
+    .$onUpdate(() => new Date())
+    .notNull();
+
+export const source = sqliteTable(
+  "source",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    keyPrefix: text("key_prefix").notNull(),
+    keyHash: text("key_hash").notNull().unique(),
+    replyUrl: text("reply_url"),
+    replyAuth: text("reply_auth", { enum: REPLY_AUTH_FORMATS })
+      .default("standard-webhooks")
+      .notNull(),
+    replySecret: text("reply_secret"),
+    replyDisabledAt: timestamp("reply_disabled_at"),
+    replyDisabledReason: text("reply_disabled_reason"),
+    lastSeenAt: timestamp("last_seen_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [index("source_user_idx").on(table.userId)]
+);
+
+export const item = sqliteTable(
+  "item",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => source.id, { onDelete: "cascade" }),
+    bot: text("bot").notNull(),
+    dedupeKey: text("dedupe_key").notNull(),
+    kind: text("kind", { enum: ITEM_KINDS }).notNull(),
+    title: text("title").notNull(),
+    body: text("body"),
+    actions: text("actions", { mode: "json" }).$type<ItemAction[]>().notNull(),
+    allowText: integer("allow_text", { mode: "boolean" })
+      .default(true)
+      .notNull(),
+    defaultAction: text("default_action"),
+    expiresAt: timestamp("expires_at"),
+    openUrl: text("open_url"),
+    context: text("context", { mode: "json" }).$type<unknown>(),
+    status: text("status", { enum: ITEM_STATUSES }).default("open").notNull(),
+    snoozedUntil: timestamp("snoozed_until"),
+    answer: text("answer", { mode: "json" }).$type<ItemAnswer>(),
+    answeredAt: timestamp("answered_at"),
+    deliveryState: text("delivery_state", { enum: DELIVERY_STATES }),
+    resolvedAt: timestamp("resolved_at"),
+    seenAt: timestamp("seen_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("item_source_dedupe_idx").on(table.sourceId, table.dedupeKey),
+    index("item_user_status_idx").on(
+      table.userId,
+      table.status,
+      table.createdAt
+    ),
+    index("item_source_answered_idx").on(table.sourceId, table.answeredAt),
+    index("item_expires_idx").on(table.status, table.expiresAt),
+  ]
+);
+
+export const delivery = sqliteTable(
+  "delivery",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => source.id, { onDelete: "cascade" }),
+    itemId: text("item_id").references(() => item.id, { onDelete: "cascade" }),
+    eventType: text("event_type").notNull(),
+    payload: text("payload").notNull(),
+    status: text("status", { enum: DELIVERY_STATUSES })
+      .default("pending")
+      .notNull(),
+    attempts: integer("attempts").default(0).notNull(),
+    nextAttemptAt: timestamp("next_attempt_at"),
+    lastStatusCode: integer("last_status_code"),
+    lastError: text("last_error"),
+    deliveredAt: timestamp("delivered_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    index("delivery_due_idx").on(table.status, table.nextAttemptAt),
+    index("delivery_item_idx").on(table.itemId),
+    index("delivery_source_idx").on(table.sourceId, table.createdAt),
+  ]
+);
+
+export const userSettings = sqliteTable("user_settings", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  ntfyServer: text("ntfy_server").default("https://ntfy.sh").notNull(),
+  ntfyTopic: text("ntfy_topic"),
+  updatedAt: updatedAt(),
+});

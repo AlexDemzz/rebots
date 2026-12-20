@@ -1,0 +1,385 @@
+import { Button } from "@openloops/ui/components/button";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  FieldTitle,
+} from "@openloops/ui/components/field";
+import { Input } from "@openloops/ui/components/input";
+import {
+  RadioGroup,
+  RadioGroupItem,
+} from "@openloops/ui/components/radio-group";
+import { useForm } from "@tanstack/react-form";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { ReactNode } from "react";
+import { z } from "zod";
+
+import { toast } from "@/lib/toast";
+import { useTRPC } from "@/utils/trpc";
+
+import { AUTH_HELP } from "./instructions";
+import { countOf } from "./plural";
+
+const AUTH_FORMATS = ["standard-webhooks", "bearer", "none"] as const;
+type AuthFormat = (typeof AUTH_FORMATS)[number];
+type Mode = "webhook" | "pull";
+
+const savedMessage = (webhook: boolean, requeued: number) => {
+  if (requeued > 0) {
+    return `Re-sent ${countOf(requeued, "answer", "answers")} that hadn't arrived`;
+  }
+  return webhook ? "Webhook saved" : "Saved. Bots pull their answers.";
+};
+
+const schema = z
+  .object({
+    mode: z.enum(["webhook", "pull"]),
+    replyUrl: z.string().trim(),
+    replyAuth: z.enum(AUTH_FORMATS),
+    replySecret: z.string().trim(),
+    keepSecret: z.boolean(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.mode === "pull") {
+      return;
+    }
+    if (!z.url({ protocol: /^https?$/u }).safeParse(value.replyUrl).success) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["replyUrl"],
+        message: "Paste the full https:// URL of the webhook",
+      });
+    }
+    if (
+      value.replyAuth !== "none" &&
+      !value.keepSecret &&
+      value.replySecret.length === 0
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["replySecret"],
+        message: "This auth format needs a secret",
+      });
+    }
+  });
+
+const secretToSend = ({
+  needsSecret,
+  keepStored,
+  secret,
+}: {
+  needsSecret: boolean;
+  keepStored: boolean;
+  secret: string;
+}) => {
+  if (!needsSecret) {
+    return null;
+  }
+  return keepStored ? undefined : secret;
+};
+
+export interface ReplySettings {
+  id: string;
+  replyUrl: string | null;
+  replyAuth: AuthFormat;
+  hasReplySecret: boolean;
+}
+
+export const ReplyWebhookForm = ({
+  source,
+  renderAfter,
+}: {
+  source: ReplySettings;
+  renderAfter?: (state: { unsaved: boolean }) => ReactNode;
+}) => {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const save = useMutation(trpc.sources.updateReply.mutationOptions());
+
+  const form = useForm({
+    defaultValues: {
+      mode: (source.replyUrl ? "webhook" : "pull") as Mode,
+      replyUrl: source.replyUrl ?? "",
+      replyAuth: source.replyAuth,
+      replySecret: "",
+      keepSecret: source.hasReplySecret,
+    },
+    validators: { onSubmit: schema },
+    onSubmit: async ({ value }) => {
+      const webhook = value.mode === "webhook";
+      const needsSecret = webhook && value.replyAuth !== "none";
+      const keepStored = value.replySecret.length === 0 && value.keepSecret;
+      const saved = await save.mutateAsync({
+        id: source.id,
+        replyUrl: webhook ? value.replyUrl : null,
+        replyAuth: value.replyAuth,
+        replySecret: secretToSend({
+          needsSecret,
+          keepStored,
+          secret: value.replySecret,
+        }),
+      });
+      await queryClient.invalidateQueries({ queryKey: trpc.sources.pathKey() });
+      toast.success(savedMessage(webhook, saved.requeued));
+    },
+  });
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        form.handleSubmit();
+      }}
+      className="flex flex-col gap-6"
+    >
+      <FieldGroup>
+        <form.Field name="mode">
+          {(field) => (
+            <FieldSet>
+              <FieldLegend variant="label">
+                How should answers reach your bots?
+              </FieldLegend>
+              <RadioGroup
+                value={field.state.value}
+                onValueChange={(value) => field.handleChange(value as Mode)}
+              >
+                <FieldLabel htmlFor="mode-webhook">
+                  <Field orientation="horizontal">
+                    <RadioGroupItem
+                      value="webhook"
+                      id="mode-webhook"
+                      aria-labelledby="mode-webhook-title"
+                    />
+                    <FieldContent>
+                      <FieldTitle id="mode-webhook-title">
+                        Send them to a webhook
+                      </FieldTitle>
+                      <FieldDescription>
+                        A routine on the platform wakes on each answer.
+                      </FieldDescription>
+                    </FieldContent>
+                  </Field>
+                </FieldLabel>
+                <FieldLabel htmlFor="mode-pull">
+                  <Field orientation="horizontal">
+                    <RadioGroupItem
+                      value="pull"
+                      id="mode-pull"
+                      aria-labelledby="mode-pull-title"
+                    />
+                    <FieldContent>
+                      <FieldTitle id="mode-pull-title">
+                        Bots pick them up
+                      </FieldTitle>
+                      <FieldDescription>
+                        Bots call GET /api/v1/answers when they run. Nothing to
+                        expose.
+                      </FieldDescription>
+                    </FieldContent>
+                  </Field>
+                </FieldLabel>
+              </RadioGroup>
+            </FieldSet>
+          )}
+        </form.Field>
+
+        <form.Subscribe
+          selector={(state) =>
+            [state.values.mode, state.values.replyAuth] as const
+          }
+        >
+          {([mode, replyAuth]) =>
+            mode === "webhook" ? (
+              <>
+                <form.Field name="replyUrl">
+                  {(field) => (
+                    <Field
+                      data-invalid={
+                        field.state.meta.errors.length > 0 || undefined
+                      }
+                    >
+                      <FieldLabel htmlFor={field.name}>Webhook URL</FieldLabel>
+                      <Input
+                        id={field.name}
+                        type="url"
+                        inputMode="url"
+                        autoComplete="off"
+                        spellCheck={false}
+                        placeholder="https://…"
+                        value={field.state.value}
+                        onBlur={field.handleBlur}
+                        onChange={(event) =>
+                          field.handleChange(event.target.value)
+                        }
+                        aria-invalid={
+                          field.state.meta.errors.length > 0 || undefined
+                        }
+                      />
+                      <FieldDescription>
+                        Create a routine on the platform that wakes on a webhook
+                        (call it “inbox answers”) and paste its URL.
+                      </FieldDescription>
+                      <FieldError errors={field.state.meta.errors} />
+                    </Field>
+                  )}
+                </form.Field>
+
+                <form.Field name="replyAuth">
+                  {(field) => (
+                    <FieldSet>
+                      <FieldLegend variant="label">
+                        How the webhook checks the sender
+                      </FieldLegend>
+                      <RadioGroup
+                        value={field.state.value}
+                        onValueChange={(value) =>
+                          field.handleChange(value as AuthFormat)
+                        }
+                      >
+                        {AUTH_FORMATS.map((format) => (
+                          <FieldLabel key={format} htmlFor={`auth-${format}`}>
+                            <Field orientation="horizontal">
+                              <RadioGroupItem
+                                value={format}
+                                id={`auth-${format}`}
+                                aria-labelledby={`auth-${format}-title`}
+                              />
+                              <FieldContent>
+                                <FieldTitle id={`auth-${format}-title`}>
+                                  {AUTH_HELP[format].label}
+                                </FieldTitle>
+                                {format === field.state.value ? (
+                                  <FieldDescription>
+                                    {AUTH_HELP[format].help}
+                                  </FieldDescription>
+                                ) : null}
+                              </FieldContent>
+                            </Field>
+                          </FieldLabel>
+                        ))}
+                      </RadioGroup>
+                    </FieldSet>
+                  )}
+                </form.Field>
+
+                {replyAuth === "none" ? null : (
+                  <form.Field name="replySecret">
+                    {(field) => (
+                      <Field
+                        data-invalid={
+                          field.state.meta.errors.length > 0 || undefined
+                        }
+                      >
+                        <FieldLabel htmlFor={field.name}>
+                          {AUTH_HELP[replyAuth].secretLabel}
+                        </FieldLabel>
+                        <Input
+                          id={field.name}
+                          type="password"
+                          autoComplete="off"
+                          spellCheck={false}
+                          placeholder={
+                            source.hasReplySecret
+                              ? "Saved. Paste a new one to replace it."
+                              : ""
+                          }
+                          value={field.state.value}
+                          onBlur={field.handleBlur}
+                          onChange={(event) =>
+                            field.handleChange(event.target.value)
+                          }
+                          aria-invalid={
+                            field.state.meta.errors.length > 0 || undefined
+                          }
+                        />
+                        <FieldDescription>
+                          Stored encrypted. The inbox never shows it again.
+                        </FieldDescription>
+                        <FieldError errors={field.state.meta.errors} />
+                      </Field>
+                    )}
+                  </form.Field>
+                )}
+              </>
+            ) : null
+          }
+        </form.Subscribe>
+      </FieldGroup>
+
+      <form.Subscribe
+        selector={(state) =>
+          [state.isSubmitting, !state.isDefaultValue] as const
+        }
+      >
+        {([isSubmitting, unsaved]) => (
+          <>
+            <Button
+              type="submit"
+              variant={unsaved ? "default" : "outline"}
+              className="self-start"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Saving…" : "Save"}
+            </Button>
+            {renderAfter?.({ unsaved })}
+          </>
+        )}
+      </form.Subscribe>
+    </form>
+  );
+};
+
+export const TestWebhookButton = ({
+  sourceId,
+  disabled = false,
+}: {
+  sourceId: string;
+  disabled?: boolean;
+}) => {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const test = useMutation(
+    trpc.sources.testReply.mutationOptions({
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({
+          queryKey: trpc.sources.get.queryKey({ id: sourceId }),
+        });
+      },
+      onError: (error) => {
+        toast.error(error.message);
+      },
+    })
+  );
+  return (
+    <div className="flex flex-col gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        className="self-start"
+        disabled={disabled || test.isPending}
+        onClick={() => test.mutate({ id: sourceId })}
+      >
+        {test.isPending ? "Sending…" : "Send a test event"}
+      </Button>
+      {test.data ? (
+        <output
+          data-ok={test.data.ok || undefined}
+          className="text-destructive data-ok:text-success flex flex-col gap-1 text-xs/relaxed"
+        >
+          {test.data.message}
+          {test.data.responseSnippet ? (
+            <span className="text-muted-foreground font-mono [overflow-wrap:anywhere]">
+              {test.data.responseSnippet}
+            </span>
+          ) : null}
+        </output>
+      ) : null}
+    </div>
+  );
+};
