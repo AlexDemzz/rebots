@@ -1,17 +1,38 @@
 # The OpenLoops contract
 
-Any bot on any platform plugs in through this contract. The inbox has no code for a particular platform: a platform is a **source**, created in the inbox UI, with a key for filing and a reply route for answers.
+Any bot on any platform plugs in through this contract: **MCP in, webhook out**. The inbox has no code for a particular platform. A platform is a **source**, created in the inbox UI, with a key for filing and an optional webhook for answers.
 
 ## Words
 
-- **Source**: one platform, or one dispatcher routine on a platform. Holds an ingest key (`olk_…`, stored hashed) and an optional reply webhook.
+- **Source**: one platform, or one dispatcher routine on a platform. Holds a key (`olk_…`, stored hashed) and an optional reply webhook.
 - **Bot**: a free label inside a source (`seo`, `grok/sales`). Not registered anywhere.
 - **Item**: one ask that waits on the owner. One question, decision, approval or to-do. Never a bundle.
 - **Answer**: the owner's action id and/or free text, plus `by: "owner" | "default"`.
 
-## Filing
+## In: the MCP server
 
-`POST /api/v1/items` with `Authorization: Bearer <ingest key>`. The body is one item or an array of up to 25.
+`<inbox>/mcp`, Streamable HTTP, stateless. Authenticate with `Authorization: Bearer <source key>`.
+
+The server's `instructions` carry the rules every bot follows, and the tool schemas come from the same validation the inbox runs, so they never drift from this page. The one thing a bot still needs in its own instructions: never ask the owner in chat, file with `file_items`.
+
+| Tool | Does |
+| --- | --- |
+| `file_items` | Files up to 25 items. Returns each with its `outcome`. |
+| `list_items` | This source's items, oldest first. Filter by `status`, `bot`, `limit`. |
+| `list_answers` | Answered items since a cursor, oldest first, with `next_cursor`. The pull route for platforms without a webhook. |
+| `resolve_item` | The bot acted on the answer. The item moves to Done. |
+| `withdraw_item` | The ask no longer matters. A pending answer delivery is cancelled. |
+
+Outcomes of `file_items`:
+
+- `created`: a new item.
+- `updated`: the `dedupe_key` exists and the item is open. Its content is replaced.
+- `reopened`: the item had expired or been withdrawn. It is open again.
+- `already_answered`: the owner answered. The item comes back **with its answer**, so asking again never duplicates.
+
+Errors come back as tool errors the bot can act on: a schema error names the field (`items.0.blocks.0: Unrecognized key: "curve"`), and `bundled_asks` says how to split.
+
+## Items
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -28,17 +49,11 @@ Any bot on any platform plugs in through this contract. The inbox has no code fo
 | `open_url` | URL | Where the owner acts natively. The primary button for approvals. |
 | `context` | any JSON ≤ 8 KB | Echoed back with the answer. |
 
-Responses:
-
-- `201 {outcome: "created", item}`: new item.
-- `200 {outcome: "updated" | "reopened" | "already_answered", item}`: the `dedupe_key` exists. An open item is updated, an expired or withdrawn one reopens, an answered one comes back **with its answer**, so asking again never duplicates.
-- Arrays answer `{items: [{outcome, item}]}`.
-- `422 bundled_asks`: several asks in one item. Split them into an array.
-- `400 invalid_request`: details are in `error.details`.
+A title with two `?`, or a body or markdown block that lists several questions, is a `bundled_asks` error: file one item per ask.
 
 ## Blocks
 
-`blocks` shows the owner the evidence behind an ask, rendered by the inbox. It's a closed catalog: anything outside it is a `400` naming the field, so a bot can fix it and retry. The inbox draws your numbers exactly as sent. It never smooths, interpolates, adds trends or invents targets.
+`blocks` shows the owner the evidence behind an ask, rendered by the inbox. It's a closed catalog: anything outside it is an error naming the field, so a bot can fix it and retry. The inbox draws your numbers exactly as sent. It never smooths, interpolates, adds trends or invents targets.
 
 - `body` stays plain text and is always shown above the blocks. Say in it what the blocks show.
 - Blocks are evidence, not a report. The answer buttons stay in `actions`.
@@ -71,19 +86,7 @@ Charts:
 ]
 ```
 
-## Reading
-
-- `GET /api/v1/items?status=open,snoozed&bot=seo&limit=50`: this source's items.
-- `GET /api/v1/items/:id`: one item.
-- `GET /api/v1/answers?since=<cursor>`: answered items, oldest first. Pass the returned `next_cursor` next time. This is the pull route for platforms without inbound webhooks.
-- `GET /api/v1/whoami`: checks the key.
-
-## Closing
-
-- `POST /api/v1/items/:id/resolve`: the bot acted on the answer. The item moves to Done.
-- `POST /api/v1/items/:id/withdraw`: the ask no longer matters. A pending answer delivery is cancelled.
-
-## Answers back (webhook)
+## Out: the reply webhook
 
 When a source has a reply URL, each answer is POSTed there:
 
@@ -98,7 +101,7 @@ When a source has a reply URL, each answer is POSTed there:
     "title": "Pause the X ads campaign?",
     "answer": { "action": "pause", "action_label": "Pause", "text": null, "by": "owner" },
     "context": { "campaign": "x-q4" },
-    "item": { "…": "the full item, as GET returns it" }
+    "item": { "…": "the full item, as list_items returns it" }
   }
 }
 ```
@@ -118,7 +121,21 @@ Delivery:
 - An owner's answer leaves about 8 seconds later. Until then it can be undone.
 - `2xx` is delivered. `408`, `425`, `429` and `5xx` are retried after 1 min, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 24 h and 24 h (about three days, ±10% jitter). Other `4xx` codes fail at once and show in the UI with a Retry button.
 - `410` pauses replies for the source until the owner saves the webhook again.
-- After the retries run out, the answer stays readable through `/answers`.
+- After the retries run out, the answer stays readable through `list_answers`.
+
+## Without MCP: REST
+
+The same operations over HTTP, with the same key and the same JSON. `GET /api/v1/whoami` returns the rules and the route for each tool.
+
+| Tool | Route |
+| --- | --- |
+| `file_items` | `POST /api/v1/items`, one item or an array. `201` when one was created, else `200`. |
+| `list_items` | `GET /api/v1/items?status=open,snoozed&bot=seo&limit=50` |
+| `list_answers` | `GET /api/v1/answers?since=<next_cursor>` |
+| `resolve_item` | `POST /api/v1/items/:id/resolve` |
+| `withdraw_item` | `POST /api/v1/items/:id/withdraw` |
+
+`GET /api/v1/items/:id` returns one item. Errors are `{error: {code, message, hint?, details?}}`: `400 invalid_request`, `401 unauthorized`, `404 not_found`, `422 bundled_asks`.
 
 ## Approvals
 

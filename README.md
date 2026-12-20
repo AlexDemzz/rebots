@@ -6,9 +6,10 @@ It exists because a bot that sends "1. … 2. … 3. …" in a chat gets two ans
 
 ## How it plugs in
 
-- No adapter per platform. A platform is a **source** with an ingest key and, optionally, a reply webhook. Everything is configured in the UI (Sources › Connect a platform).
-- Bots file items over HTTPS (`POST /api/v1/items`). The server refuses bundled asks with a 422 that tells the bot to split them.
-- Answers go back as a signed webhook (Standard Webhooks, Bearer or a secret URL), retried for about three days. Bots without inbound webhooks pull them from `/api/v1/answers`.
+- No adapter per platform. A platform is a **source** with a key and, optionally, a reply webhook. Everything is configured in the UI (Sources › Connect a platform).
+- **MCP in:** bots connect to the remote MCP server at `/mcp` with the source key. Its tools file, list and close items, and its instructions carry the rules. Bundled asks come back as an error that tells the bot to split them.
+- **Webhook out:** answers go back as a signed webhook (Standard Webhooks, Bearer or a secret URL), retried for about three days. Bots without inbound webhooks pick them up with `list_answers`.
+- A REST API under `/api/v1` offers the same operations to platforms without MCP.
 - Deadlines with a default action close loops on their own.
 
 The full contract is in [docs/contract.md](docs/contract.md). The product research behind it is in [docs/benchmark](docs/benchmark/README.md).
@@ -18,7 +19,7 @@ The full contract is in [docs/contract.md](docs/contract.md). The product resear
 TanStack Start, tRPC and TanStack Query, TanStack Form, TanStack Hotkeys, zod, Drizzle on Cloudflare D1, Better Auth (email codes only, no passwords), shadcn on ui-sdk (`ui-sdk-mira`), Ultracite (Oxlint + Oxfmt). It deploys to Cloudflare Workers with Alchemy, and a per-minute cron runs retries and deadlines. `apps/desktop` is an Electron window around the web app.
 
 ```
-apps/web        TanStack Start app, public API under /api/v1, cron entry in src/server.ts
+apps/web        TanStack Start app, MCP server at /mcp, REST under /api/v1, cron entry in src/server.ts
 apps/desktop    Electron wrapper (dock badge, notifications, ⌘⇧O to show)
 packages/api    tRPC routers and the inbox domain (filing, answers, deliveries, signing)
 packages/db     Drizzle schema and migrations
