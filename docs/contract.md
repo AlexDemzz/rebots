@@ -1,17 +1,22 @@
 # The OpenLoops contract
 
-Any bot on any platform plugs in through this contract: **MCP in, webhook out**. The inbox has no code for a particular platform. A platform is a **source**, created in the inbox UI, with a key for filing and an optional webhook for answers.
+Any bot on any platform plugs in through this contract: **MCP in, webhook out**. The inbox has no code for a particular platform. A platform is a **source**: the owner names it when an agent first connects, and can add a webhook for answers.
 
 ## Words
 
-- **Source**: one platform, or one dispatcher routine on a platform. Holds a key (`olk_…`, stored hashed) and an optional reply webhook.
+- **Source**: one platform, or one dispatcher routine on a platform. Holds the OAuth grants of the agents connected as it, and an optional reply webhook.
 - **Bot**: a free label inside a source (`seo`, `grok/sales`). Not registered anywhere.
 - **Item**: one ask that waits on the owner. One question, decision, approval or to-do. Never a bundle.
 - **Answer**: the owner's action id and/or free text, plus `by: "owner" | "default"`.
 
 ## In: the MCP server
 
-`<inbox>/mcp`, Streamable HTTP, stateless. Authenticate with `Authorization: Bearer <source key>`.
+`<inbox>/mcp`, Streamable HTTP, stateless, protected by OAuth 2.1 as the MCP spec describes:
+
+1. Without a token, `/mcp` answers `401` with `WWW-Authenticate: Bearer resource_metadata="<inbox>/.well-known/oauth-protected-resource/mcp"`.
+2. The client discovers the authorization server and registers, with a Client ID Metadata Document or dynamic client registration.
+3. The owner signs in and, on the consent page, picks the source the agent acts as or names a new one.
+4. Access tokens are bound to the `/mcp` resource and carry that source. They refresh with `offline_access`.
 
 The server's `instructions` carry the rules every bot follows, and the tool schemas come from the same validation the inbox runs, so they never drift from this page. The one thing a bot still needs in its own instructions: never ask the owner in chat, file with `file_items`.
 
@@ -122,20 +127,6 @@ Delivery:
 - `2xx` is delivered. `408`, `425`, `429` and `5xx` are retried after 1 min, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 24 h and 24 h (about three days, ±10% jitter). Other `4xx` codes fail at once and show in the UI with a Retry button.
 - `410` pauses replies for the source until the owner saves the webhook again.
 - After the retries run out, the answer stays readable through `list_answers`.
-
-## Without MCP: REST
-
-The same operations over HTTP, with the same key and the same JSON. `GET /api/v1/whoami` returns the rules and the route for each tool.
-
-| Tool | Route |
-| --- | --- |
-| `file_items` | `POST /api/v1/items`, one item or an array. `201` when one was created, else `200`. |
-| `list_items` | `GET /api/v1/items?status=open,snoozed&bot=seo&limit=50` |
-| `list_answers` | `GET /api/v1/answers?since=<next_cursor>` |
-| `resolve_item` | `POST /api/v1/items/:id/resolve` |
-| `withdraw_item` | `POST /api/v1/items/:id/withdraw` |
-
-`GET /api/v1/items/:id` returns one item. Errors are `{error: {code, message, hint?, details?}}`: `400 invalid_request`, `401 unauthorized`, `404 not_found`, `422 bundled_asks`.
 
 ## Approvals
 

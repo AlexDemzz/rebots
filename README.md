@@ -1,15 +1,14 @@
 # OpenLoops
 
-One inbox for everything your bots are waiting on. Bots from any platform (OpenBot, Grok Bot, n8n, a cron script) file their questions, decisions, approvals and to-dos as separate items. You answer with a button, a key or a sentence, and the answer goes back to the bot that asked.
+One inbox for everything your bots are waiting on. Agents on any platform with MCP (OpenBot, Grok Bot, Claude Code, Codex, claude.ai, ChatGPT) file their questions, decisions, approvals and to-dos as separate items. You answer with a button, a key or a sentence, and the answer goes back to the bot that asked.
 
 It exists because a bot that sends "1. … 2. … 3. …" in a chat gets two answers and loses the third. Here every point is its own item with a status, and it stays in front of you until it is answered, expired, withdrawn or resolved.
 
 ## How it plugs in
 
-- No adapter per platform. A platform is a **source** with a key and, optionally, a reply webhook. Everything is configured in the UI (Sources › Connect a platform).
-- **MCP in:** bots connect to the remote MCP server at `/mcp` with the source key. Its tools file, list and close items, and its instructions carry the rules. Bundled asks come back as an error that tells the bot to split them.
-- **Webhook out:** answers go back as a signed webhook (Standard Webhooks, Bearer or a secret URL), retried for about three days. Bots without inbound webhooks pick them up with `list_answers`.
-- A REST API under `/api/v1` offers the same operations to platforms without MCP.
+- No adapter per platform. A platform is a **source**, named by the owner when its agents first connect.
+- **MCP in:** agents connect to the remote MCP server at `/mcp` with OAuth (Better Auth's MCP plugin). Its tools file, list and close items, and its instructions carry the rules. Bundled asks come back as an error that tells the agent to split them.
+- **Webhook out:** answers go back as a signed webhook (Standard Webhooks, Bearer or a secret URL), retried for about three days. Agents without a webhook pick them up with `list_answers`.
 - Deadlines with a default action close loops on their own.
 
 The full contract is in [docs/contract.md](docs/contract.md). The product research behind it is in [docs/benchmark](docs/benchmark/README.md).
@@ -19,7 +18,7 @@ The full contract is in [docs/contract.md](docs/contract.md). The product resear
 TanStack Start, tRPC and TanStack Query, TanStack Form, TanStack Hotkeys, zod, Drizzle on Cloudflare D1, Better Auth (email codes only, no passwords), shadcn on ui-sdk (`ui-sdk-mira`), Ultracite (Oxlint + Oxfmt). It deploys to Cloudflare Workers with Alchemy, and a per-minute cron runs retries and deadlines. `apps/desktop` is an Electron window around the web app.
 
 ```
-apps/web        TanStack Start app, MCP server at /mcp, REST under /api/v1, cron entry in src/server.ts
+apps/web        TanStack Start app, MCP server at /mcp, OAuth consent page, cron entry in src/server.ts
 apps/desktop    Electron wrapper (dock badge, notifications, ⌘⇧O to show)
 packages/api    tRPC routers and the inbox domain (filing, answers, deliveries, signing)
 packages/db     Drizzle schema and migrations
