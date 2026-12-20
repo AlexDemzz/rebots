@@ -3,7 +3,7 @@ import { Kbd } from "@openloops/ui/components/kbd";
 import { Skeleton } from "@openloops/ui/components/skeleton";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeftIcon } from "lucide-react";
+import { ArrowLeftIcon, XIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 
@@ -17,10 +17,8 @@ import type {
 import { useInboxHotkeys } from "@/components/inbox/use-inbox-hotkeys";
 import { useTriage } from "@/components/inbox/use-triage";
 import type { Triage } from "@/components/inbox/use-triage";
-import {
-  openConnect,
-  useConnectOpen,
-} from "@/components/sources/connect-dialog";
+import { openConnect } from "@/components/sources/connect-dialog";
+import { useModalOpen } from "@/lib/modal-open";
 import { useTRPC } from "@/utils/trpc";
 
 const searchSchema = z.object({
@@ -192,7 +190,7 @@ const InboxPage = () => {
   const queryClient = useQueryClient();
   const replyRef = useRef<HTMLTextAreaElement>(null);
   const [snoozeOpen, setSnoozeOpen] = useState(false);
-  const connectOpen = useConnectOpen();
+  const modalOpen = useModalOpen();
 
   const list = useQuery({
     ...trpc.inbox.list.queryOptions({ view, sourceId: source }),
@@ -259,11 +257,10 @@ const InboxPage = () => {
     close: () => select(undefined),
     replyRef,
     openSnooze: () => setSnoozeOpen(true),
-    paused: connectOpen,
+    paused: modalOpen,
   });
 
   const filtered = sources.data?.find((entry) => entry.id === source);
-  const sourceName = filtered?.name;
 
   return (
     <div className="grid h-full min-h-0 grid-cols-1 lg:grid-cols-[minmax(18rem,22rem)_minmax(0,1fr)] xl:grid-cols-[minmax(20rem,26rem)_minmax(0,1fr)]">
@@ -274,14 +271,24 @@ const InboxPage = () => {
       >
         <header className="flex min-h-11 flex-none items-center gap-2 border-b px-4">
           <h1 className="text-sm font-semibold">{VIEW_TITLE[view]}</h1>
-          {sourceName ? (
-            <Link
-              to="/inbox"
-              search={{ view }}
-              className="text-muted-foreground hover:text-foreground text-xs"
-            >
-              {sourceName} ×
-            </Link>
+          {filtered ? (
+            <span className="text-muted-foreground flex items-center text-xs">
+              <Link
+                to="/sources/$sourceId"
+                params={{ sourceId: filtered.id }}
+                className="hover:text-foreground"
+              >
+                {filtered.name}
+              </Link>
+              <Button
+                size="icon-xs"
+                variant="ghost"
+                aria-label={`Show all sources, not just ${filtered.name}`}
+                render={<Link to="/inbox" search={{ view }} />}
+              >
+                <XIcon />
+              </Button>
+            </span>
           ) : null}
           {index === -1 ? null : (
             <span className="text-muted-foreground ms-auto text-xs tabular-nums">

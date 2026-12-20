@@ -10,8 +10,11 @@ import {
 } from "@openloops/ui/components/alert-dialog";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { useTrackModal } from "@/lib/modal-open";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";
+
+import { countOf } from "./plural";
 
 export const DisconnectDialog = ({
   source,
@@ -19,11 +22,12 @@ export const DisconnectDialog = ({
   onOpenChange,
   onDisconnected,
 }: {
-  source: { id: string; name: string };
+  source: { id: string; name: string; itemCount?: number };
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onDisconnected: () => void;
 }) => {
+  useTrackModal(open);
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const remove = useMutation(
@@ -44,8 +48,11 @@ export const DisconnectDialog = ({
         <AlertDialogHeader>
           <AlertDialogTitle>Disconnect {source.name}?</AlertDialogTitle>
           <AlertDialogDescription>
-            Its items and their history go too, and its agents lose access to
-            the inbox. This can&apos;t be undone.
+            {source.itemCount === undefined
+              ? "Its items"
+              : `Its ${countOf(source.itemCount, "item", "items")}`}{" "}
+            and their history go too, and its agents lose access to the inbox.
+            This can&apos;t be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

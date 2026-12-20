@@ -10,8 +10,9 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import { KeyboardIcon } from "lucide-react";
 import { useState } from "react";
 
+import { useModalOpen, useTrackModal } from "@/lib/modal-open";
+
 import { navItem } from "./nav-item";
-import { useConnectOpen } from "./sources/connect-dialog";
 
 interface Shortcut {
   keys: readonly string[];
@@ -67,8 +68,9 @@ const Keys = ({ shortcut }: { shortcut: Shortcut }) => (
 
 export const ShortcutsDialog = () => {
   const [open, setOpen] = useState(false);
-  const connecting = useConnectOpen();
-  useHotkey("?", () => setOpen(true), { enabled: !connecting });
+  useTrackModal(open);
+  const modalOpen = useModalOpen();
+  useHotkey("?", () => setOpen(true), { enabled: !modalOpen });
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

@@ -31,16 +31,13 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
 import { authClient } from "@/lib/auth-client";
+import { useModalOpen } from "@/lib/modal-open";
 import { useTRPC } from "@/utils/trpc";
 
-import type { InboxView } from "./inbox/types";
+import type { InboxView, SourceListItem } from "./inbox/types";
 import { navItem } from "./nav-item";
 import { ShortcutsDialog } from "./shortcuts-dialog";
-import {
-  ConnectDialog,
-  openConnect,
-  useConnectOpen,
-} from "./sources/connect-dialog";
+import { ConnectDialog, openConnect } from "./sources/connect-dialog";
 import { DisconnectDialog } from "./sources/disconnect-dialog";
 import { useNewItemNotifications } from "./use-new-item-notifications";
 
@@ -189,16 +186,18 @@ const SourcesNav = () => {
   );
 };
 
-const SourceNavItem = ({
-  source,
-}: {
-  source: { id: string; name: string; openCount: number };
-}) => {
+const SourceNavItem = ({ source }: { source: SourceListItem }) => {
   const navigate = useNavigate();
   const { source: filtered } = useSearch({ strict: false });
   const { sourceId } = useParams({ strict: false });
-  const onThisSource = filtered === source.id || sourceId === source.id;
   const [disconnectOpen, setDisconnectOpen] = useState(false);
+  const leaveIfOnIt = () => {
+    if (sourceId === source.id) {
+      navigate({ to: "/sources" });
+    } else if (filtered === source.id) {
+      navigate({ to: "/inbox", search: { view: "needs" } });
+    }
+  };
   return (
     <div className="group/source relative">
       <Link
@@ -208,13 +207,11 @@ const SourceNavItem = ({
         className={`${navItem} pe-8`}
       >
         <span className="flex-1 truncate">{source.name}</span>
+        {source.openCount ? (
+          <span className="tabular-nums">{source.openCount}</span>
+        ) : null}
       </Link>
-      {source.openCount ? (
-        <span className="text-muted-foreground pointer-events-none absolute inset-y-0 end-2 flex items-center text-xs tabular-nums group-focus-within/source:hidden [@media(hover:hover)]:group-hover/source:hidden">
-          {source.openCount}
-        </span>
-      ) : null}
-      <div className="absolute inset-y-0 end-1 flex items-center opacity-0 group-focus-within/source:opacity-100 has-data-open:opacity-100 [@media(hover:hover)]:group-hover/source:opacity-100 [@media(hover:none)]:opacity-100">
+      <div className="absolute inset-y-0 end-1 flex items-center opacity-0 focus-within:opacity-100 has-data-open:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover/source:opacity-100 [@media(hover:none)]:opacity-100 [@media(pointer:coarse)]:opacity-100">
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
@@ -260,11 +257,7 @@ const SourceNavItem = ({
         source={source}
         open={disconnectOpen}
         onOpenChange={setDisconnectOpen}
-        onDisconnected={() => {
-          if (onThisSource) {
-            navigate({ to: "/inbox", search: { view: "needs" } });
-          }
-        }}
+        onDisconnected={leaveIfOnIt}
       />
     </div>
   );
@@ -280,7 +273,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
   useWindowBadge(counts.data?.needs);
   useNewItemNotifications();
 
-  const hotkeys = { enabled: !useConnectOpen() };
+  const hotkeys = { enabled: !useModalOpen() };
   useHotkey(
     ["G", "I"],
     () => navigate({ to: "/inbox", search: { view: "needs" } }),

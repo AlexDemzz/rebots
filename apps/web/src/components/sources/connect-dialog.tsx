@@ -10,14 +10,20 @@ import {
 } from "@openloops/ui/components/dialog";
 import { useSyncExternalStore } from "react";
 
+import { useTrackModal } from "@/lib/modal-open";
+
 import { AgentLine, McpServerUrl } from "./mcp-setup";
 
-let open = false;
-let sourceName: string | null = null;
+interface ConnectState {
+  open: boolean;
+  sourceName: string | null;
+}
+
+let state: ConnectState = { open: false, sourceName: null };
 const listeners = new Set<() => void>();
 
-const setOpen = (next: boolean) => {
-  open = next;
+const setState = (next: ConnectState) => {
+  state = next;
   for (const listener of listeners) {
     listener();
   }
@@ -30,39 +36,40 @@ const subscribe = (listener: () => void) => {
   };
 };
 
-export const openConnect = (forSource: string | null = null) => {
-  sourceName = forSource;
-  setOpen(true);
-};
+const CLOSED: ConnectState = { open: false, sourceName: null };
 
-export const useConnectOpen = () =>
-  useSyncExternalStore(
-    subscribe,
-    () => open,
-    () => false
-  );
+export const openConnect = (sourceName: string | null = null) =>
+  setState({ open: true, sourceName });
 
-const useSourceName = () =>
-  useSyncExternalStore(
-    subscribe,
-    () => sourceName,
-    () => null
-  );
+const copyFor = (sourceName: string | null) =>
+  sourceName
+    ? {
+        title: `Connect agents to ${sourceName}`,
+        description: `Add the OpenLoops MCP server to each agent. On first use it opens a page where you sign in and pick ${sourceName}.`,
+      }
+    : {
+        title: "Connect a platform",
+        description:
+          "Add the OpenLoops MCP server to the platform where your agents run. On first use it opens a page where you sign in and name the platform.",
+      };
 
 export const ConnectDialog = () => {
-  const name = useSourceName();
+  const { open, sourceName } = useSyncExternalStore(
+    subscribe,
+    () => state,
+    () => CLOSED
+  );
+  useTrackModal(open);
+  const copy = copyFor(sourceName);
   return (
-    <Dialog open={useConnectOpen()} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => setState({ open: next, sourceName })}
+    >
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>
-            {name ? `Connect agents to ${name}` : "Connect a platform"}
-          </DialogTitle>
-          <DialogDescription>
-            {name
-              ? `Add the OpenLoops MCP server to the agent. On first use it opens a page where you sign in and pick ${name}.`
-              : "Add the OpenLoops MCP server to the platform where your agents run. On first use it opens a page where you sign in and name the platform."}
-          </DialogDescription>
+          <DialogTitle>{copy.title}</DialogTitle>
+          <DialogDescription>{copy.description}</DialogDescription>
         </DialogHeader>
         <div className="flex min-w-0 flex-col gap-4">
           <McpServerUrl />
