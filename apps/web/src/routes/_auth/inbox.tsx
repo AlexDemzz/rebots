@@ -76,8 +76,8 @@ const EmptyList = ({
       <div className="flex flex-col items-start gap-3 px-6 py-8 text-xs/relaxed">
         <p className="text-foreground font-medium">No platform connected</p>
         <p className="text-muted-foreground">
-          Connect any platform whose bots can call a URL. They then file their
-          asks here, one per item.
+          Connect any platform whose bots can use an MCP server. They then file
+          their asks here, one per item.
         </p>
         <Button onClick={() => openConnect()}>Connect a platform</Button>
       </div>

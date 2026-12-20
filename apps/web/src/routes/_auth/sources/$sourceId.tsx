@@ -24,9 +24,15 @@ import { TriangleAlertIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
+import { CodeBlock } from "@/components/copy-button";
 import type { SourceDetail } from "@/components/inbox/types";
 import { openConnect } from "@/components/sources/connect-dialog";
+import {
+  ANSWERS_ROUTINE_RULES,
+  restExample,
+} from "@/components/sources/instructions";
 import { KeyPanel } from "@/components/sources/key-panel";
+import { AgentLine, McpServerUrl } from "@/components/sources/mcp-setup";
 import { countOf } from "@/components/sources/plural";
 import {
   ReplyWebhookForm,
@@ -37,9 +43,9 @@ import {
   storeSetupKey,
   useSetupKey,
 } from "@/components/sources/setup-key";
-import { TeachBots } from "@/components/sources/teach-bots";
 import { relativeTime, shortTime } from "@/lib/format";
 import { toast } from "@/lib/toast";
+import { useOrigin } from "@/lib/use-origin";
 import { useTRPC } from "@/utils/trpc";
 
 type Delivery = SourceDetail["deliveries"][number];
@@ -227,33 +233,12 @@ const DisconnectSection = ({ source }: { source: SourceDetail }) => {
   );
 };
 
-// Opens on its own only on first render, so saving the form never snaps it shut.
-const Advanced = ({
-  defaultOpen,
-  children,
-}: {
-  defaultOpen: boolean;
-  children: ReactNode;
-}) => {
-  const [open, setOpen] = useState(defaultOpen);
-  return (
-    <details
-      open={open}
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-    >
-      <summary className="focus-visible:ring-ring/40 w-fit cursor-pointer rounded-sm text-sm font-semibold outline-none focus-visible:ring-2">
-        Advanced
-      </summary>
-      <div className="flex flex-col gap-8 pt-6">{children}</div>
-    </details>
-  );
-};
-
 const SourcePage = () => {
   const { sourceId } = Route.useParams();
   const trpc = useTRPC();
   const source = useQuery(trpc.sources.get.queryOptions({ id: sourceId }));
-  const connected = (source.data?.itemCount ?? 0) > 0;
+  const connected = Boolean(source.data?.lastSeenAt);
+  const origin = useOrigin();
   const setupKey = useSetupKey(sourceId);
   // Once connected, a rotated key is shown only until the page is left.
   const [rotated, setRotated] = useState<{ id: string; key: string } | null>(
@@ -283,7 +268,6 @@ const SourcePage = () => {
     );
   }
   const { data } = source;
-  const replyMode = data.replyUrl ? "webhook" : "pull";
 
   return (
     <div className="h-full overflow-y-auto">
@@ -342,9 +326,10 @@ const SourcePage = () => {
         ) : null}
 
         <Section
-          title="Key"
-          description="Bots send it as Authorization: Bearer <key> when they file items."
+          title="Connect"
+          description={`Add the OpenLoops MCP server to ${data.name}. Bots file asks with its tools and learn the rules from it.`}
         >
+          <McpServerUrl />
           <KeyPanel
             sourceId={data.id}
             sourceName={data.name}
@@ -356,44 +341,52 @@ const SourcePage = () => {
                 : storeSetupKey(data.id, key)
             }
           />
+          <AgentLine />
+          <details className="text-xs/relaxed">
+            <summary className="text-muted-foreground w-fit cursor-pointer">
+              No MCP on {data.name}?
+            </summary>
+            <div className="flex flex-col gap-3 pt-3">
+              <p className="text-muted-foreground">
+                Call the same tools over HTTP with the key. whoami returns the
+                rules and the route for each tool.
+              </p>
+              <CodeBlock
+                label="Try it from a terminal"
+                code={restExample(origin, revealedKey ?? undefined)}
+              />
+            </div>
+          </details>
         </Section>
 
         <Separator />
 
         <Section
-          title="Rules for the bots"
-          description="Paste these where the bots keep their standing instructions."
+          title="Answers"
+          description="Bots pick answers up when they run. Add a webhook to push each answer to them instead."
         >
-          <TeachBots replyMode={replyMode} apiKey={revealedKey ?? undefined} />
+          <ReplyWebhookForm
+            key={data.updatedAt.getTime()}
+            source={data}
+            renderAfter={({ unsaved }) =>
+              data.replyUrl ? (
+                <TestWebhookButton sourceId={data.id} disabled={unsaved} />
+              ) : null
+            }
+          />
+          {data.replyUrl ? (
+            <CodeBlock
+              label="Instructions for the routine that receives the webhook"
+              code={ANSWERS_ROUTINE_RULES}
+            />
+          ) : null}
         </Section>
 
-        <Separator />
-
-        <Advanced
-          key={data.id}
-          defaultOpen={Boolean(data.replyUrl || data.replyDisabledAt)}
-        >
-          <Section
-            title="Answers"
-            description="Bots pick answers up when they run. Add a webhook to push each answer to them instead."
-          >
-            <ReplyWebhookForm
-              key={data.updatedAt.getTime()}
-              source={data}
-              renderAfter={({ unsaved }) =>
-                data.replyUrl ? (
-                  <TestWebhookButton sourceId={data.id} disabled={unsaved} />
-                ) : null
-              }
-            />
+        {data.replyUrl ? (
+          <Section title="Recent deliveries">
+            <Deliveries source={data} />
           </Section>
-
-          {replyMode === "webhook" ? (
-            <Section title="Recent deliveries">
-              <Deliveries source={data} />
-            </Section>
-          ) : null}
-        </Advanced>
+        ) : null}
 
         <Separator />
 
