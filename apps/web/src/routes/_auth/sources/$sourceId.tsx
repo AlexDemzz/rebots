@@ -3,27 +3,18 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@openloops/ui/components/alert";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@openloops/ui/components/alert-dialog";
 import { Button } from "@openloops/ui/components/button";
 import { Separator } from "@openloops/ui/components/separator";
 import { Spinner } from "@openloops/ui/components/spinner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { TriangleAlertIcon } from "lucide-react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { CodeBlock } from "@/components/copy-button";
 import type { SourceDetail } from "@/components/inbox/types";
+import { DisconnectDialog } from "@/components/sources/disconnect-dialog";
 import { ANSWERS_ROUTINE_RULES } from "@/components/sources/instructions";
 import { AgentLine, McpServerUrl } from "@/components/sources/mcp-setup";
 import { countOf } from "@/components/sources/plural";
@@ -170,51 +161,26 @@ const summary = (source: SourceDetail) => {
 };
 
 const DisconnectSection = ({ source }: { source: SourceDetail }) => {
-  const trpc = useTRPC();
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const remove = useMutation(
-    trpc.sources.delete.mutationOptions({
-      onSuccess: async () => {
-        await queryClient.invalidateQueries();
-        navigate({ to: "/sources" });
-      },
-      onError: (error) => {
-        toast.error(error.message);
-      },
-    })
-  );
+  const [open, setOpen] = useState(false);
   return (
     <Section
       title="Disconnect"
       description="Deletes the source and its items. Its agents lose access to the inbox."
     >
-      <AlertDialog>
-        <AlertDialogTrigger
-          render={<Button variant="destructive" className="self-start" />}
-        >
-          Disconnect {source.name}
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Disconnect {source.name}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Its {countOf(source.itemCount, "item", "items")} and their history
-              go too. This can&apos;t be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              disabled={remove.isPending}
-              onClick={() => remove.mutate({ id: source.id })}
-            >
-              Disconnect
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <Button
+        variant="destructive"
+        className="self-start"
+        onClick={() => setOpen(true)}
+      >
+        Disconnect {source.name}
+      </Button>
+      <DisconnectDialog
+        source={source}
+        open={open}
+        onOpenChange={setOpen}
+        onDisconnected={() => navigate({ to: "/sources" })}
+      />
     </Section>
   );
 };

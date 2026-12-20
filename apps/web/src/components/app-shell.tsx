@@ -10,17 +10,24 @@ import {
 } from "@openloops/ui/components/dropdown-menu";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearch,
+} from "@tanstack/react-router";
 import {
   CheckCheckIcon,
   ClockIcon,
   EllipsisIcon,
   HourglassIcon,
   InboxIcon,
+  PlugIcon,
   PlusIcon,
   SettingsIcon,
+  Trash2Icon,
 } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
 import { authClient } from "@/lib/auth-client";
@@ -34,6 +41,7 @@ import {
   openConnect,
   useConnectOpen,
 } from "./sources/connect-dialog";
+import { DisconnectDialog } from "./sources/disconnect-dialog";
 import { useNewItemNotifications } from "./use-new-item-notifications";
 
 const VIEWS = [
@@ -175,20 +183,90 @@ const SourcesNav = () => {
         </Button>
       </div>
       {sources.data?.map((source) => (
-        <Link
-          key={source.id}
-          to="/inbox"
-          search={{ view: "needs", source: source.id }}
-          activeOptions={{ includeSearch: true }}
-          className={navItem}
-        >
-          <span className="flex-1 truncate">{source.name}</span>
-          {source.openCount ? (
-            <span className="tabular-nums">{source.openCount}</span>
-          ) : null}
-        </Link>
+        <SourceNavItem key={source.id} source={source} />
       ))}
     </nav>
+  );
+};
+
+const SourceNavItem = ({
+  source,
+}: {
+  source: { id: string; name: string; openCount: number };
+}) => {
+  const navigate = useNavigate();
+  const { source: filtered } = useSearch({ strict: false });
+  const { sourceId } = useParams({ strict: false });
+  const onThisSource = filtered === source.id || sourceId === source.id;
+  const [disconnectOpen, setDisconnectOpen] = useState(false);
+  return (
+    <div className="group/source relative">
+      <Link
+        to="/inbox"
+        search={{ view: "needs", source: source.id }}
+        activeOptions={{ includeSearch: true }}
+        className={`${navItem} pe-8`}
+      >
+        <span className="flex-1 truncate">{source.name}</span>
+      </Link>
+      {source.openCount ? (
+        <span className="text-muted-foreground pointer-events-none absolute inset-y-0 end-2 flex items-center text-xs tabular-nums group-focus-within/source:hidden [@media(hover:hover)]:group-hover/source:hidden">
+          {source.openCount}
+        </span>
+      ) : null}
+      <div className="absolute inset-y-0 end-1 flex items-center opacity-0 group-focus-within/source:opacity-100 has-data-open:opacity-100 [@media(hover:hover)]:group-hover/source:opacity-100 [@media(hover:none)]:opacity-100">
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                size="icon-xs"
+                variant="ghost"
+                aria-label={`${source.name} options`}
+              />
+            }
+          >
+            <EllipsisIcon />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-48">
+            <DropdownMenuGroup>
+              <DropdownMenuItem onSelect={() => openConnect(source.name)}>
+                <PlugIcon />
+                Connect agents
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                render={
+                  <Link
+                    to="/sources/$sourceId"
+                    params={{ sourceId: source.id }}
+                  />
+                }
+              >
+                <SettingsIcon />
+                Source settings
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              variant="destructive"
+              onSelect={() => setDisconnectOpen(true)}
+            >
+              <Trash2Icon />
+              Disconnect…
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      <DisconnectDialog
+        source={source}
+        open={disconnectOpen}
+        onOpenChange={setDisconnectOpen}
+        onDisconnected={() => {
+          if (onThisSource) {
+            navigate({ to: "/inbox", search: { view: "needs" } });
+          }
+        }}
+      />
+    </div>
   );
 };
 

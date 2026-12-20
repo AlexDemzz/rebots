@@ -1,0 +1,64 @@
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@openloops/ui/components/alert-dialog";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+import { toast } from "@/lib/toast";
+import { useTRPC } from "@/utils/trpc";
+
+export const DisconnectDialog = ({
+  source,
+  open,
+  onOpenChange,
+  onDisconnected,
+}: {
+  source: { id: string; name: string };
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onDisconnected: () => void;
+}) => {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const remove = useMutation(
+    trpc.sources.delete.mutationOptions({
+      onSuccess: async () => {
+        onOpenChange(false);
+        onDisconnected();
+        await queryClient.invalidateQueries();
+      },
+      onError: (error) => {
+        toast.error(error.message);
+      },
+    })
+  );
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Disconnect {source.name}?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Its items and their history go too, and its agents lose access to
+            the inbox. This can&apos;t be undone.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Keep it</AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            disabled={remove.isPending}
+            onClick={() => remove.mutate({ id: source.id })}
+          >
+            Disconnect
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+};
