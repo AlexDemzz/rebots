@@ -116,7 +116,7 @@ describe("filing items", () => {
 
     expect(response.status).toBe(422);
     expect(response.json.error.code).toBe("bundled_asks");
-    expect(response.json.error.hint).toContain("array");
+    expect(response.json.error.message).toContain("one item per question");
   });
 
   it("files several asks sent as an array as separate items", async () => {

@@ -1,26 +1,22 @@
 import { z } from "zod";
 
+import { AGENT_RULES } from "./agent-rules";
 import { attemptDelivery } from "./deliveries";
 import { InboxError } from "./errors";
-import {
-  fileRequestSchema,
-  findBundledAsks,
-  normalizeItem,
-} from "./item-input";
-import {
-  fileItem,
-  getSourceItem,
-  listAnswers,
-  listSourceItems,
-  resolveItem,
-  withdrawItem,
-} from "./items";
-import type { FileOutcome, SourceRow } from "./items";
-import { notifyNewItems } from "./notify";
+import { fileRequestSchema } from "./item-input";
+import { getSourceItem } from "./items";
+import type { SourceRow } from "./items";
 import { toPublicItem } from "./public";
-import type { ItemRow } from "./public";
 import type { InboxRuntime } from "./runtime";
-import { mapSequentially } from "./sequential";
+import {
+  answersSince,
+  fileItems,
+  listAnswersQuerySchema,
+  listItems,
+  listItemsQuerySchema,
+  resolve,
+  withdraw,
+} from "./source-api";
 import { authenticateSource } from "./sources";
 
 const MAX_BODY_BYTES = 256 * 1024;
@@ -28,24 +24,13 @@ const MAX_BODY_BYTES = 256 * 1024;
 const ITEM_PATH =
   /^\/api\/v1\/items\/(?<id>[\w-]+)(?:\/(?<verb>resolve|withdraw))?$/u;
 
-const listQuerySchema = z.object({
-  status: z
-    .string()
-    .optional()
-    .transform((value) =>
-      value
-        ?.split(",")
-        .map((part) => part.trim())
-        .filter(Boolean)
-    ),
-  bot: z.string().trim().min(1).optional(),
-  limit: z.coerce.number().int().min(1).max(200).default(50),
-});
-
-const answersQuerySchema = z.object({
-  since: z.string().optional(),
-  limit: z.coerce.number().int().min(1).max(200).default(50),
-});
+const ROUTES = {
+  file_items: "POST /api/v1/items",
+  list_items: "GET /api/v1/items?status=open,snoozed&bot=…&limit=…",
+  list_answers: "GET /api/v1/answers?since=…",
+  resolve_item: "POST /api/v1/items/:id/resolve",
+  withdraw_item: "POST /api/v1/items/:id/withdraw",
+};
 
 const json = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body, null, 2), {
@@ -83,105 +68,45 @@ const readJson = async (request: Request): Promise<unknown> => {
   }
 };
 
-const parseSince = (value: string | undefined): Date => {
-  if (!value) {
-    return new Date(0);
-  }
-  const asNumber = Number(value);
-  const date = Number.isFinite(asNumber) ? new Date(asNumber) : new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    throw new InboxError(
-      "invalid_request",
-      "since must be a cursor from a previous response or an ISO date"
-    );
-  }
-  return date;
+const searchParams = (url: URL) => {
+  const { status, limit, ...rest } = Object.fromEntries(url.searchParams);
+  return {
+    ...rest,
+    status: status
+      ?.split(",")
+      .map((part) => part.trim())
+      .filter(Boolean),
+    limit: limit ? Number(limit) : undefined,
+  };
 };
 
-const fileItems = async (runtime: InboxRuntime, request: Request) => {
-  const now = runtime.now();
-  const owner = await authenticateSource(
-    runtime.db,
-    request.headers.get("authorization"),
-    now
-  );
+const postItems = async (
+  runtime: InboxRuntime,
+  owner: SourceRow,
+  request: Request
+) => {
   const parsed = fileRequestSchema.safeParse(await readJson(request));
   if (!parsed.success) {
     throw new InboxError(
       "invalid_request",
       "The item does not match the contract",
-      {
-        hint: "See the onboarding page for the item format.",
-        details: z.treeifyError(parsed.error),
-      }
+      { details: z.treeifyError(parsed.error) }
     );
   }
-
+  const batch = Array.isArray(parsed.data);
   const inputs = Array.isArray(parsed.data) ? parsed.data : [parsed.data];
-  for (const [index, input] of inputs.entries()) {
-    const problem = findBundledAsks(input);
-    if (problem) {
-      throw new InboxError("bundled_asks", problem.message, {
-        hint: "One item = one ask. Send several items in one request as a JSON array.",
-        details: { index, path: problem.path },
-      });
-    }
-  }
-
-  const results: { outcome: FileOutcome; item: ItemRow }[] =
-    await mapSequentially(inputs, (input) =>
-      fileItem(runtime.db, owner, normalizeItem(input))
-    );
-
-  const fresh = results
-    .filter(
-      (result) => result.outcome === "created" || result.outcome === "reopened"
-    )
-    .map((result) => result.item);
-  runtime.waitUntil(
-    notifyNewItems(
-      { db: runtime.db, fetch: runtime.fetch, baseUrl: runtime.baseUrl },
-      owner.userId,
-      owner.name,
-      fresh
-    )
-  );
-
-  const anyCreated = results.some((result) => result.outcome === "created");
-  if (Array.isArray(parsed.data)) {
-    return json(
-      {
-        items: results.map((result) => ({
-          outcome: result.outcome,
-          item: toPublicItem(result.item, runtime.baseUrl),
-        })),
-      },
-      anyCreated ? 201 : 200
-    );
-  }
-  const [only] = results;
-  return json(
-    {
-      outcome: only?.outcome,
-      item: only ? toPublicItem(only.item, runtime.baseUrl) : null,
-    },
-    anyCreated ? 201 : 200
-  );
-};
-
-const replyMode = (owner: SourceRow) => {
-  if (!owner.replyUrl) {
-    return "pull";
-  }
-  return owner.replyDisabledAt ? "paused" : "webhook";
+  const results = await fileItems(runtime, owner, inputs);
+  const status = results.some(({ outcome }) => outcome === "created")
+    ? 201
+    : 200;
+  return json(batch ? { items: results } : results[0], status);
 };
 
 const routeItem = async (
   runtime: InboxRuntime,
   owner: SourceRow,
-  target: { id: string; verb: string | undefined; method: string }
+  { id, verb, method }: { id: string; verb: string | undefined; method: string }
 ): Promise<Response | null> => {
-  const { id, verb, method } = target;
   if (!verb && method === "GET") {
     return json({
       item: toPublicItem(
@@ -191,20 +116,10 @@ const routeItem = async (
     });
   }
   if (verb === "resolve" && method === "POST") {
-    return json({
-      item: toPublicItem(
-        await resolveItem(runtime.db, owner.id, id, runtime.now()),
-        runtime.baseUrl
-      ),
-    });
+    return json({ item: await resolve(runtime, owner, id) });
   }
   if (verb === "withdraw" && method === "POST") {
-    return json({
-      item: toPublicItem(
-        await withdrawItem(runtime.db, owner.id, id),
-        runtime.baseUrl
-      ),
-    });
+    return json({ item: await withdraw(runtime, owner, id) });
   }
   return null;
 };
@@ -216,71 +131,57 @@ const route = async (
   const url = new URL(request.url);
   const { pathname } = url;
   const method = request.method.toUpperCase();
-
-  if (pathname === "/api/v1/items" && method === "POST") {
-    return fileItems(runtime, request);
-  }
-
   const owner = await authenticateSource(
     runtime.db,
     request.headers.get("authorization"),
     runtime.now()
   );
 
+  if (pathname === "/api/v1/items" && method === "POST") {
+    return postItems(runtime, owner, request);
+  }
   if (pathname === "/api/v1/whoami" && method === "GET") {
     return json({
       source: { id: owner.id, name: owner.name },
-      replies: replyMode(owner),
+      replies: owner.replyUrl ? "webhook" : "pull",
+      instructions: AGENT_RULES,
+      routes: ROUTES,
     });
   }
-
   if (pathname === "/api/v1/items" && method === "GET") {
-    const query = listQuerySchema.parse(Object.fromEntries(url.searchParams));
-    const rows = await listSourceItems(runtime.db, owner.id, {
-      statuses: query.status,
-      bot: query.bot,
-      limit: query.limit,
-    });
     return json({
-      items: rows.map((row) => toPublicItem(row, runtime.baseUrl)),
+      items: await listItems(
+        runtime,
+        owner,
+        listItemsQuerySchema.parse(searchParams(url))
+      ),
     });
   }
-
   if (pathname === "/api/v1/answers" && method === "GET") {
-    const query = answersQuerySchema.parse(
-      Object.fromEntries(url.searchParams)
+    return json(
+      await answersSince(
+        runtime,
+        owner,
+        listAnswersQuerySchema.parse(searchParams(url))
+      )
     );
-    const rows = await listAnswers(runtime.db, {
-      sourceId: owner.id,
-      since: parseSince(query.since),
-      limit: query.limit,
-      now: runtime.now(),
-    });
-    const last = rows.at(-1);
-    return json({
-      items: rows.map((row) => toPublicItem(row, runtime.baseUrl)),
-      next_cursor: last?.answeredAt
-        ? String(last.answeredAt.getTime())
-        : (query.since ?? null),
-    });
   }
 
   const { id, verb } = pathname.match(ITEM_PATH)?.groups ?? {};
-  if (id) {
-    const response = await routeItem(runtime, owner, { id, verb, method });
-    if (response) {
-      return response;
-    }
-  }
-
-  return json(
-    {
-      error: {
-        code: "not_found",
-        message: `No route for ${method} ${pathname}`,
+  const response = id
+    ? await routeItem(runtime, owner, { id, verb, method })
+    : null;
+  return (
+    response ??
+    json(
+      {
+        error: {
+          code: "not_found",
+          message: `No route for ${method} ${pathname}`,
+        },
       },
-    },
-    404
+      404
+    )
   );
 };
 
@@ -311,7 +212,8 @@ export const scheduleDelivery = (
   notBefore: Date
 ) => {
   const wait = Math.max(0, notBefore.getTime() - runtime.now().getTime());
-  const { promise: elapsed, resolve } = Promise.withResolvers<undefined>();
-  setTimeout(resolve, wait + 250);
+  const { promise: elapsed, resolve: elapse } =
+    Promise.withResolvers<undefined>();
+  setTimeout(elapse, wait + 250);
   runtime.waitUntil(elapsed.then(() => attemptDelivery(runtime, deliveryId)));
 };

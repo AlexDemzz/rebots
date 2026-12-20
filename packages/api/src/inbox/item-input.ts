@@ -154,7 +154,7 @@ export const findBundledAsks = (
   if (listedQuestions > 1) {
     return {
       path: inBody > 1 ? "body" : "blocks",
-      message: `The item lists ${listedQuestions} questions. File one item per question, together as an array.`,
+      message: `The item lists ${listedQuestions} questions. File one item per question, all in one request.`,
     };
   }
 
