@@ -29,8 +29,8 @@ const PROMISES = [
   },
   {
     icon: "menu-bar",
-    title: "It lives in your menu bar",
-    body: "The macOS app shows how many asks are waiting, notifies you when a new one lands while you are elsewhere, and comes forward with ⌘⇧O.",
+    title: "It lives in your menu bar or tray",
+    body: "The desktop app, on macOS, Windows and Linux, shows how many asks are waiting, notifies you when a new one lands while you are elsewhere, and comes forward with ⌘⇧O or Ctrl+Shift+O.",
   },
 ] as const;
 

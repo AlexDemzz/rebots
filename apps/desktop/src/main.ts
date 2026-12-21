@@ -90,13 +90,21 @@ const loadApp = (window: BrowserWindow) => {
   }
 };
 
+// Whether the taskbar or panel the tray sits in is dark. On Windows it has its own setting,
+// apart from the apps' one.
+const trayBarIsDark = () =>
+  process.platform === "win32"
+    ? nativeTheme.shouldUseDarkColorsForSystemIntegratedUI
+    : nativeTheme.shouldUseDarkColors;
+
 // The drops stay joined while something waits and part into a plain colon once the inbox is empty.
+// The icon takes the bar's foreground colour: macOS tints the ink template itself, elsewhere
+// a dark bar gets the paper copy.
 const trayIcon = (waiting: boolean) => {
+  const state = waiting ? "trayWaiting" : "trayIdle";
+  const onDark = process.platform !== "darwin" && trayBarIsDark();
   const icon = nativeImage.createFromPath(
-    appFile(
-      "static",
-      waiting ? "trayWaitingTemplate.png" : "trayIdleTemplate.png"
-    )
+    appFile("static", `${state}${onDark ? "OnDark" : "Template"}.png`)
   );
   if (process.platform === "darwin") {
     icon.setTemplateImage(true);
@@ -248,6 +256,9 @@ const createTray = () => {
   trayShowsWaiting = unreadCount > 0;
   tray = new Tray(trayIcon(trayShowsWaiting));
   tray.setToolTip("Re:bots");
+  nativeTheme.on("updated", () => {
+    tray?.setImage(trayIcon(trayShowsWaiting));
+  });
   if (process.platform === "linux") {
     refreshTrayMenu();
   } else {

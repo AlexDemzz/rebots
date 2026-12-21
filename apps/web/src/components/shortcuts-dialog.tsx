@@ -11,6 +11,7 @@ import { KeyboardIcon } from "lucide-react";
 import { useState } from "react";
 
 import { useModalOpen, useTrackModal } from "@/lib/modal-open";
+import { useModKey } from "@/lib/use-mod-key";
 
 import { NavItem } from "./nav-item";
 
@@ -19,6 +20,9 @@ interface Shortcut {
   joiner?: string;
   label: string;
 }
+
+// Stands for ⌘ or Ctrl, whichever the keyboard has.
+const MOD = "Mod";
 
 const GROUPS: { title: string; shortcuts: Shortcut[] }[] = [
   {
@@ -34,7 +38,7 @@ const GROUPS: { title: string; shortcuts: Shortcut[] }[] = [
     shortcuts: [
       { keys: ["1", "6"], joiner: "–", label: "Pick the bot's action" },
       { keys: ["R"], label: "Write a reply" },
-      { keys: ["⌘", "Enter"], label: "Send the reply" },
+      { keys: [MOD, "Enter"], label: "Send the reply" },
       { keys: ["E"], label: "Mark done" },
       { keys: ["H"], label: "Snooze" },
       { keys: ["D"], label: "Dismiss" },
@@ -53,18 +57,21 @@ const GROUPS: { title: string; shortcuts: Shortcut[] }[] = [
   },
 ];
 
-const Keys = ({ shortcut }: { shortcut: Shortcut }) => (
-  <KbdGroup>
-    {shortcut.keys.map((key, index) => (
-      <span key={key} className="inline-flex items-center gap-1">
-        {index > 0 && shortcut.joiner ? (
-          <span className="text-muted-foreground">{shortcut.joiner}</span>
-        ) : null}
-        <Kbd>{key}</Kbd>
-      </span>
-    ))}
-  </KbdGroup>
-);
+const Keys = ({ shortcut }: { shortcut: Shortcut }) => {
+  const modKey = useModKey();
+  return (
+    <KbdGroup>
+      {shortcut.keys.map((key, index) => (
+        <span key={key} className="inline-flex items-center gap-1">
+          {index > 0 && shortcut.joiner ? (
+            <span className="text-muted-foreground">{shortcut.joiner}</span>
+          ) : null}
+          <Kbd>{key === MOD ? modKey : key}</Kbd>
+        </span>
+      ))}
+    </KbdGroup>
+  );
+};
 
 export const ShortcutsDialog = () => {
   const [open, setOpen] = useState(false);

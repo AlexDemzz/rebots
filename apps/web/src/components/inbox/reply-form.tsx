@@ -6,6 +6,8 @@ import { useForm } from "@tanstack/react-form";
 import type { Ref } from "react";
 import { z } from "zod";
 
+import { useModKey } from "@/lib/use-mod-key";
+
 const replySchema = z.object({
   text: z
     .string()
@@ -25,6 +27,7 @@ export const ReplyForm = ({
   disabled: boolean;
   onSend: (text: string) => Promise<unknown>;
 }) => {
+  const modKey = useModKey();
   const form = useForm({
     defaultValues: { text: "" },
     validators: { onSubmit: replySchema },
@@ -92,7 +95,7 @@ export const ReplyForm = ({
           >
             Send reply
             <KbdGroup className="ms-1">
-              <Kbd>⌘</Kbd>
+              <Kbd>{modKey}</Kbd>
               <Kbd>Enter</Kbd>
             </KbdGroup>
           </Button>

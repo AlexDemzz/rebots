@@ -140,21 +140,27 @@ const desktopIcon = () => {
 const RELEASED_DROPS =
   '<circle cx="16" cy="3.4" r="5.5"/><circle cx="16" cy="28.6" r="5.5"/>';
 
+// The tray takes the foreground colour of the theme around it. macOS tints the ink template
+// itself; Windows and Linux get it as is on a light bar and the paper copy on a dark one.
 const trayImages = () => {
   const states = {
-    trayWaitingTemplate: `<path d="${MARK_PATH}"/>`,
-    trayIdleTemplate: RELEASED_DROPS,
+    trayWaiting: `<path d="${MARK_PATH}"/>`,
+    trayIdle: RELEASED_DROPS,
   };
-  for (const [name, shape] of Object.entries(states)) {
-    const big = path.join(work, `${name}.png`);
-    screenshot(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 -5 28 42" width="240" height="360" fill="${INK}">${shape}</svg>`,
-      240,
-      360,
-      big
-    );
-    resize(big, "12x18", path.join(desktop, `static/${name}.png`));
-    resize(big, "24x36", path.join(desktop, `static/${name}@2x.png`));
+  const foregrounds = { Template: INK, OnDark: PAPER };
+  for (const [state, shape] of Object.entries(states)) {
+    for (const [suffix, fill] of Object.entries(foregrounds)) {
+      const name = `${state}${suffix}`;
+      const big = path.join(work, `${name}.png`);
+      screenshot(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 -5 28 42" width="240" height="360" fill="${fill}">${shape}</svg>`,
+        240,
+        360,
+        big
+      );
+      resize(big, "12x18", path.join(desktop, `static/${name}.png`));
+      resize(big, "24x36", path.join(desktop, `static/${name}@2x.png`));
+    }
   }
 };
 

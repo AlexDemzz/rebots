@@ -8,7 +8,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "pnpm build && electron .",
-    "dist": "pnpm build && electron-builder --mac --publish never",
+    "dist": "pnpm build && electron-builder --mac --win --linux --publish never",
     "check-types": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
@@ -27,10 +27,52 @@
     "mac": {
       "icon": "resources/icon.png",
       "category": "public.app-category.productivity",
+      "artifactName": "${productName}-mac-${arch}.${ext}",
       "target": [
-        "dmg",
-        "zip"
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
       ]
+    },
+    "win": {
+      "icon": "resources/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "${productName}-windows-${arch}.${ext}"
+    },
+    "linux": {
+      "icon": "resources/icon.png",
+      "category": "Office",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "appImage": {
+      "artifactName": "${productName}-linux-${arch}.${ext}"
     }
   }
 }

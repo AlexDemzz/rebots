@@ -21,8 +21,8 @@ export const DownloadBand = () => (
           ]}
         />
         <p className="max-w-[40ch] text-lg/relaxed">
-          Re:bots is a macOS app that sits in your menu bar. The same inbox
-          opens in any browser.
+          Re:bots runs on macOS, Windows and Linux, in your menu bar or tray.
+          The same inbox opens in any browser.
         </p>
         <GetStartedActions tone="brand" />
       </div>

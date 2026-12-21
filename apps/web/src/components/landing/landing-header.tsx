@@ -57,10 +57,7 @@ export const LandingHeader = ({
       <Link to="/login" className={GHOST_LINK}>
         Sign in
       </Link>
-      <PrimaryAction size="compact">
-        <span className="lg:hidden">Download</span>
-        <span className="max-lg:hidden">Download for macOS</span>
-      </PrimaryAction>
+      <PrimaryAction size="compact" shortOnNarrowScreens />
     </div>
   </header>
 );
