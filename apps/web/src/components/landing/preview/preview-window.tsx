@@ -115,7 +115,7 @@ const Panes = ({
         className="flex min-h-0 min-w-0 flex-col data-has-selection:hidden @2xl:border-e @2xl:data-has-selection:flex"
       >
         <header className="flex min-h-11 flex-none items-center gap-2 border-b px-4">
-          <h3 className="font-heading text-base font-normal">Needs you</h3>
+          <h3 className="font-heading text-base font-medium">Needs you</h3>
           <Position state={state} />
         </header>
         <ul className={SCROLLER}>

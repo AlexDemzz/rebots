@@ -33,7 +33,9 @@ const Step = ({
       >
         {number}
       </span>
-      <h3 className="font-heading text-2xl/tight">{title}</h3>
+      <h3 className="font-heading text-2xl/tight font-semibold tracking-tight">
+        {title}
+      </h3>
       <div className="flex max-w-[44ch] flex-col gap-3 text-base/relaxed">
         {children}
       </div>

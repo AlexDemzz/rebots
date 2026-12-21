@@ -3,7 +3,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource/cal-sans";
+@import "@fontsource-variable/geist";
 @import "@fontsource/londrina-solid/latin-900.css";
 @source "../../../apps/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
@@ -44,12 +44,12 @@
 }
 
 @theme inline {
-  --font-heading: "Cal Sans", system-ui, sans-serif;
-  /* Marketing display headlines only. The app keeps --font-heading. */
+  --font-heading: "Geist Variable", system-ui, sans-serif;
+  /* Marketing display headlines only. Everything else is Geist. */
   --font-funky:
     "Londrina Solid", "Londrina Solid Fallback", "Londrina Solid Fallback Wide",
     sans-serif;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
   --color-ink: var(--ink);
   --color-paper: var(--paper);
   --color-brand: var(--brand);
@@ -104,7 +104,6 @@
   --shadow-hard: 4px 4px 0 var(--ink);
   --shadow-hard-lifted: 6px 6px 0 var(--ink);
   --shadow-hard-pressed: 2px 2px 0 var(--ink);
-  --tracking-wordmark: -0.01em;
   /* Stronger than the built-in keywords: out for what enters, leaves or is pressed,
      in-out for what moves across the screen. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

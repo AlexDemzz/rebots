@@ -1,22 +1,26 @@
 import { cn } from "@rebots/ui/lib/utils";
 import type { ComponentProps } from "react";
 
-import { Mark } from "./mark";
+import { MARK_PATH } from "./mark-path";
+import {
+  WORDMARK_LETTERS,
+  WORDMARK_MARK,
+  WORDMARK_VIEW_BOX,
+} from "./wordmark-path";
 
-export const Wordmark = ({ className, ...props }: ComponentProps<"span">) => (
-  <span
-    className={cn(
-      "font-heading tracking-wordmark inline-block leading-none font-normal whitespace-nowrap",
-      className
-    )}
+/** The Re:bots logo, drawn as outlines. It scales with the font size: the letters are 1em. */
+export const Wordmark = ({ className, ...props }: ComponentProps<"svg">) => (
+  <svg
+    viewBox={WORDMARK_VIEW_BOX}
+    width="309"
+    height="72"
+    fill="currentColor"
+    role="img"
+    aria-label="Re:bots"
+    className={cn("inline-block h-[0.722em] w-auto shrink-0", className)}
     {...props}
   >
-    <span className="sr-only">Re:bots</span>
-    {/* The mark stands for the colon, so the drawn name is kept away from screen readers and the clipboard. */}
-    <span aria-hidden className="select-none">
-      re
-      <Mark className="ms-[0.06em] me-[0.02em] inline-block h-[0.51em] w-auto align-[-0.01em]" />
-      bots
-    </span>
-  </span>
+    <path d={WORDMARK_LETTERS} />
+    <path transform={WORDMARK_MARK} d={MARK_PATH} />
+  </svg>
 );

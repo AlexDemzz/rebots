@@ -61,7 +61,9 @@ export const Dependable = () => (
             decoding="async"
             className="h-16 w-24 object-contain object-left-bottom"
           />
-          <h3 className="font-heading text-xl/tight">{promise.title}</h3>
+          <h3 className="font-heading text-xl/tight font-semibold tracking-tight">
+            {promise.title}
+          </h3>
           <p className="text-base/relaxed">{promise.body}</p>
         </li>
       ))}

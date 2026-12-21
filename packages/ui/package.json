@@ -14,7 +14,7 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource/cal-sans": "5.3.1",
+    "@fontsource-variable/geist": "5.2.8",
     "@fontsource/londrina-solid": "5.3.1",
     "@ui-sdk/core": "0.1.0-beta.26",
     "@ui-sdk/react": "0.1.0-beta.26",

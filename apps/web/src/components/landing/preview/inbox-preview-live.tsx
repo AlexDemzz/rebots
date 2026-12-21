@@ -40,7 +40,9 @@ const AllAnswered = ({
   <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-5 overflow-y-auto px-6 py-8 text-center">
     <LiquidRelease play className="h-24 w-auto flex-none" />
     <div className="flex flex-col gap-2">
-      <h3 className="font-heading text-3xl font-normal">Inbox zero.</h3>
+      <h3 className="font-heading text-3xl font-semibold tracking-tight">
+        Inbox zero.
+      </h3>
       <p className="text-muted-foreground max-w-[38ch] text-sm/relaxed text-balance">
         Nothing needs you, and every bot knows what to do next.
         {snoozed ? " The asks you snoozed come back on their own." : null}

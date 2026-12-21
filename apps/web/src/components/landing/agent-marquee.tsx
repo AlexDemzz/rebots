@@ -42,7 +42,7 @@ const AgentList = (props: { labelledBy?: string; hidden?: boolean }) => (
     {AGENTS.map((agent) => (
       <li
         key={agent.name}
-        className="font-heading flex shrink-0 items-center gap-2 text-lg/none whitespace-nowrap"
+        className="font-heading flex shrink-0 items-center gap-2 text-lg/none font-medium whitespace-nowrap"
       >
         <span
           aria-hidden

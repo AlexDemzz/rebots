@@ -17,7 +17,7 @@ const HeadingTitle = ({
   <Tag
     data-slot="heading-title"
     className={cn(
-      "font-heading text-base font-normal [&:is(h1)]:text-xl",
+      "font-heading text-base font-medium [&:is(h1)]:text-xl",
       className
     )}
     {...props}

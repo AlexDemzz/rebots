@@ -271,7 +271,7 @@ const InboxPage = () => {
         className="flex min-h-0 flex-col border-e data-has-selection:hidden lg:data-has-selection:flex"
       >
         <header className="flex min-h-11 flex-none items-center gap-2 border-b px-4">
-          <h1 className="font-heading text-base font-normal">
+          <h1 className="font-heading text-base font-medium">
             {VIEW_TITLE[view]}
           </h1>
           {filtered ? (

@@ -18,6 +18,11 @@ import { pathToFileURL } from "node:url";
 
 import { funkyLayout } from "../apps/web/src/components/brand/funky-letters.ts";
 import { MARK_PATH } from "../apps/web/src/components/brand/mark-path.ts";
+import {
+  WORDMARK_LETTERS,
+  WORDMARK_MARK,
+  WORDMARK_VIEW_BOX,
+} from "../apps/web/src/components/brand/wordmark-path.ts";
 import { ACCENT_BOT_LOOP } from "../apps/web/src/components/landing/accent-bot-motion.ts";
 import { HERO_LINES } from "../apps/web/src/components/landing/hero-lines.ts";
 import { LOST_TICKET_LOOP } from "../apps/web/src/components/landing/lost-ticket-motion.ts";
@@ -170,10 +175,6 @@ const funkyHtml = (lines) =>
 
 const openGraph = () => {
   const require = createRequire(path.join(root, "packages/ui/package.json"));
-  const calSans = dataUri(
-    require.resolve("@fontsource/cal-sans/files/cal-sans-latin-400-normal.woff2"),
-    "font/woff2"
-  );
   const londrina = dataUri(
     require.resolve("@fontsource/londrina-solid/files/londrina-solid-latin-900-normal.woff2"),
     "font/woff2"
@@ -182,7 +183,6 @@ const openGraph = () => {
   resize(path.join(illustrations, "hero-scene.png"), "1280x", sceneFile);
   const scene = dataUri(sceneFile, "image/png");
   const html = `<style>
-@font-face { font-family: "Cal Sans"; src: url(${calSans}) format("woff2"); }
 @font-face { font-family: "Londrina Solid"; font-weight: 900; src: url(${londrina}) format("woff2"); }
 body { width: 1200px; height: 630px; overflow: hidden; background: ${PAPER}; color: ${INK}; }
 main { position: relative; width: 1200px; height: 630px; }
@@ -190,13 +190,12 @@ h1 { position: absolute; inset: 40px auto auto 56px; margin: 0; font-family: "Lo
 h1 span { display: block; line-height: 0.92; white-space: nowrap; }
 h1 i { display: inline-block; font-style: normal; }
 img { position: absolute; inset: auto 24px 16px auto; width: 640px; }
-p { position: absolute; inset: auto auto 50px 60px; margin: 0; font-family: "Cal Sans"; font-size: 64px; line-height: 1; letter-spacing: -0.01em; }
-p svg { display: inline-block; height: 0.51em; width: auto; margin: 0 0.02em 0 0.06em; vertical-align: -0.01em; }
+svg { position: absolute; inset: auto auto 50px 60px; height: 46px; width: auto; }
 </style>
 <main>
   <h1>${funkyHtml(HERO_LINES)}</h1>
   <img src="${scene}" alt="">
-  <p>re<svg viewBox="10 1 12 30"><path d="${MARK_PATH}"/></svg>bots</p>
+  <svg viewBox="${WORDMARK_VIEW_BOX}"><path d="${WORDMARK_LETTERS}"/><path transform="${WORDMARK_MARK}" d="${MARK_PATH}"/></svg>
 </main>`;
   const out = path.join(work, "og.png");
   screenshot(html, 1200, 630, out);

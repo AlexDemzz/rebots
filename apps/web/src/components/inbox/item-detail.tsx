@@ -492,7 +492,7 @@ export const ItemDetail = ({
         </div>
         <Title
           id="item-title"
-          className="font-heading text-lg/tight font-normal"
+          className="font-heading text-lg/tight font-medium"
         >
           {item.title}
         </Title>
