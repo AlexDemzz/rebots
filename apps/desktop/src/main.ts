@@ -1,19 +1,28 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import {
   BrowserWindow,
   Menu,
+  Notification,
+  Tray,
   app,
   globalShortcut,
   ipcMain,
+  nativeImage,
   session,
   shell,
 } from "electron";
 import type { MenuItemConstructorOptions } from "electron";
 
+import type { NotificationPayload } from "./bridge";
+
 const SHOW_SHORTCUT = "CommandOrControl+Shift+O";
 const BADGE_FROM_TITLE = /^\((?<count>\d+)\)/u;
+const MAX_TITLE_LENGTH = 140;
+const MAX_BODY_LENGTH = 300;
+const MAX_ID_LENGTH = 128;
 
 interface Config {
   url?: string;
@@ -23,6 +32,12 @@ const configPath = () => path.join(app.getPath("userData"), "config.json");
 
 const appFile = (...segments: string[]) =>
   path.join(app.getAppPath(), ...segments);
+
+const isSetupFrame = (url: string | undefined): boolean =>
+  Boolean(
+    url?.startsWith("file:") &&
+    fileURLToPath(url) === appFile("static", "setup.html")
+  );
 
 const readConfig = (): Config => {
   try {
@@ -46,6 +61,10 @@ const serverUrl = (): string | null => {
 };
 
 let mainWindow: BrowserWindow | null = null;
+let tray: Tray | null = null;
+let isQuitting = false;
+let unreadCount = 0;
+const activeNotifications = new Set<Notification>();
 
 const isSameOrigin = (target: string, base: string) => {
   try {
@@ -55,12 +74,30 @@ const isSameOrigin = (target: string, base: string) => {
   }
 };
 
+const isAppFrame = (url: string | undefined): boolean => {
+  const base = serverUrl();
+  return Boolean(url && base && isSameOrigin(url, base));
+};
+
 const loadApp = (window: BrowserWindow) => {
   const url = serverUrl();
   if (url) {
     window.loadURL(new URL("/inbox", url).toString());
   } else {
     window.loadFile(appFile("static", "setup.html"));
+  }
+};
+
+const updateBadge = (count: number) => {
+  unreadCount = Math.max(0, count);
+  app.setBadgeCount(unreadCount);
+  if (tray) {
+    if (process.platform === "darwin") {
+      tray.setTitle(unreadCount > 0 ? String(unreadCount) : "");
+    }
+    tray.setToolTip(
+      unreadCount > 0 ? `OpenLoops (${unreadCount} waiting)` : "OpenLoops"
+    );
   }
 };
 
@@ -76,6 +113,7 @@ const createWindow = () => {
       preload: appFile("dist", "preload.js"),
       contextIsolation: true,
       sandbox: true,
+      backgroundThrottling: false,
     },
   });
 
@@ -96,8 +134,19 @@ const createWindow = () => {
 
   window.on("page-title-updated", (_event, title) => {
     const count = Number(title.match(BADGE_FROM_TITLE)?.groups?.count ?? 0);
-    app.setBadgeCount(count);
+    updateBadge(count);
   });
+
+  // Hide instead of closing so background polling and OS notifications keep running.
+  window.on("close", (event) => {
+    if (!isQuitting) {
+      event.preventDefault();
+      window.hide();
+    }
+  });
+
+  window.on("show", refreshTrayMenu);
+  window.on("hide", refreshTrayMenu);
 
   window.on("closed", () => {
     mainWindow = null;
@@ -110,13 +159,89 @@ const createWindow = () => {
 const showWindow = () => {
   if (!mainWindow) {
     mainWindow = createWindow();
-    return;
   }
   if (mainWindow.isMinimized()) {
     mainWindow.restore();
   }
   mainWindow.show();
   mainWindow.focus();
+  if (process.platform === "darwin") {
+    app.focus({ steal: true });
+  }
+};
+
+const toggleWindow = () => {
+  if (mainWindow?.isVisible() && mainWindow.isFocused()) {
+    mainWindow.hide();
+    return;
+  }
+  showWindow();
+};
+
+const openSetup = () => {
+  showWindow();
+  mainWindow?.loadFile(appFile("static", "setup.html"));
+};
+
+const buildTrayMenu = () => {
+  const visible = Boolean(mainWindow?.isVisible());
+  const login = app.getLoginItemSettings();
+  return Menu.buildFromTemplate([
+    {
+      label: visible ? "Hide OpenLoops" : "Open OpenLoops",
+      accelerator: SHOW_SHORTCUT,
+      click: toggleWindow,
+    },
+    { type: "separator" },
+    {
+      label: "Launch at login",
+      type: "checkbox",
+      checked: login.openAtLogin,
+      click: (menuItem) => {
+        app.setLoginItemSettings({ openAtLogin: menuItem.checked });
+        refreshTrayMenu();
+      },
+    },
+    {
+      label: "Change server…",
+      click: openSetup,
+    },
+    { type: "separator" },
+    {
+      label: "Quit OpenLoops",
+      accelerator: "CommandOrControl+Q",
+      click: () => {
+        isQuitting = true;
+        app.quit();
+      },
+    },
+  ]);
+};
+
+// Linux trays only show a prebuilt context menu, so rebuild it when its labels change.
+const refreshTrayMenu = () => {
+  if (process.platform === "linux") {
+    tray?.setContextMenu(buildTrayMenu());
+  }
+};
+
+const createTray = () => {
+  const icon = nativeImage.createFromPath(
+    appFile("static", "trayTemplate.png")
+  );
+  if (process.platform === "darwin") {
+    icon.setTemplateImage(true);
+  }
+  tray = new Tray(icon);
+  tray.setToolTip("OpenLoops");
+  if (process.platform === "linux") {
+    refreshTrayMenu();
+  } else {
+    tray.on("click", toggleWindow);
+    tray.on("right-click", () => {
+      tray?.popUpContextMenu(buildTrayMenu());
+    });
+  }
 };
 
 const buildMenu = () => {
@@ -127,7 +252,7 @@ const buildMenu = () => {
       submenu: [
         {
           label: "Change server…",
-          click: () => mainWindow?.loadFile(appFile("static", "setup.html")),
+          click: openSetup,
         },
         { type: "separator" },
         { role: "close" },
@@ -149,6 +274,50 @@ const buildMenu = () => {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 };
 
+const parseNotificationPayload = (
+  value: unknown
+): NotificationPayload | null => {
+  if (!value || typeof value !== "object") {
+    return null;
+  }
+  const record: Record<string, unknown> = { ...value };
+  const rawTitle = typeof record.title === "string" ? record.title.trim() : "";
+  if (!rawTitle) {
+    return null;
+  }
+  const rawBody = typeof record.body === "string" ? record.body.trim() : "";
+  const rawId = typeof record.id === "string" ? record.id.trim() : "";
+  return {
+    title: rawTitle.slice(0, MAX_TITLE_LENGTH),
+    body: rawBody.slice(0, MAX_BODY_LENGTH),
+    ...(rawId ? { id: rawId.slice(0, MAX_ID_LENGTH) } : {}),
+  };
+};
+
+const showNativeNotification = (payload: NotificationPayload) => {
+  if (!Notification.isSupported()) {
+    return false;
+  }
+  const notification = new Notification({
+    title: payload.title,
+    body: payload.body,
+  });
+  activeNotifications.add(notification);
+  const cleanup = () => {
+    activeNotifications.delete(notification);
+  };
+  notification.on("close", cleanup);
+  notification.on("click", () => {
+    cleanup();
+    showWindow();
+    if (payload.id) {
+      mainWindow?.webContents.send("openloops:open-item", payload.id);
+    }
+  });
+  notification.show();
+  return true;
+};
+
 const launch = async () => {
   await app.whenReady();
 
@@ -161,8 +330,13 @@ const launch = async () => {
     }
   );
 
-  ipcMain.handle("openloops:get-server", () => serverUrl());
-  ipcMain.handle("openloops:set-server", (_event, value: unknown) => {
+  ipcMain.handle("openloops:get-server", (event) =>
+    isSetupFrame(event.senderFrame?.url) ? serverUrl() : null
+  );
+  ipcMain.handle("openloops:set-server", (event, value: unknown) => {
+    if (!isSetupFrame(event.senderFrame?.url)) {
+      return { ok: false, error: "Forbidden" };
+    }
     if (typeof value !== "string") {
       return { ok: false, error: "Enter a URL" };
     }
@@ -181,12 +355,26 @@ const launch = async () => {
     }
     return { ok: true };
   });
+  ipcMain.handle("openloops:notify", (event, value: unknown) => {
+    if (!isAppFrame(event.senderFrame?.url)) {
+      return false;
+    }
+    const payload = parseNotificationPayload(value);
+    if (!payload) {
+      return false;
+    }
+    return showNativeNotification(payload);
+  });
 
   buildMenu();
+  createTray();
   mainWindow = createWindow();
   globalShortcut.register(SHOW_SHORTCUT, showWindow);
 
   app.on("activate", showWindow);
+  app.on("before-quit", () => {
+    isQuitting = true;
+  });
 };
 
 const start = async () => {
@@ -208,7 +396,7 @@ if (app.requestSingleInstanceLock()) {
   });
 
   app.on("window-all-closed", () => {
-    if (process.platform !== "darwin") {
+    if (isQuitting) {
       app.quit();
     }
   });

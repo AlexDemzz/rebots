@@ -20,6 +20,7 @@ import {
   HeadingDescription,
   HeadingTitle,
 } from "@/components/heading";
+import { getDesktopBridge } from "@/lib/desktop";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";
 
@@ -144,17 +145,40 @@ const subscribe = () => () => {
   // Changes made on this page go through state; others show on the next visit.
 };
 
-const readPermission = () =>
-  "Notification" in window ? Notification.permission : "unsupported";
+type NotificationAccess =
+  | NotificationPermission
+  | "unsupported"
+  | "desktop-app";
+
+const readPermission = (): NotificationAccess => {
+  if (getDesktopBridge()) {
+    return "desktop-app";
+  }
+  return "Notification" in window ? Notification.permission : "unsupported";
+};
 
 const PermissionStatus = ({
   permission,
   onRequest,
+  onTestDesktop,
 }: {
-  permission: string;
+  permission: NotificationAccess;
   onRequest: () => void;
+  onTestDesktop: () => void;
 }) => {
   switch (permission) {
+    case "desktop-app": {
+      return (
+        <div className="flex items-center gap-3">
+          <p className="text-success text-sm">
+            Active in the OpenLoops desktop app.
+          </p>
+          <Button variant="outline" size="sm" onClick={onTestDesktop}>
+            Send test
+          </Button>
+        </div>
+      );
+    }
     case "granted": {
       return <p className="text-success text-sm">Enabled in this browser.</p>;
     }
@@ -186,7 +210,7 @@ const DesktopNotifications = () => {
   const initial = useSyncExternalStore(
     subscribe,
     readPermission,
-    () => "default"
+    (): NotificationAccess => "default"
   );
   const [requested, setRequested] = useState<NotificationPermission | null>(
     null
@@ -197,14 +221,23 @@ const DesktopNotifications = () => {
       <Heading>
         <HeadingTitle>Desktop notifications</HeadingTitle>
         <HeadingDescription>
-          While the inbox is open in a tab or in the desktop app, new items
-          raise a system notification.
+          New items raise a system notification while OpenLoops runs in the
+          background or in a tab.
         </HeadingDescription>
       </Heading>
       <PermissionStatus
         permission={permission}
         onRequest={async () => {
           setRequested(await Notification.requestPermission());
+        }}
+        onTestDesktop={async () => {
+          const ok = await getDesktopBridge()?.notify({
+            title: "OpenLoops",
+            body: "Native desktop notifications work.",
+          });
+          if (!ok) {
+            toast.error("Check system notification permissions for OpenLoops.");
+          }
         }}
       />
     </section>

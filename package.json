@@ -11,6 +11,7 @@
     "build": "pnpm -r --if-present build",
     "check-types": "pnpm -r check-types",
     "dev:web": "pnpm --filter @openloops/infra dev",
+    "dev:desktop": "OPENLOOPS_URL=http://localhost:3001 pnpm --filter @openloops/desktop start",
     "db:generate": "pnpm --filter @openloops/db db:generate",
     "deploy": "pnpm --filter @openloops/infra deploy",
     "destroy": "pnpm --filter @openloops/infra destroy",

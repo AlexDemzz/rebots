@@ -4,7 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    />
     <title>OpenLoops</title>
     <style>
       :root {
@@ -15,32 +18,111 @@
         --border: light-dark(oklch(0.922 0 none), oklch(1 0 none / 12%));
         --accent: light-dark(oklch(0.205 0 none), oklch(0.922 0 none));
         --accent-fg: light-dark(oklch(0.985 0 none), oklch(0.205 0 none));
-        --danger: light-dark(oklch(0.577 0.245 27.325), oklch(0.704 0.191 22.216));
+        --danger: light-dark(
+          oklch(0.577 0.245 27.325),
+          oklch(0.704 0.191 22.216)
+        );
         font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
         font-synthesis: none;
         -webkit-font-smoothing: antialiased;
         text-wrap: pretty;
       }
-      *, *::before, *::after { box-sizing: border-box; min-width: 0; }
-      body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: var(--bg); color: var(--fg); padding-inline: 1rem; }
-      form { display: flex; flex-direction: column; gap: 0.75rem; inline-size: min(100%, 26rem); }
-      h1 { margin: 0; font-size: 1.25rem; text-wrap: balance; }
-      p { margin: 0; color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
-      label { font-size: 0.8125rem; font-weight: 500; }
-      input { font: inherit; font-size: max(16px, 1rem); padding-block: 0.5rem; padding-inline: 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; background: transparent; color: inherit; }
-      input:focus-visible, button:focus-visible { outline: max(2px, 0.08em) solid var(--accent); outline-offset: 0.25em; }
-      button { align-self: start; font: inherit; font-size: 0.875rem; font-weight: 500; padding-block: 0.5rem; padding-inline: 1rem; border: 0; border-radius: 0.5rem; background: var(--accent); color: var(--accent-fg); user-select: none; }
-      @media (prefers-reduced-motion: no-preference) { button { transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1); } }
-      button:active { transform: scale(0.97); }
-      [role="alert"] { color: var(--danger); font-size: 0.8125rem; min-block-size: 1lh; }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        background: var(--bg);
+        color: var(--fg);
+        padding-inline: 1rem;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        inline-size: min(100%, 26rem);
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.25rem;
+        text-wrap: balance;
+      }
+      p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.875rem;
+        line-height: 1.5;
+      }
+      label {
+        font-size: 0.8125rem;
+        font-weight: 500;
+      }
+      input {
+        font: inherit;
+        font-size: max(16px, 1rem);
+        padding-block: 0.5rem;
+        padding-inline: 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        background: transparent;
+        color: inherit;
+      }
+      input:focus-visible,
+      button:focus-visible {
+        outline: max(2px, 0.08em) solid var(--accent);
+        outline-offset: 0.25em;
+      }
+      button {
+        align-self: start;
+        font: inherit;
+        font-size: 0.875rem;
+        font-weight: 500;
+        padding-block: 0.5rem;
+        padding-inline: 1rem;
+        border: 0;
+        border-radius: 0.5rem;
+        background: var(--accent);
+        color: var(--accent-fg);
+        user-select: none;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        button {
+          transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+        }
+      }
+      button:active {
+        transform: scale(0.97);
+      }
+      [role="alert"] {
+        color: var(--danger);
+        font-size: 0.8125rem;
+        min-block-size: 1lh;
+      }
     </style>
   </head>
   <body>
     <form id="setup">
       <h1>Where is your inbox?</h1>
-      <p>Paste the address of your OpenLoops deployment. You can change it later from File › Change server.</p>
+      <p>
+        Paste the address of your OpenLoops deployment. You can change it later
+        from File › Change server.
+      </p>
       <label for="url">Server address</label>
-      <input id="url" name="url" type="url" inputmode="url" autocomplete="url" placeholder="https://openloops.example.com" required />
+      <input
+        id="url"
+        name="url"
+        type="url"
+        inputmode="url"
+        autocomplete="url"
+        placeholder="https://openloops.example.com"
+        required
+      />
       <div id="error" role="alert"></div>
       <button type="submit">Open inbox</button>
     </form>
@@ -48,11 +130,13 @@
       const form = document.getElementById("setup");
       const input = document.getElementById("url");
       const error = document.getElementById("error");
-      window.openloopsDesktop.getServer().then((url) => { if (url) input.value = url; });
+      window.openloopsSetup.getServer().then((url) => {
+        if (url) input.value = url;
+      });
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
         error.textContent = "";
-        const result = await window.openloopsDesktop.setServer(input.value);
+        const result = await window.openloopsSetup.setServer(input.value);
         if (!result.ok) error.textContent = result.error;
       });
     </script>
