@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@openloops/ui/components/button";
+import { Button } from "@rebots/ui/components/button";
 import * as ToastPrimitive from "@ui-sdk/react/toast";
 import { cn } from "cn";
 import {

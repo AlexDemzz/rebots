@@ -1,11 +1,11 @@
 {
-  "extends": "@openloops/config/tsconfig.base.json",
+  "extends": "@rebots/config/tsconfig.base.json",
   "compilerOptions": {
     "jsx": "react-jsx",
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "types": [],
     "paths": {
-      "@openloops/ui/*": ["./src/*"]
+      "@rebots/ui/*": ["./src/*"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"],

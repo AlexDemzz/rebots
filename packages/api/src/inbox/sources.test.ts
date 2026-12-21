@@ -1,15 +1,15 @@
-import { createAuth } from "@openloops/auth";
+import { createAuth } from "@rebots/auth";
 import {
   CONSENT_SOURCE_HEADER,
   SOURCE_CLAIM,
   mcpResource,
-} from "@openloops/auth/mcp-grant";
+} from "@rebots/auth/mcp-grant";
 import {
   oauthClient,
   oauthConsent,
   oauthRefreshToken,
   user,
-} from "@openloops/db/schema/auth";
+} from "@rebots/db/schema/auth";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 

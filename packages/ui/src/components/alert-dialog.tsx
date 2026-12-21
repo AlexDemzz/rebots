@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@openloops/ui/components/button";
+import { Button } from "@rebots/ui/components/button";
 import * as AlertDialogPrimitive from "@ui-sdk/react/alert-dialog";
 import { cn } from "cn";
 import * as React from "react";

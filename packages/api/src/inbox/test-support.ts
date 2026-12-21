@@ -1,9 +1,9 @@
 import path from "node:path";
 
 import { createClient } from "@libsql/client";
-import type { InboxDatabase } from "@openloops/db";
-import { relations } from "@openloops/db/relations";
-import { user } from "@openloops/db/schema/auth";
+import type { InboxDatabase } from "@rebots/db";
+import { relations } from "@rebots/db/relations";
+import { user } from "@rebots/db/schema/auth";
 import { drizzle } from "drizzle-orm/libsql";
 import { migrate } from "drizzle-orm/libsql/migrator";
 

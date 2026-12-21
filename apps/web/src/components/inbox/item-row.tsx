@@ -1,10 +1,27 @@
-import { cn } from "@openloops/ui/lib/utils";
-import { Link } from "@tanstack/react-router";
+import { cn } from "@rebots/ui/lib/utils";
+import { renderElement } from "@ui-sdk/react/primitive";
+import type { RenderProp } from "@ui-sdk/react/primitive";
 
 import { compactAge, dueLabel, dueUrgency } from "@/lib/format";
 
 import { TONE_CLASS, outcomeLine } from "./outcome";
-import type { InboxListItem, InboxView } from "./types";
+import type { InboxListItem } from "./types";
+
+export type ItemRowData = Pick<
+  InboxListItem,
+  | "id"
+  | "status"
+  | "seenAt"
+  | "expiresAt"
+  | "title"
+  | "bot"
+  | "sourceName"
+  | "kind"
+  | "createdAt"
+  | "answer"
+  | "deliveryState"
+  | "snoozedUntil"
+>;
 
 const DUE_CLASS = {
   overdue: "text-destructive",
@@ -12,9 +29,9 @@ const DUE_CLASS = {
   later: "text-muted-foreground",
 } as const;
 
-const Kind = ({ kind }: { kind: InboxListItem["kind"] }) => {
+const Kind = ({ kind }: { kind: ItemRowData["kind"] }) => {
   if (kind === "approval") {
-    return <span className="text-warning flex-none">Approval</span>;
+    return <span className="flex-none">Approval</span>;
   }
   if (kind === "todo") {
     return <span className="flex-none">To-do</span>;
@@ -22,16 +39,15 @@ const Kind = ({ kind }: { kind: InboxListItem["kind"] }) => {
   return null;
 };
 
+/** One row of the list. `render` is what opens the item: a link in the app, a button in the landing preview. */
 export const ItemRow = ({
   item,
-  view,
-  sourceFilter,
   selected,
+  render,
 }: {
-  item: InboxListItem;
-  view: InboxView;
-  sourceFilter: string | undefined;
+  item: ItemRowData;
   selected: boolean;
+  render: RenderProp;
 }) => {
   const open = item.status === "open" || item.status === "snoozed";
   const unread = open && !item.seenAt;
@@ -42,28 +58,35 @@ export const ItemRow = ({
     <li
       id={`row-${item.id}`}
       data-selected={selected || undefined}
-      className="data-selected:bg-accent data-selected:before:bg-foreground [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent/60 has-[:focus-visible]:ring-ring/50 relative grid grid-cols-[0.375rem_minmax(0,1fr)_auto] gap-x-2.5 border-b py-2.5 ps-3 pe-4 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-inset data-selected:before:absolute data-selected:before:inset-y-0 data-selected:before:start-0 data-selected:before:w-0.5"
+      className="data-selected:bg-brand not-dark:data-selected:on-brand dark:data-selected:bg-foreground/8 dark:data-selected:before:bg-brand [@media(hover:hover)_and_(pointer:fine)]:not-data-selected:hover:bg-accent/60 has-[:focus-visible]:ring-ring/50 forced-colors:data-selected:outline-highlight relative grid grid-cols-[0.625rem_minmax(0,1fr)_auto] gap-x-2.5 border-b py-2.5 ps-3 pe-4 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-inset data-selected:before:absolute data-selected:before:inset-y-0 data-selected:before:start-0 data-selected:before:w-0.75 forced-colors:data-selected:outline-2 forced-colors:data-selected:-outline-offset-2"
     >
       <span
         aria-hidden
         className={cn(
-          "mt-1.5 size-1.5 rounded-full",
-          unread ? "bg-foreground" : "bg-transparent"
+          "mt-1 size-2.5 rounded-full",
+          unread
+            ? "waiting-marker forced-colors:bg-canvas-text"
+            : "bg-transparent"
         )}
       />
       <div className="flex min-w-0 flex-col gap-0.5">
-        <Link
-          to="/inbox"
-          search={{ view, source: sourceFilter, item: item.id }}
-          aria-current={selected ? "true" : undefined}
-          className={cn(
-            "truncate text-sm outline-none after:absolute after:inset-0",
-            unread ? "text-foreground font-medium" : "text-foreground/80"
-          )}
-        >
-          {unread ? <span className="sr-only">Unread: </span> : null}
-          {item.title}
-        </Link>
+        {renderElement(
+          "a",
+          {
+            "aria-current": selected ? "true" : undefined,
+            className: cn(
+              "truncate text-start text-sm outline-none after:absolute after:inset-0",
+              unread ? "text-foreground font-medium" : "text-foreground/80"
+            ),
+            children: (
+              <>
+                {unread ? <span className="sr-only">Unread: </span> : null}
+                {item.title}
+              </>
+            ),
+          },
+          render
+        )}
         <div className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs">
           <span className="text-foreground/70 truncate">{item.bot}</span>
           <span aria-hidden>·</span>

@@ -1,11 +1,11 @@
-import { AGENT_LINE } from "@openloops/api/inbox/agent-rules";
-import { mcpResource } from "@openloops/auth/mcp-grant";
+import { AGENT_LINE } from "@rebots/api/inbox/agent-rules";
+import { mcpResource } from "@rebots/auth/mcp-grant";
 import {
   CodeBlock,
   CodeBlockActions,
   CodeBlockContent,
   CodeBlockCopyButton,
-} from "@openloops/ui/components/code-block";
+} from "@rebots/ui/components/code-block";
 import type { ReactNode } from "react";
 
 import { useOrigin } from "@/lib/use-origin";

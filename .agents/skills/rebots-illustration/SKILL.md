@@ -1,0 +1,54 @@
+---
+name: rebots-illustration
+description: Riso illustrations for Re:bots, scenes and spot icons cut out on a transparent background. Use when a page, post or asset needs a new illustration or icon, or an existing one must be regenerated in the brand style.
+---
+
+# Re:bots illustration
+
+Every Re:bots illustration is a **riso cutout**: a risograph halftone drawing with a transparent background, placed on the page's paper or yellow. `scripts/generate.py` owns the style, the cast and the cutout, so you write only the subject.
+
+Two shapes:
+
+- A **scene** tells a moment: characters doing something on a **set**, the place and props of that one scene (a desk under a lamp, a conveyor belt, a launch pad).
+- A **spot icon** is one object alone, sized for a list item or a heading (`--icon`).
+
+## Steps
+
+1. **Look at what exists.** Open the images in `apps/web/public/illustrations/` and note each scene's set. Done when you can name the set of every existing scene.
+2. **Write the subject**: one or two sentences, left to right, with the composition (wide or centred, where the empty space goes).
+   - A scene gets a set of its own, unlike every set from step 1.
+   - Bring in a cast member by writing its exact word: `robot`, `mailbox`, `ticket`, `keycap`. The script sends the look of each word it finds and nothing else, so a scene with only a robot and a cactus shows only a robot and a cactus.
+   - An icon describes its one object in full ("a white paper ticket with dotted grey lines and one orange dot"), since icons get no cast.
+3. **Generate** from the repo root, with `OPENAI_API_KEY` exported:
+   ```sh
+   python3 -I .agents/skills/rebots-illustration/scripts/generate.py <slug> "<subject>" [--icon]
+   ```
+   About 45 seconds each; run several in parallel. `--help` lists the size options.
+   To change one thing in an existing illustration and keep the rest as drawn (a second pose, a pressed key), add `--edit <slug>`: the subject is then that one change, and the master of `<slug>` is sent along as the reference. `--master-only` skips the served WebP, for a drawing that is only a source for other assets; a slug may hold a folder, as in `one-key-parts/press`.
+4. **Review the sheet** the script prints (the cutout on paper and on yellow). Done when every check holds; regenerate on a failure, and rewrite the subject only when the same failure comes back:
+   - the background is transparent on both halves and the script printed no warning;
+   - colours and shading match `STYLE` at the top of the script: dots and dither, flat inks;
+   - every cast member present was named in the subject, and each matches its look in `CAST`;
+   - the set is unlike every set from step 1;
+   - lettering appears only where the subject asked for it.
+5. **Use it** from `apps/web` as `/illustrations/<slug>.webp`, with `width`, `height` and alt text that says what happens. A scene renders at 240px wide or more; an icon at 80px or more. Below that, use the flat `Mark`.
+
+## Files
+
+| Path | Role |
+| --- | --- |
+| `apps/web/illustrations/<slug>.png` | Master at full resolution, not served. Source for OG images and print. |
+| `apps/web/public/illustrations/<slug>.webp` | Served copy: 1200px wide for a scene; for an icon, cropped to its ink and fit in 320px, so render it in a fixed box with `object-contain` (see `dependable.tsx`). |
+| `apps/web/public/illustrations/<slug>-<width>.webp` | Narrower copies for `srcset`, for the slugs listed in `SERVED_WIDTHS` of `scripts/brand-assets.mjs`. After regenerating one of those, run `node scripts/brand-assets.mjs sizes`, and `og` too for `hero-scene`. |
+
+## The API key
+
+The script reads `OPENAI_API_KEY` from the environment and never prints it. The owner keeps a key in the Railway project `kwern`, service `api`. From a directory linked to it (`railway link -p kwern -e production`):
+
+```sh
+export OPENAI_API_KEY="$(railway variables -s api -e production --json | python3 -c 'import json,sys; print(json.load(sys.stdin)["OPENAI_API_KEY"])')"
+```
+
+## Changing the style
+
+`STYLE`, `CAST`, `ICON` and `CUTOUT` at the top of `scripts/generate.py` are the single source of truth for the illustration style. Phrase them as what to draw: the image model treats a named thing as a request, even inside "no …" (a "no robot unless named" once brought robots into every icon). Change them there, then regenerate every illustration so the set stays consistent.

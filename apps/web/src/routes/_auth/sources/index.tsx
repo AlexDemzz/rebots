@@ -1,5 +1,5 @@
-import { Button } from "@openloops/ui/components/button";
-import { Skeleton } from "@openloops/ui/components/skeleton";
+import { Button } from "@rebots/ui/components/button";
+import { Skeleton } from "@rebots/ui/components/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";

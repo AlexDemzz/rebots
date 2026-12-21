@@ -7,16 +7,18 @@
     "serve": "vite preview",
     "check-types": "vite build && tsc --noEmit",
     "dev:bare": "vite dev",
+    "test": "vitest run",
     "env:generate": "varlock codegen"
   },
   "dependencies": {
     "@better-auth/mcp": "1.7.30",
     "@better-auth/oauth-provider": "1.7.30",
+    "@fontsource/londrina-solid": "5.3.1",
     "@libsql/client": "catalog:",
-    "@openloops/api": "workspace:*",
-    "@openloops/auth": "workspace:*",
-    "@openloops/db": "workspace:*",
-    "@openloops/ui": "workspace:*",
+    "@rebots/api": "workspace:*",
+    "@rebots/auth": "workspace:*",
+    "@rebots/db": "workspace:*",
+    "@rebots/ui": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-form": "^1.33.6",
     "@tanstack/react-hotkeys": "^1.0.1",
@@ -42,8 +44,8 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@openloops/config": "workspace:*",
-    "@openloops/infra": "workspace:*",
+    "@rebots/config": "workspace:*",
+    "@rebots/infra": "workspace:*",
     "@tanstack/react-query-devtools": "^5.108.7",
     "@tanstack/react-router-devtools": "^1.167.5",
     "@testing-library/dom": "^10.4.2",
@@ -54,6 +56,7 @@
     "jsdom": "^31.3.0",
     "typescript": "catalog:",
     "vite": "^8.4.4",
+    "vitest": "^5.1.2",
     "web-vitals": "^6.2.3"
   }
 }

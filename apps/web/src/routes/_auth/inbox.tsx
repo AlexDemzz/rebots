@@ -1,6 +1,6 @@
-import { Button } from "@openloops/ui/components/button";
-import { Kbd } from "@openloops/ui/components/kbd";
-import { Skeleton } from "@openloops/ui/components/skeleton";
+import { Button } from "@rebots/ui/components/button";
+import { Kbd } from "@rebots/ui/components/kbd";
+import { Skeleton } from "@rebots/ui/components/skeleton";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeftIcon, XIcon } from "lucide-react";
@@ -9,6 +9,7 @@ import { z } from "zod";
 
 import { ItemDetail, ItemDetailSkeleton } from "@/components/inbox/item-detail";
 import { ItemRow } from "@/components/inbox/item-row";
+import type { Triage } from "@/components/inbox/triage";
 import type {
   InboxItemDetail,
   InboxListItem,
@@ -16,7 +17,6 @@ import type {
 } from "@/components/inbox/types";
 import { useInboxHotkeys } from "@/components/inbox/use-inbox-hotkeys";
 import { useTriage } from "@/components/inbox/use-triage";
-import type { Triage } from "@/components/inbox/use-triage";
 import { openConnect } from "@/components/sources/connect-dialog";
 import { useModalOpen } from "@/lib/modal-open";
 import { useTRPC } from "@/utils/trpc";
@@ -108,9 +108,10 @@ const ItemList = ({
         <ItemRow
           key={entry.id}
           item={entry}
-          view={view}
-          sourceFilter={source}
           selected={entry.id === selectedId}
+          render={
+            <Link to="/inbox" search={{ view, source, item: entry.id }} />
+          }
         />
       ))}
     </ul>
@@ -270,7 +271,9 @@ const InboxPage = () => {
         className="flex min-h-0 flex-col border-e data-has-selection:hidden lg:data-has-selection:flex"
       >
         <header className="flex min-h-11 flex-none items-center gap-2 border-b px-4">
-          <h1 className="text-sm font-semibold">{VIEW_TITLE[view]}</h1>
+          <h1 className="font-heading text-base font-normal">
+            {VIEW_TITLE[view]}
+          </h1>
           {filtered ? (
             <span className="text-muted-foreground flex items-center text-xs">
               <Link

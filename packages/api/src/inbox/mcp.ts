@@ -1,6 +1,6 @@
 import { McpServer, createMcpHandler } from "@modelcontextprotocol/server";
 import type { CallToolResult } from "@modelcontextprotocol/server";
-import { SOURCE_CLAIM, mcpResourceMetadata } from "@openloops/auth/mcp-grant";
+import { SOURCE_CLAIM, mcpResourceMetadata } from "@rebots/auth/mcp-grant";
 import { z } from "zod";
 
 import { AGENT_RULES } from "./agent-rules";
@@ -61,7 +61,7 @@ const fileItemsInputSchema = z
 const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
   const api = sourceApi(runtime, caller);
   const server = new McpServer(
-    { name: "openloops", title: "OpenLoops inbox", version: "1.0.0" },
+    { name: "rebots", title: "Re:bots inbox", version: "1.0.0" },
     { instructions: AGENT_RULES }
   );
 

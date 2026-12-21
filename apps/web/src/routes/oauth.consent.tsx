@@ -1,5 +1,5 @@
-import { CONSENT_SOURCE_HEADER } from "@openloops/auth/mcp-grant";
-import { Button } from "@openloops/ui/components/button";
+import { CONSENT_SOURCE_HEADER } from "@rebots/auth/mcp-grant";
+import { Button } from "@rebots/ui/components/button";
 import {
   Field,
   FieldContent,
@@ -7,17 +7,15 @@ import {
   FieldLegend,
   FieldSet,
   FieldTitle,
-} from "@openloops/ui/components/field";
-import { Input } from "@openloops/ui/components/input";
-import {
-  RadioGroup,
-  RadioGroupItem,
-} from "@openloops/ui/components/radio-group";
+} from "@rebots/ui/components/field";
+import { Input } from "@rebots/ui/components/input";
+import { RadioGroup, RadioGroupItem } from "@rebots/ui/components/radio-group";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
 
+import { Wordmark } from "@/components/brand/wordmark";
 import {
   Heading,
   HeadingDescription,
@@ -97,8 +95,9 @@ const ConsentPage = () => {
           answer.mutate(true);
         }}
       >
+        <Wordmark className="self-start text-2xl" />
         <Heading>
-          <HeadingTitle as="h1">Connect {clientName} to OpenLoops</HeadingTitle>
+          <HeadingTitle as="h1">Connect {clientName} to Re:bots</HeadingTitle>
           <HeadingDescription>
             It will file asks to your inbox and read your answers. Its items
             show under the platform you pick.

@@ -1,6 +1,6 @@
-import { Button } from "@openloops/ui/components/button";
-import { Input } from "@openloops/ui/components/input";
-import { Textarea } from "@openloops/ui/components/textarea";
+import { Button } from "@rebots/ui/components/button";
+import { Input } from "@rebots/ui/components/input";
+import { Textarea } from "@rebots/ui/components/textarea";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";

@@ -1,4 +1,4 @@
-# The OpenLoops contract
+# The Re:bots contract
 
 Any bot on any platform plugs in through this contract: **MCP in, webhook out**. The inbox has no code for a particular platform. A platform is a **source**: the owner names it when an agent first connects, and can add a webhook for answers.
 
@@ -104,7 +104,12 @@ When a source has a reply URL, each answer is POSTed there:
     "dedupe_key": "pause-x-ads-w51",
     "bot": "x",
     "title": "Pause the X ads campaign?",
-    "answer": { "action": "pause", "action_label": "Pause", "text": null, "by": "owner" },
+    "answer": {
+      "action": "pause",
+      "action_label": "Pause",
+      "text": null,
+      "by": "owner"
+    },
     "context": { "campaign": "x-q4" },
     "item": { "…": "the full item, as list_items returns it" }
   }

@@ -1,11 +1,11 @@
-import type { InboxDatabase } from "@openloops/db";
-import type { ReplyAuthFormat } from "@openloops/db/inbox-types";
+import type { InboxDatabase } from "@rebots/db";
+import type { ReplyAuthFormat } from "@rebots/db/inbox-types";
 import {
   oauthAccessToken,
   oauthConsent,
   oauthRefreshToken,
-} from "@openloops/db/schema/auth";
-import { source } from "@openloops/db/schema/inbox";
+} from "@rebots/db/schema/auth";
+import { source } from "@rebots/db/schema/inbox";
 import { and, eq } from "drizzle-orm";
 
 import { encryptSecret, newId } from "./crypto";

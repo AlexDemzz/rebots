@@ -1,4 +1,4 @@
-import { appRouter } from "@openloops/api/routers/index";
+import { appRouter } from "@rebots/api/routers/index";
 import { createFileRoute } from "@tanstack/react-router";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 

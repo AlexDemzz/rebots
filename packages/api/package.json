@@ -1,5 +1,5 @@
 {
-  "name": "@openloops/api",
+  "name": "@rebots/api",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -11,8 +11,8 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.6.0",
-    "@openloops/auth": "workspace:*",
-    "@openloops/db": "workspace:*",
+    "@rebots/auth": "workspace:*",
+    "@rebots/db": "workspace:*",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:",
     "drizzle-orm": "catalog:",
@@ -22,7 +22,7 @@
   "devDependencies": {
     "@libsql/client": "catalog:",
     "@modelcontextprotocol/client": "2.6.0",
-    "@openloops/config": "workspace:*",
+    "@rebots/config": "workspace:*",
     "standardwebhooks": "^1.4.2",
     "typescript": "catalog:",
     "vitest": "^5.1.2"

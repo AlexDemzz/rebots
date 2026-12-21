@@ -1,4 +1,4 @@
-import type { InboxDatabase } from "@openloops/db";
+import type { InboxDatabase } from "@rebots/db";
 
 export interface InboxRuntime {
   db: InboxDatabase;

@@ -1,4 +1,4 @@
-import { cn } from "@openloops/ui/lib/utils";
+import { cn } from "@rebots/ui/lib/utils";
 import type { ComponentProps } from "react";
 
 const Heading = ({ className, ...props }: ComponentProps<"div">) => (
@@ -17,7 +17,7 @@ const HeadingTitle = ({
   <Tag
     data-slot="heading-title"
     className={cn(
-      "font-heading text-base font-medium [&:is(h1)]:text-lg",
+      "font-heading text-base font-normal [&:is(h1)]:text-xl",
       className
     )}
     {...props}

@@ -8,21 +8,18 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
     />
-    <title>OpenLoops</title>
+    <title>Re:bots</title>
     <style>
       :root {
         color-scheme: light dark;
-        --bg: light-dark(oklch(1 0 none), oklch(0.145 0 none));
-        --fg: light-dark(oklch(0.145 0 none), oklch(0.985 0 none));
-        --muted: light-dark(oklch(0.556 0 none), oklch(0.708 0 none));
-        --border: light-dark(oklch(0.922 0 none), oklch(1 0 none / 12%));
-        --accent: light-dark(oklch(0.205 0 none), oklch(0.922 0 none));
-        --accent-fg: light-dark(oklch(0.985 0 none), oklch(0.205 0 none));
-        --danger: light-dark(
-          oklch(0.577 0.245 27.325),
-          oklch(0.704 0.191 22.216)
-        );
-        font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+        --bg: light-dark(oklch(0.975 0.012 95), oklch(0.17 0 none));
+        --fg: light-dark(oklch(0 0 none), oklch(0.975 0.012 95));
+        --muted: light-dark(oklch(0.5 0 none), oklch(0.72 0 none));
+        --border: light-dark(oklch(0 0 none / 12%), oklch(1 0 none / 14%));
+        --accent: light-dark(oklch(0 0 none), oklch(0.9 0.185 98));
+        --accent-fg: light-dark(oklch(0.975 0.012 95), oklch(0 0 none));
+        --danger: light-dark(oklch(0.52 0.2 25), oklch(0.72 0.16 25));
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         font-synthesis: none;
         -webkit-font-smoothing: antialiased;
         text-wrap: pretty;
@@ -110,7 +107,7 @@
     <form id="setup">
       <h1>Where is your inbox?</h1>
       <p>
-        Paste the address of your OpenLoops deployment. You can change it later
+        Paste the address of your Re:bots deployment. You can change it later
         from File › Change server.
       </p>
       <label for="url">Server address</label>
@@ -120,7 +117,7 @@
         type="url"
         inputmode="url"
         autocomplete="url"
-        placeholder="https://openloops.example.com"
+        placeholder="https://rebots.example.com"
         required
       />
       <div id="error" role="alert"></div>
@@ -130,13 +127,13 @@
       const form = document.getElementById("setup");
       const input = document.getElementById("url");
       const error = document.getElementById("error");
-      window.openloopsSetup.getServer().then((url) => {
+      window.rebotsSetup.getServer().then((url) => {
         if (url) input.value = url;
       });
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
         error.textContent = "";
-        const result = await window.openloopsSetup.setServer(input.value);
+        const result = await window.rebotsSetup.setServer(input.value);
         if (!result.ok) error.textContent = result.error;
       });
     </script>

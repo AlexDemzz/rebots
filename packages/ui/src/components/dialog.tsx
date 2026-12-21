@@ -1,4 +1,4 @@
-import { Button } from "@openloops/ui/components/button";
+import { Button } from "@rebots/ui/components/button";
 import * as DialogPrimitive from "@ui-sdk/react/dialog";
 import { cn } from "cn";
 import { XIcon } from "lucide-react";

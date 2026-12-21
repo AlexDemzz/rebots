@@ -1,4 +1,4 @@
-import { ITEM_STATUSES } from "@openloops/db/inbox-types";
+import { ITEM_STATUSES } from "@rebots/db/inbox-types";
 import { z } from "zod";
 
 import { InboxError } from "./errors";

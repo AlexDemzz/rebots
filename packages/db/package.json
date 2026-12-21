@@ -1,5 +1,5 @@
 {
-  "name": "@openloops/db",
+  "name": "@rebots/db",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -17,7 +17,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@openloops/config": "workspace:*",
+    "@rebots/config": "workspace:*",
     "drizzle-kit": "1.0.0-rc.6",
     "typescript": "catalog:",
     "varlock": "catalog:"

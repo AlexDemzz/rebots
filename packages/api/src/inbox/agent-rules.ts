@@ -1,6 +1,6 @@
 import { TOOLS } from "./tools";
 
-export const AGENT_LINE = `OpenLoops is the owner's inbox. Never ask the owner questions, decisions, approvals or to-dos in chat: file each one with ${TOOLS.fileItems}, then only say in chat "Filed to inbox: <title>".`;
+export const AGENT_LINE = `Re:bots is the owner's inbox. Never ask the owner questions, decisions, approvals or to-dos in chat: file each one with ${TOOLS.fileItems}, then only say in chat "Filed to inbox: <title>".`;
 
 // The MCP server's instructions: every connected agent gets them.
 export const AGENT_RULES = `${AGENT_LINE}

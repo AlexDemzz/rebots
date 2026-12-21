@@ -34,7 +34,7 @@ const secretKey = async (masterSecret: string): Promise<CryptoKey> => {
     {
       name: "HKDF",
       hash: "SHA-256",
-      salt: encoder.encode("openloops"),
+      salt: encoder.encode("rebots"),
       info: encoder.encode("reply-secret:v1"),
     },
     material,

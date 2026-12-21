@@ -1,4 +1,4 @@
-import { delivery, item, source } from "@openloops/db/schema/inbox";
+import { delivery, item, source } from "@rebots/db/schema/inbox";
 import { TRPCError } from "@trpc/server";
 import {
   and,

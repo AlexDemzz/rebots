@@ -1,0 +1,54 @@
+import type { InboxListItem } from "./types";
+
+export type TriageTarget = Pick<
+  InboxListItem,
+  "id" | "bot" | "sourceName" | "kind"
+>;
+
+/** What the inbox does with an item. The app backs it with the server, the landing preview with local state. */
+export interface Triage {
+  answer: (
+    target: TriageTarget,
+    action: string | null,
+    text: string | null
+  ) => Promise<unknown>;
+  dismiss: (target: TriageTarget) => Promise<unknown>;
+  markDone: (target: TriageTarget) => Promise<unknown>;
+  snooze: (target: TriageTarget, until: Date | null) => Promise<unknown>;
+  close: (target: TriageTarget) => Promise<unknown>;
+  retry: (deliveryId: string) => Promise<unknown>;
+  undo: (id: string) => void;
+  undoLast: () => void;
+  markSeen: (target: Pick<InboxListItem, "id" | "seenAt">) => void;
+  busy: boolean;
+}
+
+const DOUBLE_TAP_MS = 350;
+
+let lastAdvanceAt = 0;
+
+/** Call when answering moves the selection, so a key held a moment too long does not answer the next item. */
+export const markAdvanced = () => {
+  lastAdvanceAt = performance.now();
+};
+
+export const recentlyAdvanced = () =>
+  performance.now() - lastAdvanceAt < DOUBLE_TAP_MS;
+
+/** Says where an answer goes next, from the delivery state the server gave it. */
+export const routeLine = (state: string | null, sourceName: string) => {
+  switch (state) {
+    case "sending": {
+      return `Goes to ${sourceName} when the bar runs out.`;
+    }
+    case "awaiting_pickup": {
+      return `${sourceName} picks it up on its next run.`;
+    }
+    case "not_sent": {
+      return `Not sent: answers to ${sourceName} are paused.`;
+    }
+    default: {
+      return null;
+    }
+  }
+};

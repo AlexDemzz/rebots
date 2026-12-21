@@ -1,10 +1,9 @@
-import { Heading, HeadingDescription, HeadingTitle } from "@/components/heading";
 import {
   Alert,
   AlertDescription,
   AlertTitle,
-} from "@openloops/ui/components/alert";
-import { Button } from "@openloops/ui/components/button";
+} from "@rebots/ui/components/alert";
+import { Button } from "@rebots/ui/components/button";
 import {
   CodeBlock,
   CodeBlockActions,
@@ -12,15 +11,20 @@ import {
   CodeBlockCopyButton,
   CodeBlockHeader,
   CodeBlockTitle,
-} from "@openloops/ui/components/code-block";
-import { Separator } from "@openloops/ui/components/separator";
-import { Spinner } from "@openloops/ui/components/spinner";
+} from "@rebots/ui/components/code-block";
+import { Separator } from "@rebots/ui/components/separator";
+import { Spinner } from "@rebots/ui/components/spinner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { TriangleAlertIcon } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import {
+  Heading,
+  HeadingDescription,
+  HeadingTitle,
+} from "@/components/heading";
 import type { SourceDetail } from "@/components/inbox/types";
 import { DisconnectDialog } from "@/components/sources/disconnect-dialog";
 import { ANSWERS_ROUTINE_RULES } from "@/components/sources/instructions";

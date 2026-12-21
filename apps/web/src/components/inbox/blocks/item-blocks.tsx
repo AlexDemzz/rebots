@@ -1,16 +1,18 @@
-import type { ItemBlock } from "@openloops/db/inbox-types";
-import { Skeleton } from "@openloops/ui/components/skeleton";
-import { Suspense, lazy } from "react";
+import type { ItemBlock } from "@rebots/db/inbox-types";
+import { Skeleton } from "@rebots/ui/components/skeleton";
+import { Suspense, lazy, use } from "react";
 
+import { ChartRenderer } from "./chart-renderer";
 import { MarkdownBlock } from "./markdown-block";
 import { StatsBlock } from "./stats-block";
 import { TableBlock } from "./table-block";
 
-const ChartBlock = lazy(() =>
+const LazyChartBlock = lazy(() =>
   import("./chart-block").then((module) => ({ default: module.ChartBlock }))
 );
 
 const Block = ({ block }: { block: ItemBlock }) => {
+  const renderer = use(ChartRenderer);
   switch (block.type) {
     case "markdown": {
       return <MarkdownBlock block={block} />;
@@ -21,7 +23,11 @@ const Block = ({ block }: { block: ItemBlock }) => {
     case "chart": {
       return (
         <Suspense fallback={<Skeleton className="h-60 w-full" />}>
-          <ChartBlock block={block} />
+          {renderer ? (
+            <renderer.Chart block={block} initialSize={renderer.initialSize} />
+          ) : (
+            <LazyChartBlock block={block} />
+          )}
         </Suspense>
       );
     }

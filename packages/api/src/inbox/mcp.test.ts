@@ -2,7 +2,7 @@ import {
   Client,
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
-import { SOURCE_CLAIM } from "@openloops/auth/mcp-grant";
+import { SOURCE_CLAIM } from "@rebots/auth/mcp-grant";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 

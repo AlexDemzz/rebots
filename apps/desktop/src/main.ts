@@ -11,6 +11,7 @@ import {
   globalShortcut,
   ipcMain,
   nativeImage,
+  nativeTheme,
   session,
   shell,
 } from "electron";
@@ -56,7 +57,7 @@ const writeConfig = (config: Config) => {
 };
 
 const serverUrl = (): string | null => {
-  const fromEnv = process.env.OPENLOOPS_URL;
+  const fromEnv = process.env.REBOTS_URL;
   return fromEnv || readConfig().url || null;
 };
 
@@ -64,6 +65,7 @@ let mainWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let isQuitting = false;
 let unreadCount = 0;
+let trayShowsWaiting = false;
 const activeNotifications = new Set<Notification>();
 
 const isSameOrigin = (target: string, base: string) => {
@@ -88,16 +90,33 @@ const loadApp = (window: BrowserWindow) => {
   }
 };
 
+// The drops stay joined while something waits and part into a plain colon once the inbox is empty.
+const trayIcon = (waiting: boolean) => {
+  const icon = nativeImage.createFromPath(
+    appFile(
+      "static",
+      waiting ? "trayWaitingTemplate.png" : "trayIdleTemplate.png"
+    )
+  );
+  if (process.platform === "darwin") {
+    icon.setTemplateImage(true);
+  }
+  return icon;
+};
+
 const updateBadge = (count: number) => {
   unreadCount = Math.max(0, count);
   app.setBadgeCount(unreadCount);
   if (tray) {
-    if (process.platform === "darwin") {
-      tray.setTitle(unreadCount > 0 ? String(unreadCount) : "");
+    const waiting = unreadCount > 0;
+    if (waiting !== trayShowsWaiting) {
+      trayShowsWaiting = waiting;
+      tray.setImage(trayIcon(waiting));
     }
-    tray.setToolTip(
-      unreadCount > 0 ? `OpenLoops (${unreadCount} waiting)` : "OpenLoops"
-    );
+    if (process.platform === "darwin") {
+      tray.setTitle(waiting ? String(unreadCount) : "");
+    }
+    tray.setToolTip(waiting ? `Re:bots (${unreadCount} waiting)` : "Re:bots");
   }
 };
 
@@ -107,8 +126,8 @@ const createWindow = () => {
     height: 820,
     minWidth: 720,
     minHeight: 480,
-    title: "OpenLoops",
-    backgroundColor: "#0a0a0a",
+    title: "Re:bots",
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#0f0f0f" : "#f9f7ee",
     webPreferences: {
       preload: appFile("dist", "preload.js"),
       contextIsolation: true,
@@ -188,7 +207,7 @@ const buildTrayMenu = () => {
   const login = app.getLoginItemSettings();
   return Menu.buildFromTemplate([
     {
-      label: visible ? "Hide OpenLoops" : "Open OpenLoops",
+      label: visible ? "Hide Re:bots" : "Open Re:bots",
       accelerator: SHOW_SHORTCUT,
       click: toggleWindow,
     },
@@ -208,7 +227,7 @@ const buildTrayMenu = () => {
     },
     { type: "separator" },
     {
-      label: "Quit OpenLoops",
+      label: "Quit Re:bots",
       accelerator: "CommandOrControl+Q",
       click: () => {
         isQuitting = true;
@@ -226,14 +245,9 @@ const refreshTrayMenu = () => {
 };
 
 const createTray = () => {
-  const icon = nativeImage.createFromPath(
-    appFile("static", "trayTemplate.png")
-  );
-  if (process.platform === "darwin") {
-    icon.setTemplateImage(true);
-  }
-  tray = new Tray(icon);
-  tray.setToolTip("OpenLoops");
+  trayShowsWaiting = unreadCount > 0;
+  tray = new Tray(trayIcon(trayShowsWaiting));
+  tray.setToolTip("Re:bots");
   if (process.platform === "linux") {
     refreshTrayMenu();
   } else {
@@ -311,7 +325,7 @@ const showNativeNotification = (payload: NotificationPayload) => {
     cleanup();
     showWindow();
     if (payload.id) {
-      mainWindow?.webContents.send("openloops:open-item", payload.id);
+      mainWindow?.webContents.send("rebots:open-item", payload.id);
     }
   });
   notification.show();
@@ -330,10 +344,10 @@ const launch = async () => {
     }
   );
 
-  ipcMain.handle("openloops:get-server", (event) =>
+  ipcMain.handle("rebots:get-server", (event) =>
     isSetupFrame(event.senderFrame?.url) ? serverUrl() : null
   );
-  ipcMain.handle("openloops:set-server", (event, value: unknown) => {
+  ipcMain.handle("rebots:set-server", (event, value: unknown) => {
     if (!isSetupFrame(event.senderFrame?.url)) {
       return { ok: false, error: "Forbidden" };
     }
@@ -355,7 +369,7 @@ const launch = async () => {
     }
     return { ok: true };
   });
-  ipcMain.handle("openloops:notify", (event, value: unknown) => {
+  ipcMain.handle("rebots:notify", (event, value: unknown) => {
     if (!isAppFrame(event.senderFrame?.url)) {
       return false;
     }
@@ -381,7 +395,7 @@ const start = async () => {
   try {
     await launch();
   } catch (error) {
-    console.error("OpenLoops failed to start", error);
+    console.error("Re:bots failed to start", error);
     app.exit(1);
   }
 };

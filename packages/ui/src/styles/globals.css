@@ -3,15 +3,63 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/inter";
+@import "@fontsource/cal-sans";
+@import "@fontsource/londrina-solid/latin-900.css";
 @source "../../../apps/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
 
-@custom-variant dark (@media (prefers-color-scheme: dark));
+/* Dark styles follow the system, except on pages printed on paper in both schemes. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(.scheme-light), :root:not(.scheme-light) *) {
+      @slot;
+    }
+  }
+}
+
+@custom-variant fine-hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
+/* Local faces scaled to Londrina Solid's advance widths, so the display headlines keep
+   their size while the webfont loads. */
+@font-face {
+  font-family: "Londrina Solid Fallback";
+  font-weight: 900;
+  src: local("Impact");
+  size-adjust: 94%;
+}
+
+@font-face {
+  font-family: "Londrina Solid Fallback Wide";
+  font-weight: 900;
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"),
+    local("Roboto-Bold"), local("Liberation Sans Bold");
+  size-adjust: 68%;
+}
 
 @theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: "Inter Variable", sans-serif;
+  --font-heading: "Cal Sans", system-ui, sans-serif;
+  /* Marketing display headlines only. The app keeps --font-heading. */
+  --font-funky:
+    "Londrina Solid", "Londrina Solid Fallback", "Londrina Solid Fallback Wide",
+    sans-serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-muted-foreground: var(--brand-muted-foreground);
+  --color-waiting: var(--waiting);
+  --color-waiting-foreground: var(--waiting-foreground);
+  --color-waiting-text: var(--waiting-text);
+  --color-canvas-text: CanvasText;
+  --color-highlight: Highlight;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -45,90 +93,292 @@
   --color-background: var(--background);
   --color-success: var(--success);
   --color-warning: var(--warning);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  /* Controls round at 2xl (8px), cards at 4xl (12px). */
+  --radius-sm: 0.1875rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.3125rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.625rem;
+  --radius-4xl: 0.75rem;
+  --shadow-hard: 4px 4px 0 var(--ink);
+  --shadow-hard-lifted: 6px 6px 0 var(--ink);
+  --shadow-hard-pressed: 2px 2px 0 var(--ink);
+  --tracking-wordmark: -0.01em;
+  /* Stronger than the built-in keywords: out for what enters, leaves or is pressed,
+     in-out for what moves across the screen. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* What a pressed pill animates: its place, its hard shadow and its fill. */
+  --transition-property-press: translate, box-shadow, background-color;
 }
 
 :root {
   color-scheme: light dark;
-  --background: oklch(1 0 none);
-  --foreground: oklch(0.145 0 none);
+
+  /* Brand inks: the same in light and dark. */
+  --ink: oklch(0 0 none);
+  --paper: oklch(0.975 0.012 95);
+  --brand: oklch(0.9 0.185 98);
+  --brand-foreground: var(--ink);
+  --brand-muted-foreground: oklch(0.4 0 none);
+  /* Orange only ever means "waiting on you": counts and unread markers. */
+  --waiting: oklch(0.72 0.19 50);
+  --waiting-foreground: var(--ink);
+  --waiting-text: oklch(0.52 0.138 50);
+
+  --background: var(--paper);
+  --foreground: var(--ink);
   --card: oklch(1 0 none);
-  --card-foreground: oklch(0.145 0 none);
-  --popover: oklch(1 0 none);
-  --popover-foreground: oklch(0.145 0 none);
-  --primary: oklch(0.205 0 none);
-  --primary-foreground: oklch(0.985 0 none);
-  --secondary: oklch(0.97 0 none);
-  --secondary-foreground: oklch(0.205 0 none);
-  --muted: oklch(0.97 0 none);
-  --muted-foreground: oklch(0.556 0 none);
-  --accent: oklch(0.945 0 none);
-  --accent-foreground: oklch(0.205 0 none);
-  --destructive: oklch(0.577 0.245 27.325);
-  --success: oklch(0.55 0.14 155);
-  --warning: oklch(0.62 0.15 70);
-  --border: oklch(0.922 0 none);
-  --input: oklch(0.922 0 none);
-  --ring: oklch(0.708 0 none);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.94 0.012 95);
+  --muted-foreground: oklch(0.5 0 none);
+  --accent: oklch(0.94 0.012 95);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.52 0.2 25);
+  --success: oklch(0.5 0.13 155);
+  --warning: oklch(0.5 0.11 90);
+  --border: oklch(0 0 none / 12%);
+  --input: oklch(0 0 none / 12%);
+  --ring: var(--primary);
   --chart-1: oklch(0.55 0.16 255);
-  --chart-2: oklch(0.62 0.16 45);
+  --chart-2: oklch(0.62 0.13 95);
   --chart-3: oklch(0.55 0.11 165);
   --chart-4: oklch(0.52 0.16 300);
-  --chart-5: oklch(0.556 0 none);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 none);
-  --sidebar-foreground: oklch(0.145 0 none);
-  --sidebar-primary: oklch(0.205 0 none);
-  --sidebar-primary-foreground: oklch(0.985 0 none);
-  --sidebar-accent: oklch(0.935 0 none);
-  --sidebar-accent-foreground: oklch(0.205 0 none);
-  --sidebar-border: oklch(0.922 0 none);
-  --sidebar-ring: oklch(0.708 0 none);
+  --chart-5: var(--muted-foreground);
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0 0 none / 8%);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
+/* Pages printed on paper in both schemes, such as the marketing landing. */
+:root.scheme-light {
+  color-scheme: light;
+}
+
+/* Tokens are redefined rather than written with light-dark(): the build polyfills
+   light-dark() at :root, so a nested color-scheme would flip them in dev only. */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.145 0 none);
-    --foreground: oklch(0.985 0 none);
-    --card: oklch(0.205 0 none);
-    --card-foreground: oklch(0.985 0 none);
-    --popover: oklch(0.205 0 none);
-    --popover-foreground: oklch(0.985 0 none);
-    --primary: oklch(0.922 0 none);
-    --primary-foreground: oklch(0.205 0 none);
-    --secondary: oklch(0.269 0 none);
-    --secondary-foreground: oklch(0.985 0 none);
-    --muted: oklch(0.269 0 none);
-    --muted-foreground: oklch(0.708 0 none);
-    --accent: oklch(0.24 0 none);
-    --accent-foreground: oklch(0.985 0 none);
-    --destructive: oklch(0.704 0.191 22.216);
+  :root:not(.scheme-light) {
+    --waiting-text: oklch(0.8 0.133 55);
+
+    --background: oklch(0.17 0 none);
+    --foreground: var(--paper);
+    --card: oklch(0.215 0 none);
+    --primary: var(--brand);
+    --primary-foreground: var(--ink);
+    --muted: oklch(0.26 0 none);
+    --muted-foreground: oklch(0.72 0 none);
+    --accent: oklch(0.27 0 none);
+    --destructive: oklch(0.72 0.16 25);
     --success: oklch(0.72 0.15 155);
-    --warning: oklch(0.78 0.14 75);
-    --border: oklch(1 0 none / 10%);
-    --input: oklch(1 0 none / 15%);
-    --ring: oklch(0.556 0 none);
+    --warning: oklch(0.85 0.15 95);
+    --border: oklch(1 0 none / 14%);
+    --input: oklch(1 0 none / 16%);
     --chart-1: oklch(0.72 0.14 255);
-    --chart-2: oklch(0.76 0.14 55);
+    --chart-2: var(--brand);
     --chart-3: oklch(0.74 0.11 170);
     --chart-4: oklch(0.72 0.13 300);
-    --chart-5: oklch(0.708 0 none);
-    --sidebar: oklch(0.205 0 none);
-    --sidebar-foreground: oklch(0.985 0 none);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 none);
-    --sidebar-accent: oklch(0.269 0 none);
-    --sidebar-accent-foreground: oklch(0.985 0 none);
-    --sidebar-border: oklch(1 0 none / 10%);
-    --sidebar-ring: oklch(0.556 0 none);
+    --sidebar-accent: oklch(1 0 none / 8%);
   }
 }
+
+/* The waiting orange never shows without its ink ring. */
+@utility waiting-marker {
+  border: 1.5px solid var(--ink);
+  background-color: var(--waiting);
+  color: var(--waiting-foreground);
+}
+
+/* Text on a brand-yellow surface, in light and dark: ink, and the tones that fail AA on yellow darkened. */
+@utility on-brand {
+  color: var(--brand-foreground);
+  --foreground: var(--brand-foreground);
+  --muted-foreground: var(--brand-muted-foreground);
+  --waiting-text: var(--brand-foreground);
+  --warning: var(--brand-foreground);
+  --destructive: oklch(0.52 0.2 25);
+}
+
+/* The marketing container: a narrow centred column with gutters. A child placed with
+   `col-[full]` runs edge to edge and can repeat the grid for its own content. */
+@utility page-grid {
+  --page-gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+  --section-space: clamp(3.5rem, 2rem + 5vw, 6rem);
+  display: grid;
+  grid-template-columns:
+    [full-start] minmax(var(--page-gutter), 1fr)
+    [content-start] min(100% - var(--page-gutter) * 2, 62rem)
+    [content-end] minmax(var(--page-gutter), 1fr) [full-end];
+
+  & > :where(*) {
+    grid-column: content;
+  }
+}
+
+/* The dancing letters of the marketing headlines. FunkyHeadline sets the custom
+   properties; the fixed line height and the nowrap keep the block the same size whichever
+   face is drawn. Each line starts where the ink of its first letter lands on the column's
+   edge, so the block lines up with the text around it: further in when that ink leans out,
+   further out (a negative margin) when it leans in. */
+@utility funky-fit {
+  font-size: min(1em, 100cqi / var(--funky-width));
+}
+
+@utility funky-line {
+  display: block;
+  margin-inline-start: calc(var(--funky-inset) * 1em);
+  font-size: calc(var(--funky-scale) * 1em);
+  line-height: 0.92;
+  white-space: nowrap;
+}
+
+@utility funky-letter {
+  display: inline-block;
+  rotate: var(--funky-rotate);
+  translate: 0 var(--funky-shift);
+}
+
+/* The landing hero. The headline hangs from the left over both columns; the scene stands
+   in the right column from the call to action up into the space the ragged lines leave.
+   Stacked below 42rem. Both states live here so no utility on the element can outrank
+   the wide one. */
+@utility hero-layout {
+  display: grid;
+  row-gap: 1.25rem;
+
+  @container (width >= 42rem) {
+    grid-template-columns: minmax(0, 1fr) 44cqi;
+    column-gap: 3cqi;
+
+    :where(& > *) {
+      grid-column: 1;
+    }
+  }
+}
+
+/* Stacked, more than the fitted size, so the fit decides and the first line spans the
+   container. Wide, the size that leaves the scene its room and the inbox under the hero
+   its place on the first screen. */
+@utility hero-headline {
+  font-size: 20cqi;
+
+  @container (width >= 42rem) {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    font-size: 8cqi;
+  }
+}
+
+@utility hero-scene {
+  justify-self: center;
+  inline-size: min(100%, 30rem);
+
+  @container (width >= 42rem) {
+    grid-row: 1 / span 3;
+    grid-column: 2;
+    align-self: end;
+    inline-size: 100%;
+  }
+}
+
+/* For a detail pane in a window too short for it, such as the landing's sample inbox: the
+   answer buttons ride the bottom edge while the ask scrolls under them, and settle in
+   their place at its end. Their section gives up its box so they can stick anywhere along
+   the ask. */
+@utility docked-actions {
+  & :is([data-slot="item-answer"], [data-slot="item-approval"]) {
+    display: contents;
+  }
+
+  /* The bar spans the pane, so what scrolls under it is cut by a rule, not mid-cell. The
+     inline margins undo the detail's padding (px-4, px-6 from @2xl). */
+  & [data-slot="item-actions"] {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    margin-block: -0.75rem;
+    margin-inline: -1rem;
+    padding: 0.75rem 1rem;
+    border-block-start: 1px solid var(--border);
+    background-color: var(--card);
+
+    @container (width >= 42rem) {
+      margin-inline: -1.5rem;
+      padding-inline: 1.5rem;
+    }
+  }
+}
+
+/* --- Agent marquee: start (apps/web/src/components/landing/agent-marquee.tsx) ---
+   The list runs twice, the copy hidden from assistive tech, and each run slides left by its
+   own width, so the copy takes the first one's place without a jump. Hovering, focusing
+   or the pause button holds it. Where motion is reduced it stands still: the copy goes
+   and the list wraps. */
+@utility agent-marquee {
+  --agent-marquee-gap: 2.5rem;
+  --agent-marquee-fade: clamp(1.5rem, 10%, 5rem);
+}
+
+@utility agent-marquee-viewport {
+  display: flex;
+  overflow: clip;
+  padding-block: 0.25rem;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--agent-marquee-fade),
+    #000 calc(100% - var(--agent-marquee-fade)),
+    transparent
+  );
+
+  @media (prefers-reduced-motion: reduce) {
+    mask-image: none;
+  }
+}
+
+@utility agent-marquee-track {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--agent-marquee-gap);
+  padding-inline-end: var(--agent-marquee-gap);
+  animation: agent-marquee-scroll 50s linear infinite;
+
+  .agent-marquee:is(:hover, :focus-within, [data-paused]) & {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    padding-inline-end: 0;
+    animation: none;
+
+    &[aria-hidden="true"] {
+      display: none;
+    }
+  }
+}
+
+@keyframes agent-marquee-scroll {
+  to {
+    transform: translateX(-100%);
+  }
+}
+/* --- Agent marquee: end --- */
 
 @layer base {
   *,
@@ -149,6 +399,12 @@
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
     @apply font-sans;
+  }
+
+  /* A toast is measured by setting its height to auto and reading it back. With keyword
+     interpolation that read happens mid-transition and returns the old height. */
+  [data-slot="toast"] {
+    interpolate-size: numeric-only;
   }
 
   html {

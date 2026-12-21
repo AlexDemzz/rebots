@@ -1,6 +1,6 @@
 import { requireMcpAuth } from "@better-auth/mcp";
-import { handleMcp } from "@openloops/api/inbox/mcp";
-import { mcpResource } from "@openloops/auth/mcp-grant";
+import { handleMcp } from "@rebots/api/inbox/mcp";
+import { mcpResource } from "@rebots/auth/mcp-grant";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { ENV } from "../env.server";

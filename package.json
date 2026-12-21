@@ -1,5 +1,5 @@
 {
-  "name": "openloops",
+  "name": "rebots",
   "private": true,
   "workspaces": [
     "apps/*",
@@ -10,13 +10,14 @@
     "dev": "pnpm -r dev",
     "build": "pnpm -r --if-present build",
     "check-types": "pnpm -r check-types",
-    "dev:web": "pnpm --filter @openloops/infra dev",
-    "dev:desktop": "OPENLOOPS_URL=http://localhost:3001 pnpm --filter @openloops/desktop start",
-    "db:generate": "pnpm --filter @openloops/db db:generate",
-    "deploy": "pnpm --filter @openloops/infra deploy",
-    "destroy": "pnpm --filter @openloops/infra destroy",
+    "dev:web": "pnpm --filter @rebots/infra dev",
+    "dev:desktop": "REBOTS_URL=http://localhost:3001 pnpm --filter @rebots/desktop start",
+    "db:generate": "pnpm --filter @rebots/db db:generate",
+    "deploy": "pnpm --filter @rebots/infra deploy",
+    "destroy": "pnpm --filter @rebots/infra destroy",
     "env:generate": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
     "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
+    "brand:assets": "node scripts/brand-assets.mjs",
     "check": "ultracite check",
     "fix": "ultracite fix"
   },
@@ -25,7 +26,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261214.1",
-    "@openloops/config": "workspace:*",
+    "@rebots/config": "workspace:*",
     "@shadcn/lint": "^0.2.5",
     "@types/node": "^26.6.12",
     "oxfmt": "^0.82.0",

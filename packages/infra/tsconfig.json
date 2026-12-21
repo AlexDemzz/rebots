@@ -1,4 +1,4 @@
 {
-  "extends": "@openloops/config/tsconfig.base.json",
+  "extends": "@rebots/config/tsconfig.base.json",
   "include": ["alchemy.run.ts"]
 }

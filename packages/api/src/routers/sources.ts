@@ -1,5 +1,5 @@
-import { REPLY_AUTH_FORMATS } from "@openloops/db/inbox-types";
-import { delivery, item, source } from "@openloops/db/schema/inbox";
+import { REPLY_AUTH_FORMATS } from "@rebots/db/inbox-types";
+import { delivery, item, source } from "@rebots/db/schema/inbox";
 import { TRPCError } from "@trpc/server";
 import { and, count, desc, eq } from "drizzle-orm";
 import { z } from "zod";

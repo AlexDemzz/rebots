@@ -1,12 +1,12 @@
-import type { ChartBlock as ChartBlockData } from "@openloops/db/inbox-types";
+import type { ChartBlock as ChartBlockData } from "@rebots/db/inbox-types";
 import {
   ChartContainer,
   ChartLegend,
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
-} from "@openloops/ui/components/chart";
-import type { ChartConfig } from "@openloops/ui/components/chart";
+} from "@rebots/ui/components/chart";
+import type { ChartConfig } from "@rebots/ui/components/chart";
 import {
   Bar,
   BarChart,
@@ -18,14 +18,8 @@ import {
   YAxis,
 } from "recharts";
 
-import { DataTable } from "./data-table";
-
-const SERIES_COLORS = [
-  "var(--chart-1)",
-  "var(--chart-2)",
-  "var(--chart-3)",
-  "var(--chart-4)",
-];
+import { ChartFigure, SERIES_COLORS } from "./chart-figure";
+import type { PlotSize } from "./chart-renderer";
 
 const DOTS_UP_TO = 12;
 
@@ -70,6 +64,8 @@ const Plot = ({ block }: { block: ChartBlockData }) => {
   const yAxis = (
     <YAxis
       width="auto"
+      // Every tick is drawn at any plot height, so the axis never thins out on its own.
+      interval={0}
       tickLine={false}
       axisLine={false}
       reversed={reversed}
@@ -140,33 +136,21 @@ const Plot = ({ block }: { block: ChartBlockData }) => {
   );
 };
 
-export const ChartBlock = ({ block }: { block: ChartBlockData }) => (
-  <figure className="flex flex-col gap-2">
-    <figcaption className="flex flex-wrap items-baseline gap-x-2 text-sm">
-      <span className="font-medium">{block.title}</span>
-      <span className="text-muted-foreground text-xs">
-        {block.unit}
-        {block.better === "lower" ? " · lower is better" : null}
-      </span>
-    </figcaption>
+export const ChartBlock = ({
+  block,
+  initialSize,
+}: {
+  block: ChartBlockData;
+  /** The plot's size in px when the caller knows it, so the first draw is the right size. */
+  initialSize?: PlotSize;
+}) => (
+  <ChartFigure block={block}>
     <ChartContainer
       config={toConfig(block)}
-      className="aspect-auto h-52 w-full"
+      className="aspect-auto h-(--plot-height,13rem) w-full"
+      initialDimension={initialSize}
     >
       <Plot block={block} />
     </ChartContainer>
-    <details className="text-xs">
-      <summary className="text-muted-foreground w-fit cursor-pointer">
-        Show data
-      </summary>
-      <DataTable
-        className="mt-2"
-        columns={["", ...block.series.map((series) => series.name)]}
-        rows={block.x.map((label, point) => [
-          label,
-          ...block.series.map((series) => series.values[point] ?? null),
-        ])}
-      />
-    </details>
-  </figure>
+  </ChartFigure>
 );

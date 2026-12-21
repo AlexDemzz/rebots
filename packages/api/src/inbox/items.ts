@@ -1,6 +1,6 @@
-import type { InboxDatabase } from "@openloops/db";
-import type { DeliveryState, ItemAnswer } from "@openloops/db/inbox-types";
-import { delivery, item, source } from "@openloops/db/schema/inbox";
+import type { InboxDatabase } from "@rebots/db";
+import type { DeliveryState, ItemAnswer } from "@rebots/db/inbox-types";
+import { delivery, item, source } from "@rebots/db/schema/inbox";
 import { and, asc, eq, gt, inArray, isNotNull, lte } from "drizzle-orm";
 
 import { newId } from "./crypto";

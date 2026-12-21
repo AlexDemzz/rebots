@@ -1,8 +1,4 @@
-import {
-  BLOCK_TYPES,
-  CHART_KINDS,
-  STAT_TONES,
-} from "@openloops/db/inbox-types";
+import { BLOCK_TYPES, CHART_KINDS, STAT_TONES } from "@rebots/db/inbox-types";
 import { z } from "zod";
 
 export const BLOCK_LIMITS = {

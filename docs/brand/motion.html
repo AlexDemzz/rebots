@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Re:bots motion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cal+Sans&display=swap">
+<style>
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+:root {
+  --yellow: oklch(0.9 0.185 98);
+  --orange: oklch(0.72 0.19 50);
+  --paper: oklch(0.975 0.012 95);
+  --surface: oklch(1 0 none);
+  --ink: oklch(0 0 none);
+  --gray: oklch(0.5 0 none);
+  --gray-on-yellow: oklch(0.4 0 none);
+  --d-bg: oklch(0.17 0 none);
+  --d-text: oklch(0.975 0.012 95);
+  --display: "Cal Sans", system-ui, sans-serif;
+  --text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --stroke: 2px;
+  --drop: 4px 4px 0 var(--ink);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+}
+body { margin: 0; }
+h1, h2, p, figure, ol { margin: 0; }
+ol { padding: 0; list-style: none; }
+svg { display: block; }
+.sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.sheet {
+  container-type: inline-size;
+  display: grid;
+  gap: 32px;
+  overflow: clip;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--text);
+}
+.sheet > :not(.hero) { margin-inline: 22px; }
+.sheet > :last-child { margin-block-end: 26px; }
+
+.hero { display: grid; gap: 8px; padding: 24px 22px 22px; background: var(--yellow); border-block-end: var(--stroke) solid var(--ink); }
+.hero h1 { font-family: var(--display); font-weight: 400; font-size: clamp(1.75rem, 1rem + 4cqi, 2.75rem); line-height: 1.1; }
+.hero p { max-inline-size: 58ch; font-size: 0.875rem; line-height: 1.5; }
+
+.section { display: grid; gap: 14px; }
+.section > h2 { padding-block-end: 8px; border-block-end: var(--stroke) solid var(--ink); font-family: var(--display); font-weight: 400; font-size: 1.25rem; line-height: 1.2; }
+.note { max-inline-size: 62ch; font-size: 0.8125rem; line-height: 1.5; }
+
+/* Demo */
+.demo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 18px; }
+.stage {
+  display: grid;
+  place-items: center;
+  min-block-size: 15rem;
+  margin-inline-end: 4px;
+  margin-block-end: 4px;
+  border-radius: 12px;
+  border: var(--stroke) solid var(--ink);
+  background: var(--yellow);
+  box-shadow: var(--drop);
+}
+.stage svg { block-size: 11rem; inline-size: auto; }
+.side { display: grid; gap: 14px; align-content: start; }
+.menubar { display: flex; align-items: center; justify-content: end; gap: 16px; padding: 7px 12px; border: 1px solid transparent; border-radius: 8px; background: var(--d-bg); color: var(--d-text); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.menubar .tray { display: inline-flex; align-items: center; gap: 5px; }
+.menubar .tray svg { block-size: 1.1rem; inline-size: auto; }
+.menubar .left[hidden] { display: none; }
+
+/* The mark's layers. Transforms run in the SVG's user units. */
+.mark .joined, .mark .neck { transform-box: view-box; transform-origin: 16px 16px; }
+.mark .drop { transform-box: fill-box; transform-origin: center; }
+.mark .apart, .mark .neck { opacity: 0; }
+.mark.released .joined { opacity: 0; }
+.mark.released .apart { opacity: 1; }
+.mark.released .top { transform: translateY(-3.3px); }
+.mark.released .bottom { transform: translateY(3.3px); }
+
+.controls { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  padding: 10px 16px;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 0.875rem/1.2 var(--text);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms var(--ease-out);
+}
+.btn.primary { background: var(--ink); color: var(--paper); }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:focus-visible { outline: var(--stroke) solid var(--ink); outline-offset: 3px; }
+.btn:disabled { border-color: var(--gray); background: transparent; color: var(--gray); cursor: default; }
+
+.timeline { display: grid; grid-template-columns: 1fr; gap: 6px; }
+@container (width >= 40rem) { .timeline { grid-template-columns: 120fr 180fr; } }
+.timeline li { display: grid; align-content: start; gap: 2px; padding: 8px 10px; border-radius: 6px; border: var(--stroke) solid var(--ink); background: var(--surface); font-size: 0.75rem; line-height: 1.35; }
+.timeline li:nth-child(2) { background: var(--yellow); }
+.timeline b { font-weight: 600; }
+.timeline span { color: var(--gray); font-variant-numeric: tabular-nums; }
+.timeline li:nth-child(2) span { color: var(--gray-on-yellow); }
+
+/* States */
+.states { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.state { display: grid; gap: 6px; justify-items: center; padding: 10px 2px 8px; border-radius: 12px; border: var(--stroke) solid transparent; }
+.state.chosen { border-color: var(--ink); background: var(--yellow); }
+.state svg { block-size: min(5rem, 16cqi); inline-size: auto; }
+.state figcaption { font-size: 0.75rem; line-height: 1.3; text-align: center; white-space: nowrap; }
+@container (width < 22rem) { .state figcaption { white-space: normal; } }
+.state.chosen figcaption { font-weight: 600; }
+
+@media (forced-colors: active) {
+  .stage, .state.chosen { forced-color-adjust: none; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <defs>
+    <path id="rest" d="M19.79 10.686A5.5 5.5 0 1 0 12.21 10.686A7.333 7.333 0 0 1 12.21 21.314A5.5 5.5 0 1 0 19.79 21.314A7.333 7.333 0 0 1 19.79 10.686Z"/>
+  </defs>
+</svg>
+
+<main class="sheet" aria-labelledby="motion-title">
+  <header class="hero">
+    <h1 id="motion-title">Ça colle, puis ça lâche</h1>
+    <p>Le pont entre les deux gouttes tient tant que quelque chose t’attend. Quand tu réponds à la dernière demande, les gouttes se lâchent, une seule fois. Répondre aux autres ne fait rien bouger&#8239;: tu réponds au clavier des dizaines de fois par jour, et une touche ne doit jamais attendre une animation.</p>
+  </header>
+
+  <section class="section" aria-labelledby="demo-t">
+    <h2 id="demo-t">Démonstration</h2>
+    <div class="demo">
+      <div class="stage">
+        <svg class="mark" viewBox="0 -3 32 38" role="img" aria-label="Le signe Re:bots" fill="var(--ink)">
+          <g class="joined"><use href="#rest"/></g>
+          <g class="neck"><use href="#rest"/></g>
+          <g class="apart"><circle class="drop top" cx="16" cy="6.7" r="5.5"/><circle class="drop bottom" cx="16" cy="25.3" r="5.5"/></g>
+        </svg>
+      </div>
+      <div class="side">
+        <div class="menubar" lang="en">
+          <span class="tray">
+            <svg class="mark" viewBox="0 -3 32 38" aria-hidden="true" fill="currentColor">
+              <g class="joined"><use href="#rest"/></g>
+              <g class="neck"><use href="#rest"/></g>
+              <g class="apart"><circle class="drop top" cx="16" cy="6.7" r="5.5"/><circle class="drop bottom" cx="16" cy="25.3" r="5.5"/></g>
+            </svg>
+            <span class="left">3</span>
+          </span>
+          <span>Mon 9:41</span>
+        </div>
+        <div class="controls">
+          <button class="btn primary" type="button" data-act="reply">Répondre</button>
+          <button class="btn" type="button" data-act="ask">Un bot demande</button>
+        </div>
+        <p class="sr-only" role="status" id="announce"></p>
+        <ol class="timeline" aria-label="Déroulé de la séparation&#8239;: 120&#8239;ms d’étirement, puis 180&#8239;ms de rupture">
+          <li><b>Étire</b><span>120&#8239;ms, ease-in-out</span></li>
+          <li><b>Lâche</b><span>180&#8239;ms, ease-out, le pont se pince en 90&#8239;ms</span></li>
+        </ol>
+        <p class="note">Réponds trois fois&#8239;: seule la dernière réponse fait lâcher les gouttes, et le nombre disparaît. Une nouvelle demande les recolle sans animation. Si le système demande moins d’animations, la séparation devient un fondu de 150&#8239;ms.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="states-t">
+    <h2 id="states-t">Les états du pont</h2>
+    <div class="states" id="states"></div>
+    <p class="note">Le signe retenu est le troisième&#8239;: les gouttes se tiennent encore par un pont fin. Au-delà de 10,53 unités d’écart, le pont casse.</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  const R = 22 / 3, r = 5.5, REST = 9.3;
+  const STRETCH = 1.12, LIFT = REST * STRETCH - REST, APART = 12.6 - REST;
+  const IN_OUT = "cubic-bezier(0.77, 0, 0.175, 1)", OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
+  const f = (v) => +v.toFixed(3);
+  function colon(d) {
+    const s = (R + r) ** 2 - d ** 2;
+    if (s <= R * R) {
+      const drop = (y) => `M${16 + r} ${f(y)}A${r} ${r} 0 1 0 ${16 - r} ${f(y)}A${r} ${r} 0 1 0 ${16 + r} ${f(y)}Z`;
+      return drop(16 - d) + drop(16 + d);
+    }
+    const cx = Math.sqrt(s), tx = (cx * r) / (R + r), ty = (R * d) / (R + r);
+    const a = f(16 + tx), b = f(16 - ty), c = f(16 - tx), e = f(16 + ty);
+    return `M${a} ${b}A${r} ${r} 0 1 0 ${c} ${b}A${f(R)} ${f(R)} 0 0 1 ${c} ${e}A${r} ${r} 0 1 0 ${a} ${e}A${f(R)} ${f(R)} 0 0 1 ${a} ${b}Z`;
+  }
+
+  const strip = document.getElementById("states");
+  for (const [d, label] of [[6.6, "Fondu"], [7.9, "Serré"], [REST, "Le signe"], [10.2, "Un fil"], [12.6, "Lâché"]]) {
+    const fig = document.createElement("figure");
+    fig.className = d === REST ? "state chosen" : "state";
+    fig.innerHTML = `<svg viewBox="0 -3 32 38" aria-hidden="true"><path fill="currentColor" d="${colon(d)}"/></svg><figcaption>${label}</figcaption>`;
+    strip.append(fig);
+  }
+
+  const marks = [...document.querySelectorAll(".mark")];
+  const left = document.querySelector(".left");
+  const announce = document.getElementById("announce");
+  const replyBtn = document.querySelector('[data-act="reply"]');
+  const askBtn = document.querySelector('[data-act="ask"]');
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let count = 3, running = [];
+
+  const stopAll = () => { running.forEach((a) => a.cancel()); running = []; };
+  const run = (el, frames, options) => { const a = el.animate(frames, { fill: "forwards", ...options }); running.push(a); return a; };
+
+  function setJoined() {
+    stopAll();
+    marks.forEach((m) => m.classList.remove("released"));
+  }
+
+  function setReleased() {
+    stopAll();
+    marks.forEach((m) => m.classList.add("released"));
+  }
+
+  async function release() {
+    stopAll();
+    if (still.matches) {
+      marks.forEach((m) => {
+        m.classList.add("released");
+        run(m.querySelector(".joined"), [{ opacity: 1 }, { opacity: 0 }], { duration: 80, easing: "ease", fill: "none" });
+        run(m.querySelector(".apart"), [{ opacity: 0 }, { opacity: 1 }], { duration: 90, delay: 60, easing: "ease", fill: "backwards" });
+      });
+      return;
+    }
+    const stretch = marks.map((m) => run(m.querySelector(".joined"), [{ transform: "scaleY(1)" }, { transform: `scaleY(${STRETCH})` }], { duration: 120, easing: IN_OUT }));
+    try { await Promise.all(stretch.map((a) => a.finished)); } catch { return; }
+    stopAll();
+    marks.forEach((m) => {
+      m.classList.add("released");
+      run(m.querySelector(".neck"), [{ opacity: 1, transform: `scale(1, ${STRETCH})` }, { opacity: 0, transform: `scale(0.15, ${STRETCH})` }], { duration: 90, easing: IN_OUT, fill: "none" });
+      run(m.querySelector(".top"), [{ transform: `translateY(${-LIFT}px) scaleY(${STRETCH})` }, { transform: `translateY(${-APART}px) scaleY(1)` }], { duration: 180, easing: OUT, fill: "none" });
+      run(m.querySelector(".bottom"), [{ transform: `translateY(${LIFT}px) scaleY(${STRETCH})` }, { transform: `translateY(${APART}px) scaleY(1)` }], { duration: 180, easing: OUT, fill: "none" });
+    });
+  }
+
+  function render() {
+    left.textContent = String(count);
+    left.hidden = count === 0;
+    if (count === 0 && document.activeElement === replyBtn) askBtn.focus();
+    replyBtn.disabled = count === 0;
+  }
+
+  document.querySelector(".controls").addEventListener("click", (event) => {
+    const act = event.target.closest("button")?.dataset.act;
+    if (act === "reply" && count > 0) {
+      count -= 1;
+      render();
+      if (count === 0) {
+        announce.textContent = "Réponse envoyée. Tout est répondu.";
+        release();
+      } else {
+        announce.textContent = `Réponse envoyée, ${count} demande${count > 1 ? "s" : ""} en attente.`;
+      }
+    }
+    if (act === "ask") {
+      const wasEmpty = count === 0;
+      count += 1;
+      render();
+      if (wasEmpty) setJoined();
+      announce.textContent = `Nouvelle demande, ${count} en attente.`;
+    }
+  });
+
+  still.addEventListener("change", () => (count === 0 ? setReleased() : setJoined()));
+  render();
+})();
+</script>
+</body>
+</html>

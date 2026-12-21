@@ -1,5 +1,5 @@
-import type { InboxDatabase } from "@openloops/db";
-import { userSettings } from "@openloops/db/schema/inbox";
+import type { InboxDatabase } from "@rebots/db";
+import { userSettings } from "@rebots/db/schema/inbox";
 import { eq } from "drizzle-orm";
 
 import { assertOutboundUrl } from "./outbound-url";

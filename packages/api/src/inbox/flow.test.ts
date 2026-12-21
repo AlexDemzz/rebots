@@ -1,4 +1,4 @@
-import { delivery, item, source } from "@openloops/db/schema/inbox";
+import { delivery, item, source } from "@rebots/db/schema/inbox";
 import { eq } from "drizzle-orm";
 import { Webhook } from "standardwebhooks";
 import { describe, expect, it } from "vitest";
@@ -115,7 +115,7 @@ describe("filing items", () => {
       {
         type: "table",
         columns: ["Query", "Clicks"],
-        rows: [["openloops", 12]],
+        rows: [["rebots", 12]],
       },
     ];
     await fileOne({ ...ask, body: "Signups lag the goal.", blocks });

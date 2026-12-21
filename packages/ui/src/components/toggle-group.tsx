@@ -1,6 +1,6 @@
 "use client";
 
-import { toggleVariants } from "@openloops/ui/components/toggle";
+import { toggleVariants } from "@rebots/ui/components/toggle";
 import {
   ToggleGroup as ToggleGroupPrimitive,
   Toggle as TogglePrimitive,

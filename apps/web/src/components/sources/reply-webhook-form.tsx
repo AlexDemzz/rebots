@@ -1,5 +1,5 @@
-import { TOOLS } from "@openloops/api/inbox/tools";
-import { Button } from "@openloops/ui/components/button";
+import { TOOLS } from "@rebots/api/inbox/tools";
+import { Button } from "@rebots/ui/components/button";
 import {
   Field,
   FieldContent,
@@ -10,12 +10,9 @@ import {
   FieldLegend,
   FieldSet,
   FieldTitle,
-} from "@openloops/ui/components/field";
-import { Input } from "@openloops/ui/components/input";
-import {
-  RadioGroup,
-  RadioGroupItem,
-} from "@openloops/ui/components/radio-group";
+} from "@rebots/ui/components/field";
+import { Input } from "@rebots/ui/components/input";
+import { RadioGroup, RadioGroupItem } from "@rebots/ui/components/radio-group";
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";

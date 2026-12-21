@@ -1,0 +1,18 @@
+/** The three asks the page follows from the lost chat message to the inbox preview. */
+export const ASKS = [
+  {
+    title: "Publish the 12 rewritten titles?",
+    bot: "seo",
+    source: "Muse",
+  },
+  {
+    title: "Refund order 4821?",
+    bot: "support",
+    source: "Claude Duet",
+  },
+  {
+    title: "Launch on the 14th or the 21st?",
+    bot: "chief",
+    source: "OpenBot",
+  },
+] as const;

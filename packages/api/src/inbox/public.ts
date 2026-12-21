@@ -1,5 +1,5 @@
-import type { ItemAnswer } from "@openloops/db/inbox-types";
-import type { item } from "@openloops/db/schema/inbox";
+import type { ItemAnswer } from "@rebots/db/inbox-types";
+import type { item } from "@rebots/db/schema/inbox";
 
 export type ItemRow = typeof item.$inferSelect;
 
@@ -94,6 +94,6 @@ export const testEvent = (sourceName: string, now: Date): InboxEvent => ({
   type: "inbox.test",
   occurredAt: now.toISOString(),
   data: {
-    message: `Test event from OpenLoops for "${sourceName}". If you can read this, answers will reach you here.`,
+    message: `Test event from Re:bots for "${sourceName}". If you can read this, answers will reach you here.`,
   },
 });

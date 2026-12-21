@@ -1,4 +1,4 @@
-import type { ReplyAuthFormat } from "@openloops/db/inbox-types";
+import type { ReplyAuthFormat } from "@rebots/db/inbox-types";
 
 import { fromBase64, toBase64 } from "./crypto";
 
@@ -43,7 +43,7 @@ export const buildReplyHeaders = async (input: {
 }): Promise<Record<string, string>> => {
   const headers: Record<string, string> = {
     "content-type": "application/json",
-    "user-agent": "OpenLoops-Webhooks/1",
+    "user-agent": "Rebots-Webhooks/1",
     "webhook-id": input.id,
     "webhook-timestamp": String(input.timestamp),
     "idempotency-key": input.id,

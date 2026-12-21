@@ -1,4 +1,4 @@
-import { Button } from "@openloops/ui/components/button";
+import { Button } from "@rebots/ui/components/button";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";

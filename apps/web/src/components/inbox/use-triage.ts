@@ -5,33 +5,9 @@ import { wakeLabel } from "@/lib/format";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";
 
+import { markAdvanced, routeLine } from "./triage";
+import type { Triage, TriageTarget } from "./triage";
 import type { InboxListItem, InboxView } from "./types";
-
-const DOUBLE_TAP_MS = 350;
-
-let lastAdvanceAt = 0;
-
-export const recentlyAdvanced = () =>
-  performance.now() - lastAdvanceAt < DOUBLE_TAP_MS;
-
-type Target = Pick<InboxListItem, "id" | "bot" | "sourceName" | "kind">;
-
-const routeLine = (state: string | null, sourceName: string) => {
-  switch (state) {
-    case "sending": {
-      return `Goes to ${sourceName} when the bar runs out.`;
-    }
-    case "awaiting_pickup": {
-      return `${sourceName} picks it up on its next run.`;
-    }
-    case "not_sent": {
-      return `Not sent: answers to ${sourceName} are paused.`;
-    }
-    default: {
-      return null;
-    }
-  }
-};
 
 const fail = (rollback: () => void) => (error: { message: string }) => {
   rollback();
@@ -44,7 +20,7 @@ export const useTriage = (input: {
   items: InboxListItem[];
   selectedId: string | undefined;
   select: (id: string | undefined) => void;
-}) => {
+}): Triage => {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [undoStack, setUndoStack] = useState<string[]>([]);
@@ -59,7 +35,7 @@ export const useTriage = (input: {
       queryClient.invalidateQueries({ queryKey: trpc.sources.list.queryKey() }),
     ]);
 
-  const leave = (target: Target) => {
+  const leave = (target: TriageTarget) => {
     const index = input.items.findIndex((entry) => entry.id === target.id);
     const previous = queryClient.getQueryData(listKey);
     queryClient.setQueryData(listKey, (rows) =>
@@ -67,7 +43,7 @@ export const useTriage = (input: {
     );
     if (input.selectedId === target.id) {
       const next = input.items[index + 1] ?? input.items[index - 1];
-      lastAdvanceAt = performance.now();
+      markAdvanced();
       input.select(next?.id);
     }
     return () => {
@@ -96,7 +72,7 @@ export const useTriage = (input: {
   const seenMutation = useMutation(trpc.inbox.markSeen.mutationOptions());
 
   const answer = (
-    target: Target,
+    target: TriageTarget,
     action: string | null,
     text: string | null
   ) => {
@@ -108,14 +84,23 @@ export const useTriage = (input: {
           const label =
             result.item.answer?.actionLabel ?? (text ? "Reply" : "Answer");
           setUndoStack((stack) => [...stack, result.item.id]);
+          // One slot: a new answer replaces the last one's toast, so no queued toast offers
+          // an undo whose window has passed.
           toast.success(`${label} · ${target.bot}`, {
+            id: "answer",
             description:
               routeLine(result.item.deliveryState, target.sourceName) ??
               undefined,
             duration: Math.max(1000, result.undoUntil.getTime() - Date.now()),
             action: {
               label: "Undo",
-              onAction: () => undo.mutate({ id: result.item.id }),
+              onAction: () => {
+                if (Date.now() >= result.undoUntil.getTime()) {
+                  toast.error("Too late to undo: the answer has left");
+                  return;
+                }
+                undo.mutate({ id: result.item.id });
+              },
             },
           });
           await refresh();
@@ -127,14 +112,14 @@ export const useTriage = (input: {
 
   return {
     answer,
-    dismiss: (target: Target) => answer(target, "dismissed", null),
-    markDone: (target: Target) =>
+    dismiss: (target: TriageTarget) => answer(target, "dismissed", null),
+    markDone: (target: TriageTarget) =>
       answer(
         target,
         target.kind === "approval" ? "handled_elsewhere" : "done",
         null
       ),
-    snooze: (target: Target, until: Date | null) => {
+    snooze: (target: TriageTarget, until: Date | null) => {
       const rollback = leave(target);
       return snoozeMutation.mutateAsync(
         { id: target.id, until },
@@ -151,7 +136,7 @@ export const useTriage = (input: {
         }
       );
     },
-    close: (target: Target) => {
+    close: (target: TriageTarget) => {
       const rollback = leave(target);
       return closeMutation.mutateAsync(
         { id: target.id },
@@ -202,5 +187,3 @@ export const useTriage = (input: {
     busy: answerMutation.isPending,
   };
 };
-
-export type Triage = ReturnType<typeof useTriage>;

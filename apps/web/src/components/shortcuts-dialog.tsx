@@ -4,8 +4,8 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@openloops/ui/components/dialog";
-import { Kbd, KbdGroup } from "@openloops/ui/components/kbd";
+} from "@rebots/ui/components/dialog";
+import { Kbd, KbdGroup } from "@rebots/ui/components/kbd";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { KeyboardIcon } from "lucide-react";
 import { useState } from "react";

@@ -1,8 +1,8 @@
 import type {
   StatTone,
   StatsBlock as StatsBlockData,
-} from "@openloops/db/inbox-types";
-import { cn } from "@openloops/ui/lib/utils";
+} from "@rebots/db/inbox-types";
+import { cn } from "@rebots/ui/lib/utils";
 
 const NOTE_TONE: Record<StatTone, string> = {
   good: "text-success",

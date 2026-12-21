@@ -1,14 +1,14 @@
-import { Button } from "@openloops/ui/components/button";
+import { Button } from "@rebots/ui/components/button";
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "@openloops/ui/components/field";
-import { Input } from "@openloops/ui/components/input";
-import { Separator } from "@openloops/ui/components/separator";
-import { Spinner } from "@openloops/ui/components/spinner";
+} from "@rebots/ui/components/field";
+import { Input } from "@rebots/ui/components/input";
+import { Separator } from "@rebots/ui/components/separator";
+import { Spinner } from "@rebots/ui/components/spinner";
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -107,7 +107,7 @@ const NtfyForm = ({
                 id={field.name}
                 autoComplete="off"
                 spellCheck={false}
-                placeholder="openloops-7f3k2q9x"
+                placeholder="rebots-7f3k2q9x"
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 onChange={(event) => field.handleChange(event.target.value)}
@@ -171,7 +171,7 @@ const PermissionStatus = ({
       return (
         <div className="flex items-center gap-3">
           <p className="text-success text-sm">
-            Active in the OpenLoops desktop app.
+            Active in the Re:bots desktop app.
           </p>
           <Button variant="outline" size="sm" onClick={onTestDesktop}>
             Send test
@@ -221,7 +221,7 @@ const DesktopNotifications = () => {
       <Heading>
         <HeadingTitle>Desktop notifications</HeadingTitle>
         <HeadingDescription>
-          New items raise a system notification while OpenLoops runs in the
+          New items raise a system notification while Re:bots runs in the
           background or in a tab.
         </HeadingDescription>
       </Heading>
@@ -232,11 +232,11 @@ const DesktopNotifications = () => {
         }}
         onTestDesktop={async () => {
           const ok = await getDesktopBridge()?.notify({
-            title: "OpenLoops",
+            title: "Re:bots",
             body: "Native desktop notifications work.",
           });
           if (!ok) {
-            toast.error("Check system notification permissions for OpenLoops.");
+            toast.error("Check system notification permissions for Re:bots.");
           }
         }}
       />

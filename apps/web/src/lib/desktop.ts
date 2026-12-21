@@ -4,16 +4,16 @@ export interface DesktopNotificationPayload {
   body?: string;
 }
 
-export interface OpenLoopsDesktopBridge {
+export interface RebotsDesktopBridge {
   notify: (payload: DesktopNotificationPayload) => Promise<boolean>;
   onOpenItem: (handler: (itemId: string) => void) => () => void;
 }
 
 declare global {
   interface Window {
-    openloopsDesktop?: OpenLoopsDesktopBridge;
+    rebotsDesktop?: RebotsDesktopBridge;
   }
 }
 
-export const getDesktopBridge = (): OpenLoopsDesktopBridge | null =>
-  typeof window === "undefined" ? null : (window.openloopsDesktop ?? null);
+export const getDesktopBridge = (): RebotsDesktopBridge | null =>
+  typeof window === "undefined" ? null : (window.rebotsDesktop ?? null);

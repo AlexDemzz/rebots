@@ -12,11 +12,11 @@
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@openloops/ui/components",
-    "utils": "@openloops/ui/lib/utils",
-    "hooks": "@openloops/ui/hooks",
-    "lib": "@openloops/ui/lib",
-    "ui": "@openloops/ui/components"
+    "components": "@rebots/ui/components",
+    "utils": "@rebots/ui/lib/utils",
+    "hooks": "@rebots/ui/hooks",
+    "lib": "@rebots/ui/lib",
+    "ui": "@rebots/ui/components"
   },
   "menuColor": "default",
   "menuAccent": "subtle",

@@ -3,10 +3,11 @@ import * as Alchemy from "alchemy";
 import { adopt } from "alchemy/AdoptPolicy";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
+import * as Redacted from "effect/Redacted";
 import "varlock/auto-load";
 
-export const SENDING_ZONE = "alexandrejoly.me";
-export const SENDING_SUBDOMAIN = `mail.${SENDING_ZONE}`;
+export const APP_DOMAIN = "rebots.app";
+export const SENDING_SUBDOMAIN = `mail.${APP_DOMAIN}`;
 export const SENDER = `codes@${SENDING_SUBDOMAIN}`;
 
 export const email = Cloudflare.Email.SendEmail("Email", {
@@ -17,39 +18,62 @@ export const db = Cloudflare.D1.Database("database", {
   migrations: "../../packages/db/src/migrations",
 });
 
-export const web = Cloudflare.Website.Vite("web", {
-  rootDir: "../../apps/web",
-  main: "src/server.ts",
-  crons: ["* * * * *"],
-  compatibility: {
-    flags: ["nodejs_compat", "global_fetch_strictly_public"],
-  },
-  env: {
-    DB: db,
-    EMAIL: email,
-    EMAIL_FROM: SENDER,
-    BETTER_AUTH_SECRET: Config.Redacted("BETTER_AUTH_SECRET"),
-    BETTER_AUTH_URL: Cloudflare.Worker.URL,
-    OPENLOOPS_ENCRYPTION_KEY: Config.Redacted("OPENLOOPS_ENCRYPTION_KEY"),
-    ALLOWED_EMAILS: Config.withDefault(Config.String("ALLOWED_EMAILS"), ""),
-  },
-  dev: {
-    port: 3001,
-  },
-});
+// The repo's star count shown in the landing header, refreshed from GitHub in the background.
+export const repoStars = Cloudflare.KV.Namespace("repo-stars");
+
+export const web = Cloudflare.Website.Vite(
+  "web",
+  Effect.gen(function* webProps() {
+    const stage = yield* Alchemy.Stage;
+    return {
+      rootDir: "../../apps/web",
+      main: "src/server.ts",
+      crons: ["* * * * *"],
+      compatibility: {
+        flags: ["nodejs_compat", "global_fetch_strictly_public"],
+      },
+      // Only prod owns the public hostname; it also becomes Worker.URL there.
+      // www is an alias the Worker redirects itself: a zone redirect rule would
+      // need a permission the deploy token does not have.
+      ...(stage === "prod"
+        ? { domain: { name: APP_DOMAIN, aliases: [`www.${APP_DOMAIN}`] } }
+        : {}),
+      env: {
+        DB: db,
+        EMAIL: email,
+        REPO_STARS: repoStars,
+        EMAIL_FROM: SENDER,
+        BETTER_AUTH_SECRET: Config.Redacted("BETTER_AUTH_SECRET"),
+        BETTER_AUTH_URL: Cloudflare.Worker.URL,
+        REBOTS_ENCRYPTION_KEY: Config.Redacted("REBOTS_ENCRYPTION_KEY"),
+        ALLOWED_EMAILS: Config.withDefault(Config.String("ALLOWED_EMAILS"), ""),
+        MACOS_DOWNLOAD_URL: Config.withDefault(
+          Config.String("MACOS_DOWNLOAD_URL"),
+          ""
+        ),
+        REBOTS_GITHUB_TOKEN: Config.Redacted("REBOTS_GITHUB_TOKEN").pipe(
+          Config.withDefault(Redacted.make(""))
+        ),
+      },
+      dev: {
+        port: 3001,
+      },
+    };
+  })
+);
 
 export type WebEnv = Cloudflare.InferEnv<typeof web>;
 
 export default Alchemy.Stack(
-  "openloops",
+  "rebots",
   {
     providers: Cloudflare.providers(),
-    state: Cloudflare.state({ workerName: "openloops-state" }),
+    state: Cloudflare.state({ workerName: "rebots-state" }),
   },
   Effect.gen(function* provisionStack() {
     const stage = yield* Alchemy.Stage;
     if (stage === "prod") {
-      const zone = Cloudflare.Zone.Zone.lookup({ name: SENDING_ZONE });
+      const zone = Cloudflare.Zone.Zone.lookup({ name: APP_DOMAIN });
       yield* Cloudflare.Email.SendingSubdomain("Mail", {
         zoneId: zone.zoneId,
         name: SENDING_SUBDOMAIN,

@@ -1,10 +1,10 @@
-# OpenLoops: shared context for reviewers
+# Re:bots: shared context for reviewers
 
 You are one of three independent reviewers. **Read-only**: do not edit, create or delete any file in the repo, do not start or stop servers, do not commit. Your final message is your review.
 
 ## What it is
 
-OpenLoops is one inbox for everything the owner's bots are waiting on. The owner runs many bots on several agent platforms (OpenBot, Grok Bot, more later). Bots used to message the owner with bundles ("1. … 2. … 3. …"). The owner answered some, the rest got lost, and open loops caused errors. Now:
+Re:bots is one inbox for everything the owner's bots are waiting on. The owner runs many bots on several agent platforms (OpenBot, Grok Bot, more later). Bots used to message the owner with bundles ("1. … 2. … 3. …"). The owner answered some, the rest got lost, and open loops caused errors. Now:
 
 - Bots file **one item per ask** over HTTPS: `kind` is question, decision, approval or to-do. Each item has a title, a body, up to 6 action buttons, an optional free-text reply, an optional deadline with a default action, an `open_url` and an opaque `context`. The server rejects bundled asks with a 422.
 - The owner answers with a button (keys 1–6), free text (R, then ⌘Enter), snooze (H), dismiss (D) or undo (Z, within ~8 s).
@@ -19,12 +19,12 @@ TanStack Start, tRPC and TanStack Query, TanStack Form, TanStack Hotkeys, zod, D
 
 ## Where to look
 
-- Repo: /Users/alexandrejoly/Documents/git-repositories/openloops. Read README.md, docs/contract.md, AGENTS.md and CLAUDE.md first.
+- Repo: /Users/alexandrejoly/Documents/git-repositories/rebots. Read README.md, docs/contract.md, AGENTS.md and CLAUDE.md first.
 - UI code: apps/web/src (routes/_auth/inbox.tsx, components/inbox/*, components/app-shell.tsx, routes/_auth/sources/*, components/sources/*, routes/_auth/settings.tsx, routes/login.tsx). The shared primitives are in packages/ui/src/components and the tokens in packages/ui/src/styles/globals.css. The desktop app is in apps/desktop.
-- Domain and API: packages/api/src/inbox/*, packages/api/src/routers/*.
+- Domain and API: packages/api/src/inbox/_, packages/api/src/routers/_.
 - A product benchmark of comparable tools, with screenshots, is in docs/benchmark/README.md.
 - Screenshots of the current build are in /tmp/ol-shots/*.png (01 empty inbox, 02 wizard answers, 04 teach bots, 05 inbox, 06 decision, 07 approval, 08 toast, 09 waiting).
-- Live app: http://localhost:3001. Sign in with alex@openloops.test / openloops-demo-pass (local test account). It holds a source "OpenBot" with a few items. You may click around with the agent-browser CLI (`agent-browser --session <your-name> open http://localhost:3001/login`). Do not delete the source, rotate its key or change its webhook. Close your browser session when done.
+- Live app: http://localhost:3001. Sign in with alex@rebots.test / rebots-demo-pass (local test account). It holds a source "OpenBot" with a few items. You may click around with the agent-browser CLI (`agent-browser --session <your-name> open http://localhost:3001/login`). Do not delete the source, rotate its key or change its webhook. Close your browser session when done.
 - Another agent is reformatting code for lint right now, so line numbers may shift a little. Cite file:line as best you can.
 
 ## The owner's bar

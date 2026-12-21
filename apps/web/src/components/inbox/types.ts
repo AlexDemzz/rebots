@@ -1,4 +1,4 @@
-import type { AppRouter } from "@openloops/api/routers/index";
+import type { AppRouter } from "@rebots/api/routers/index";
 import type { inferRouterOutputs } from "@trpc/server";
 
 type Outputs = inferRouterOutputs<AppRouter>;

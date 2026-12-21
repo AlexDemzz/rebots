@@ -1,4 +1,4 @@
-import type { MarkdownBlock as MarkdownBlockData } from "@openloops/db/inbox-types";
+import type { MarkdownBlock as MarkdownBlockData } from "@rebots/db/inbox-types";
 import Markdown from "react-markdown";
 import type { Components } from "react-markdown";
 

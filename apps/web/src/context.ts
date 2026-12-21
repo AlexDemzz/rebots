@@ -1,4 +1,4 @@
-import type { Context as ApiContext } from "@openloops/api/context";
+import type { Context as ApiContext } from "@rebots/api/context";
 
 import { createInboxRuntime } from "./inbox-runtime";
 import { createAuth, getDb } from "./services";

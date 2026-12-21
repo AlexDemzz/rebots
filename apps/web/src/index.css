@@ -1,4 +1,4 @@
-@import "@openloops/ui/globals.css";
+@import "@rebots/ui/globals.css";
 
 [data-safe-top] {
   padding-block-start: max(0.5rem, env(safe-area-inset-top, 0px));

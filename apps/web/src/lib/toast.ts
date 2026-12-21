@@ -1,1 +1,1 @@
-export { toast } from "@openloops/ui/components/toast";
+export { toast } from "@rebots/ui/components/toast";

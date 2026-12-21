@@ -48,7 +48,7 @@ export const settingsRouter = router({
       ctx.inbox.fetch,
       { server: settings.ntfyServer, topic: settings.ntfyTopic },
       {
-        title: "OpenLoops",
+        title: "Re:bots",
         body: "Notifications work. New items will show up here.",
         click: new URL("/inbox", ctx.inbox.baseUrl).toString(),
         priority: 3,

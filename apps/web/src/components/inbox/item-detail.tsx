@@ -1,17 +1,17 @@
-import { Button } from "@openloops/ui/components/button";
+import { Button } from "@rebots/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@openloops/ui/components/dropdown-menu";
-import { Kbd } from "@openloops/ui/components/kbd";
-import { Skeleton } from "@openloops/ui/components/skeleton";
-import { cn } from "@openloops/ui/lib/utils";
+} from "@rebots/ui/components/dropdown-menu";
+import { Kbd } from "@rebots/ui/components/kbd";
+import { Skeleton } from "@rebots/ui/components/skeleton";
+import { cn } from "@rebots/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRightIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Ref } from "react";
 
 import {
@@ -28,9 +28,38 @@ import {
 import { ItemBlocks } from "./blocks/item-blocks";
 import { TONE_CLASS, outcomeLine } from "./outcome";
 import { ReplyForm } from "./reply-form";
+import type { Triage } from "./triage";
 import { KIND_LABEL } from "./types";
 import type { InboxItemDetail } from "./types";
-import type { Triage } from "./use-triage";
+
+/** What the detail pane reads of an item, so it can be drawn from plain data. */
+export type ItemDetailData = Pick<
+  InboxItemDetail,
+  | "id"
+  | "bot"
+  | "kind"
+  | "title"
+  | "body"
+  | "blocks"
+  | "actions"
+  | "allowText"
+  | "defaultAction"
+  | "expiresAt"
+  | "openUrl"
+  | "status"
+  | "snoozedUntil"
+  | "answer"
+  | "answeredAt"
+  | "deliveryState"
+  | "undoUntil"
+  | "createdAt"
+> & {
+  source: Pick<InboxItemDetail["source"], "id" | "name">;
+  deliveries: Pick<
+    InboxItemDetail["deliveries"][number],
+    "id" | "lastError" | "nextAttemptAt"
+  >[];
+};
 
 const ACTION_VARIANT = {
   primary: "default",
@@ -53,7 +82,7 @@ const useNow = (intervalMs: number) => {
   return now;
 };
 
-const targetOf = (item: InboxItemDetail) => ({
+const targetOf = (item: ItemDetailData) => ({
   id: item.id,
   bot: item.bot,
   kind: item.kind,
@@ -81,7 +110,7 @@ const SnoozeMenu = ({
   onOpenChange,
   onSnooze,
 }: {
-  item: InboxItemDetail;
+  item: ItemDetailData;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSnooze: (until: Date | null) => void;
@@ -91,6 +120,14 @@ const SnoozeMenu = ({
     label: preset.label,
     at: preset.at(),
   })).filter((preset) => !deadline || preset.at < deadline);
+  const menu = useRef<HTMLDivElement>(null);
+
+  // Opened by its key, the menu saw no press on its trigger and takes no focus on its own.
+  useEffect(() => {
+    if (open && !menu.current?.contains(document.activeElement)) {
+      menu.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
+    }
+  }, [open]);
 
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
@@ -98,7 +135,11 @@ const SnoozeMenu = ({
         Snooze
         <Kbd>H</Kbd>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60">
+      <DropdownMenuContent
+        ref={menu}
+        align="end"
+        className="w-max min-w-60 overscroll-contain"
+      >
         <DropdownMenuGroup>
           {presets.map((preset) => (
             <DropdownMenuItem
@@ -130,7 +171,7 @@ const SnoozeMenu = ({
   );
 };
 
-const DeadlineLine = ({ item }: { item: InboxItemDetail }) => {
+const DeadlineLine = ({ item }: { item: ItemDetailData }) => {
   const now = useNow(30_000);
   if (!item.expiresAt) {
     return null;
@@ -159,11 +200,11 @@ const ApprovalActions = ({
   item,
   triage,
 }: {
-  item: InboxItemDetail;
+  item: ItemDetailData;
   triage: Triage;
 }) => (
-  <div className="flex flex-col gap-2">
-    <div className="flex flex-wrap gap-2">
+  <div data-slot="item-approval" className="flex flex-col gap-2">
+    <div data-slot="item-actions" className="flex flex-wrap gap-2">
       {item.openUrl ? (
         <Button
           render={
@@ -211,12 +252,12 @@ const AnswerActions = ({
   item,
   triage,
 }: {
-  item: InboxItemDetail;
+  item: ItemDetailData;
   triage: Triage;
 }) => {
   const todoWithoutActions = item.kind === "todo" && item.actions.length === 0;
   return (
-    <div className="flex flex-wrap gap-2">
+    <div data-slot="item-actions" className="flex flex-wrap gap-2">
       {todoWithoutActions ? (
         <Button
           disabled={triage.busy}
@@ -265,7 +306,7 @@ const DeliveryDetail = ({
   item,
   triage,
 }: {
-  item: InboxItemDetail;
+  item: ItemDetailData;
   triage: Triage;
 }) => {
   const [latest] = item.deliveries;
@@ -327,7 +368,7 @@ const Outcome = ({
   item,
   triage,
 }: {
-  item: InboxItemDetail;
+  item: ItemDetailData;
   triage: Triage;
 }) => {
   const now = useNow(1000);
@@ -383,14 +424,14 @@ const Outcome = ({
   );
 };
 
-const MetaLine = ({ item }: { item: InboxItemDetail }) => (
+const MetaLine = ({ item }: { item: ItemDetailData }) => (
   <p className="text-muted-foreground flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs">
     <span className="text-foreground font-medium">{item.bot}</span>
     <span aria-hidden>·</span>
     <span>{item.source.name}</span>
     <span aria-hidden>·</span>
     {item.kind === "approval" ? (
-      <span className="text-warning">Approval</span>
+      <span className="font-semibold">Approval</span>
     ) : (
       <span>{KIND_LABEL[item.kind]}</span>
     )}
@@ -407,25 +448,30 @@ export const ItemDetail = ({
   replyRef,
   snoozeOpen,
   onSnoozeOpenChange,
+  titleAs: Title = "h1",
+  className,
 }: {
-  item: InboxItemDetail;
+  className?: string;
+  item: ItemDetailData;
   triage: Triage;
   replyRef: Ref<HTMLTextAreaElement>;
   snoozeOpen: boolean;
   onSnoozeOpenChange: (open: boolean) => void;
+  /** The heading level of the item's title, for pages that already have their own h1. */
+  titleAs?: "h1" | "h3";
 }) => {
   const answerable = item.status === "open" || item.status === "snoozed";
 
   return (
     <article
       aria-labelledby="item-title"
-      className="flex max-w-[42rem] flex-col gap-5 px-6 py-5"
+      className={cn("flex max-w-[42rem] flex-col gap-5 px-6 py-5", className)}
     >
       <header className="flex flex-col gap-2">
-        <div className="grid min-h-7 grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <div className="flex min-h-7 flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <MetaLine item={item} />
           {answerable ? (
-            <div className="flex items-center gap-1">
+            <div className="ms-auto flex items-center gap-1">
               <SnoozeMenu
                 item={item}
                 open={snoozeOpen}
@@ -444,9 +490,12 @@ export const ItemDetail = ({
             </div>
           ) : null}
         </div>
-        <h1 id="item-title" className="text-base/snug font-semibold">
+        <Title
+          id="item-title"
+          className="font-heading text-lg/tight font-normal"
+        >
           {item.title}
-        </h1>
+        </Title>
         {item.status === "snoozed" && item.snoozedUntil ? (
           <p className="text-muted-foreground text-xs">
             Snoozed until {wakeLabel(item.snoozedUntil)}
@@ -463,7 +512,11 @@ export const ItemDetail = ({
       {item.blocks?.length ? <ItemBlocks blocks={item.blocks} /> : null}
 
       {answerable ? (
-        <section aria-label="Your answer" className="flex flex-col gap-4">
+        <section
+          aria-label="Your answer"
+          data-slot="item-answer"
+          className="flex flex-col gap-4"
+        >
           <DeadlineLine item={item} />
           {item.kind === "approval" ? (
             <ApprovalActions item={item} triage={triage} />

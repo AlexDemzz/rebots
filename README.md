@@ -1,4 +1,4 @@
-# OpenLoops
+# Re:bots
 
 One inbox for everything your bots are waiting on. Agents on any platform with MCP (OpenBot, Grok Bot, Claude Code, Codex, claude.ai, ChatGPT) file their questions, decisions, approvals and to-dos as separate items. You answer with a button, a key or a sentence, and the answer goes back to the bot that asked.
 
@@ -31,33 +31,33 @@ packages/infra  Alchemy stack: D1 database, Worker, cron
 ```sh
 pnpm install
 pnpm dev:web                         # Alchemy dev: Worker + local D1 on http://localhost:3001
-pnpm --filter @openloops/api test    # domain tests on an in-memory SQLite
+pnpm --filter @rebots/api test    # domain tests on an in-memory SQLite
 pnpm exec ultracite check            # lint and format check
 ```
 
-Alchemy needs a Cloudflare profile (`npx alchemy profile edit --add Cloudflare`, run from `packages/infra`). State lives in a dedicated `openloops-state` store on the account.
+Alchemy needs a Cloudflare profile (`npx alchemy profile edit --add Cloudflare`, run from `packages/infra`). State lives in a dedicated `rebots-state` store on the account.
 
 After a schema change: `pnpm db:generate`. Alchemy applies migrations on dev and deploy.
 
 ## Deploy
 
-Every push to `main` deploys the `prod` stage through Cloudflare Workers Builds, connected to the `openloops-web-prod-…` Worker. Its deploy command is `cd packages/infra && CI=true CLOUDFLARE_API_TOKEN=$OPENLOOPS_CF_TOKEN pnpm exec alchemy deploy --stage prod --yes`, and its build variables are `NODE_ENV`, `NODE_VERSION`, `CLOUDFLARE_ACCOUNT_ID`, plus the secrets `BETTER_AUTH_SECRET`, `OPENLOOPS_ENCRYPTION_KEY` and `OPENLOOPS_CF_TOKEN` (the "openloops deploy" API token). To deploy by hand:
+Every push to `main` deploys the `prod` stage through Cloudflare Workers Builds, connected to the `rebots-web-prod-…` Worker. Its deploy command is `cd packages/infra && CI=true CLOUDFLARE_API_TOKEN=$REBOTS_CF_TOKEN pnpm exec alchemy deploy --stage prod --yes`, and its build variables are `NODE_ENV`, `NODE_VERSION`, `CLOUDFLARE_ACCOUNT_ID`, plus the secrets `BETTER_AUTH_SECRET`, `REBOTS_ENCRYPTION_KEY` and `REBOTS_CF_TOKEN` (the "rebots deploy" API token). To deploy by hand:
 
 ```sh
 cd packages/infra && NODE_ENV=production npx alchemy deploy --stage prod --yes
 ```
 
-`OPENLOOPS_ENCRYPTION_KEY` (32+ characters, `openssl rand -base64 32`) encrypts the reply secrets stored in D1. Keep it stable: rotating it makes saved webhook secrets unreadable. `BETTER_AUTH_SECRET` only signs sessions, so rotating it just logs everyone out. For private self-hosted deployments, set `ALLOWED_EMAILS` to a comma-separated list of emails allowed to sign in.
+`REBOTS_ENCRYPTION_KEY` (32+ characters, `openssl rand -base64 32`) encrypts the reply secrets stored in D1. Keep it stable: rotating it makes saved webhook secrets unreadable. `BETTER_AUTH_SECRET` only signs sessions, so rotating it just logs everyone out. For private self-hosted deployments, set `ALLOWED_EMAILS` to a comma-separated list of emails allowed to sign in. Set `MACOS_DOWNLOAD_URL` to where the macOS app (`.dmg`) is published: the landing page’s download buttons link to `/download/macos`, which redirects there. Until it is set, that path leads back to the landing page. `REBOTS_GITHUB_TOKEN` (optional, a fine-grained token with read access to the repo) lets the landing header read the repo’s star count; without it the count uses GitHub’s anonymous limit, and a private repo shows the GitHub link without a count.
 
 ## Sign-in
 
-There are no passwords. People enter their email, get a 6-digit code (valid 10 minutes, 5 tries) and are signed in; a first sign-in creates the account. Codes are sent with Cloudflare Email Sending from `codes@mail.alexandrejoly.me`; the sending subdomain is provisioned by the `prod` stage only. Under `alchemy dev`, emails are not sent: the dev log prints the subject (which contains the code) and the message lands in `packages/infra/.alchemy/local/email`.
+There are no passwords. People enter their email, get a 6-digit code (valid 10 minutes, 5 tries) and are signed in; a first sign-in creates the account. Codes are sent with Cloudflare Email Sending from `codes@mail.rebots.app`; the sending subdomain is provisioned by the `prod` stage only. Under `alchemy dev`, emails are not sent: the dev log prints the subject (which contains the code) and the message lands in `packages/infra/.alchemy/local/email`.
 
 ## Desktop
 
 ```sh
-pnpm --filter @openloops/desktop start   # asks for the server URL on first launch
-pnpm --filter @openloops/desktop dist    # builds a .dmg
+pnpm --filter @rebots/desktop start   # asks for the server URL on first launch
+pnpm --filter @rebots/desktop dist    # builds a .dmg
 ```
 
-`OPENLOOPS_URL=http://localhost:3001` skips the prompt during development.
+`REBOTS_URL=http://localhost:3001` skips the prompt during development.

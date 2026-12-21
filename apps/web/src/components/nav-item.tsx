@@ -1,4 +1,4 @@
-import { cn } from "@openloops/ui/lib/utils";
+import { cn } from "@rebots/ui/lib/utils";
 import { mergeProps, renderElement } from "@ui-sdk/react/primitive";
 import type { RenderProp } from "@ui-sdk/react/primitive";
 import type { ComponentProps } from "react";

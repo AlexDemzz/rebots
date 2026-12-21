@@ -1,5 +1,5 @@
-import type { TableCell } from "@openloops/db/inbox-types";
-import { cn } from "@openloops/ui/lib/utils";
+import type { TableCell } from "@rebots/db/inbox-types";
+import { cn } from "@rebots/ui/lib/utils";
 
 const formatCell = (cell: TableCell) => {
   if (cell === null) {
@@ -8,12 +8,23 @@ const formatCell = (cell: TableCell) => {
   return typeof cell === "number" ? cell.toLocaleString() : cell;
 };
 
+// A date, an amount or an id stays on one line; longer text may wrap, and break inside a
+// word when it has to.
+const SHORT_CELL = 12;
+const wrapOf = (cell: TableCell) =>
+  typeof cell === "number" || (cell?.length ?? 0) <= SHORT_CELL
+    ? "whitespace-nowrap"
+    : "[overflow-wrap:anywhere]";
+
 export const DataTable = ({
   className,
+  label,
   columns,
   rows,
 }: {
   className?: string;
+  /** Names the table for assistive tech, which reaches it as a region that can scroll. */
+  label: string;
   columns: string[];
   rows: TableCell[][];
 }) => {
@@ -21,7 +32,15 @@ export const DataTable = ({
     rows.some((row) => typeof row[index] === "number")
   );
   return (
-    <div className={cn("overflow-x-auto", className)}>
+    // Focusable, so a keyboard can scroll a table wider than its pane.
+    <section
+      aria-label={label}
+      tabIndex={0}
+      className={cn(
+        "outline-ring overflow-x-auto overscroll-x-contain focus-visible:outline-2 focus-visible:outline-offset-2",
+        className
+      )}
+    >
       <table className="w-full text-xs tabular-nums">
         <thead>
           <tr className="border-b">
@@ -30,7 +49,7 @@ export const DataTable = ({
                 key={column}
                 scope="col"
                 className={cn(
-                  "text-muted-foreground px-3 py-2 font-medium",
+                  "text-muted-foreground px-3 py-2 font-medium whitespace-nowrap",
                   numeric[index] ? "text-end" : "text-start"
                 )}
               >
@@ -48,7 +67,10 @@ export const DataTable = ({
                   <th
                     key={columns[index]}
                     scope="row"
-                    className="px-3 py-2 text-start font-normal [overflow-wrap:anywhere]"
+                    className={cn(
+                      "px-3 py-2 text-start font-normal",
+                      wrapOf(cell)
+                    )}
                   >
                     {formatCell(cell)}
                   </th>
@@ -56,7 +78,8 @@ export const DataTable = ({
                   <td
                     key={columns[index]}
                     className={cn(
-                      "px-3 py-2 [overflow-wrap:anywhere]",
+                      "px-3 py-2",
+                      wrapOf(cell),
                       numeric[index] ? "text-end" : "text-start"
                     )}
                   >
@@ -68,6 +91,6 @@ export const DataTable = ({
           ))}
         </tbody>
       </table>
-    </div>
+    </section>
   );
 };

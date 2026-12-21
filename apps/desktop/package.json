@@ -1,8 +1,9 @@
 {
-  "name": "@openloops/desktop",
-  "private": true,
+  "name": "@rebots/desktop",
   "version": "0.1.0",
-  "description": "OpenLoops desktop app: a thin Electron window around the web inbox.",
+  "private": true,
+  "description": "Re:bots desktop app: a thin Electron window around the web inbox.",
+  "type": "commonjs",
   "main": "dist/main.js",
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -10,26 +11,26 @@
     "dist": "pnpm build && electron-builder --mac --publish never",
     "check-types": "tsc -p tsconfig.json --noEmit"
   },
-  "build": {
-    "appId": "dev.openloops.desktop",
-    "productName": "OpenLoops",
-    "files": [
-      "dist/**",
-      "static/**"
-    ],
-    "mac": {
-      "category": "public.app-category.productivity",
-      "target": [
-        "dmg",
-        "zip"
-      ]
-    }
-  },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
     "typescript": "catalog:"
   },
-  "type": "commonjs"
+  "build": {
+    "appId": "app.rebots.desktop",
+    "productName": "Rebots",
+    "files": [
+      "dist/**",
+      "static/**"
+    ],
+    "mac": {
+      "icon": "resources/icon.png",
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    }
+  }
 }

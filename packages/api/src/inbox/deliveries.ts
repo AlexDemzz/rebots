@@ -1,5 +1,5 @@
-import type { InboxDatabase } from "@openloops/db";
-import { delivery, item, source } from "@openloops/db/schema/inbox";
+import type { InboxDatabase } from "@rebots/db";
+import { delivery, item, source } from "@rebots/db/schema/inbox";
 import { and, asc, eq, isNotNull, lte, ne } from "drizzle-orm";
 
 import { decryptSecret, newId } from "./crypto";

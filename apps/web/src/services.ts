@@ -1,6 +1,6 @@
-import { createAuth as createConfiguredAuth } from "@openloops/auth";
-import { createDb } from "@openloops/db";
-import type { Database } from "@openloops/db";
+import { createAuth as createConfiguredAuth } from "@rebots/auth";
+import { createDb } from "@rebots/db";
+import type { Database } from "@rebots/db";
 
 import { ENV } from "./env.server";
 import { sendSignInCode } from "./sign-in-email";

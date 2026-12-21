@@ -1,4 +1,4 @@
-import { Button } from "@openloops/ui/components/button";
+import { Button } from "@rebots/ui/components/button";
 import {
   Dialog,
   DialogClose,
@@ -7,7 +7,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@openloops/ui/components/dialog";
+} from "@rebots/ui/components/dialog";
 import { useSyncExternalStore } from "react";
 
 import { useTrackModal } from "@/lib/modal-open";
@@ -45,12 +45,12 @@ const copyFor = (sourceName: string | null) =>
   sourceName
     ? {
         title: `Connect agents to ${sourceName}`,
-        description: `Add the OpenLoops MCP server to each agent. On first use it opens a page where you sign in and pick ${sourceName}.`,
+        description: `Add the Re:bots MCP server to each agent. On first use it opens a page where you sign in and pick ${sourceName}.`,
       }
     : {
         title: "Connect a platform",
         description:
-          "Add the OpenLoops MCP server to the platform where your agents run. On first use it opens a page where you sign in and name the platform.",
+          "Add the Re:bots MCP server to the platform where your agents run. On first use it opens a page where you sign in and name the platform.",
       };
 
 export const ConnectDialog = () => {

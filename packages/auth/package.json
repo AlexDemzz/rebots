@@ -1,5 +1,5 @@
 {
-  "name": "@openloops/auth",
+  "name": "@rebots/auth",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -13,13 +13,13 @@
     "@better-auth/core": "1.7.30",
     "@better-auth/drizzle-adapter": "1.7.30",
     "@better-auth/mcp": "1.7.30",
-    "@openloops/db": "workspace:*",
+    "@rebots/db": "workspace:*",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@openloops/config": "workspace:*",
+    "@rebots/config": "workspace:*",
     "typescript": "catalog:"
   }
 }

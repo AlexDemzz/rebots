@@ -1,21 +1,22 @@
-import { Button } from "@openloops/ui/components/button";
+import { Button } from "@rebots/ui/components/button";
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldLabel,
-} from "@openloops/ui/components/field";
-import { Input } from "@openloops/ui/components/input";
+} from "@rebots/ui/components/field";
+import { Input } from "@rebots/ui/components/input";
 import {
   InputOTP,
   InputOTPGroup,
   InputOTPSlot,
-} from "@openloops/ui/components/input-otp";
+} from "@rebots/ui/components/input-otp";
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
+import { Wordmark } from "@/components/brand/wordmark";
 import { authClient, oauthRedirect } from "@/lib/auth-client";
 
 const CODE_LENGTH = 6;
@@ -233,7 +234,9 @@ const LoginPage = () => {
   return (
     <main className="grid min-h-dvh place-items-center px-4 py-10">
       <div className="flex w-full max-w-xs flex-col gap-6">
-        <h1 className="text-sm font-semibold">OpenLoops</h1>
+        <h1>
+          <Wordmark className="text-3xl" />
+        </h1>
         {email ? (
           <CodeStep email={email} onBack={() => setEmail(null)} />
         ) : (

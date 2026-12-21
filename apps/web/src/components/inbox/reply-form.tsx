@@ -1,7 +1,7 @@
-import { Button } from "@openloops/ui/components/button";
-import { Field, FieldError, FieldLabel } from "@openloops/ui/components/field";
-import { Kbd, KbdGroup } from "@openloops/ui/components/kbd";
-import { Textarea } from "@openloops/ui/components/textarea";
+import { Button } from "@rebots/ui/components/button";
+import { Field, FieldError, FieldLabel } from "@rebots/ui/components/field";
+import { Kbd, KbdGroup } from "@rebots/ui/components/kbd";
+import { Textarea } from "@rebots/ui/components/textarea";
 import { useForm } from "@tanstack/react-form";
 import type { Ref } from "react";
 import { z } from "zod";
@@ -46,27 +46,36 @@ export const ReplyForm = ({
         {(field) => (
           <Field data-invalid={field.state.meta.errors.length > 0 || undefined}>
             <FieldLabel htmlFor={field.name}>Reply to {bot}</FieldLabel>
-            <Textarea
-              ref={ref}
-              id={field.name}
-              name={field.name}
-              value={field.state.value}
-              disabled={disabled}
-              placeholder="Answer in your own words…"
-              aria-invalid={field.state.meta.errors.length > 0 || undefined}
-              onBlur={field.handleBlur}
-              onChange={(event) => field.handleChange(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-                  event.preventDefault();
-                  form.handleSubmit();
-                }
-                if (event.key === "Escape") {
-                  event.currentTarget.blur();
-                }
-              }}
-              className="[field-sizing:content] max-h-[12lh] min-h-[3lh] resize-none"
-            />
+            {/* The field's own fill is too faint on a card to mark where it ends. */}
+            <div className="ring-foreground/50 flex rounded-2xl ring-1">
+              <Textarea
+                ref={ref}
+                id={field.name}
+                name={field.name}
+                value={field.state.value}
+                disabled={disabled}
+                placeholder="Answer in your own words…"
+                aria-invalid={field.state.meta.errors.length > 0 || undefined}
+                onBlur={field.handleBlur}
+                onChange={(event) => field.handleChange(event.target.value)}
+                onKeyDown={(event) => {
+                  if (
+                    event.key === "Enter" &&
+                    (event.metaKey || event.ctrlKey)
+                  ) {
+                    event.preventDefault();
+                    form.handleSubmit();
+                  }
+                  if (event.key === "Escape") {
+                    // Leaving the field is all Escape does here: the inbox's own Escape,
+                    // which closes the item, must not hear it.
+                    event.stopPropagation();
+                    event.currentTarget.blur();
+                  }
+                }}
+                className="[field-sizing:content] max-h-[12lh] min-h-[3lh] resize-none"
+              />
+            </div>
             <FieldError errors={field.state.meta.errors} />
           </Field>
         )}

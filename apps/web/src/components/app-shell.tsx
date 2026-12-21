@@ -1,4 +1,4 @@
-import { Button } from "@openloops/ui/components/button";
+import { Button } from "@rebots/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,7 +7,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@openloops/ui/components/dropdown-menu";
+} from "@rebots/ui/components/dropdown-menu";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -34,12 +34,14 @@ import { authClient } from "@/lib/auth-client";
 import { useModalOpen } from "@/lib/modal-open";
 import { useTRPC } from "@/utils/trpc";
 
+import { Wordmark } from "./brand/wordmark";
 import type { InboxView, SourceListItem } from "./inbox/types";
 import { NavItem } from "./nav-item";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { ConnectDialog, openConnect } from "./sources/connect-dialog";
 import { DisconnectDialog } from "./sources/disconnect-dialog";
 import { useNewItemNotifications } from "./use-new-item-notifications";
+import { WaitingCount } from "./waiting-count";
 
 const VIEWS = [
   { view: "needs", label: "Needs you", short: "Needs you", icon: InboxIcon },
@@ -55,11 +57,28 @@ const VIEWS = [
 
 const useWindowBadge = (count: number | undefined) => {
   useEffect(() => {
-    document.title = count ? `(${count}) OpenLoops` : "OpenLoops";
+    document.title = count ? `(${count}) Re:bots` : "Re:bots";
   }, [count]);
 };
 
 type Counts = Record<InboxView, number> | undefined;
+
+const ViewCount = ({
+  view,
+  count,
+}: {
+  view: InboxView;
+  count: number | undefined;
+}) => {
+  if (!count) {
+    return null;
+  }
+  return view === "needs" ? (
+    <WaitingCount>{count}</WaitingCount>
+  ) : (
+    <span className="tabular-nums">{count}</span>
+  );
+};
 
 const AccountMenuItems = () => {
   const navigate = useNavigate();
@@ -103,12 +122,8 @@ const UserMenu = () => {
 const MobileNav = ({ counts }: { counts: Counts }) => (
   <header data-safe-top className="border-b md:hidden">
     <div className="flex items-center gap-2 px-4 py-2">
-      <Link
-        to="/inbox"
-        search={{ view: "needs" }}
-        className="me-auto text-sm font-semibold"
-      >
-        OpenLoops
+      <Link to="/inbox" search={{ view: "needs" }} className="me-auto">
+        <Wordmark className="text-xl" />
       </Link>
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -146,9 +161,7 @@ const MobileNav = ({ counts }: { counts: Counts }) => (
           className="text-muted-foreground data-[status=active]:bg-accent data-[status=active]:text-foreground focus-visible:ring-ring/50 flex min-h-9 items-center justify-center gap-1 rounded-xl text-xs outline-none focus-visible:ring-3"
         >
           {short}
-          {counts?.[view] ? (
-            <span className="tabular-nums opacity-70">{counts[view]}</span>
-          ) : null}
+          <ViewCount view={view} count={counts?.[view]} />
         </Link>
       ))}
     </nav>
@@ -212,7 +225,7 @@ const SourceNavItem = ({ source }: { source: SourceListItem }) => {
       >
         <span className="flex-1 truncate">{source.name}</span>
         {source.openCount ? (
-          <span className="tabular-nums">{source.openCount}</span>
+          <WaitingCount>{source.openCount}</WaitingCount>
         ) : null}
       </NavItem>
       <div className="absolute inset-y-0 end-1 flex items-center opacity-0 focus-within:opacity-100 has-data-open:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover/source:opacity-100 [@media(hover:none)]:opacity-100 [@media(pointer:coarse)]:opacity-100">
@@ -289,12 +302,8 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
   return (
     <div className="grid h-dvh grid-cols-1 grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[13rem_minmax(0,1fr)] md:grid-rows-1 xl:grid-cols-[15rem_minmax(0,1fr)]">
       <aside className="bg-sidebar hidden flex-col gap-5 overflow-y-auto border-e px-2 py-3 md:flex">
-        <Link
-          to="/inbox"
-          search={{ view: "needs" }}
-          className="px-2 py-1 text-sm font-semibold"
-        >
-          OpenLoops
+        <Link to="/inbox" search={{ view: "needs" }} className="px-2 py-1">
+          <Wordmark className="text-xl" />
         </Link>
 
         <nav aria-label="Inbox" className="flex flex-col gap-0.5">
@@ -311,9 +320,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
             >
               <Icon aria-hidden />
               <span className="flex-1 truncate">{label}</span>
-              {counts.data?.[view] ? (
-                <span className="tabular-nums">{counts.data[view]}</span>
-              ) : null}
+              <ViewCount view={view} count={counts.data?.[view]} />
             </NavItem>
           ))}
         </nav>

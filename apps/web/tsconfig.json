@@ -21,7 +21,7 @@
     "noUncheckedSideEffectImports": true,
     "paths": {
       "@/*": ["./src/*"],
-      "@openloops/ui/*": ["../../packages/ui/src/*"]
+      "@rebots/ui/*": ["../../packages/ui/src/*"]
     }
   }
 }

@@ -2,8 +2,8 @@ import { cimd } from "@better-auth/cimd";
 import { defineRequestState, hasRequestState } from "@better-auth/core/context";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { mcp } from "@better-auth/mcp";
-import type { InboxDatabase } from "@openloops/db";
-import * as schema from "@openloops/db/schema/auth";
+import type { InboxDatabase } from "@rebots/db";
+import * as schema from "@rebots/db/schema/auth";
 import { betterAuth } from "better-auth";
 import {
   APIError,

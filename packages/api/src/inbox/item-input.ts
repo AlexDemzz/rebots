@@ -1,5 +1,5 @@
-import { ITEM_KINDS } from "@openloops/db/inbox-types";
-import type { ItemAction, ItemBlock } from "@openloops/db/inbox-types";
+import { ITEM_KINDS } from "@rebots/db/inbox-types";
+import type { ItemAction, ItemBlock } from "@rebots/db/inbox-types";
 import { z } from "zod";
 
 import { blocksSchema } from "./blocks";

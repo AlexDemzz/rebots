@@ -1,7 +1,7 @@
 "use client";
 
-import { Label } from "@openloops/ui/components/label";
-import { Separator } from "@openloops/ui/components/separator";
+import { Label } from "@rebots/ui/components/label";
+import { Separator } from "@rebots/ui/components/separator";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";

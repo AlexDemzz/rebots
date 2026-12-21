@@ -7,7 +7,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@openloops/ui/components/alert-dialog";
+} from "@rebots/ui/components/alert-dialog";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { useTrackModal } from "@/lib/modal-open";
