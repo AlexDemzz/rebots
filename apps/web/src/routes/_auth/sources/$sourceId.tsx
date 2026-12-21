@@ -4,6 +4,14 @@ import {
   AlertTitle,
 } from "@openloops/ui/components/alert";
 import { Button } from "@openloops/ui/components/button";
+import {
+  CodeBlock,
+  CodeBlockActions,
+  CodeBlockContent,
+  CodeBlockCopyButton,
+  CodeBlockHeader,
+  CodeBlockTitle,
+} from "@openloops/ui/components/code-block";
 import { Separator } from "@openloops/ui/components/separator";
 import { Spinner } from "@openloops/ui/components/spinner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -12,7 +20,6 @@ import { TriangleAlertIcon } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { CodeBlock } from "@/components/copy-button";
 import type { SourceDetail } from "@/components/inbox/types";
 import { DisconnectDialog } from "@/components/sources/disconnect-dialog";
 import { ANSWERS_ROUTINE_RULES } from "@/components/sources/instructions";
@@ -267,10 +274,22 @@ const SourcePage = () => {
             }
           />
           {data.replyUrl ? (
-            <CodeBlock
-              label="Instructions for the routine that receives the webhook"
-              code={ANSWERS_ROUTINE_RULES}
-            />
+            <CodeBlock size="sm">
+              <CodeBlockHeader>
+                <CodeBlockTitle>
+                  Instructions for the routine that receives the webhook
+                </CodeBlockTitle>
+                <CodeBlockActions>
+                  <CodeBlockCopyButton
+                    value={ANSWERS_ROUTINE_RULES}
+                    aria-label="Copy the routine instructions"
+                  />
+                </CodeBlockActions>
+              </CodeBlockHeader>
+              <CodeBlockContent wrap className="max-h-96">
+                {ANSWERS_ROUTINE_RULES}
+              </CodeBlockContent>
+            </CodeBlock>
           ) : null}
         </Section>
 

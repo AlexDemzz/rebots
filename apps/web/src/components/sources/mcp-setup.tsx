@@ -1,8 +1,13 @@
 import { AGENT_LINE } from "@openloops/api/inbox/agent-rules";
 import { mcpResource } from "@openloops/auth/mcp-grant";
+import {
+  CodeBlock,
+  CodeBlockActions,
+  CodeBlockContent,
+  CodeBlockCopyButton,
+} from "@openloops/ui/components/code-block";
 import type { ReactNode } from "react";
 
-import { CopyButton } from "@/components/copy-button";
 import { useOrigin } from "@/lib/use-origin";
 
 const CopyField = ({
@@ -16,12 +21,12 @@ const CopyField = ({
 }) => (
   <div className="flex min-w-0 flex-col gap-1.5">
     <p className="text-muted-foreground text-xs">{label}</p>
-    <div className="flex items-start gap-2">
-      <code className="bg-muted/40 min-w-0 flex-1 rounded-md border px-2 py-1 font-mono text-xs/relaxed [overflow-wrap:anywhere]">
-        {value}
-      </code>
-      <CopyButton value={value} aria-label={`Copy ${label}`} />
-    </div>
+    <CodeBlock size="sm">
+      <CodeBlockContent wrap>{value}</CodeBlockContent>
+      <CodeBlockActions placement="line">
+        <CodeBlockCopyButton value={value} aria-label={`Copy ${label}`} />
+      </CodeBlockActions>
+    </CodeBlock>
     {help ? (
       <p className="text-muted-foreground text-xs/relaxed">{help}</p>
     ) : null}
