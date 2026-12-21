@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { loadRepoStars } from "./repo-stars";
 import type { StarStore } from "./repo-stars";
@@ -13,10 +13,10 @@ const store = {
 };
 const background: Promise<unknown>[] = [];
 
-const load = () =>
+const load = (githubToken = "test-token") =>
   loadRepoStars({
     store,
-    githubToken: "test-token",
+    githubToken,
     waitUntil: (promise) => background.push(promise),
   });
 
@@ -38,6 +38,11 @@ describe(loadRepoStars, () => {
     github.mockReset();
     store.get.mockReset();
     store.put.mockReset();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   it("serves a fresh copy without asking GitHub", async () => {
@@ -106,6 +111,8 @@ describe(loadRepoStars, () => {
     answerWithStars(5);
 
     await expect(load()).resolves.toBeNull();
+
+    await backgroundWork();
   });
 
   it("sends the token to GitHub", async () => {
@@ -118,5 +125,17 @@ describe(loadRepoStars, () => {
     const headers = new Headers(github.mock.calls[0]?.[1]?.headers);
 
     expect(headers.get("authorization")).toBe("Bearer test-token");
+  });
+
+  it("asks GitHub anonymously without a token", async () => {
+    store.get.mockResolvedValue(null);
+    answerWithStars(1);
+
+    await load("");
+    await backgroundWork();
+
+    const headers = new Headers(github.mock.calls[0]?.[1]?.headers);
+
+    expect(headers.has("authorization")).toBeFalsy();
   });
 });

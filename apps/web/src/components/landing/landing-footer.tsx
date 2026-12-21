@@ -13,7 +13,7 @@ export const LandingFooter = () => (
       <p className="text-muted-foreground me-auto">
         One inbox for everything your bots are waiting on.
       </p>
-      <nav aria-label="Footer" className="flex gap-x-5">
+      <nav aria-label="Footer" className="-mx-3 flex gap-x-2">
         <Link to="/login" className={FOOTER_LINK}>
           Sign in
         </Link>

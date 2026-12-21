@@ -82,7 +82,7 @@ export const GetStartedActions = ({
       to="/inbox"
       search={{ view: "needs" }}
       className={cn(
-        "outline-ink -ms-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 font-semibold underline decoration-2 underline-offset-4 focus-visible:outline-2 motion-safe:transition-colors",
+        "outline-ink -ms-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 font-semibold underline decoration-2 underline-offset-4 focus-visible:outline-2 motion-safe:transition-colors",
         TEXT_LINK_TONE[tone]
       )}
     >

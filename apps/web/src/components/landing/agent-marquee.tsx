@@ -19,7 +19,8 @@ const AGENTS = [
   { name: "MausBot", mark: "size-5 mask-[url(/logos/mausbot.svg)]" },
   // https://openclaw.ai. Mark: openclaw.ai/favicon.svg, the eyes cut out.
   { name: "OpenClaw", mark: "h-5.5 w-6 mask-[url(/logos/openclaw.svg)]" },
-  // https://hermesagent.com (Nous Research). Mark: the wing it shows for Hermes Agent.
+  // https://hermesagent.com (Nous Research). Mark: the wing it shows for Hermes Agent, retraced
+  // from its bitmap trace into smooth curves (50 KB down to 3 KB).
   {
     name: "Hermes Agent",
     mark: "h-4 w-9.5 mask-[url(/logos/hermes-agent.svg)]",
@@ -53,7 +54,7 @@ const AgentList = (props: { labelledBy?: string; hidden?: boolean }) => (
   </ul>
 );
 
-/** The agents Re:bots plugs into, scrolling past. Hover, focus or the button stops them. */
+/** The agents Re:bots plugs into, scrolling past. Hovering the logos or the button stops them. */
 export const AgentMarquee = () => {
   const labelId = useId();
   const [paused, setPaused] = useState(false);
@@ -69,7 +70,7 @@ export const AgentMarquee = () => {
           aria-pressed={paused}
           aria-label="Pause the logos"
           onClick={() => setPaused(!paused)}
-          className="border-ink outline-ink fine-hover:bg-brand grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border-2 outline-offset-4 focus-visible:outline-2 motion-reduce:hidden"
+          className="border-ink outline-ink fine-hover:bg-brand relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border-2 outline-offset-4 after:absolute after:-inset-1.5 after:rounded-full focus-visible:outline-2 motion-reduce:hidden"
         >
           {paused ? (
             <PlayIcon aria-hidden className="size-3.5 fill-current" />

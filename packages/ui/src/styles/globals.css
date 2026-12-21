@@ -356,7 +356,7 @@
   padding-inline-end: var(--agent-marquee-gap);
   animation: agent-marquee-scroll 50s linear infinite;
 
-  .agent-marquee:is(:hover, :focus-within, [data-paused]) & {
+  .agent-marquee:is([data-paused], :has(.agent-marquee-viewport:hover)) & {
     animation-play-state: paused;
   }
 

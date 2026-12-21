@@ -16,7 +16,7 @@ const guarded = (run: () => unknown) => () => {
 const isAnswerable = (item: ItemDetailData | undefined) =>
   item?.status === "open" || item?.status === "snoozed";
 
-const canMarkDone = (item: ItemDetailData | undefined) => {
+export const canMarkDone = (item: ItemDetailData | undefined) => {
   if (!item) {
     return false;
   }

@@ -1,4 +1,5 @@
 import { SITE_REPO_URL } from "@rebots/api/repo-stars";
+import { cn } from "@rebots/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
 
 import { Wordmark } from "@/components/brand/wordmark";
@@ -15,26 +16,24 @@ const compactCount = new Intl.NumberFormat("en", {
   maximumFractionDigits: 1,
 });
 
+// No count means GitHub can't be read, as for a private repo: the link would be a 404.
 const GithubStars = ({ stars }: { stars: number | null }) => {
-  const hasCount = typeof stars === "number";
-  const label = hasCount
-    ? `Re:bots on GitHub, ${stars} ${stars === 1 ? "star" : "stars"}`
-    : "Re:bots on GitHub";
+  if (stars === null) {
+    return null;
+  }
 
   return (
     <a
       href={SITE_REPO_URL}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={label}
-      className={GHOST_LINK}
+      aria-label={`Re:bots on GitHub, ${stars} ${stars === 1 ? "star" : "stars"}`}
+      className={cn(GHOST_LINK, "min-w-11 justify-center")}
     >
       <GithubLogo className="size-4.5 flex-none" />
-      {hasCount ? (
-        <span className="tabular-nums max-sm:hidden">
-          {compactCount.format(stars).toLowerCase()}
-        </span>
-      ) : null}
+      <span className="tabular-nums max-sm:hidden">
+        {compactCount.format(stars).toLowerCase()}
+      </span>
     </a>
   );
 };
@@ -42,7 +41,7 @@ const GithubStars = ({ stars }: { stars: number | null }) => {
 export const LandingHeader = ({
   stars,
 }: {
-  /** The repo's star count, or null before the first read from GitHub. */
+  /** The repo's star count, or null while GitHub can't be read. */
   stars: number | null;
 }) => (
   <header className="page-grid">

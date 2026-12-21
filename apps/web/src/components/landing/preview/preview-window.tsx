@@ -6,8 +6,10 @@ import type { ComponentProps, ReactNode, Ref } from "react";
 
 import { Wordmark } from "@/components/brand/wordmark";
 import { ItemDetail } from "@/components/inbox/item-detail";
+import type { ItemDetailData } from "@/components/inbox/item-detail";
 import { ItemRow } from "@/components/inbox/item-row";
 import type { Triage } from "@/components/inbox/triage";
+import { canMarkDone } from "@/components/inbox/use-inbox-hotkeys";
 import { WaitingCount } from "@/components/waiting-count";
 
 import { WINDOW_HEIGHT } from "./preview-size";
@@ -25,19 +27,40 @@ const NO_KEY_CAPS = "pointer-coarse:**:data-[slot=kbd]:hidden";
 
 const KEYS_ID = "preview-keys";
 
-// The inbox's own shortcuts, from components/inbox/use-inbox-hotkeys.ts. With nothing left
-// to answer, the only one that still does something takes the last answer back.
-const KEYS = [
-  { keys: ["J", "K"], does: "next, previous" },
-  { keys: ["1", "6"], joiner: "to", does: "answer" },
-  { keys: ["R"], does: "reply" },
-  { keys: ["H"], does: "snooze" },
-  { keys: ["D"], does: "dismiss" },
-  { keys: ["E"], does: "done" },
-  { keys: ["Z"], does: "undo", whenEmpty: true },
-] as const;
+// The inbox's own shortcuts, from components/inbox/use-inbox-hotkeys.ts, listed only when
+// they do something on the open ask. With nothing left to answer, the only one that still
+// does something takes the last answer back.
+const keysFor = (item: ItemDetailData | undefined, waiting: number) => {
+  if (!item) {
+    return waiting > 0
+      ? [
+          { keys: ["J", "K"], does: "next, previous" },
+          { keys: ["Z"], does: "undo" },
+        ]
+      : [{ keys: ["Z"], does: "undo" }];
+  }
+  const actions = item.actions.length;
+  return [
+    { keys: ["J", "K"], does: "next, previous" },
+    actions > 1
+      ? { keys: ["1", String(actions)], joiner: "to", does: "answer" }
+      : null,
+    actions === 1 ? { keys: ["1"], does: "answer" } : null,
+    item.allowText ? { keys: ["R"], does: "reply" } : null,
+    { keys: ["H"], does: "snooze" },
+    { keys: ["D"], does: "dismiss" },
+    canMarkDone(item) ? { keys: ["E"], does: "done" } : null,
+    { keys: ["Z"], does: "undo" },
+  ].filter((entry) => entry !== null);
+};
 
-const KeyHints = ({ empty }: { empty: boolean }) => (
+const KeyHints = ({
+  item,
+  waiting,
+}: {
+  item: ItemDetailData | undefined;
+  waiting: number;
+}) => (
   <div className="bg-sidebar text-muted-foreground flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t px-4 py-2 text-xs pointer-coarse:hidden">
     <p className="me-auto">
       <span className="group-focus-within/preview:hidden">
@@ -52,7 +75,7 @@ const KeyHints = ({ empty }: { empty: boolean }) => (
       id={KEYS_ID}
       className="sr-only flex-wrap gap-x-4 gap-y-1.5 @2xl:not-sr-only @2xl:flex"
     >
-      {KEYS.filter((entry) => !empty || "whenEmpty" in entry).map((entry) => (
+      {keysFor(item, waiting).map((entry) => (
         <li key={entry.does} className="flex items-center gap-1.5">
           <Kbd>{entry.keys[0]}</Kbd>
           {"joiner" in entry ? <span>{entry.joiner}</span> : null}
@@ -230,7 +253,10 @@ export const PreviewWindow = ({
         ) : (
           empty
         )}
-        <KeyHints empty={waiting === 0} />
+        <KeyHints
+          item={state.items.find((item) => item.id === state.selectedId)}
+          waiting={waiting}
+        />
       </div>
     </section>
   );
