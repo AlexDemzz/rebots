@@ -213,7 +213,10 @@ export const StopMotionScene = ({
       {fetching && (
         <img
           ref={motion.attach}
-          src={loop.sheet}
+          // Including the grid shape busts the 1-day asset cache whenever a sheet's
+          // rows, columns or frame count change, so an older strip cannot be sliced
+          // with a newer grid.
+          src={`${loop.sheet}?grid=${loop.columns}x${loop.rows}x${loop.frames.length}`}
           alt=""
           aria-hidden
           // Decoded before it is shown: a sheet this big would otherwise leave a blank
