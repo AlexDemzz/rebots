@@ -18,6 +18,7 @@ import { CONSENT_SOURCE_HEADER, SOURCE_CLAIM, mcpResource } from "./mcp-grant";
 export interface AuthConfig {
   BETTER_AUTH_URL: string;
   BETTER_AUTH_SECRET: string;
+  ALLOWED_EMAILS?: string;
 }
 
 export type SendSignInCode = (input: {
@@ -30,50 +31,116 @@ const CODE_LIFETIME_SECONDS = 600;
 
 const MCP_SCOPES = ["openid", "offline_access"];
 
+const RESTRICTED_EMAIL_PATHS = new Set([
+  "/email-otp/send-verification-otp",
+  "/sign-in/email-otp",
+]);
+
+const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
+const parseAllowedEmails = (raw?: string): Set<string> | null => {
+  const entries = (raw ?? "").split(",").map(normalizeEmail).filter(Boolean);
+  return entries.length > 0 ? new Set(entries) : null;
+};
+
+const assertAllowedEmail = (allowedEmails: Set<string>, email: unknown) => {
+  if (typeof email !== "string" || !allowedEmails.has(normalizeEmail(email))) {
+    throw new APIError("FORBIDDEN", {
+      message: "Sign-in is restricted on this instance.",
+    });
+  }
+};
+
 // Request-scoped so concurrent consent tabs in the same session never swap sources.
 const consentSource = defineRequestState<string | null>(() => null);
 
 // A grant without a source would issue tokens that reach nothing, and its
 // stored consent would skip the consent page on every later connect.
-const bindConsentSource = (database: InboxDatabase) =>
+const bindConsentSource = async (
+  database: InboxDatabase,
+  userId: string,
+  sourceId: string | undefined
+) => {
+  const owned = sourceId
+    ? await database.query.source.findFirst({
+        where: { id: sourceId, userId },
+        columns: { id: true },
+      })
+    : undefined;
+  if (!owned) {
+    throw new APIError("BAD_REQUEST", {
+      message: "Pick a platform for this agent first.",
+    });
+  }
+  await consentSource.set(owned.id);
+};
+
+const beforeHook = (
+  database: InboxDatabase,
+  allowedEmails: Set<string> | null
+) =>
   createAuthMiddleware(async (ctx) => {
+    if (allowedEmails && RESTRICTED_EMAIL_PATHS.has(ctx.path)) {
+      assertAllowedEmail(allowedEmails, ctx.body?.email);
+      return;
+    }
     if (ctx.path !== "/oauth2/consent" || ctx.body?.accept !== true) {
       return;
     }
     const current = await getSessionFromCtx(ctx);
-    if (!current) {
-      return;
+    if (current) {
+      await bindConsentSource(
+        database,
+        current.user.id,
+        ctx.headers?.get(CONSENT_SOURCE_HEADER)?.trim()
+      );
     }
-    const sourceId = ctx.headers?.get(CONSENT_SOURCE_HEADER)?.trim();
-    const owned = sourceId
-      ? await database.query.source.findFirst({
-          where: { id: sourceId, userId: current.user.id },
-          columns: { id: true },
-        })
-      : undefined;
-    if (!owned) {
-      throw new APIError("BAD_REQUEST", {
-        message: "Pick a platform for this agent first.",
-      });
-    }
-    await consentSource.set(owned.id);
   });
 
 export const createAuth = (
   env: AuthConfig,
   database: InboxDatabase,
   sendSignInCode: SendSignInCode
-) =>
-  betterAuth({
+) => {
+  const allowedEmails = parseAllowedEmails(env.ALLOWED_EMAILS);
+  return betterAuth({
     database: drizzleAdapter(database, {
       provider: "sqlite",
       schema,
     }),
     trustedOrigins: [env.BETTER_AUTH_URL],
-    hooks: { before: bindConsentSource(database) },
+    hooks: { before: beforeHook(database, allowedEmails) },
+    databaseHooks: allowedEmails
+      ? {
+          user: {
+            create: {
+              before: (newUser) => {
+                assertAllowedEmail(allowedEmails, newUser.email);
+                return Promise.resolve({ data: newUser });
+              },
+            },
+          },
+        }
+      : undefined,
     emailAndPassword: { enabled: false },
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
+    rateLimit: {
+      enabled: true,
+      storage: "database",
+      window: 60,
+      max: 100,
+      customRules: {
+        "/email-otp/send-verification-otp": { window: 60, max: 3 },
+        "/sign-in/email-otp": { window: 60, max: 5 },
+        "/oauth2/register": { window: 60, max: 10 },
+      },
+    },
+    advanced: {
+      ipAddress: {
+        ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for"],
+      },
+    },
     plugins: [
       emailOTP({
         otpLength: 6,
@@ -119,6 +186,7 @@ export const createAuth = (
       tanstackStartCookies(),
     ],
   });
+};
 
 export type Auth = ReturnType<typeof createAuth>;
 export type Session = Auth["$Infer"]["Session"];

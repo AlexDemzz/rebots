@@ -4,7 +4,7 @@ import { Webhook } from "standardwebhooks";
 import { describe, expect, it } from "vitest";
 
 import { decryptSecret, encryptSecret } from "./crypto";
-import { runDueDeliveries } from "./deliveries";
+import { purgeOldDeliveryPayloads, runDueDeliveries } from "./deliveries";
 import { itemInputSchema } from "./item-input";
 import {
   answerItem,
@@ -13,6 +13,7 @@ import {
   snoozeItem,
   undoAnswer,
 } from "./items";
+import { assertOutboundUrl } from "./outbound-url";
 import { sourceApi } from "./source-api";
 import { createSource, updateSourceReply } from "./sources";
 import { createTestRuntime } from "./test-support";
@@ -31,6 +32,7 @@ const setup = async ({ webhook = true }: { webhook?: boolean } = {}) => {
       replyAuth: "standard-webhooks",
       replySecret: SIGNING_SECRET,
       masterSecret: harness.runtime.masterSecret,
+      baseUrl: harness.runtime.baseUrl,
     });
   }
   const api = sourceApi(harness.runtime, created);
@@ -404,6 +406,7 @@ describe("answers that don't arrive", () => {
       replyAuth: "standard-webhooks",
       replySecret: SIGNING_SECRET,
       masterSecret: harness.runtime.masterSecret,
+      baseUrl: harness.runtime.baseUrl,
     });
 
     const requeued = await requeueUnsent(harness.runtime.db, {
@@ -480,5 +483,56 @@ describe("owner-side closing", () => {
     });
 
     expect(snoozed.snoozedUntil?.getTime()).toBe(deadline.getTime());
+  });
+});
+
+describe("delivery retention", () => {
+  it("clears a delivered payload once it is 30 days old", async () => {
+    const harness = await setup();
+    const filed = await harness.fileOne(ask);
+    await answerAs(harness, filed.item.id);
+    harness.advance(10_000);
+    await runDueDeliveries(harness.runtime);
+
+    harness.advance(29 * 24 * 60 * MINUTE);
+
+    await expect(
+      purgeOldDeliveryPayloads(harness.runtime.db, harness.runtime.now())
+    ).resolves.toBe(0);
+
+    harness.advance(2 * 24 * 60 * MINUTE);
+
+    await expect(
+      purgeOldDeliveryPayloads(harness.runtime.db, harness.runtime.now())
+    ).resolves.toBe(1);
+
+    const [row] = await harness.runtime.db.select().from(delivery);
+
+    expect(row?.status).toBe("delivered");
+    expect(row?.payload).toBe("");
+  });
+});
+
+describe("outbound URLs", () => {
+  it("refuses an http:// webhook on a deployed inbox", async () => {
+    const harness = await setup({ webhook: false });
+
+    await expect(
+      updateSourceReply(harness.runtime.db, {
+        userId: "usr_1",
+        sourceId: harness.sourceId,
+        replyUrl: "http://hooks.example.test/answers",
+        replyAuth: "standard-webhooks",
+        replySecret: SIGNING_SECRET,
+        masterSecret: harness.runtime.masterSecret,
+        baseUrl: harness.runtime.baseUrl,
+      })
+    ).rejects.toThrow("Use an https:// address");
+  });
+
+  it("allows http:// hooks while running on http:// in dev", () => {
+    expect(() =>
+      assertOutboundUrl("http://localhost:4000/hook", "http://localhost:3001")
+    ).not.toThrow();
   });
 });

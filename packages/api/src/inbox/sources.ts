@@ -11,6 +11,7 @@ import { and, eq } from "drizzle-orm";
 import { encryptSecret, newId } from "./crypto";
 import { InboxError } from "./errors";
 import type { SourceRow } from "./items";
+import { assertOutboundUrl } from "./outbound-url";
 
 const LAST_SEEN_THROTTLE_MS = 60 * 1000;
 
@@ -38,8 +39,12 @@ export const updateSourceReply = async (
     replyAuth: ReplyAuthFormat;
     replySecret: string | null | undefined;
     masterSecret: string;
+    baseUrl: string;
   }
 ) => {
+  if (input.replyUrl) {
+    assertOutboundUrl(input.replyUrl, input.baseUrl);
+  }
   const secretPatch =
     input.replySecret === undefined
       ? {}

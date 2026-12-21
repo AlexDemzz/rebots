@@ -1,4 +1,4 @@
-import { runDueDeliveries } from "./deliveries";
+import { purgeOldDeliveryPayloads, runDueDeliveries } from "./deliveries";
 import { expireDueItems, wakeSnoozedItems } from "./items";
 import type { SettleOutcome } from "./items";
 import { pushToOwner } from "./notify";
@@ -40,6 +40,7 @@ export const runScheduledWork = async (runtime: InboxRuntime) => {
   const woken = await wakeSnoozedItems(runtime.db, now);
   const settled = await expireDueItems(runtime.db, runtime.baseUrl, now);
   const deliveries = await runDueDeliveries(runtime);
+  const purged = await purgeOldDeliveryPayloads(runtime.db, now);
 
   const pushes = [
     ...woken.map((row) => ({
@@ -56,5 +57,6 @@ export const runScheduledWork = async (runtime: InboxRuntime) => {
     woken: woken.length,
     settled: settled.filter((outcome) => outcome.kind !== "skipped").length,
     deliveries,
+    purged,
   };
 };

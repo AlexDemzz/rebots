@@ -1,9 +1,13 @@
-import { userSettings } from "@openloops/db/schema/inbox";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-import { getUserSettings, publishToNtfy } from "../inbox/notify";
+import {
+  getUserSettings,
+  publishToNtfy,
+  saveUserSettings,
+} from "../inbox/notify";
 import { protectedProcedure, router } from "../index";
+import { toTrpcError } from "./inbox";
 
 export const settingsRouter = router({
   get: protectedProcedure.query(async ({ ctx }) => {
@@ -23,10 +27,12 @@ export const settingsRouter = router({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      await ctx.inbox.db
-        .insert(userSettings)
-        .values({ userId: ctx.session.user.id, ...input })
-        .onConflictDoUpdate({ target: userSettings.userId, set: input });
+      await saveUserSettings(
+        ctx.inbox.db,
+        ctx.inbox.baseUrl,
+        ctx.session.user.id,
+        input
+      ).catch(toTrpcError);
       return input;
     }),
 

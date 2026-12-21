@@ -8,7 +8,7 @@ import { getDb } from "./services";
 export const createInboxRuntime = (db: Database = getDb()): InboxRuntime => ({
   db,
   baseUrl: ENV.BETTER_AUTH_URL,
-  masterSecret: ENV.BETTER_AUTH_SECRET,
+  masterSecret: ENV.OPENLOOPS_ENCRYPTION_KEY,
   fetch: (input, init) => fetch(input, init),
   now: () => new Date(),
   waitUntil,

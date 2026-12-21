@@ -2,6 +2,7 @@ import type { InboxDatabase } from "@openloops/db";
 import { userSettings } from "@openloops/db/schema/inbox";
 import { eq } from "drizzle-orm";
 
+import { assertOutboundUrl } from "./outbound-url";
 import { itemUrl } from "./public";
 import type { ItemRow } from "./public";
 
@@ -26,6 +27,19 @@ export const getUserSettings = async (db: InboxDatabase, userId: string) => {
       updatedAt: null,
     }
   );
+};
+
+export const saveUserSettings = async (
+  db: InboxDatabase,
+  baseUrl: string,
+  userId: string,
+  settings: { ntfyServer: string; ntfyTopic: string | null }
+) => {
+  assertOutboundUrl(settings.ntfyServer, baseUrl);
+  await db
+    .insert(userSettings)
+    .values({ userId, ...settings })
+    .onConflictDoUpdate({ target: userSettings.userId, set: settings });
 };
 
 export const publishToNtfy = async (

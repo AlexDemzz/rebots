@@ -41,13 +41,13 @@ After a schema change: `pnpm db:generate`. Alchemy applies migrations on dev and
 
 ## Deploy
 
-Every push to `main` deploys the `prod` stage through Cloudflare Workers Builds, connected to the `openloops-web-prod-…` Worker. Its deploy command is `cd packages/infra && CI=true CLOUDFLARE_API_TOKEN=$OPENLOOPS_CF_TOKEN pnpm exec alchemy deploy --stage prod --yes`, and its build variables are `NODE_ENV`, `NODE_VERSION`, `CLOUDFLARE_ACCOUNT_ID`, plus the secrets `BETTER_AUTH_SECRET` and `OPENLOOPS_CF_TOKEN` (the "openloops deploy" API token). To deploy by hand:
+Every push to `main` deploys the `prod` stage through Cloudflare Workers Builds, connected to the `openloops-web-prod-…` Worker. Its deploy command is `cd packages/infra && CI=true CLOUDFLARE_API_TOKEN=$OPENLOOPS_CF_TOKEN pnpm exec alchemy deploy --stage prod --yes`, and its build variables are `NODE_ENV`, `NODE_VERSION`, `CLOUDFLARE_ACCOUNT_ID`, plus the secrets `BETTER_AUTH_SECRET`, `OPENLOOPS_ENCRYPTION_KEY` and `OPENLOOPS_CF_TOKEN` (the "openloops deploy" API token). To deploy by hand:
 
 ```sh
 cd packages/infra && NODE_ENV=production npx alchemy deploy --stage prod --yes
 ```
 
-The production `BETTER_AUTH_SECRET` also encrypts the reply secrets stored in D1. Keep it stable: rotating it logs everyone out and makes saved webhook secrets unreadable.
+`OPENLOOPS_ENCRYPTION_KEY` (32+ characters, `openssl rand -base64 32`) encrypts the reply secrets stored in D1. Keep it stable: rotating it makes saved webhook secrets unreadable. `BETTER_AUTH_SECRET` only signs sessions, so rotating it just logs everyone out. For private self-hosted deployments, set `ALLOWED_EMAILS` to a comma-separated list of emails allowed to sign in.
 
 ## Sign-in
 

@@ -296,3 +296,99 @@ describe("OAuth consent source binding", () => {
     ]).toStrictEqual([sourceA.id, sourceB.id]);
   });
 });
+
+describe("sign-in protection", () => {
+  it("restricts sign-in and OTP sending when ALLOWED_EMAILS is configured", async () => {
+    const { runtime } = await createTestRuntime();
+    const sentTo: string[] = [];
+    const auth = createAuth(
+      {
+        BETTER_AUTH_URL: runtime.baseUrl,
+        BETTER_AUTH_SECRET: "test-secret-with-plenty-of-entropy-for-signing",
+        ALLOWED_EMAILS: " Owner@Example.Test , second@example.test ",
+      },
+      runtime.db,
+      ({ email }) => {
+        sentTo.push(email);
+        return Promise.resolve();
+      }
+    );
+
+    const post = (path: string, body: unknown, ip = "203.0.113.10") =>
+      auth.handler(
+        new Request(`${runtime.baseUrl}${path}`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "cf-connecting-ip": ip,
+          },
+          body: JSON.stringify(body),
+        })
+      );
+
+    const blockedOtp = await post("/api/auth/email-otp/send-verification-otp", {
+      email: "stranger@example.test",
+      type: "sign-in",
+    });
+
+    expect(blockedOtp.status).toBe(403);
+    expect(sentTo).toStrictEqual([]);
+
+    const blockedSignIn = await post("/api/auth/sign-in/email-otp", {
+      email: "stranger@example.test",
+      otp: "123456",
+    });
+
+    expect(blockedSignIn.status).toBe(403);
+
+    const allowedOtp = await post("/api/auth/email-otp/send-verification-otp", {
+      email: "owner@example.test",
+      type: "sign-in",
+    });
+
+    expect(allowedOtp.status).toBe(200);
+    expect(sentTo).toStrictEqual(["owner@example.test"]);
+  });
+
+  it("rate-limits OTP requests per client IP using database storage", async () => {
+    const { runtime } = await createTestRuntime();
+    const auth = createAuth(
+      {
+        BETTER_AUTH_URL: runtime.baseUrl,
+        BETTER_AUTH_SECRET: "test-secret-with-plenty-of-entropy-for-signing",
+      },
+      runtime.db,
+      () => Promise.resolve()
+    );
+
+    const sendOtp = (ip: string) =>
+      auth.handler(
+        new Request(
+          `${runtime.baseUrl}/api/auth/email-otp/send-verification-otp`,
+          {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              "cf-connecting-ip": ip,
+            },
+            body: JSON.stringify({
+              email: "owner@example.test",
+              type: "sign-in",
+            }),
+          }
+        )
+      );
+
+    const first = await sendOtp("198.51.100.1");
+    const second = await sendOtp("198.51.100.1");
+    const third = await sendOtp("198.51.100.1");
+    const fourth = await sendOtp("198.51.100.1");
+    const otherIp = await sendOtp("198.51.100.2");
+
+    expect([first.status, second.status, third.status]).toStrictEqual([
+      200, 200, 200,
+    ]);
+    expect(fourth.status).toBe(429);
+    expect(otherIp.status).toBe(200);
+  });
+});

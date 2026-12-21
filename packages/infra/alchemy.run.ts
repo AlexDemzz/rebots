@@ -30,6 +30,8 @@ export const web = Cloudflare.Website.Vite("web", {
     EMAIL_FROM: SENDER,
     BETTER_AUTH_SECRET: Config.Redacted("BETTER_AUTH_SECRET"),
     BETTER_AUTH_URL: Cloudflare.Worker.URL,
+    OPENLOOPS_ENCRYPTION_KEY: Config.Redacted("OPENLOOPS_ENCRYPTION_KEY"),
+    ALLOWED_EMAILS: Config.withDefault(Config.String("ALLOWED_EMAILS"), ""),
   },
   dev: {
     port: 3001,

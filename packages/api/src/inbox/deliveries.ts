@@ -1,6 +1,6 @@
 import type { InboxDatabase } from "@openloops/db";
 import { delivery, item, source } from "@openloops/db/schema/inbox";
-import { and, asc, eq, isNotNull, lte } from "drizzle-orm";
+import { and, asc, eq, isNotNull, lte, ne } from "drizzle-orm";
 
 import { decryptSecret, newId } from "./crypto";
 import { statusAfterArrival } from "./items";
@@ -20,6 +20,7 @@ export interface DeliveryDeps {
 
 const LEASE_MS = 2 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 10_000;
+const PAYLOAD_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 
 type SourceRow = typeof source.$inferSelect;
 
@@ -262,6 +263,26 @@ export const runDueDeliveries = async (deps: DeliveryDeps, limit = 50) => {
     attempted: due.length,
     errors: results.filter((result) => result.status === "rejected").length,
   };
+};
+
+export const purgeOldDeliveryPayloads = async (
+  db: InboxDatabase,
+  now: Date
+) => {
+  const cutoff = new Date(now.getTime() - PAYLOAD_RETENTION_MS);
+  const purged = await db
+    .update(delivery)
+    .set({ payload: "" })
+    .where(
+      and(
+        eq(delivery.status, "delivered"),
+        isNotNull(delivery.deliveredAt),
+        lte(delivery.deliveredAt, cutoff),
+        ne(delivery.payload, "")
+      )
+    )
+    .returning({ id: delivery.id });
+  return purged.length;
 };
 
 export const retryDeliveryNow = async (

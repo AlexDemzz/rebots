@@ -131,6 +131,7 @@ export const sourcesRouter = router({
         replyAuth: input.replyAuth,
         replySecret: input.replyUrl ? input.replySecret : null,
         masterSecret: ctx.inbox.masterSecret,
+        baseUrl: ctx.inbox.baseUrl,
       }).catch(toTrpcError);
       const requeued = await requeueUnsent(ctx.inbox.db, {
         sourceId: updated.id,
