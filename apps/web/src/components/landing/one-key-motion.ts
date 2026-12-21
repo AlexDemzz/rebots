@@ -1,4 +1,4 @@
-import { defineLoop, frameNamed } from "./stop-motion-loop.ts";
+import { defineLoop } from "./stop-motion-loop.ts";
 
 /**
  * Step 3 of "How it works" as a stop-motion loop. It starts on the drawing itself,
@@ -33,6 +33,3 @@ export const ONE_KEY_LOOP = defineLoop({
     { name: "bulge-end", hold: 180 },
   ],
 });
-
-/** The frame a press jumps to: the key is down. */
-export const ONE_KEY_PRESSED = frameNamed(ONE_KEY_LOOP, "press");

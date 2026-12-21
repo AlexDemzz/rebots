@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 import { FunkyHeadline } from "@/components/brand/funky-headline";
 
 import { ASKS } from "./asks";
-import { OneKeyFigure } from "./one-key-figure";
-import { PLUG_IN_LOOP, PLUG_IN_PLUGGED } from "./plug-in-motion";
-import { StopMotionFigure } from "./stop-motion-figure";
+import { ONE_KEY_LOOP } from "./one-key-motion";
+import { PLUG_IN_LOOP } from "./plug-in-motion";
+import { StopMotionScene } from "./stop-motion-scene";
 
 const Step = ({
   number,
@@ -91,17 +91,15 @@ export const HowItWorks = ({ origin }: { origin: string }) => (
         number={1}
         title="Connect your agents"
         visual={
-          <StopMotionFigure
+          <StopMotionScene
             className="mx-auto w-full max-w-[30rem]"
             loop={PLUG_IN_LOOP}
-            action={PLUG_IN_PLUGGED}
             still={{
               src: "/illustrations/plug-in.webp",
               width: 1200,
               height: 800,
+              alt: "Three robots of different sizes queue at an old telephone switchboard, each holding a cable. The tallest plugs its cable into a free socket.",
             }}
-            label="Plug in"
-            description="Three robots of different sizes queue at an old telephone switchboard, each holding a cable. The tallest plugs its cable into a free socket."
           />
         }
       >
@@ -129,7 +127,18 @@ export const HowItWorks = ({ origin }: { origin: string }) => (
       <Step
         number={3}
         title="Answer with one key"
-        visual={<OneKeyFigure className="mx-auto w-full max-w-[30rem]" />}
+        visual={
+          <StopMotionScene
+            className="mx-auto w-full max-w-[30rem]"
+            loop={ONE_KEY_LOOP}
+            still={{
+              src: "/illustrations/one-key.webp",
+              width: 1200,
+              height: 800,
+              alt: "A robot presses a giant yellow key marked 1. A blue tube carries a ticket from the key to a second robot, who catches it and tucks it into its pocket.",
+            }}
+          />
+        }
       >
         <p>
           Press 1, click a button or write a sentence. The answer goes back to

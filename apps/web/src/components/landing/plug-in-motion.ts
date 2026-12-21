@@ -1,4 +1,4 @@
-import { defineLoop, frameNamed } from "./stop-motion-loop.ts";
+import { defineLoop } from "./stop-motion-loop.ts";
 
 /**
  * Step 1 of "How it works" as a stop-motion loop. It starts on the drawing itself,
@@ -35,6 +35,3 @@ export const PLUG_IN_LOOP = defineLoop({
     { name: "catch", hold: 220 },
   ],
 });
-
-/** The frame a press jumps to: the plug goes in and its socket lights up. */
-export const PLUG_IN_PLUGGED = frameNamed(PLUG_IN_LOOP, "spark");

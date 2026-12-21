@@ -44,11 +44,3 @@ export const defineLoop = ({
     sheet,
   };
 };
-
-export const frameNamed = (loop: StopMotionLoop, name: string) => {
-  const index = loop.frames.findIndex((frame) => frame.name === name);
-  if (index === -1) {
-    throw new Error(`No frame named ${name}.`);
-  }
-  return index;
-};

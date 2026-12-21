@@ -1,35 +1,29 @@
 import { cn } from "@rebots/ui/lib/utils";
-import { useEffect, useImperativeHandle, useMemo, useState } from "react";
-import type { CSSProperties, ComponentProps, Ref } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import type { CSSProperties, ComponentProps } from "react";
 
 import type { StopMotionLoop } from "./stop-motion-loop";
 
-export interface StopMotionHandle {
-  /** Jumps to a frame and loops on from there, without waiting. */
-  jump: (frame: number) => void;
-  /** Stops the loop and stays on one frame. */
-  show: (frame: number) => void;
-  /** Stops the loop and shows the still. */
-  rest: () => void;
-  /** Changes how fast the loop runs, from the frame it is on. */
-  speed: (rate: number) => void;
-}
+const LESS_MOTION = "(prefers-reduced-motion: reduce)";
+
+const watchMotion = (notify: () => void) => {
+  const query = window.matchMedia(LESS_MOTION);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+};
 
 /**
- * The loop over a sheet of frames, outside React: what the page asks of it can arrive
- * before the sheet has loaded, and it waits for it. Only a press fetches the sheet; the
- * loop itself waits for the scene to come near, which fetches it.
+ * Plays a grid sheet of frames as a continuous stop-motion loop, outside React.
  */
 const stopMotion = (
   { holds, columns, rows }: StopMotionLoop,
-  { fetch, reveal }: { fetch: () => void; reveal: (showing: boolean) => void }
+  reveal: (showing: boolean) => void
 ) => {
   let sheet: HTMLImageElement | null = null;
   let loop: Animation | null = null;
   let loaded = false;
   let onScreen = false;
-  let rate = 1;
-  let waiting: (() => void) | null = null;
+  let active = false;
 
   // The sheet moves by its own size: a column is 100/columns % of its width.
   const at = (frame: number) =>
@@ -38,17 +32,6 @@ const stopMotion = (
     holds.slice(0, frame).reduce((sum, hold) => sum + hold, 0)
   );
   const cycle = holds.reduce((sum, hold) => sum + hold, 0);
-
-  const whenLoaded = (action: () => void, { fetching = true } = {}) => {
-    if (loaded) {
-      action();
-      return;
-    }
-    waiting = action;
-    if (fetching) {
-      fetch();
-    }
-  };
 
   // Runs while it can be seen, and holds its frame while it cannot.
   const follow = () => {
@@ -60,12 +43,11 @@ const stopMotion = (
   };
 
   // One step per frame: the sheet jumps to the next cell when the hold before it ends.
-  const start = (frame: number) => {
-    if (!sheet) {
+  const start = () => {
+    if (!sheet || !loaded || !active) {
       return;
     }
     if (!loop) {
-      sheet.style.translate = "";
       loop = sheet.animate(
         [
           ...holds.map((_, index) => ({
@@ -77,16 +59,9 @@ const stopMotion = (
         ],
         { duration: cycle, iterations: Number.POSITIVE_INFINITY }
       );
-      loop.updatePlaybackRate(rate);
     }
-    loop.currentTime = starts[frame] ?? 0;
     follow();
     reveal(true);
-  };
-
-  const stop = () => {
-    loop?.cancel();
-    loop = null;
   };
 
   return {
@@ -95,48 +70,36 @@ const stopMotion = (
     },
     loaded: () => {
       loaded = true;
-      waiting?.();
-      waiting = null;
+      start();
     },
     seen: (visible: boolean) => {
       onScreen = visible;
       follow();
     },
     follow,
-    run: () => whenLoaded(() => start(0), { fetching: false }),
-    jump: (frame: number) => whenLoaded(() => start(frame)),
-    show: (frame: number) =>
-      whenLoaded(() => {
-        stop();
-        if (sheet) {
-          sheet.style.translate = at(frame);
-        }
-        reveal(true);
-      }),
-    rest: () => {
-      waiting = null;
-      stop();
-      reveal(false);
+    run: () => {
+      active = true;
+      start();
     },
-    speed: (next: number) => {
-      rate = next;
-      loop?.updatePlaybackRate(next);
+    stop: () => {
+      active = false;
+      loop?.cancel();
+      loop = null;
+      reveal(false);
     },
   };
 };
 
 /**
  * A drawing that plays as a stop-motion loop. The still is what loads, and it is one frame
- * of the loop. The frames come as one sheet, fetched a screen before the scene arrives when
- * it loops, or on the first press when it does not, and decoded before they show. With
- * `looping`, the loop runs while the scene is on screen and the tab is visible, and picks up
- * where it stopped.
+ * of the loop. The frames come as one sheet, fetched a screen before the scene arrives and
+ * decoded before they show. The loop runs while the scene is on screen and the tab is
+ * visible, and picks up where it stopped. With reduced motion, only the still is shown and
+ * the sheet is never fetched.
  */
 export const StopMotionScene = ({
   still,
   loop,
-  looping,
-  ref,
   className,
 }: {
   still: Pick<
@@ -144,26 +107,24 @@ export const StopMotionScene = ({
     "src" | "srcSet" | "sizes" | "alt" | "width" | "height"
   >;
   loop: StopMotionLoop;
-  looping: boolean;
-  ref?: Ref<StopMotionHandle>;
   className?: string;
 }) => {
   const [scene, setScene] = useState<HTMLSpanElement | null>(null);
   const [fetching, setFetching] = useState(false);
   const [showing, setShowing] = useState(false);
-  const motion = useMemo(
-    () =>
-      stopMotion(loop, { fetch: () => setFetching(true), reveal: setShowing }),
-    [loop]
+  const lessMotion = useSyncExternalStore(
+    watchMotion,
+    () => window.matchMedia(LESS_MOTION).matches,
+    () => false
   );
-
-  useImperativeHandle(ref, () => motion, [motion]);
+  const looping = !lessMotion;
+  const motion = useMemo(() => stopMotion(loop, setShowing), [loop]);
 
   useEffect(() => {
     if (looping) {
       motion.run();
     }
-    return motion.rest;
+    return motion.stop;
   }, [motion, looping]);
 
   useEffect(() => {

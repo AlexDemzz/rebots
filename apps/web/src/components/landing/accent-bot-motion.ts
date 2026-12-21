@@ -1,4 +1,4 @@
-import { defineLoop, frameNamed } from "./stop-motion-loop.ts";
+import { defineLoop } from "./stop-motion-loop.ts";
 
 /**
  * The robot of the download band as a stop-motion loop. It starts on the drawing itself,
@@ -30,6 +30,3 @@ export const ACCENT_BOT_LOOP = defineLoop({
     { name: "in-3", hold: 160 },
   ],
 });
-
-/** The frame a press jumps to: the big wave. */
-export const ACCENT_BOT_WAVING = frameNamed(ACCENT_BOT_LOOP, "big-1");

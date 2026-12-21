@@ -215,8 +215,6 @@ export const PreviewWindow = ({
       aria-label="Sample Re:bots inbox"
       aria-describedby={KEYS_ID}
       tabIndex={0}
-      // Keys pressed in here are the inbox's: page shortcuts leave them alone.
-      data-keys-scope
       // The padding is the hard shadow's room, so the focus ring clears it on every side.
       className="group/preview outline-ink @container rounded-xl pe-1 pb-1 outline-offset-4 focus-visible:outline-2"
       {...region}

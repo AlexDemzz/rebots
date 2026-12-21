@@ -2,7 +2,7 @@
 
 A **stop-motion loop** is an illustration played as a short cycle of drawn frames, held 130 to 350 ms each, that runs on its own forever. Its frames are **edits** of one master: the master is redrawn with one change per frame, then each frame is **composed by zone** so everything the frame leaves alone keeps the master's exact pixels.
 
-The worked example is step 3 of "How it works": the master `one-key`, its edits in `apps/web/illustrations/one-key-parts/`, the frame list in `apps/web/src/components/landing/one-key-motion.ts`, the zones and the `motion` task in `scripts/brand-assets.mjs`, the player in `stop-motion-scene.tsx` and the figure in `one-key-figure.tsx`. Read them before you start; a new loop follows the same shape.
+The worked example is step 3 of "How it works": the master `one-key`, its edits in `apps/web/illustrations/one-key-parts/`, the frame list in `apps/web/src/components/landing/one-key-motion.ts`, the zones and the `motion` task in `scripts/brand-assets.mjs`, and the player in `stop-motion-scene.tsx`. Read them before you start; a new loop follows the same shape.
 
 ## Steps
 
@@ -27,12 +27,11 @@ The worked example is step 3 of "How it works": the master `one-key`, its edits 
 4. **Time and pack.** Give each moment its hold in the frame-list module: about 140 to 200 ms for action, up to 350 ms for anticipation. Every hold is a beat of the action: the loop never stops on a frame, and the still frame is held as briefly as the rest. Then run `node scripts/brand-assets.mjs motion`. Done when the strip is one row at 2x the display width, under WebP's 16383 px, and under about 900 KB (lower the WebP quality before dropping a frame).
 
 5. **Play it** with `StopMotionScene`. The behaviour the owner set:
-   - It loops while in view, pauses off-screen and in a hidden tab, and resumes where it stopped. No pause button.
-   - Interaction sits on top of the loop: a click, a tap or the figure's key jumps to the action frame, and the loop carries on from there. A fine-pointer hover speeds it up with `updatePlaybackRate`, never restarting it.
-   - With reduced motion it never loops: a press shows the action frame, release shows the still.
-   - The still paints first; the strip is fetched a screen ahead and decoded before it shows.
+   - It loops while in view, pauses off-screen and in a hidden tab, and resumes where it stopped. No pause button, no click/hover/key interaction, no caption below the drawing.
+   - With reduced motion it never loops and never fetches the sheet: only the still is shown.
+   - The still paints first; the sheet is fetched a screen ahead with `?grid=<cols>x<rows>x<frames>` and decoded before it shows.
 
-6. **Watch it.** Record the section in a real browser at 1440x900 and 375x812: a stretch with no input covering at least two cycles, then hover and presses. Done when you have looked at the frames around the seam and along the travelling object's path, and can say for every frame where the object is and what the receiving character does. Show the owner the video only after that.
+6. **Watch it.** Record the section in a real browser at 1440x900 and 375x812 covering at least two cycles. Done when you have looked at the frames around the seam and along the travelling object's path, and can say for every frame where the object is and what the receiving character does. Show the owner the video only after that.
 
 ## One-shot sprite sheets
 

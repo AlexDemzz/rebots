@@ -1,4 +1,4 @@
-import { defineLoop, frameNamed } from "./stop-motion-loop.ts";
+import { defineLoop } from "./stop-motion-loop.ts";
 
 /**
  * The origin story's rooftop as a stop-motion loop: the robot tries to catch the ticket
@@ -37,6 +37,3 @@ export const LOST_TICKET_LOOP = defineLoop({
     { name: "hop-again", hold: 180 },
   ],
 });
-
-/** The frame a press jumps to: the robot's big leap. */
-export const LOST_TICKET_LEAP = frameNamed(LOST_TICKET_LOOP, "leap");
