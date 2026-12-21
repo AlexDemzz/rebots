@@ -35,7 +35,7 @@ import { useModalOpen } from "@/lib/modal-open";
 import { useTRPC } from "@/utils/trpc";
 
 import type { InboxView, SourceListItem } from "./inbox/types";
-import { navItem } from "./nav-item";
+import { NavItem } from "./nav-item";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { ConnectDialog, openConnect } from "./sources/connect-dialog";
 import { DisconnectDialog } from "./sources/disconnect-dialog";
@@ -143,7 +143,7 @@ const MobileNav = ({ counts }: { counts: Counts }) => (
           to="/inbox"
           search={{ view }}
           activeOptions={{ includeSearch: true }}
-          className="text-muted-foreground data-[status=active]:bg-accent data-[status=active]:text-foreground focus-visible:outline-foreground flex min-h-9 items-center justify-center gap-1 rounded-md text-xs outline-none focus-visible:outline-2"
+          className="text-muted-foreground data-[status=active]:bg-accent data-[status=active]:text-foreground focus-visible:ring-ring/50 flex min-h-9 items-center justify-center gap-1 rounded-xl text-xs outline-none focus-visible:ring-3"
         >
           {short}
           {counts?.[view] ? (
@@ -200,17 +200,21 @@ const SourceNavItem = ({ source }: { source: SourceListItem }) => {
   };
   return (
     <div className="group/source relative">
-      <Link
-        to="/inbox"
-        search={{ view: "needs", source: source.id }}
-        activeOptions={{ includeSearch: true }}
-        className={`${navItem} pe-8`}
+      <NavItem
+        className="pe-8"
+        render={
+          <Link
+            to="/inbox"
+            search={{ view: "needs", source: source.id }}
+            activeOptions={{ includeSearch: true }}
+          />
+        }
       >
         <span className="flex-1 truncate">{source.name}</span>
         {source.openCount ? (
           <span className="tabular-nums">{source.openCount}</span>
         ) : null}
-      </Link>
+      </NavItem>
       <div className="absolute inset-y-0 end-1 flex items-center opacity-0 focus-within:opacity-100 has-data-open:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover/source:opacity-100 [@media(hover:none)]:opacity-100 [@media(pointer:coarse)]:opacity-100">
         <DropdownMenu>
           <DropdownMenuTrigger
@@ -295,29 +299,32 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
 
         <nav aria-label="Inbox" className="flex flex-col gap-0.5">
           {VIEWS.map(({ view, label, icon: Icon }) => (
-            <Link
+            <NavItem
               key={view}
-              to="/inbox"
-              search={{ view }}
-              activeOptions={{ includeSearch: true }}
-              className={navItem}
+              render={
+                <Link
+                  to="/inbox"
+                  search={{ view }}
+                  activeOptions={{ includeSearch: true }}
+                />
+              }
             >
               <Icon aria-hidden />
               <span className="flex-1 truncate">{label}</span>
               {counts.data?.[view] ? (
                 <span className="tabular-nums">{counts.data[view]}</span>
               ) : null}
-            </Link>
+            </NavItem>
           ))}
         </nav>
 
         <SourcesNav />
 
         <div className="mt-auto flex flex-col gap-0.5">
-          <Link to="/settings" className={navItem}>
+          <NavItem render={<Link to="/settings" />}>
             <SettingsIcon aria-hidden />
             Settings
-          </Link>
+          </NavItem>
           <ShortcutsDialog />
           <UserMenu />
         </div>

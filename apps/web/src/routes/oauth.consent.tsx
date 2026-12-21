@@ -18,6 +18,11 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
 
+import {
+  Heading,
+  HeadingDescription,
+  HeadingTitle,
+} from "@/components/heading";
 import { getUser } from "@/functions/get-user";
 import { authClient, oauthRedirect } from "@/lib/auth-client";
 import { toast } from "@/lib/toast";
@@ -92,15 +97,13 @@ const ConsentPage = () => {
           answer.mutate(true);
         }}
       >
-        <div className="flex flex-col gap-2">
-          <h1 className="text-sm font-semibold">
-            Connect {clientName} to OpenLoops
-          </h1>
-          <p className="text-muted-foreground text-xs/relaxed">
+        <Heading>
+          <HeadingTitle as="h1">Connect {clientName} to OpenLoops</HeadingTitle>
+          <HeadingDescription>
             It will file asks to your inbox and read your answers. Its items
             show under the platform you pick.
-          </p>
-        </div>
+          </HeadingDescription>
+        </Heading>
         <FieldSet>
           <FieldLegend variant="label">Platform</FieldLegend>
           <RadioGroup value={picked} onValueChange={setChoice}>

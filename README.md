@@ -15,7 +15,7 @@ The full contract is in [docs/contract.md](docs/contract.md). The product resear
 
 ## Stack
 
-TanStack Start, tRPC and TanStack Query, TanStack Form, TanStack Hotkeys, zod, Drizzle on Cloudflare D1, Better Auth (email codes only, no passwords), shadcn on ui-sdk (`ui-sdk-mira`), Ultracite (Oxlint + Oxfmt). It deploys to Cloudflare Workers with Alchemy, and a per-minute cron runs retries and deadlines. `apps/desktop` is an Electron window around the web app.
+TanStack Start, tRPC and TanStack Query, TanStack Form, TanStack Hotkeys, zod, Drizzle on Cloudflare D1, Better Auth (email codes only, no passwords), shadcn on ui-sdk (`ui-sdk-rhea`), Ultracite (Oxlint + Oxfmt). It deploys to Cloudflare Workers with Alchemy, and a per-minute cron runs retries and deadlines. `apps/desktop` is an Electron window around the web app.
 
 ```
 apps/web        TanStack Start app, MCP server at /mcp, OAuth consent page, cron entry in src/server.ts

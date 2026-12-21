@@ -14,9 +14,7 @@ const DUE_CLASS = {
 
 const Kind = ({ kind }: { kind: InboxListItem["kind"] }) => {
   if (kind === "approval") {
-    return (
-      <span className="text-warning flex-none">Approval</span>
-    );
+    return <span className="text-warning flex-none">Approval</span>;
   }
   if (kind === "todo") {
     return <span className="flex-none">To-do</span>;
@@ -44,7 +42,7 @@ export const ItemRow = ({
     <li
       id={`row-${item.id}`}
       data-selected={selected || undefined}
-      className="data-selected:bg-accent has-[:focus-visible]:outline-foreground data-selected:before:bg-foreground [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent/60 relative grid grid-cols-[0.375rem_minmax(0,1fr)_auto] gap-x-2.5 border-b py-2.5 ps-3 pe-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 data-selected:before:absolute data-selected:before:inset-y-0 data-selected:before:start-0 data-selected:before:w-0.5"
+      className="data-selected:bg-accent data-selected:before:bg-foreground [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent/60 has-[:focus-visible]:ring-ring/50 relative grid grid-cols-[0.375rem_minmax(0,1fr)_auto] gap-x-2.5 border-b py-2.5 ps-3 pe-4 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-inset data-selected:before:absolute data-selected:before:inset-y-0 data-selected:before:start-0 data-selected:before:w-0.5"
     >
       <span
         aria-hidden
@@ -59,7 +57,7 @@ export const ItemRow = ({
           search={{ view, source: sourceFilter, item: item.id }}
           aria-current={selected ? "true" : undefined}
           className={cn(
-            "truncate text-xs/relaxed outline-none after:absolute after:inset-0",
+            "truncate text-sm outline-none after:absolute after:inset-0",
             unread ? "text-foreground font-medium" : "text-foreground/80"
           )}
         >

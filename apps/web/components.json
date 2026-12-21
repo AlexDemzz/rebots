@@ -1,6 +1,6 @@
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "ui-sdk-mira",
+  "style": "ui-sdk-rhea",
   "rsc": false,
   "tsx": true,
   "tailwind": {
@@ -20,5 +20,6 @@
   },
   "menuColor": "default",
   "menuAccent": "subtle",
+  "rtl": false,
   "registries": {}
 }

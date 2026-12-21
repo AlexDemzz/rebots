@@ -1,3 +1,4 @@
+import { Heading, HeadingDescription, HeadingTitle } from "@/components/heading";
 import {
   Alert,
   AlertDescription,
@@ -53,12 +54,12 @@ const Section = ({
   children: ReactNode;
 }) => (
   <section className="flex flex-col gap-4">
-    <div className="flex flex-col gap-1">
-      <h2 className="text-sm font-semibold">{title}</h2>
+    <Heading>
+      <HeadingTitle>{title}</HeadingTitle>
       {description ? (
-        <p className="text-muted-foreground text-xs/relaxed">{description}</p>
+        <HeadingDescription>{description}</HeadingDescription>
       ) : null}
-    </div>
+    </Heading>
     {children}
   </section>
 );
@@ -105,10 +106,10 @@ const Deliveries = ({ source }: { source: SourceDetail }) => {
   );
 
   if (source.deliveries.length === 0) {
-    return <p className="text-muted-foreground text-xs">Nothing sent yet.</p>;
+    return <p className="text-muted-foreground text-sm">Nothing sent yet.</p>;
   }
   return (
-    <ul className="grid grid-cols-[minmax(0,1fr)_auto] divide-y border-y text-xs/relaxed">
+    <ul className="grid grid-cols-[minmax(0,1fr)_auto] divide-y border-y text-sm">
       {source.deliveries.map((delivery) => {
         const error = deliveryError(delivery);
         const failed =
@@ -214,21 +215,19 @@ const SourcePage = () => {
     <div className="h-full overflow-y-auto">
       <div className="mx-auto flex max-w-2xl flex-col gap-8 px-6 py-8">
         <header className="flex flex-wrap items-start gap-x-4 gap-y-2">
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <h1 className="text-sm font-semibold">
+          <Heading className="flex-1">
+            <HeadingTitle as="h1">
               <Link
                 to="/sources"
-                className="text-muted-foreground focus-visible:ring-ring/40 [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground rounded-sm outline-none focus-visible:ring-2"
+                className="text-muted-foreground focus-visible:ring-ring/50 [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground rounded-lg outline-none focus-visible:ring-3"
               >
                 Sources
               </Link>
               <span className="text-muted-foreground">{" / "}</span>
               {data.name}
-            </h1>
-            <p className="text-muted-foreground text-xs/relaxed">
-              {summary(data)}
-            </p>
-          </div>
+            </HeadingTitle>
+            <HeadingDescription>{summary(data)}</HeadingDescription>
+          </Heading>
           <Button
             size="sm"
             variant="outline"

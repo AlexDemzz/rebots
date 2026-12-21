@@ -200,7 +200,7 @@ const ApprovalActions = ({
         </Button>
       ))}
     </div>
-    <p className="text-muted-foreground text-xs">
+    <p className="text-muted-foreground text-sm">
       An answer here isn’t a signature. Approve in {item.source.name}, then mark
       it done.
     </p>
@@ -299,7 +299,7 @@ const DeliveryDetail = ({
   }
   if (item.deliveryState === "not_sent") {
     return (
-      <p className="text-destructive text-xs">
+      <p className="text-destructive text-sm">
         Answers to {item.source.name} are paused.{" "}
         <Link
           to="/sources/$sourceId"
@@ -314,7 +314,7 @@ const DeliveryDetail = ({
   }
   if (item.deliveryState === "retrying" && latest?.nextAttemptAt) {
     return (
-      <p className="text-warning text-xs">
+      <p className="text-warning text-sm">
         {latest.lastError ?? "No answer from the webhook."} Next try{" "}
         {relativeTime(latest.nextAttemptAt)}.
       </p>
@@ -341,7 +341,7 @@ const Outcome = ({
   return (
     <section
       aria-label="Outcome"
-      className="flex flex-col gap-2 border-t pt-4 text-xs/relaxed"
+      className="flex flex-col gap-2 border-t pt-4 text-sm"
     >
       {line ? (
         <p className={TONE_CLASS[line.tone]}>

@@ -1,2 +1,0 @@
-export const navItem =
-  "flex min-h-8 w-full items-center gap-2 rounded-md px-2 text-start text-muted-foreground text-xs/relaxed outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground data-[status=active]:bg-sidebar-accent data-[status=active]:text-foreground [@media(hover:hover)_and_(pointer:fine)]:hover:bg-sidebar-accent/70 [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground [&_svg]:size-3.5 [&_svg]:flex-none";

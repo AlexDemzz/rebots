@@ -371,7 +371,7 @@ export const TestWebhookButton = ({
       {test.data ? (
         <output
           data-ok={test.data.ok || undefined}
-          className="text-destructive data-ok:text-success flex flex-col gap-1 text-xs/relaxed"
+          className="text-destructive data-ok:text-success flex flex-col gap-1 text-sm"
         >
           {test.data.message}
           {test.data.responseSnippet ? (

@@ -15,6 +15,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, useSyncExternalStore } from "react";
 import { z } from "zod";
 
+import {
+  Heading,
+  HeadingDescription,
+  HeadingTitle,
+} from "@/components/heading";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";
 
@@ -151,7 +156,7 @@ const PermissionStatus = ({
 }) => {
   switch (permission) {
     case "granted": {
-      return <p className="text-success text-xs">Enabled in this browser.</p>;
+      return <p className="text-success text-sm">Enabled in this browser.</p>;
     }
     case "denied": {
       return (
@@ -162,7 +167,7 @@ const PermissionStatus = ({
     }
     case "unsupported": {
       return (
-        <p className="text-muted-foreground text-xs">
+        <p className="text-muted-foreground text-sm">
           This browser has no notifications.
         </p>
       );
@@ -189,13 +194,13 @@ const DesktopNotifications = () => {
   const permission = requested ?? initial;
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-sm font-semibold">Desktop notifications</h2>
-        <p className="text-muted-foreground text-xs/relaxed">
+      <Heading>
+        <HeadingTitle>Desktop notifications</HeadingTitle>
+        <HeadingDescription>
           While the inbox is open in a tab or in the desktop app, new items
           raise a system notification.
-        </p>
-      </div>
+        </HeadingDescription>
+      </Heading>
       <PermissionStatus
         permission={permission}
         onRequest={async () => {
@@ -213,16 +218,16 @@ const SettingsPage = () => {
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto flex max-w-2xl flex-col gap-8 px-6 py-8">
-        <h1 className="text-sm font-semibold">Settings</h1>
+        <HeadingTitle as="h1">Settings</HeadingTitle>
         <section className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <h2 className="text-sm font-semibold">Phone notifications</h2>
-            <p className="text-muted-foreground text-xs/relaxed">
+          <Heading>
+            <HeadingTitle>Phone notifications</HeadingTitle>
+            <HeadingDescription>
               New items are pushed through ntfy. Install the ntfy app, subscribe
               to a hard-to-guess topic, and enter it here. Anyone who knows the
               topic can read the titles, so don&apos;t use a short word.
-            </p>
-          </div>
+            </HeadingDescription>
+          </Heading>
           {settings.data ? <NtfyForm initial={settings.data} /> : <Spinner />}
         </section>
         <Separator />

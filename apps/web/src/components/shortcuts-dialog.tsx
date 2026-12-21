@@ -12,7 +12,7 @@ import { useState } from "react";
 
 import { useModalOpen, useTrackModal } from "@/lib/modal-open";
 
-import { navItem } from "./nav-item";
+import { NavItem } from "./nav-item";
 
 interface Shortcut {
   keys: readonly string[];
@@ -74,11 +74,14 @@ export const ShortcutsDialog = () => {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <button type="button" onClick={() => setOpen(true)} className={navItem}>
+      <NavItem
+        render={(props) => <button type="button" {...props} />}
+        onClick={() => setOpen(true)}
+      >
         <KeyboardIcon aria-hidden />
         <span className="flex-1">Shortcuts</span>
         <Kbd>?</Kbd>
-      </button>
+      </NavItem>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle>Keyboard shortcuts</DialogTitle>
@@ -90,7 +93,7 @@ export const ShortcutsDialog = () => {
           {GROUPS.map((group) => (
             <section key={group.title} className="flex flex-col gap-1.5">
               <h3 className="text-muted-foreground text-xs">{group.title}</h3>
-              <dl className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1.5 text-xs/relaxed">
+              <dl className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1.5 text-sm">
                 {group.shortcuts.map((shortcut) => (
                   <div key={shortcut.keys.join("")} className="contents">
                     <dt>{shortcut.label}</dt>

@@ -64,7 +64,7 @@ const EmptyList = ({
 }) => {
   if (noSources && view === "needs") {
     return (
-      <div className="flex flex-col items-start gap-3 px-6 py-8 text-xs/relaxed">
+      <div className="flex flex-col items-start gap-3 px-6 py-8 text-sm">
         <p className="text-foreground font-medium">No platform connected</p>
         <p className="text-muted-foreground">
           Connect any platform whose bots can use an MCP server. They then file
@@ -75,7 +75,7 @@ const EmptyList = ({
     );
   }
   return (
-    <p className="text-muted-foreground px-6 py-8 text-xs">
+    <p className="text-muted-foreground px-6 py-8 text-sm">
       {EMPTY_COPY[view]}
     </p>
   );

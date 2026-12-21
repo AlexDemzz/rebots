@@ -20,16 +20,14 @@ const CopyField = ({
   help?: ReactNode;
 }) => (
   <div className="flex min-w-0 flex-col gap-1.5">
-    <p className="text-muted-foreground text-xs">{label}</p>
+    <p className="text-sm font-medium">{label}</p>
     <CodeBlock size="sm">
       <CodeBlockContent wrap>{value}</CodeBlockContent>
       <CodeBlockActions placement="line">
         <CodeBlockCopyButton value={value} aria-label={`Copy ${label}`} />
       </CodeBlockActions>
     </CodeBlock>
-    {help ? (
-      <p className="text-muted-foreground text-xs/relaxed">{help}</p>
-    ) : null}
+    {help ? <p className="text-muted-foreground text-sm">{help}</p> : null}
   </div>
 );
 

@@ -4,6 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
 
+import {
+  Heading,
+  HeadingDescription,
+  HeadingTitle,
+} from "@/components/heading";
 import type { SourceListItem } from "@/components/inbox/types";
 import { openConnect } from "@/components/sources/connect-dialog";
 import { countOf } from "@/components/sources/plural";
@@ -39,7 +44,7 @@ const SourceRow = ({
   source: SourceListItem;
   now: number;
 }) => (
-  <li className="has-[a:focus-visible]:ring-ring/40 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/50 relative flex items-baseline gap-4 py-3 has-[a:focus-visible]:ring-2">
+  <li className="has-[a:focus-visible]:ring-ring/50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/50 relative flex items-baseline gap-4 py-3 has-[a:focus-visible]:ring-3">
     <div className="flex min-w-0 flex-1 flex-col gap-0.5 ps-2">
       <Link
         to="/sources/$sourceId"
@@ -82,7 +87,7 @@ const SourceList = ({
 }) => {
   if (!sources && failed) {
     return (
-      <p className="text-destructive text-xs/relaxed">
+      <p className="text-destructive text-sm">
         Sources didn&apos;t load. Reload the page to try again.
       </p>
     );
@@ -92,7 +97,7 @@ const SourceList = ({
   }
   if (sources.length === 0) {
     return (
-      <p className="text-muted-foreground text-xs/relaxed">
+      <p className="text-muted-foreground text-sm">
         No platform connected yet. Connect one and its bots can start filing
         items.
       </p>
@@ -115,13 +120,13 @@ const SourcesPage = () => {
     <div className="h-full overflow-y-auto">
       <div className="mx-auto flex max-w-2xl flex-col gap-6 px-6 py-8">
         <header className="flex items-start gap-4">
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <h1 className="text-sm font-semibold">Sources</h1>
-            <p className="text-muted-foreground text-xs/relaxed">
+          <Heading className="flex-1">
+            <HeadingTitle as="h1">Sources</HeadingTitle>
+            <HeadingDescription>
               Each platform files items over MCP and gets answers back its own
               way.
-            </p>
-          </div>
+            </HeadingDescription>
+          </Heading>
           <Button onClick={() => openConnect()}>
             <PlusIcon data-icon="inline-start" />
             Connect a platform

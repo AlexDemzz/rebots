@@ -15,7 +15,7 @@ export const StatsBlock = ({ block }: { block: StatsBlockData }) => (
     {block.items.map((stat) => (
       <div
         key={stat.label}
-        className="ring-foreground/10 flex flex-col gap-0.5 rounded-lg px-3 py-2.5 ring-1"
+        className="ring-foreground/10 flex flex-col gap-0.5 rounded-2xl px-3 py-2.5 ring-1"
       >
         <dt className="text-muted-foreground text-xs">{stat.label}</dt>
         <dd className="text-base font-semibold tabular-nums">{stat.value}</dd>
