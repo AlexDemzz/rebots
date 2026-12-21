@@ -1,35 +1,10 @@
 import { Kbd } from "@rebots/ui/components/kbd";
-import { useEffect, useId, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef } from "react";
 
 import { shouldPlayOnKey } from "./one-key-keys";
-import {
-  ONE_KEY_HOLDS,
-  ONE_KEY_PRESSED,
-  ONE_KEY_STRIP,
-} from "./one-key-motion";
-import { StopMotionScene } from "./stop-motion-scene";
-import type { StopMotionHandle } from "./stop-motion-scene";
-
-const LESS_MOTION = "(prefers-reduced-motion: reduce)";
-
-/** How much faster the loop runs while a mouse rests on it. */
-const HOVER_RATE = 1.75;
-
-const watchMotion = (notify: () => void) => {
-  const query = window.matchMedia(LESS_MOTION);
-  query.addEventListener("change", notify);
-  return () => query.removeEventListener("change", notify);
-};
-
-// A press never waits: the key goes down now, whatever the loop was showing. With less
-// motion it only goes down, and letting go brings the drawing back.
-const press = (player: StopMotionHandle | null, still: boolean) => {
-  if (still) {
-    player?.show(ONE_KEY_PRESSED);
-  } else {
-    player?.jump(ONE_KEY_PRESSED);
-  }
-};
+import { ONE_KEY_LOOP, ONE_KEY_PRESSED } from "./one-key-motion";
+import { StopMotionFigure } from "./stop-motion-figure";
+import type { FigurePress } from "./stop-motion-figure";
 
 /**
  * Step 3 of "How it works", as the key it talks about. It loops by itself while in view:
@@ -40,21 +15,8 @@ const press = (player: StopMotionHandle | null, still: boolean) => {
  */
 export const OneKeyFigure = ({ className }: { className?: string }) => {
   const figure = useRef<HTMLElement>(null);
-  const player = useRef<StopMotionHandle>(null);
+  const keys = useRef<FigurePress>(null);
   const inView = useRef(false);
-  const description = useId();
-  const lessMotion = useSyncExternalStore(
-    watchMotion,
-    () => window.matchMedia(LESS_MOTION).matches,
-    () => false
-  );
-
-  const down = () => press(player.current, lessMotion);
-  const up = () => {
-    if (lessMotion) {
-      player.current?.rest();
-    }
-  };
 
   useEffect(() => {
     const element = figure.current;
@@ -72,14 +34,19 @@ export const OneKeyFigure = ({ className }: { className?: string }) => {
   }, []);
 
   useEffect(() => {
+    // The physical key that pressed, so letting it go releases even when what it types
+    // changed in between (Shift let go first on AZERTY) or the figure left the view.
+    let held: string | null = null;
     const whenDown = (event: KeyboardEvent) => {
       if (shouldPlayOnKey(event, { inView: inView.current })) {
-        press(player.current, lessMotion);
+        held = event.code;
+        keys.current?.press();
       }
     };
     const whenUp = (event: KeyboardEvent) => {
-      if (lessMotion && event.key === "1" && inView.current) {
-        player.current?.rest();
+      if (held !== null && event.code === held) {
+        held = null;
+        keys.current?.release();
       }
     };
     document.addEventListener("keydown", whenDown);
@@ -88,68 +55,26 @@ export const OneKeyFigure = ({ className }: { className?: string }) => {
       document.removeEventListener("keydown", whenDown);
       document.removeEventListener("keyup", whenUp);
     };
-  }, [lessMotion]);
+  }, []);
 
   return (
-    <figure ref={figure} className={className}>
-      <button
-        type="button"
-        aria-label="Press 1"
-        aria-keyshortcuts="1"
-        aria-describedby={description}
-        className="outline-ink block w-full cursor-pointer touch-manipulation rounded-xl outline-offset-4 select-none focus-visible:outline-2"
-        onClick={lessMotion ? undefined : down}
-        onPointerDown={lessMotion ? down : undefined}
-        onPointerUp={up}
-        onPointerCancel={up}
-        onPointerEnter={(event) => {
-          if (event.pointerType === "mouse") {
-            player.current?.speed(HOVER_RATE);
-          }
-        }}
-        onPointerLeave={() => {
-          up();
-          player.current?.speed(1);
-        }}
-        onKeyDown={(event) => {
-          if (
-            lessMotion &&
-            !event.repeat &&
-            [" ", "Enter"].includes(event.key)
-          ) {
-            down();
-          }
-        }}
-        onKeyUp={(event) => {
-          if ([" ", "Enter"].includes(event.key)) {
-            up();
-          }
-        }}
-      >
-        <StopMotionScene
-          ref={player}
-          still={{
-            src: "/illustrations/one-key.webp",
-            alt: "",
-            width: 1200,
-            height: 800,
-          }}
-          strip={ONE_KEY_STRIP}
-          holds={ONE_KEY_HOLDS}
-          looping={!lessMotion}
-        />
-      </button>
-      <span id={description} className="sr-only">
-        A robot presses a giant yellow key marked 1. A blue tube carries a
-        ticket from the key to a second robot, who catches it and tucks it into
-        its pocket.
-      </span>
+    <StopMotionFigure
+      ref={keys}
+      figureRef={figure}
+      className={className}
+      loop={ONE_KEY_LOOP}
+      action={ONE_KEY_PRESSED}
+      still={{ src: "/illustrations/one-key.webp", width: 1200, height: 800 }}
+      label="Press 1"
+      keyShortcuts="1"
+      description="A robot presses a giant yellow key marked 1. A blue tube carries a ticket from the key to a second robot, who catches it and tucks it into its pocket."
+    >
       <p aria-hidden className="text-muted-foreground mt-2 text-center text-xs">
         <span className="pointer-coarse:hidden">
           Press <Kbd>1</Kbd>
         </span>
         <span className="hidden pointer-coarse:inline">Tap the key</span>
       </p>
-    </figure>
+    </StopMotionFigure>
   );
 };

@@ -5,6 +5,8 @@ import { FunkyHeadline } from "@/components/brand/funky-headline";
 
 import { ASKS } from "./asks";
 import { OneKeyFigure } from "./one-key-figure";
+import { PLUG_IN_LOOP, PLUG_IN_PLUGGED } from "./plug-in-motion";
+import { StopMotionFigure } from "./stop-motion-figure";
 
 const Step = ({
   number,
@@ -89,13 +91,17 @@ export const HowItWorks = ({ origin }: { origin: string }) => (
         number={1}
         title="Connect your agents"
         visual={
-          <img
-            src="/illustrations/plug-in.webp"
-            alt="Three robots of different sizes queue at an old telephone switchboard, each holding a cable. The tallest plugs its cable into a free socket."
-            width={1200}
-            height={800}
-            loading="lazy"
+          <StopMotionFigure
             className="mx-auto w-full max-w-[30rem]"
+            loop={PLUG_IN_LOOP}
+            action={PLUG_IN_PLUGGED}
+            still={{
+              src: "/illustrations/plug-in.webp",
+              width: 1200,
+              height: 800,
+            }}
+            label="Plug in"
+            description="Three robots of different sizes queue at an old telephone switchboard, each holding a cable. The tallest plugs its cable into a free socket."
           />
         }
       >

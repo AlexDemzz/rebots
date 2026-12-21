@@ -2,6 +2,8 @@ import { cn } from "@rebots/ui/lib/utils";
 import { useEffect, useImperativeHandle, useMemo, useState } from "react";
 import type { CSSProperties, ComponentProps, Ref } from "react";
 
+import type { StopMotionLoop } from "./stop-motion-loop";
+
 export interface StopMotionHandle {
   /** Jumps to a frame and loops on from there, without waiting. */
   jump: (frame: number) => void;
@@ -14,31 +16,36 @@ export interface StopMotionHandle {
 }
 
 /**
- * The loop over a strip of frames, outside React: what the page asks of it can arrive
- * before the strip has loaded, and it waits for it.
+ * The loop over a sheet of frames, outside React: what the page asks of it can arrive
+ * before the sheet has loaded, and it waits for it. Only a press fetches the sheet; the
+ * loop itself waits for the scene to come near, which fetches it.
  */
 const stopMotion = (
-  holds: readonly number[],
+  { holds, columns, rows }: StopMotionLoop,
   { fetch, reveal }: { fetch: () => void; reveal: (showing: boolean) => void }
 ) => {
-  let strip: HTMLImageElement | null = null;
+  let sheet: HTMLImageElement | null = null;
   let loop: Animation | null = null;
   let loaded = false;
   let onScreen = false;
   let rate = 1;
   let waiting: (() => void) | null = null;
 
-  const at = (frame: number) => `${(-100 * frame) / holds.length}% 0`;
+  // The sheet moves by its own size: a column is 100/columns % of its width.
+  const at = (frame: number) =>
+    `${(-100 * (frame % columns)) / columns}% ${(-100 * Math.floor(frame / columns)) / rows}%`;
   const starts = holds.map((_, frame) =>
     holds.slice(0, frame).reduce((sum, hold) => sum + hold, 0)
   );
   const cycle = holds.reduce((sum, hold) => sum + hold, 0);
 
-  const whenLoaded = (action: () => void) => {
+  const whenLoaded = (action: () => void, { fetching = true } = {}) => {
     if (loaded) {
       action();
-    } else {
-      waiting = action;
+      return;
+    }
+    waiting = action;
+    if (fetching) {
       fetch();
     }
   };
@@ -52,14 +59,14 @@ const stopMotion = (
     }
   };
 
-  // One step per frame: the strip jumps a frame to the left when the hold before it ends.
+  // One step per frame: the sheet jumps to the next cell when the hold before it ends.
   const start = (frame: number) => {
-    if (!strip) {
+    if (!sheet) {
       return;
     }
     if (!loop) {
-      strip.style.translate = "";
-      loop = strip.animate(
+      sheet.style.translate = "";
+      loop = sheet.animate(
         [
           ...holds.map((_, index) => ({
             translate: at(index),
@@ -84,7 +91,7 @@ const stopMotion = (
 
   return {
     attach: (element: HTMLImageElement | null) => {
-      strip = element;
+      sheet = element;
     },
     loaded: () => {
       loaded = true;
@@ -96,13 +103,13 @@ const stopMotion = (
       follow();
     },
     follow,
-    run: () => whenLoaded(() => start(0)),
+    run: () => whenLoaded(() => start(0), { fetching: false }),
     jump: (frame: number) => whenLoaded(() => start(frame)),
     show: (frame: number) =>
       whenLoaded(() => {
         stop();
-        if (strip) {
-          strip.style.translate = at(frame);
+        if (sheet) {
+          sheet.style.translate = at(frame);
         }
         reveal(true);
       }),
@@ -119,15 +126,15 @@ const stopMotion = (
 };
 
 /**
- * A drawing that plays as a stop-motion loop. The still is what loads, and it is the first
- * frame of the loop. The frames come as one strip, side by side, fetched a screen before
- * the scene arrives and decoded before they show. With `looping`, the loop runs while the
- * scene is on screen and the tab is visible, and picks up where it stopped.
+ * A drawing that plays as a stop-motion loop. The still is what loads, and it is one frame
+ * of the loop. The frames come as one sheet, fetched a screen before the scene arrives when
+ * it loops, or on the first press when it does not, and decoded before they show. With
+ * `looping`, the loop runs while the scene is on screen and the tab is visible, and picks up
+ * where it stopped.
  */
 export const StopMotionScene = ({
   still,
-  strip,
-  holds,
+  loop,
   looping,
   ref,
   className,
@@ -136,10 +143,7 @@ export const StopMotionScene = ({
     ComponentProps<"img">,
     "src" | "srcSet" | "sizes" | "alt" | "width" | "height"
   >;
-  /** The frames side by side in one image, each the size of the still, the still first. */
-  strip: string;
-  /** How long each frame is held, in milliseconds, one per frame of the strip. */
-  holds: readonly number[];
+  loop: StopMotionLoop;
   looping: boolean;
   ref?: Ref<StopMotionHandle>;
   className?: string;
@@ -149,8 +153,8 @@ export const StopMotionScene = ({
   const [showing, setShowing] = useState(false);
   const motion = useMemo(
     () =>
-      stopMotion(holds, { fetch: () => setFetching(true), reveal: setShowing }),
-    [holds]
+      stopMotion(loop, { fetch: () => setFetching(true), reveal: setShowing }),
+    [loop]
   );
 
   useImperativeHandle(ref, () => motion, [motion]);
@@ -163,7 +167,7 @@ export const StopMotionScene = ({
   }, [motion, looping]);
 
   useEffect(() => {
-    if (!scene) {
+    if (!scene || !looping) {
       return;
     }
     // A screen ahead, so the frames are there when the scene arrives.
@@ -177,13 +181,19 @@ export const StopMotionScene = ({
       { rootMargin: "100% 0px" }
     );
     near.observe(scene);
+    return () => near.disconnect();
+  }, [scene, looping]);
+
+  useEffect(() => {
+    if (!scene) {
+      return;
+    }
     const seen = new IntersectionObserver(([entry]) =>
       motion.seen(entry?.isIntersecting ?? false)
     );
     seen.observe(scene);
     document.addEventListener("visibilitychange", motion.follow);
     return () => {
-      near.disconnect();
       seen.disconnect();
       document.removeEventListener("visibilitychange", motion.follow);
     };
@@ -203,10 +213,10 @@ export const StopMotionScene = ({
       {fetching && (
         <img
           ref={motion.attach}
-          src={strip}
+          src={loop.sheet}
           alt=""
           aria-hidden
-          // Decoded before it is shown: a strip this wide would otherwise leave a blank
+          // Decoded before it is shown: a sheet this big would otherwise leave a blank
           // frame between the still and the first frame.
           decoding="sync"
           onLoad={async (event) => {
@@ -214,10 +224,15 @@ export const StopMotionScene = ({
             motion.loaded();
           }}
           className={cn(
-            "absolute top-0 left-0 h-full w-(--strip-width) max-w-none",
+            "absolute top-0 left-0 h-(--sheet-height) w-(--sheet-width) max-w-none",
             !showing && "opacity-0"
           )}
-          style={{ "--strip-width": `${holds.length * 100}%` } as CSSProperties}
+          style={
+            {
+              "--sheet-width": `${loop.columns * 100}%`,
+              "--sheet-height": `${loop.rows * 100}%`,
+            } as CSSProperties
+          }
         />
       )}
     </span>

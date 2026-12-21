@@ -1,6 +1,8 @@
 import { FunkyHeadline } from "@/components/brand/funky-headline";
 
+import { ACCENT_BOT_LOOP, ACCENT_BOT_WAVING } from "./accent-bot-motion";
 import { GetStartedActions } from "./get-started-actions";
+import { StopMotionFigure } from "./stop-motion-figure";
 
 export const DownloadBand = () => (
   <section
@@ -24,13 +26,17 @@ export const DownloadBand = () => (
         </p>
         <GetStartedActions tone="brand" />
       </div>
-      <img
-        src="/illustrations/accent-bot.webp"
-        alt="A small robot rides a ticket like a flying carpet and waves."
-        width={800}
-        height={800}
-        loading="lazy"
+      <StopMotionFigure
         className="mx-auto w-full max-w-[22rem]"
+        loop={ACCENT_BOT_LOOP}
+        action={ACCENT_BOT_WAVING}
+        still={{
+          src: "/illustrations/accent-bot.webp",
+          width: 800,
+          height: 800,
+        }}
+        label="Wave back"
+        description="A small robot rides a ticket like a flying carpet and waves."
       />
     </div>
   </section>

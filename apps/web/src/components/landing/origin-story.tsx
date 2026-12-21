@@ -1,6 +1,8 @@
 import { FunkyHeadline } from "@/components/brand/funky-headline";
 
 import { ASKS } from "./asks";
+import { LOST_TICKET_LEAP, LOST_TICKET_LOOP } from "./lost-ticket-motion";
+import { StopMotionFigure } from "./stop-motion-figure";
 
 export const OriginStory = () => (
   <section aria-labelledby="story-title" className="pt-(--section-space)">
@@ -52,13 +54,17 @@ export const OriginStory = () => (
           in front of you until it is answered, expired, withdrawn or resolved.
         </p>
       </div>
-      <img
-        src="/illustrations/lost-ticket.webp"
-        alt="On a rooftop, two tickets hang from a clothesline while a third blows away in the wind. A robot on tiptoe reaches for it, too late."
-        width={1024}
-        height={1024}
-        loading="lazy"
+      <StopMotionFigure
         className="mx-auto w-full max-w-[26rem]"
+        loop={LOST_TICKET_LOOP}
+        action={LOST_TICKET_LEAP}
+        still={{
+          src: "/illustrations/lost-ticket.webp",
+          width: 1024,
+          height: 1024,
+        }}
+        label="Jump"
+        description="On a rooftop, two tickets hang from a clothesline while a third blows away in the wind. A robot on tiptoe reaches for it, too late."
       />
     </div>
   </section>

@@ -1,9 +1,10 @@
 // Renders the Re:bots raster assets from the mark and the riso artwork: icons, tray images,
 // the Open Graph image, the smaller widths of the illustrations served with `srcset` and the
-// stop-motion strip of the one-key scene.
+// frame sheets of the stop-motion loops.
 //
-//   node scripts/brand-assets.mjs            every asset
-//   node scripts/brand-assets.mjs og sizes   only the ones named: icons, desktop, tray, og, sizes, motion
+//   node scripts/brand-assets.mjs                 every asset
+//   node scripts/brand-assets.mjs og sizes        only the ones named: icons, desktop, tray, og, sizes, motion
+//   node scripts/brand-assets.mjs motion:plug-in  one stop-motion loop
 //
 // Needs Google Chrome (CHROME_PATH overrides the macOS default) and ImageMagick's `magick`.
 // The illustrations themselves come from the rebots-illustration skill.
@@ -17,12 +18,11 @@ import { pathToFileURL } from "node:url";
 
 import { funkyLayout } from "../apps/web/src/components/brand/funky-letters.ts";
 import { MARK_PATH } from "../apps/web/src/components/brand/mark-path.ts";
+import { ACCENT_BOT_LOOP } from "../apps/web/src/components/landing/accent-bot-motion.ts";
 import { HERO_LINES } from "../apps/web/src/components/landing/hero-lines.ts";
-import {
-  ONE_KEY_FRAME_WIDTH,
-  ONE_KEY_FRAMES,
-  ONE_KEY_STRIP,
-} from "../apps/web/src/components/landing/one-key-motion.ts";
+import { LOST_TICKET_LOOP } from "../apps/web/src/components/landing/lost-ticket-motion.ts";
+import { ONE_KEY_LOOP } from "../apps/web/src/components/landing/one-key-motion.ts";
+import { PLUG_IN_LOOP } from "../apps/web/src/components/landing/plug-in-motion.ts";
 
 const CHROME =
   process.env.CHROME_PATH ??
@@ -229,95 +229,311 @@ const illustrationSizes = () => {
   }
 };
 
-// The stop-motion strip of the one-key scene. The rebots-illustration skill redraws the
-// master once per moment of the story (one-key-parts/, with --edit). A frame is the master
-// with some zones taken from those drawings, so whatever a frame does not change is the
-// same pixels in every frame and nothing drifts. The first frame is the master itself.
-const SCENE = { width: 1536, height: 1024 };
+// The stop-motion loops. The rebots-illustration skill redraws a scene's master once per
+// moment of its story (<slug>-parts/, with --edit). A frame is the master with some zones
+// taken from those drawings, so whatever a frame does not change is the same pixels in
+// every frame and nothing drifts. One frame of each loop is the master itself.
+//
+// Zones are in pixels of the master. They tile the scene, and each cut crosses bare paper
+// or one simple object. A frame names, for each zone it changes, the drawing in
+// <slug>-parts/ it takes that zone from; every other zone comes from the master. A patch is
+// a polygon laid over the zones, for a stretch that crosses them. A zone can also take a
+// drawing turned by `turn` degrees about a pivot, and `shift` moves the whole frame by
+// [x, y] pixels, for a scene that bobs as one piece.
 
-// In pixels of the master. The zones tile the scene, and each cut crosses bare paper or the
-// tube, and nothing else.
-const ZONES = {
-  // The robot that presses, the key and the foot of the tube.
-  left: [
-    [0, 0],
-    [602, 0],
-    [602, 563],
-    [966, 563],
-    [966, 1024],
-    [0, 1024],
-  ],
-  loop: [
-    [602, 0],
-    [966, 0],
-    [966, 563],
-    [602, 563],
-  ],
-  // The end of the tube and the empty nozzle, without the puff beside it.
-  nozzle: [
-    [966, 0],
-    [1228, 0],
-    [1228, 462],
-    [1085, 462],
-    [1085, 375],
-    [966, 375],
-  ],
-  // The air under the nozzle, where the ticket falls, and the robot that catches it.
-  catcher: [
-    [966, 375],
-    [1085, 375],
-    [1085, 462],
-    [1228, 462],
-    [1228, 0],
-    [1536, 0],
-    [1536, 1024],
-    [966, 1024],
-  ],
-};
-
-// The rising stretch of tube between the key and the loop, laid over `left` and `loop`.
-const CLIMB = [
-  [475, 290],
-  [705, 290],
-  [705, 335],
-  [760, 335],
-  [760, 450],
-  [640, 548],
-  [475, 548],
-];
-
-// The empty nozzle of every frame after the pop, from one drawing so it holds still.
+// The empty nozzle of every one-key frame after the pop, from one drawing so it holds still.
 const NOZZLE = "catch";
 
-// The zones of each frame of ONE_KEY_FRAMES that differ from the master, and the drawing
-// each comes from; `climb` is CLIMB.
-const FRAMES = {
-  pop: {},
-  "fall-1": { nozzle: "fall-1", catcher: "fall-1" },
-  "fall-2": { nozzle: NOZZLE, catcher: "fall-2" },
-  catch: { nozzle: NOZZLE, catcher: "catch" },
-  "hop-up": { nozzle: NOZZLE, catcher: "hop-up" },
-  "hop-down": { nozzle: NOZZLE, catcher: "hop-down" },
-  "tuck-1": { left: "let-go", nozzle: NOZZLE, catcher: "tuck-1" },
-  "tuck-2": { left: "let-go", nozzle: NOZZLE, catcher: "tuck-2" },
-  ready: { left: "ready", nozzle: NOZZLE, catcher: "ready" },
-  press: { left: "press", nozzle: NOZZLE, catcher: "press" },
-  "bulge-start": {
-    left: "bulge-start",
-    nozzle: NOZZLE,
-    catcher: "bulge-start",
+// The three robots of plug-in act left of a cut through the switchboard, between its third
+// and fourth columns of sockets; right of it the board and the two cables plugged in from
+// the start always come from the master.
+const plugged = (part) => ({ stage: part });
+
+// The robot of accent-bot rides up and down as one piece, a full bob per cycle.
+const BOB = [0, -14, -24, -28, -24, -14, 0, 14, 24, 28, 24, 14];
+const ride = (frame, parts) => ({ ...parts, shift: [0, BOB[frame]] });
+// The antenna leans to the viewer's left or right, turning on its base.
+const lean = (turn) => ({ turn, about: [440, 190] });
+const LEFT = lean(-8);
+const RIGHT = lean(8);
+
+const SCENES = {
+  "one-key": {
+    quality: 62,
+    loop: ONE_KEY_LOOP,
+    zones: {
+      // The robot that presses, the key and the foot of the tube.
+      left: [
+        [0, 0],
+        [602, 0],
+        [602, 563],
+        [966, 563],
+        [966, 1024],
+        [0, 1024],
+      ],
+      loop: [
+        [602, 0],
+        [966, 0],
+        [966, 563],
+        [602, 563],
+      ],
+      // The end of the tube and the empty nozzle, without the puff beside it.
+      nozzle: [
+        [966, 0],
+        [1228, 0],
+        [1228, 462],
+        [1085, 462],
+        [1085, 375],
+        [966, 375],
+      ],
+      // The air under the nozzle, where the ticket falls, and the robot that catches it.
+      catcher: [
+        [966, 375],
+        [1085, 375],
+        [1085, 462],
+        [1228, 462],
+        [1228, 0],
+        [1536, 0],
+        [1536, 1024],
+        [966, 1024],
+      ],
+    },
+    patches: {
+      // The rising stretch of tube between the key and the loop.
+      climb: [
+        [475, 290],
+        [705, 290],
+        [705, 335],
+        [760, 335],
+        [760, 450],
+        [640, 548],
+        [475, 548],
+      ],
+    },
+    frames: {
+      pop: {},
+      "fall-1": { nozzle: "fall-1", catcher: "fall-1" },
+      "fall-2": { nozzle: NOZZLE, catcher: "fall-2" },
+      catch: { nozzle: NOZZLE, catcher: "catch" },
+      "hop-up": { nozzle: NOZZLE, catcher: "hop-up" },
+      "hop-down": { nozzle: NOZZLE, catcher: "hop-down" },
+      "tuck-1": { left: "let-go", nozzle: NOZZLE, catcher: "tuck-1" },
+      "tuck-2": { left: "let-go", nozzle: NOZZLE, catcher: "tuck-2" },
+      ready: { left: "ready", nozzle: NOZZLE, catcher: "ready" },
+      press: { left: "press", nozzle: NOZZLE, catcher: "press" },
+      "bulge-start": {
+        left: "bulge-start",
+        nozzle: NOZZLE,
+        catcher: "bulge-start",
+      },
+      "bulge-climb": {
+        climb: "bulge-climb",
+        nozzle: NOZZLE,
+        catcher: "bulge-climb",
+      },
+      "bulge-loop": {
+        loop: "bulge-loop",
+        nozzle: NOZZLE,
+        catcher: "bulge-loop",
+      },
+      "bulge-end": { nozzle: "bulge-end", catcher: "bulge-end" },
+    },
   },
-  "bulge-climb": {
-    climb: "bulge-climb",
-    nozzle: NOZZLE,
-    catcher: "bulge-climb",
+  "plug-in": {
+    quality: 38,
+    loop: PLUG_IN_LOOP,
+    zones: {
+      stage: [
+        [0, 0],
+        [1128, 0],
+        [1128, 1024],
+        [0, 1024],
+      ],
+      board: [
+        [1128, 0],
+        [1536, 0],
+        [1536, 1024],
+        [1128, 1024],
+      ],
+    },
+    frames: {
+      push: {},
+      spark: plugged("spark-a"),
+      "middle-winds-up": plugged("windup-b"),
+      "middle-throws": plugged("throw-b-1"),
+      "middle-arrives": plugged("throw-b-2"),
+      "middle-lands": plugged("land-b"),
+      "small-winds-up": plugged("windup-c"),
+      "small-throws": plugged("throw-c-1"),
+      "small-arrives": plugged("throw-c-2"),
+      "small-lands": plugged("land-c"),
+      flick: plugged("flick"),
+      pop: plugged("pop-1"),
+      "spring-back": plugged("spring-1"),
+      reach: plugged("spring-2"),
+      catch: plugged("catch"),
+    },
   },
-  "bulge-loop": { loop: "bulge-loop", nozzle: NOZZLE, catcher: "bulge-loop" },
-  "bulge-end": { nozzle: "bulge-end", catcher: "bulge-end" },
+  "accent-bot": {
+    loop: ACCENT_BOT_LOOP,
+    zones: {
+      // The antenna above the head, which wobbles on its base.
+      antenna: [
+        [360, 0],
+        [525, 0],
+        [525, 184],
+        [360, 184],
+      ],
+      // The head, the body and the waving arm with its motion lines.
+      robot: [
+        [0, 0],
+        [360, 0],
+        [360, 184],
+        [525, 184],
+        [525, 0],
+        [1024, 0],
+        [1024, 430],
+        [735, 560],
+        [708, 650],
+        [706, 700],
+        [690, 745],
+        [570, 748],
+        [530, 775],
+        [395, 770],
+        [360, 745],
+        [262, 752],
+        [250, 735],
+        [246, 690],
+        [262, 664],
+        [298, 655],
+        [300, 595],
+        [0, 560],
+      ],
+      // The whole ticket, cut around the robot's hand and legs.
+      ticket: [
+        [0, 560],
+        [300, 595],
+        [298, 655],
+        [262, 664],
+        [246, 690],
+        [250, 735],
+        [262, 752],
+        [360, 745],
+        [395, 770],
+        [530, 775],
+        [570, 748],
+        [690, 745],
+        [706, 700],
+        [708, 650],
+        [735, 560],
+        [1024, 430],
+        [1024, 1024],
+        [0, 1024],
+      ],
+    },
+    frames: {
+      ride: ride(0, {}),
+      "out-1": ride(1, { robot: "wave-out", ticket: "front-up" }),
+      "out-2": ride(2, {
+        robot: "wave-out",
+        antenna: RIGHT,
+        ticket: "front-up",
+      }),
+      "back-1": ride(3, { antenna: RIGHT, ticket: "back-up" }),
+      "in-1": ride(4, { robot: "wave-in", ticket: "back-up" }),
+      "in-2": ride(5, { robot: "wave-in", antenna: LEFT }),
+      "back-2": ride(6, { antenna: LEFT, ticket: "front-down" }),
+      "big-1": ride(7, { robot: "big-wave-2", ticket: "front-down" }),
+      "big-2": ride(8, {
+        robot: "big-wave-2",
+        antenna: LEFT,
+        ticket: "back-down",
+      }),
+      "big-3": ride(9, { robot: "wave-out", ticket: "back-down" }),
+      "back-3": ride(10, { antenna: RIGHT }),
+      "in-3": ride(11, { robot: "wave-in" }),
+    },
+  },
+  "lost-ticket": {
+    quality: 36,
+    loop: LOST_TICKET_LOOP,
+    zones: {
+      // The open sky, where the loose ticket flies, above the pegs and the antenna.
+      sky: [
+        [0, 0],
+        [1024, 0],
+        [1024, 232],
+        [745, 232],
+        [745, 285],
+        [0, 285],
+      ],
+      // The clothesline and its two tickets, where a jumping robot reaches.
+      line: [
+        [150, 285],
+        [745, 285],
+        [745, 520],
+        [150, 520],
+      ],
+      // The roof between the chimney and the antenna, where the robot crouches and lands.
+      ground: [
+        [300, 520],
+        [745, 520],
+        [745, 690],
+        [690, 690],
+        [575, 905],
+        [300, 905],
+      ],
+      chimney: [
+        [0, 285],
+        [150, 285],
+        [150, 520],
+        [300, 520],
+        [300, 905],
+        [0, 905],
+      ],
+      antenna: [
+        [745, 232],
+        [1024, 232],
+        [1024, 905],
+        [575, 905],
+        [690, 690],
+        [745, 690],
+      ],
+      roof: [
+        [0, 905],
+        [1024, 905],
+        [1024, 1024],
+        [0, 1024],
+      ],
+    },
+    // The robot comes from one drawing and the loose ticket, in the sky, often from
+    // another, so the ticket travels on its own path.
+    frames: {
+      reach: {},
+      "heels-down": { line: "sulk", ground: "sulk", sky: "sway-left" },
+      crouch: { line: "crouch", ground: "crouch", sky: "jump-2" },
+      hop: { line: "jump-1", ground: "jump-1", sky: "jump-1" },
+      near: { line: "near-1", ground: "near-1", sky: "near-1" },
+      drop: { line: "fall-big", ground: "fall-big", sky: "fall-big" },
+      land: { line: "land", ground: "land", sky: "sway-right" },
+      "crouch-low": { line: "crouch", ground: "crouch-big", sky: "crouch" },
+      leap: { line: "leap-big-1", ground: "leap-big-1", sky: "leap-big-1" },
+      "leap-top": {
+        line: "leap-big-2",
+        ground: "leap-big-2",
+        sky: "leap-big-2",
+      },
+      grasp: { line: "swoop", ground: "swoop", sky: "sulk" },
+      fall: { line: "fall", ground: "fall", sky: "swoop" },
+      "land-again": { line: "land", ground: "land", sky: "fall" },
+      sulk: { line: "sulk", ground: "sulk", sky: "land" },
+      "hop-again": { line: "jump-2", ground: "jump-2", sky: "jump-2" },
+    },
+  },
 };
 
-// WebP stops at 16383 pixels a side.
-const WEBP_MAX = 16_383;
+// Some mobile GPUs refuse a texture past 8192 pixels a side, and WebP stops at 16383.
+const SHEET_LIMIT = 8192;
 
 const polygon = (points) =>
   `polygon ${points.map((point) => point.join(",")).join(" ")}`;
@@ -333,26 +549,46 @@ const through = (picture, zone, compose) => [
   ")",
 ];
 
-const oneKeyMotion = () => {
-  const unknown = ONE_KEY_FRAMES.filter(({ name }) => !(name in FRAMES));
+const sceneMotion = (slug) => {
+  const {
+    loop,
+    zones,
+    patches = {},
+    frames: recipes,
+    quality = 64,
+  } = SCENES[slug];
+  const unknown = loop.frames.filter(({ name }) => !(name in recipes));
   if (unknown.length > 0) {
     throw new Error(
-      `No zones for ${unknown.map(({ name }) => name).join(", ")} in FRAMES.`
+      `No zones for ${unknown.map(({ name }) => name).join(", ")} in ${slug}.`
     );
   }
-  if (ONE_KEY_FRAMES.length * ONE_KEY_FRAME_WIDTH > WEBP_MAX) {
-    throw new Error("The strip is wider than a WebP can be.");
+  const master = path.join(illustrations, `${slug}.png`);
+  const [width, height] = run("magick", [
+    "identify",
+    "-format",
+    "%w %h",
+    master,
+  ])
+    .toString()
+    .split(" ")
+    .map(Number);
+  const frameHeight = Math.round((loop.frameWidth * height) / width);
+  if (
+    loop.columns * loop.frameWidth > SHEET_LIMIT ||
+    loop.rows * frameHeight > SHEET_LIMIT
+  ) {
+    throw new Error(`The sheet of ${slug} is larger than a GPU takes.`);
   }
-  const master = path.join(illustrations, "one-key.png");
 
-  // Soft at the edge, so a cut across the tube is a blend of two drawings of it. The zones
+  // Soft at the edge, so a cut is a blend of two drawings of what it crosses. The zones
   // tile the scene and so do their blurred masks: a frame is each zone's drawing through
   // its mask, added up, with nothing of the master left along a cut.
   const mask = (name, points) => {
-    const out = path.join(work, `zone-${name}.png`);
+    const out = path.join(work, `${slug}-zone-${name}.png`);
     run("magick", [
       "-size",
-      `${SCENE.width}x${SCENE.height}`,
+      `${width}x${height}`,
       "xc:black",
       "-fill",
       "white",
@@ -366,50 +602,117 @@ const oneKeyMotion = () => {
     ]);
     return out;
   };
-  const masks = Object.fromEntries(
-    Object.entries(ZONES).map(([name, points]) => [name, mask(name, points)])
+  const zoneMasks = Object.fromEntries(
+    Object.entries(zones).map(([name, points]) => [name, mask(name, points)])
   );
-  const climb = mask("climb", CLIMB);
-  const drawing = (part) =>
-    part ? path.join(illustrations, `one-key-parts/${part}.png`) : master;
+  const patchMasks = Object.fromEntries(
+    Object.entries(patches).map(([name, points]) => [name, mask(name, points)])
+  );
+  const file = (part) =>
+    part ? path.join(illustrations, `${slug}-parts/${part}.png`) : master;
+  // A zone turned on a pivot, as a stop-motion puppet turns a part between shots.
+  const drawing = (source) => {
+    if (typeof source !== "object") {
+      return file(source);
+    }
+    const { part, turn, about } = source;
+    const out = path.join(work, `${slug}-${part ?? "master"}-${turn}.png`);
+    run("magick", [
+      file(part),
+      "-background",
+      "none",
+      "-virtual-pixel",
+      "transparent",
+      "-distort",
+      "SRT",
+      `${about.join(",")} 1 ${turn}`,
+      out,
+    ]);
+    return out;
+  };
 
-  const frames = ONE_KEY_FRAMES.map(({ name }) => {
-    const parts = FRAMES[name];
-    const frame = path.join(work, `frame-${name}.png`);
-    const [first, ...others] = Object.keys(ZONES).map((zone) =>
-      through(drawing(parts[zone]), masks[zone], "DstIn")
+  const frames = loop.frames.map(({ name }) => {
+    const { shift, ...parts } = recipes[name];
+    const frame = path.join(work, `${slug}-frame-${name}.png`);
+    const [first, ...others] = Object.keys(zones).map((zone) =>
+      through(drawing(parts[zone]), zoneMasks[zone], "DstIn")
     );
     run("magick", [
       ...first,
       ...others.flatMap((zone) => [...zone, "-compose", "Plus", "-composite"]),
       frame,
     ]);
-    if (parts.climb) {
+    for (const [patch, part] of Object.entries(parts)) {
+      if (patch in patchMasks) {
+        run("magick", [
+          ...through(frame, patchMasks[patch], "DstOut"),
+          ...through(drawing(part), patchMasks[patch], "DstIn"),
+          "-compose",
+          "Plus",
+          "-composite",
+          frame,
+        ]);
+      }
+    }
+    if (shift) {
       run("magick", [
-        ...through(frame, climb, "DstOut"),
-        ...through(drawing(parts.climb), climb, "DstIn"),
-        "-compose",
-        "Plus",
-        "-composite",
+        frame,
+        "-background",
+        "none",
+        "-virtual-pixel",
+        "transparent",
+        "-distort",
+        "SRT",
+        `0,0 1 0 ${shift.join(",")}`,
         frame,
       ]);
     }
     return frame;
   });
 
+  // Row by row, the last row filled out with empty cells.
+  const cell = `${loop.frameWidth}x${frameHeight}`;
+  const rows = Array.from({ length: loop.rows }, (_, row) => {
+    const cells = frames.slice(row * loop.columns, (row + 1) * loop.columns);
+    return [
+      "(",
+      ...cells.flatMap((image) => ["(", image, "-resize", cell, ")"]),
+      ...Array.from({ length: loop.columns - cells.length }, () => [
+        "(",
+        "-size",
+        cell,
+        "xc:none",
+        ")",
+      ]).flat(),
+      "+append",
+      ")",
+    ];
+  });
   run("magick", [
-    ...frames,
-    "-resize",
-    `${ONE_KEY_FRAME_WIDTH}x`,
-    "+append",
+    ...rows.flat(),
+    "-background",
+    "none",
+    "-append",
     "-quality",
-    "64",
+    String(quality),
     "-define",
     "webp:alpha-quality=70",
     "-define",
     "webp:method=6",
-    path.join(webPublic, ONE_KEY_STRIP),
+    path.join(webPublic, loop.sheet),
   ]);
+};
+
+// `motion` draws every loop; `motion:<slug>` draws one.
+const motion = (slug) => {
+  if (slug && !(slug in SCENES)) {
+    throw new Error(
+      `No loop for ${slug}. Pick from ${Object.keys(SCENES).join(", ")}.`
+    );
+  }
+  for (const name of slug ? [slug] : Object.keys(SCENES)) {
+    sceneMotion(name);
+  }
 };
 
 const TASKS = {
@@ -418,19 +721,21 @@ const TASKS = {
   tray: trayImages,
   og: openGraph,
   sizes: illustrationSizes,
-  motion: oneKeyMotion,
+  motion,
 };
 
 try {
-  const asked = process.argv.slice(2);
-  const unknown = asked.filter((name) => !(name in TASKS));
+  const asked = process.argv.slice(2).map((arg) => arg.split(":"));
+  const unknown = asked.filter(([name]) => !(name in TASKS));
   if (unknown.length > 0) {
     throw new Error(
-      `Unknown asset: ${unknown.join(", ")}. Pick from ${Object.keys(TASKS).join(", ")}.`
+      `Unknown asset: ${unknown.map(([name]) => name).join(", ")}. Pick from ${Object.keys(TASKS).join(", ")}.`
     );
   }
-  for (const name of asked.length > 0 ? asked : Object.keys(TASKS)) {
-    TASKS[name]();
+  for (const [name, option] of asked.length > 0
+    ? asked
+    : Object.keys(TASKS).map((task) => [task])) {
+    TASKS[name](option);
   }
 } finally {
   rmSync(work, { recursive: true, force: true });
