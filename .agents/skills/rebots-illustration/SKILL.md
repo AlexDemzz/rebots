@@ -1,16 +1,17 @@
 ---
 name: rebots-illustration
-description: Riso illustrations for Re:bots, scenes and spot icons cut out on a transparent background. Use when a page, post or asset needs a new illustration or icon, or an existing one must be regenerated in the brand style.
+description: Riso illustrations for Re:bots, scenes and spot icons cut out on a transparent background, and stop-motion loops made from them. Use when a page, post or asset needs a new illustration or icon, an existing one must be regenerated in the brand style, or one must be animated.
 ---
 
 # Re:bots illustration
 
 Every Re:bots illustration is a **riso cutout**: a risograph halftone drawing with a transparent background, placed on the page's paper or yellow. `scripts/generate.py` owns the style, the cast and the cutout, so you write only the subject.
 
-Two shapes:
+Three shapes:
 
 - A **scene** tells a moment: characters doing something on a **set**, the place and props of that one scene (a desk under a lamp, a conveyor belt, a launch pad).
 - A **spot icon** is one object alone, sized for a list item or a heading (`--icon`).
+- A **stop-motion loop** plays an existing scene as a cycle of drawn frames. To make one, follow [STOP-MOTION.md](STOP-MOTION.md) instead of the steps below.
 
 ## Steps
 
@@ -23,8 +24,7 @@ Two shapes:
    ```sh
    python3 -I .agents/skills/rebots-illustration/scripts/generate.py <slug> "<subject>" [--icon]
    ```
-   About 45 seconds each; run several in parallel. `--help` lists the size options.
-   To change one thing in an existing illustration and keep the rest as drawn (a second pose, a pressed key), add `--edit <slug>`: the subject is then that one change, and the master of `<slug>` is sent along as the reference. `--master-only` skips the served WebP, for a drawing that is only a source for other assets; a slug may hold a folder, as in `one-key-parts/press`.
+   About 45 seconds each; run several in parallel. `--help` lists the size options. To change one thing in an existing illustration and keep the rest as drawn (a second pose, a pressed key), add `--edit <slug>`: the subject is then that one change, and the master of `<slug>` is sent along as the reference. `--master-only` skips the served WebP, for a drawing that is only a source for other assets; a slug may hold a folder, as in `one-key-parts/press`.
 4. **Review the sheet** the script prints (the cutout on paper and on yellow). Done when every check holds; regenerate on a failure, and rewrite the subject only when the same failure comes back:
    - the background is transparent on both halves and the script printed no warning;
    - colours and shading match `STYLE` at the top of the script: dots and dither, flat inks;
@@ -39,6 +39,8 @@ Two shapes:
 | --- | --- |
 | `apps/web/illustrations/<slug>.png` | Master at full resolution, not served. Source for OG images and print. |
 | `apps/web/public/illustrations/<slug>.webp` | Served copy: 1200px wide for a scene; for an icon, cropped to its ink and fit in 320px, so render it in a fixed box with `object-contain` (see `dependable.tsx`). |
+| `apps/web/illustrations/<slug>-parts/<moment>.png` | The edits a stop-motion loop is composed from, not served. Keep them: the strip is rebuilt from them. |
+| `apps/web/public/illustrations/<slug>-motion.webp` | A stop-motion loop's strip, one row of frames, built by `node scripts/brand-assets.mjs motion`. |
 | `apps/web/public/illustrations/<slug>-<width>.webp` | Narrower copies for `srcset`, for the slugs listed in `SERVED_WIDTHS` of `scripts/brand-assets.mjs`. After regenerating one of those, run `node scripts/brand-assets.mjs sizes`, and `og` too for `hero-scene`. |
 
 ## The API key
@@ -48,6 +50,8 @@ The script reads `OPENAI_API_KEY` from the environment and never prints it. The 
 ```sh
 export OPENAI_API_KEY="$(railway variables -s api -e production --json | python3 -c 'import json,sys; print(json.load(sys.stdin)["OPENAI_API_KEY"])')"
 ```
+
+On omarchy a copy sits in `~/.config/rebots/openai-api-key` (mode 600): pass it inline as `OPENAI_API_KEY="$(cat ~/.config/rebots/openai-api-key)" python3 -I …`.
 
 ## Changing the style
 
