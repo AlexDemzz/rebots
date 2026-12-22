@@ -68,6 +68,6 @@ To publish a version, set it in `apps/desktop/package.json`, merge, then push th
 git tag desktop-v0.1.0 && git push origin desktop-v0.1.0
 ```
 
-`.github/workflows/desktop.yml` builds on macOS, Windows and Linux, checks that each packaged app starts, uploads the files to the `rebots-downloads` R2 bucket (served at `downloads.rebots.app`) and keeps a copy in the repo’s releases. The upload needs the `CLOUDFLARE_R2_TOKEN` repo secret, an API token with Object Read & Write on that bucket. The builds are not signed with an Apple or Windows certificate, so both systems warn on the first launch; the install steps on `/download/<os>` say how to go on.
+`.github/workflows/desktop.yml` builds on macOS, Windows and Linux, checks that each packaged app starts, uploads the files to the `rebots-downloads` R2 bucket (served at `downloads.rebots.app`) and keeps a copy in the repo’s releases. The upload needs the `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` repo secrets, from an R2 API token with Object Read & Write on that bucket. The builds are not signed with an Apple or Windows certificate, so both systems warn on the first launch; the install steps on `/download/<os>` say how to go on.
 
 `REBOTS_URL=http://localhost:3001` opens a local server during development.
