@@ -3,6 +3,7 @@ import { Card } from "@rebots/ui/components/card";
 import { Kbd } from "@rebots/ui/components/kbd";
 import { cn } from "@rebots/ui/lib/utils";
 import { ArrowLeftIcon } from "lucide-react";
+import { useState } from "react";
 import type { ComponentProps, ReactNode, Ref } from "react";
 
 import { Wordmark } from "@/components/brand/wordmark";
@@ -11,6 +12,7 @@ import { ItemRow } from "@/components/inbox/item-row";
 import type { Triage } from "@/components/inbox/triage";
 import { WaitingCount } from "@/components/waiting-count";
 
+import { PreviewSidebar, PreviewSidebarToggle } from "./preview-sidebar";
 import type { PreviewState } from "./triage-machine";
 
 // The app's 13rem plot would push the answer buttons out of a window this short, and
@@ -39,18 +41,23 @@ const Panes = ({
   replyRef,
   snoozeOpen,
   onSnoozeOpenChange,
-}: Omit<PreviewWindowProps, "empty">) => {
+  showSidebar,
+}: Omit<PreviewWindowProps, "empty"> & {
+  /** The button that brings the sidebar back, while it is hidden. */
+  showSidebar: ReactNode;
+}) => {
   const selected = state.items.find((item) => item.id === state.selectedId);
   const hasSelection = selected ? true : undefined;
 
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] @2xl:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]">
+    <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] @2xl:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] @4xl:grid-cols-[minmax(0,17rem)_minmax(0,1fr)]">
       <section
         aria-label="Needs you"
         data-has-selection={hasSelection}
         className="flex min-h-0 min-w-0 flex-col data-has-selection:hidden @2xl:border-e @2xl:data-has-selection:flex"
       >
         <header className="flex min-h-11 flex-none items-center gap-2 border-b px-4">
+          {showSidebar}
           <h3 className="font-heading text-base font-medium">Needs you</h3>
           <Position state={state} />
         </header>
@@ -100,7 +107,7 @@ const Panes = ({
                 snoozeOpen={snoozeOpen}
                 onSnoozeOpenChange={onSnoozeOpenChange}
                 titleAs="h3"
-                className="px-4 py-4 @2xl:px-6 @2xl:py-5"
+                className="max-w-none px-4 py-4 @2xl:px-6 @2xl:py-5"
               />
             </div>
           </>
@@ -145,6 +152,8 @@ export const PreviewWindow = ({
   ...region
 }: PreviewWindowProps & Omit<ComponentProps<"section">, "children">) => {
   const waiting = state.items.length;
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const toggleSidebar = () => setSidebarOpen((open) => !open);
 
   return (
     <section
@@ -159,12 +168,17 @@ export const PreviewWindow = ({
       <Card variant="hard" size="flush" className="h-[35rem] overflow-clip">
         <div
           className={cn(
-            "docked-actions flex min-h-0 flex-1 flex-col",
+            "docked-actions flex min-h-0 flex-1 flex-col @4xl:flex-row",
             COMPACT_PLOT,
             NO_KEY_CAPS
           )}
         >
-          <div className="bg-sidebar flex min-h-11 flex-none items-center gap-2.5 border-b px-4">
+          {/* As in the app: a sidebar where there is room for one, a top bar where there isn't.
+              With nothing left to answer there is no bar to bring it back from, so it stays. */}
+          {sidebarOpen || !waiting ? (
+            <PreviewSidebar state={state} onToggle={toggleSidebar} />
+          ) : null}
+          <div className="bg-sidebar flex min-h-11 flex-none items-center gap-2.5 border-b px-4 @4xl:hidden">
             <Wordmark className="text-lg" />
             {waiting ? (
               <WaitingCount>
@@ -181,6 +195,13 @@ export const PreviewWindow = ({
               replyRef={replyRef}
               snoozeOpen={snoozeOpen}
               onSnoozeOpenChange={onSnoozeOpenChange}
+              showSidebar={
+                sidebarOpen ? null : (
+                  <div className="-ms-1.5 hidden @4xl:block">
+                    <PreviewSidebarToggle onToggle={toggleSidebar} />
+                  </div>
+                )
+              }
             />
           ) : (
             empty

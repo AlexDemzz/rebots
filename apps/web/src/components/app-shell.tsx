@@ -42,11 +42,7 @@ import {
 } from "@tanstack/react-router";
 import { createResizableController } from "@ui-sdk/react/resizable";
 import {
-  CheckCheckIcon,
-  ClockIcon,
   EllipsisIcon,
-  HourglassIcon,
-  InboxIcon,
   PlugIcon,
   PlusIcon,
   SettingsIcon,
@@ -62,23 +58,12 @@ import { useTRPC } from "@/utils/trpc";
 
 import { Wordmark } from "./brand/wordmark";
 import type { InboxView, SourceListItem } from "./inbox/types";
+import { VIEWS } from "./inbox/views";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { ConnectDialog, openConnect } from "./sources/connect-dialog";
 import { DisconnectDialog } from "./sources/disconnect-dialog";
 import { useNewItemNotifications } from "./use-new-item-notifications";
 import { WaitingCount } from "./waiting-count";
-
-const VIEWS = [
-  { view: "needs", label: "Needs you", short: "Needs you", icon: InboxIcon },
-  { view: "snoozed", label: "Snoozed", short: "Snoozed", icon: ClockIcon },
-  {
-    view: "waiting",
-    label: "Waiting on bots",
-    short: "Waiting",
-    icon: HourglassIcon,
-  },
-  { view: "done", label: "Done", short: "Done", icon: CheckCheckIcon },
-] as const;
 
 const sidebarPane = createResizableController();
 

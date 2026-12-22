@@ -169,6 +169,11 @@ const SAMPLES: Sample[] = [
   },
 ];
 
+/** Every platform the sample asks come from, answered or not. */
+export const SAMPLE_SOURCES = [
+  ...new Set(SAMPLES.map((sample) => sample.source)),
+];
+
 /** The sample inbox as it stands at `now`: ages and the deadline are counted from it. */
 export const sampleItems = (now: Date): PreviewItem[] =>
   SAMPLES.map((sample) => {
