@@ -55,11 +55,15 @@ const ChevronIcon = () => (
   />
 );
 
-/** Every build, for the menu of a download pill. */
+/**
+ * Every build, for the menu of a download pill. It stays mounted while closed, so the page
+ * the server sends has a link to each build for search engines to read.
+ */
 const DownloadMenuContent = ({
   anchor,
 }: Pick<ComponentProps<typeof MenuContent>, "anchor">) => (
   <MenuContent
+    keepMounted
     anchor={anchor}
     align="start"
     sideOffset={10}
