@@ -33,7 +33,7 @@ export const CookieToast = ({ posthogKey }: { posthogKey: string | null }) => {
   return (
     <section
       aria-label="Cookies"
-      className="border-ink bg-card text-card-foreground shadow-hard motion-safe:animate-in motion-safe:slide-in-from-bottom-4 motion-safe:fade-in dark:border-border fixed inset-x-4 bottom-4 z-50 flex flex-col gap-4 rounded-xl border-2 p-4 duration-300 ease-out sm:max-w-sm"
+      className="border-ink bg-card text-card-foreground shadow-hard motion-safe:animate-in motion-safe:slide-in-from-bottom-4 motion-safe:fade-in dark:border-border fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 flex flex-col gap-4 rounded-xl border-2 p-4 duration-300 ease-out sm:max-w-sm"
     >
       <div className="flex items-center gap-4">
         <img

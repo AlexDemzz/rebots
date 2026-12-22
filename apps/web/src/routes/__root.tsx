@@ -56,7 +56,11 @@ const RootDocument = () => {
       </head>
       <body>
         <Outlet />
-        <Toaster pauseOnHover={false} pauseOnWindowBlur={false} />
+        <Toaster
+          className="bottom-[calc(1rem+env(safe-area-inset-bottom))]"
+          pauseOnHover={false}
+          pauseOnWindowBlur={false}
+        />
         <CookieToast posthogKey={posthogKey} />
         <Scripts />
       </body>

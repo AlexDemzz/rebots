@@ -300,7 +300,10 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
   useHotkey(["G", ","], () => navigate({ to: "/settings" }), hotkeys);
 
   return (
-    <div className="grid h-dvh grid-cols-1 grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[13rem_minmax(0,1fr)] md:grid-rows-1 xl:grid-cols-[15rem_minmax(0,1fr)]">
+    <div
+      data-safe-bottom
+      className="grid h-dvh grid-cols-1 grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[13rem_minmax(0,1fr)] md:grid-rows-1 xl:grid-cols-[15rem_minmax(0,1fr)]"
+    >
       <aside className="bg-sidebar hidden flex-col gap-5 overflow-y-auto border-e px-2 py-3 md:flex">
         <Link to="/inbox" search={{ view: "needs" }} className="px-2 py-1">
           <Wordmark className="text-xl" />
