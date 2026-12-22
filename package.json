@@ -29,6 +29,7 @@
     "@cloudflare/workers-types": "^5.20261214.1",
     "@rebots/config": "workspace:*",
     "@shadcn/lint": "^0.2.5",
+    "@tanstack/intent": "^0.5.7",
     "@types/node": "^26.6.12",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.98.0",
@@ -36,5 +37,10 @@
     "ultracite": "8.4.0",
     "varlock": "catalog:"
   },
-  "packageManager": "pnpm@11.0.8"
+  "packageManager": "pnpm@11.0.8",
+  "intent": {
+    "skills": [
+      "@tanstack/*"
+    ]
+  }
 }
