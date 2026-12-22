@@ -10,6 +10,8 @@ import {
 } from "@tanstack/react-router";
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 
+import { CookieToast } from "@/components/cookie-toast";
+import { getPostHogKey } from "@/functions/get-posthog-key";
 import { requestOrigin } from "@/lib/request-origin";
 
 import appCss from "../index.css?url";
@@ -29,6 +31,8 @@ declare module "@tanstack/react-router" {
 const PAPER = "#f9f7ee";
 
 const RootDocument = () => {
+  // Nothing when the root itself failed to load.
+  const posthogKey = Route.useLoaderData()?.posthogKey ?? null;
   const light = useMatches({
     select: (matches) =>
       matches.some((match) => match.staticData.scheme === "light"),
@@ -53,6 +57,7 @@ const RootDocument = () => {
       <body>
         <Outlet />
         <Toaster pauseOnHover={false} pauseOnWindowBlur={false} />
+        <CookieToast posthogKey={posthogKey} />
         <Scripts />
       </body>
     </html>
@@ -66,6 +71,8 @@ const OG_IMAGE_ALT =
   "Your bots have questions. Three small robots bring their tickets to a blue mailbox.";
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
+  loader: async () => ({ posthogKey: await getPostHogKey() }),
+  staleTime: Number.POSITIVE_INFINITY,
   head: () => {
     const ogImage = new URL("/og.png", requestOrigin()).toString();
     return {

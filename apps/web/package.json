@@ -34,6 +34,7 @@
     "better-auth": "catalog:",
     "libsql": "catalog:",
     "lucide-react": "catalog:",
+    "posthog-js": "^1.467.3",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-markdown": "^10.1.0",

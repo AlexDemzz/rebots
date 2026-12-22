@@ -8,6 +8,7 @@ allowBuilds:
   sharp: true
   msgpackr-extract: true
   workerd: true
+  core-js: false
 catalog:
   zod: ^4.6.7
   typescript: ^6.0.3
