@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 
 import { FunkyHeadline } from "@/components/brand/funky-headline";
 
-import { ASKS } from "./asks";
 import { ONE_KEY_LOOP } from "./one-key-motion";
 import { PLUG_IN_LOOP } from "./plug-in-motion";
+import { RefusedBundle } from "./refused-bundle";
 import { StopMotionScene } from "./stop-motion-scene";
 
 const Step = ({
@@ -42,37 +42,6 @@ const Step = ({
     </div>
     <div className={flip ? "md:order-first" : undefined}>{visual}</div>
   </li>
-);
-
-const FilingTranscript = () => (
-  <figure
-    aria-label="What a bot gets back when it files asks"
-    className="border-ink bg-card overflow-clip rounded-xl border-2 font-mono text-xs/relaxed"
-  >
-    <div className="flex flex-col gap-1.5 border-b border-dashed px-4 py-3">
-      <p className="text-muted-foreground">
-        file_items, three questions in one
-      </p>
-      <p>
-        <span className="text-destructive font-semibold">bundled_asks</span> The
-        item lists 3 questions. File one item per question, all in one request.
-      </p>
-    </div>
-    <div className="flex flex-col gap-1.5 px-4 py-3">
-      <p className="text-muted-foreground">file_items, three items</p>
-      <ul className="flex flex-col gap-1">
-        {ASKS.map((ask) => (
-          <li
-            key={ask.title}
-            className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3"
-          >
-            <span className="text-success font-semibold">created</span>
-            <span>{ask.title}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </figure>
 );
 
 export const HowItWorks = ({ origin }: { origin: string }) => (
@@ -117,7 +86,7 @@ export const HowItWorks = ({ origin }: { origin: string }) => (
       <Step
         number={2}
         title="Every ask becomes its own item"
-        visual={<FilingTranscript />}
+        visual={<RefusedBundle />}
         flip
       >
         <p>
