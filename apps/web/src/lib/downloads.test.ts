@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { platformFromNavigator } from "./downloads";
+import {
+  DESKTOP_PLATFORMS,
+  downloadPath,
+  findPlatform,
+  platformFromNavigator,
+} from "./downloads";
 
 const desktop = (userAgent: string) =>
   platformFromNavigator({ userAgent, maxTouchPoints: 0 });
@@ -50,5 +55,22 @@ describe(platformFromNavigator, () => {
         maxTouchPoints: 5,
       })
     ).toBeNull();
+  });
+});
+
+describe("download links", () => {
+  it("lead back to the build they were made for", () => {
+    const resolved = DESKTOP_PLATFORMS.map((platform) => {
+      const url = new URL(downloadPath(platform), "https://rebots.app");
+      const os = url.pathname.split("/").at(2) ?? "";
+      return findPlatform(os, url.searchParams.get("arch"));
+    });
+
+    expect(resolved).toStrictEqual(DESKTOP_PLATFORMS);
+  });
+
+  it("find nothing for a system or a chip that has no build", () => {
+    expect(findPlatform("beos", null)).toBeUndefined();
+    expect(findPlatform("linux", "arm64")).toBeUndefined();
   });
 });

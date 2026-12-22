@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 
 import { Wordmark } from "@/components/brand/wordmark";
 
-import { PrimaryAction } from "./get-started-actions";
+import { DownloadPageLink } from "./get-started-actions";
 import { GithubLogo } from "./github-logo";
 
 export const GHOST_LINK =
@@ -57,7 +57,7 @@ export const LandingHeader = ({
       <Link to="/login" className={GHOST_LINK}>
         Sign in
       </Link>
-      <PrimaryAction size="compact" shortOnNarrowScreens />
+      <DownloadPageLink size="compact" />
     </div>
   </header>
 );

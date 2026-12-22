@@ -8,6 +8,8 @@ import "varlock/auto-load";
 
 export const APP_DOMAIN = "rebots.app";
 export const SENDING_SUBDOMAIN = `mail.${APP_DOMAIN}`;
+// The R2 bucket .github/workflows/desktop.yml publishes the desktop builds to.
+export const DOWNLOADS_URL = `https://downloads.${APP_DOMAIN}`;
 export const SENDER = `codes@${SENDING_SUBDOMAIN}`;
 
 export const email = Cloudflare.Email.SendEmail("Email", {
@@ -47,7 +49,10 @@ export const web = Cloudflare.Website.Vite(
         BETTER_AUTH_URL: Cloudflare.Worker.URL,
         REBOTS_ENCRYPTION_KEY: Config.Redacted("REBOTS_ENCRYPTION_KEY"),
         ALLOWED_EMAILS: Config.withDefault(Config.String("ALLOWED_EMAILS"), ""),
-        DOWNLOADS_URL: Config.withDefault(Config.String("DOWNLOADS_URL"), ""),
+        DOWNLOADS_URL: Config.withDefault(
+          Config.String("DOWNLOADS_URL"),
+          stage === "prod" ? DOWNLOADS_URL : ""
+        ),
         REBOTS_GITHUB_TOKEN: Config.Redacted("REBOTS_GITHUB_TOKEN").pipe(
           Config.withDefault(Redacted.make(""))
         ),

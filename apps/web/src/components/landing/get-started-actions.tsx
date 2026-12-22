@@ -1,11 +1,22 @@
 import { cn } from "@rebots/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "@ui-sdk/react/menu";
+import {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "@ui-sdk/react/menu";
 import { ArrowRightIcon, ChevronDownIcon, DownloadIcon } from "lucide-react";
 import { useState } from "react";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
-import { DESKTOP_BUILDS, DESKTOP_PLATFORMS, OS_NAMES } from "@/lib/downloads";
+import {
+  DESKTOP_BUILDS,
+  DESKTOP_PLATFORMS,
+  OS_NAMES,
+  downloadPath,
+} from "@/lib/downloads";
 import type { DesktopPlatform } from "@/lib/downloads";
 import { useDetectedPlatform } from "@/lib/use-detected-platform";
 
@@ -35,116 +46,68 @@ const PILL_SIZE = {
 
 const DownloadLink = ({
   platform,
+  children,
   ...props
 }: Omit<ComponentProps<"a">, "href"> & {
   platform: DesktopPlatform;
 }) => (
-  <Link
-    to="/download/$platform"
-    params={{ platform }}
-    reloadDocument
-    preload={false}
-    {...props}
-  />
+  <a href={downloadPath(platform)} {...props}>
+    {children}
+  </a>
 );
 
-const ChevronIcon = () => (
-  <ChevronDownIcon
-    aria-hidden
-    className="size-[1.125em] flex-none in-aria-expanded:rotate-180 motion-safe:transition-transform"
-  />
-);
+const MENU_ITEM =
+  "focus:bg-brand flex min-h-11 cursor-pointer items-center gap-3 rounded-full px-3.5 text-base font-medium outline-none select-none [--logo-knockout:var(--card)] focus:[--logo-knockout:var(--brand)]";
 
-/**
- * Every build, for the menu of a download pill. It stays mounted while closed, so the page
- * the server sends has a link to each build for search engines to read.
- */
-const DownloadMenuContent = ({
-  anchor,
-}: Pick<ComponentProps<typeof MenuContent>, "anchor">) => (
-  <MenuContent
-    keepMounted
-    anchor={anchor}
-    align="start"
-    sideOffset={10}
-    collisionPadding={16}
-    className="border-ink bg-card text-ink shadow-hard data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 min-w-[max(var(--anchor-width),18rem)] origin-(--transform-origin) rounded-3xl border-2 p-1.5 duration-100 outline-none"
-  >
-    {DESKTOP_PLATFORMS.map((platform) => {
-      const build = DESKTOP_BUILDS[platform];
-      return (
-        <MenuItem
-          key={platform}
-          render={<DownloadLink platform={platform} />}
-          className="focus:bg-brand flex min-h-11 cursor-pointer items-center gap-3 rounded-full px-3.5 text-base font-medium outline-none select-none [--logo-knockout:var(--card)] focus:[--logo-knockout:var(--brand)]"
-        >
-          <PlatformLogo os={build.os} className="size-4.5" />
-          <span className="whitespace-nowrap">
-            {OS_NAMES[build.os]}
-            {"variant" in build ? ` · ${build.variant}` : null}
-          </span>
-          <span className="text-ink/60 ms-auto ps-6 text-xs tracking-wider">
-            {build.format}
-          </span>
-        </MenuItem>
-      );
-    })}
-  </MenuContent>
-);
-
-/**
- * The pill while the visitor's system isn't known: on the server, on a phone, on an
- * unknown system. It names no system and opens the menu of every build.
- */
-const ChooseDownload = ({
-  tone,
-  size,
-}: {
-  tone: Tone;
-  size: keyof typeof PILL_SIZE;
-}) => (
-  <Menu>
-    <MenuTrigger className={cn(PILL, PILL_TONE[tone], PILL_SIZE[size])}>
-      <DownloadIcon aria-hidden className="size-[1.125em] flex-none" />
-      Download
-      <ChevronIcon />
-    </MenuTrigger>
-    <DownloadMenuContent />
-  </Menu>
-);
-
-/** One pill that downloads the build for the visitor's system. */
-export const PrimaryAction = ({
+/** A pill to the page with every build. It names no system, so it holds for any visitor. */
+export const DownloadPageLink = ({
   tone = "paper",
   size = "large",
-  shortOnNarrowScreens = false,
 }: {
   tone?: Tone;
   size?: keyof typeof PILL_SIZE;
-  /** Say only "Download" below the lg breakpoint, where the header has no room for more. */
-  shortOnNarrowScreens?: boolean;
+}) => (
+  <Link to="/download" className={cn(PILL, PILL_TONE[tone], PILL_SIZE[size])}>
+    <DownloadIcon aria-hidden className="size-[1.125em] flex-none" />
+    Download
+  </Link>
+);
+
+/** One pill that downloads a given build. */
+export const BuildLink = ({
+  platform,
+  tone = "paper",
+  size = "large",
+  children,
+}: {
+  platform: DesktopPlatform;
+  tone?: Tone;
+  size?: keyof typeof PILL_SIZE;
+  children: ReactNode;
+}) => (
+  <DownloadLink
+    platform={platform}
+    className={cn(PILL, PILL_TONE[tone], PILL_SIZE[size])}
+  >
+    <DownloadIcon aria-hidden className="size-[1.125em] flex-none" />
+    {children}
+  </DownloadLink>
+);
+
+/** One pill that downloads the build for the visitor's system, once it is known. */
+export const PrimaryAction = ({
+  size = "large",
+}: {
+  size?: keyof typeof PILL_SIZE;
 }) => {
   const platform = useDetectedPlatform();
   if (!platform) {
-    return <ChooseDownload tone={tone} size={size} />;
+    return <DownloadPageLink size={size} />;
   }
-  const label = `Download for ${OS_NAMES[DESKTOP_BUILDS[platform].os]}`;
-
   return (
-    <DownloadLink
-      platform={platform}
-      className={cn(PILL, PILL_TONE[tone], PILL_SIZE[size])}
-    >
-      <DownloadIcon aria-hidden className="size-[1.125em] flex-none" />
-      {shortOnNarrowScreens ? (
-        <>
-          <span className="lg:hidden">Download</span>
-          <span className="max-lg:hidden">{label}</span>
-        </>
-      ) : (
-        label
-      )}
-    </DownloadLink>
+    <BuildLink platform={platform} size={size}>
+      Download for {OS_NAMES[DESKTOP_BUILDS[platform].os]}
+    </BuildLink>
   );
 };
 
@@ -183,14 +146,24 @@ const SPLIT_TONE: Record<SplitTone, { pill: string; half: string }> = {
 const HALF =
   "outline-ink inline-flex cursor-pointer items-center justify-center gap-2 outline-offset-4 focus-visible:outline-2 motion-safe:transition-colors";
 
-/** The download for the visitor's system, with every other build one click away. */
-export const DownloadButton = ({ tone = "paper" }: { tone?: SplitTone }) => {
+/**
+ * The download for the visitor's system, with every other build one click away. While the
+ * system isn't known (on the server, on a phone, on an unknown system) it is `fallback`,
+ * by default a pill to the page with every build.
+ */
+export const DownloadButton = ({
+  tone = "paper",
+  fallback,
+}: {
+  tone?: SplitTone;
+  fallback?: ReactNode;
+}) => {
   const detected = useDetectedPlatform();
   // The menu hangs from the whole pill, not from the chevron that opens it.
   const [pill, setPill] = useState<HTMLDivElement | null>(null);
 
   if (!detected) {
-    return <ChooseDownload tone={tone} size="large" />;
+    return fallback === undefined ? <DownloadPageLink tone={tone} /> : fallback;
   }
   const { os } = DESKTOP_BUILDS[detected];
 
@@ -218,9 +191,43 @@ export const DownloadButton = ({ tone = "paper" }: { tone?: SplitTone }) => {
             "rounded-e-full border-s-2 ps-3 pe-4"
           )}
         >
-          <ChevronIcon />
+          <ChevronDownIcon
+            aria-hidden
+            className="size-[1.125em] flex-none in-aria-expanded:rotate-180 motion-safe:transition-transform"
+          />
         </MenuTrigger>
-        <DownloadMenuContent anchor={pill} />
+        <MenuContent
+          anchor={pill}
+          align="start"
+          sideOffset={10}
+          collisionPadding={16}
+          className="border-ink bg-card text-ink shadow-hard data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 min-w-[max(var(--anchor-width),18rem)] origin-(--transform-origin) rounded-3xl border-2 p-1.5 duration-100 outline-none"
+        >
+          {DESKTOP_PLATFORMS.map((platform) => {
+            const build = DESKTOP_BUILDS[platform];
+            return (
+              <MenuItem
+                key={platform}
+                render={<DownloadLink platform={platform} />}
+                className={MENU_ITEM}
+              >
+                <PlatformLogo os={build.os} className="size-4.5" />
+                <span className="whitespace-nowrap">
+                  {OS_NAMES[build.os]}
+                  {"variant" in build ? ` · ${build.variant}` : null}
+                </span>
+                <span className="text-ink/60 ms-auto ps-6 text-xs tracking-wider">
+                  {build.format}
+                </span>
+              </MenuItem>
+            );
+          })}
+          <MenuSeparator className="bg-ink/15 mx-3.5 my-1.5 h-0.5" />
+          <MenuItem render={<Link to="/download" />} className={MENU_ITEM}>
+            <DownloadIcon aria-hidden className="size-4.5" />
+            All downloads
+          </MenuItem>
+        </MenuContent>
       </Menu>
     </div>
   );
@@ -234,13 +241,16 @@ const TEXT_LINK_TONE: Record<SplitTone, string> = {
 /** The desktop download, with the browser inbox next to it. */
 export const GetStartedActions = ({
   tone = "paper",
+  fallback,
   className,
 }: {
   tone?: SplitTone;
+  /** See DownloadButton. */
+  fallback?: ReactNode;
   className?: string;
 }) => (
   <div className={cn("flex flex-wrap items-center gap-x-5 gap-y-3", className)}>
-    <DownloadButton tone={tone} />
+    <DownloadButton tone={tone} fallback={fallback} />
     <Link
       to="/inbox"
       search={{ view: "needs" }}
