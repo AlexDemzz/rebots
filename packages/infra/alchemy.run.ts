@@ -11,7 +11,7 @@ export const SENDING_SUBDOMAIN = `mail.${APP_DOMAIN}`;
 // The R2 bucket .github/workflows/desktop.yml publishes the desktop builds to.
 export const DOWNLOADS_URL = `https://downloads.${APP_DOMAIN}`;
 // The public token of the PostHog project that counts visits to rebots.app.
-const POSTHOG_KEY = "";
+const POSTHOG_KEY = "phc_zRwymYVfsLbLSCupK9dShBscV99SzwnApocStGsE59GC";
 export const SENDER = `codes@${SENDING_SUBDOMAIN}`;
 
 export const email = Cloudflare.Email.SendEmail("Email", {
