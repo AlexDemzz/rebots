@@ -27,5 +27,20 @@ if (window.location.protocol === "file:") {
         ipcRenderer.removeListener("rebots:open-item", listener);
       };
     },
+    getUpdate: (): Promise<string | null> =>
+      ipcRenderer.invoke("rebots:get-update"),
+    onUpdateReady: (handler: (version: string) => void): (() => void) => {
+      const listener = (_event: unknown, version: unknown) => {
+        if (typeof version === "string") {
+          handler(version);
+        }
+      };
+      ipcRenderer.on("rebots:update-ready", listener);
+      return () => {
+        ipcRenderer.removeListener("rebots:update-ready", listener);
+      };
+    },
+    installUpdate: (): Promise<void> =>
+      ipcRenderer.invoke("rebots:install-update"),
   });
 }

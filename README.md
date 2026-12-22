@@ -65,13 +65,17 @@ pnpm --filter @rebots/desktop dist    # packages the app for the system you are 
 
 "Change server…", in the menu and the tray, points the app at a self-hosted deployment.
 
+The app looks for a new version when it starts and every 4 hours, and downloads it in the background. "Restart to update" then appears at the foot of the sidebar and in the tray; quitting installs it too. Versions before 0.3.0 have to be updated by hand.
+
 To publish a version, set it in `apps/desktop/package.json`, merge, then push the matching tag:
 
 ```sh
-git tag desktop-v0.1.0 && git push origin desktop-v0.1.0
+git tag desktop-v0.3.0 && git push origin desktop-v0.3.0
 ```
 
-`.github/workflows/desktop.yml` builds on macOS, Windows and Linux, checks that each packaged app starts, uploads the files to the `rebots-downloads` R2 bucket (served at `downloads.rebots.app`) and keeps a copy in the repo’s releases. The upload needs the `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` repo secrets, from an R2 API token with Object Read & Write on that bucket. The builds are not signed with an Apple or Windows certificate, so both systems warn on the first launch; the install steps on `/download/<os>` say how to go on.
+`.github/workflows/desktop.yml` builds on macOS, Windows and Linux, checks that each packaged app starts, uploads the files to the `rebots-downloads` R2 bucket (served at `downloads.rebots.app`) and keeps a copy in the repo’s releases. The `latest*.yml` files uploaded last are what installed apps read to find the new version. The upload needs the `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` repo secrets, from an R2 API token with Object Read & Write on that bucket. The Windows build is not signed, so SmartScreen warns on the first launch; the install steps on `/download/windows` say how to go on.
+
+The macOS build is signed with a Developer ID certificate and notarized: macOS refuses an update from another signer. A tag needs these repo secrets: `MAC_CERTIFICATE` (the certificate and its key as a base64 `.p12`), `MAC_CERTIFICATE_PASSWORD`, and an App Store Connect API key in `APPLE_API_KEY` (the text of the `.p8`), `APPLE_API_KEY_ID` and `APPLE_API_ISSUER`. A manual run without them builds an unsigned app.
 
 `REBOTS_URL=http://localhost:3001` opens a local server during development.
 

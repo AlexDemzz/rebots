@@ -7,6 +7,10 @@ export interface DesktopNotificationPayload {
 export interface RebotsDesktopBridge {
   notify: (payload: DesktopNotificationPayload) => Promise<boolean>;
   onOpenItem: (handler: (itemId: string) => void) => () => void;
+  /** The version that is downloaded and waits for a restart. Versions of the app before 0.3.0 have none of these three. */
+  getUpdate?: () => Promise<string | null>;
+  onUpdateReady?: (handler: (version: string) => void) => () => void;
+  installUpdate?: () => Promise<void>;
 }
 
 declare global {

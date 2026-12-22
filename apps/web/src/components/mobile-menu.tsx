@@ -13,6 +13,7 @@ import { MenuIcon } from "lucide-react";
 import { AccountMenuItems } from "./account-menu";
 import { openGoTo } from "./go-to";
 import { openConnect } from "./sources/connect-dialog";
+import { UpdateMenuItem } from "./update-button";
 
 /** Everything the sidebar leads to, on a screen without room for it. */
 export const MobileMenu = () => (
@@ -31,6 +32,7 @@ export const MobileMenu = () => (
     </DropdownMenuTrigger>
     <DropdownMenuContent className="w-56">
       <DropdownMenuGroup>
+        <UpdateMenuItem />
         <DropdownMenuItem
           render={<Link to="/inbox" search={{ view: "needs" }} />}
         >

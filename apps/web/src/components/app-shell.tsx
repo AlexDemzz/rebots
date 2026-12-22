@@ -54,6 +54,7 @@ import { shownCount } from "./inbox/views";
 import { NavIcon } from "./nav-icon";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { ConnectDialog, openConnect } from "./sources/connect-dialog";
+import { UpdateButton } from "./update-button";
 import { useNewItemNotifications } from "./use-new-item-notifications";
 
 const sidebarPane = createResizableController();
@@ -253,6 +254,7 @@ const AppSidebar = ({ counts }: { counts: InboxCounts | undefined }) => (
       <SourcesNav counts={counts} />
     </SidebarContent>
 
+    <UpdateButton />
     <AccountBar />
   </Sidebar>
 );

@@ -18,6 +18,7 @@ import {
 import type { MenuItemConstructorOptions } from "electron";
 
 import type { NotificationPayload } from "./bridge";
+import { restartToUpdate, watchForUpdates } from "./updates";
 
 // Self-hosters point the app at their own deployment with "Change server…".
 const DEFAULT_SERVER_URL = "https://rebots.app";
@@ -70,6 +71,7 @@ let tray: Tray | null = null;
 let isQuitting = false;
 let unreadCount = 0;
 let trayShowsWaiting = false;
+let readyUpdate: string | null = null;
 const activeNotifications = new Set<Notification>();
 
 const isSameOrigin = (target: string, base: string) => {
@@ -213,6 +215,12 @@ const openSetup = () => {
   mainWindow?.loadFile(appFile("static", "setup.html"));
 };
 
+const installUpdate = () => {
+  // The window only closes for good, and lets the installer in, once the app is quitting.
+  isQuitting = true;
+  restartToUpdate();
+};
+
 const buildTrayMenu = () => {
   const visible = Boolean(mainWindow?.isVisible());
   const login = app.getLoginItemSettings();
@@ -222,6 +230,9 @@ const buildTrayMenu = () => {
       accelerator: SHOW_SHORTCUT,
       click: toggleWindow,
     },
+    ...(readyUpdate
+      ? [{ label: "Restart to update", click: installUpdate }]
+      : []),
     { type: "separator" },
     {
       label: "Launch at login",
@@ -403,11 +414,24 @@ const launch = async () => {
     }
     return showNativeNotification(payload);
   });
+  ipcMain.handle("rebots:get-update", (event) =>
+    isAppFrame(event.senderFrame?.url) ? readyUpdate : null
+  );
+  ipcMain.handle("rebots:install-update", (event) => {
+    if (readyUpdate && isAppFrame(event.senderFrame?.url)) {
+      installUpdate();
+    }
+  });
 
   buildMenu();
   createTray();
   mainWindow = createWindow();
   globalShortcut.register(SHOW_SHORTCUT, showWindow);
+  watchForUpdates((version) => {
+    readyUpdate = version;
+    refreshTrayMenu();
+    mainWindow?.webContents.send("rebots:update-ready", version);
+  });
 
   app.on("activate", showWindow);
   app.on("before-quit", () => {
