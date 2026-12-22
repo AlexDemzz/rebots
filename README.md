@@ -74,3 +74,11 @@ git tag desktop-v0.1.0 && git push origin desktop-v0.1.0
 `.github/workflows/desktop.yml` builds on macOS, Windows and Linux, checks that each packaged app starts, uploads the files to the `rebots-downloads` R2 bucket (served at `downloads.rebots.app`) and keeps a copy in the repo’s releases. The upload needs the `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` repo secrets, from an R2 API token with Object Read & Write on that bucket. The builds are not signed with an Apple or Windows certificate, so both systems warn on the first launch; the install steps on `/download/<os>` say how to go on.
 
 `REBOTS_URL=http://localhost:3001` opens a local server during development.
+
+## License
+
+Copyright (C) 2026 Alexandre Joly.
+
+Re:bots is open source under the [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0-only`). You can use it, change it, host it and sell it. If you distribute a modified version, or let people use one over a network, you have to offer them its source code under the same license.
+
+The license covers the code, not the brand. The Re:bots name, logo, wordmark, app icons, social images and illustrations (`apps/web/illustrations`, `apps/web/public/illustrations` and the brand images in `apps/web/public` and `apps/desktop`) are all rights reserved: a fork needs its own name and artwork. The logos in `apps/web/public/logos` belong to their owners, and third-party code, such as the shadcn components in `packages/ui` and the installed skills in `.agents/skills`, keeps its own license.
