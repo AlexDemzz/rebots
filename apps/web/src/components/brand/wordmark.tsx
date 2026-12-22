@@ -8,7 +8,8 @@ import {
   WORDMARK_VIEW_BOX,
 } from "./wordmark-path";
 
-/** The Re:bots logo, drawn as outlines. It scales with the font size: the letters are 1em. */
+/** The Re:bots logo, drawn as outlines. It scales with the font size: the letters are 1em.
+ * Its box is fractional pixels tall, so clipping to it would shave the bottom of the round letters. */
 export const Wordmark = ({ className, ...props }: ComponentProps<"svg">) => (
   <svg
     viewBox={WORDMARK_VIEW_BOX}
@@ -17,7 +18,10 @@ export const Wordmark = ({ className, ...props }: ComponentProps<"svg">) => (
     fill="currentColor"
     role="img"
     aria-label="Re:bots"
-    className={cn("inline-block h-[0.749em] w-auto shrink-0", className)}
+    className={cn(
+      "inline-block h-[0.749em] w-auto shrink-0 overflow-visible",
+      className
+    )}
     {...props}
   >
     <path d={WORDMARK_LETTERS} />
