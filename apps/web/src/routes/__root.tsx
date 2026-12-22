@@ -55,6 +55,8 @@ const RootDocument = () => {
         />
       </head>
       <body>
+        {/* First, so the controls after it stay clickable. */}
+        <div aria-hidden data-window-drag />
         <Outlet />
         <Toaster
           className="bottom-[calc(1rem+env(safe-area-inset-bottom))]"

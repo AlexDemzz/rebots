@@ -23,6 +23,8 @@ import type { NotificationPayload } from "./bridge";
 const DEFAULT_SERVER_URL = "https://rebots.app";
 const SHOW_SHORTCUT = "CommandOrControl+Shift+O";
 const BADGE_FROM_TITLE = /^\((?<count>\d+)\)/u;
+// As tall as the inbox's own headers, which take the place of the title bar on macOS.
+const TITLE_BAR_HEIGHT = 44;
 const MAX_TITLE_LENGTH = 140;
 const MAX_BODY_LENGTH = 300;
 const MAX_ID_LENGTH = 128;
@@ -128,6 +130,12 @@ const createWindow = () => {
     minWidth: 720,
     minHeight: 480,
     title: "Re:bots",
+    ...(process.platform === "darwin"
+      ? {
+          titleBarStyle: "hidden" as const,
+          titleBarOverlay: { height: TITLE_BAR_HEIGHT },
+        }
+      : {}),
     backgroundColor: nativeTheme.shouldUseDarkColors ? "#0f0f0f" : "#f9f7ee",
     webPreferences: {
       preload: appFile("dist", "preload.js"),

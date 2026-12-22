@@ -106,7 +106,9 @@ const UserMenu = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="ghost" className="w-full justify-start" />}
+        render={
+          <NavItem render={(props) => <button type="button" {...props} />} />
+        }
       >
         <span className="truncate">
           {session?.user.name || session?.user.email || "Account"}
@@ -121,8 +123,8 @@ const UserMenu = () => {
 
 const MobileNav = ({ counts }: { counts: Counts }) => (
   <header data-safe-top className="border-b md:hidden">
-    <div className="flex items-center gap-2 px-4 py-2">
-      <Link to="/inbox" search={{ view: "needs" }} className="me-auto">
+    <div data-window-bar className="flex min-h-11 items-center gap-2 pe-4">
+      <Link to="/inbox" search={{ view: "needs" }} className="me-auto flex">
         <Wordmark className="text-xl" />
       </Link>
       <DropdownMenu>
@@ -214,7 +216,7 @@ const SourceNavItem = ({ source }: { source: SourceListItem }) => {
   return (
     <div className="group/source relative">
       <NavItem
-        className="pe-8"
+        className="group-has-[button:is(:focus,[data-open])]/source:pe-8 [@media(hover:hover)_and_(pointer:fine)]:group-hover/source:pe-8 [@media(hover:none)]:pe-8 [@media(pointer:coarse)]:pe-8"
         render={
           <Link
             to="/inbox"
@@ -225,7 +227,9 @@ const SourceNavItem = ({ source }: { source: SourceListItem }) => {
       >
         <span className="flex-1 truncate">{source.name}</span>
         {source.openCount ? (
-          <WaitingCount>{source.openCount}</WaitingCount>
+          <WaitingCount className="group-has-[button:is(:focus,[data-open])]/source:hidden [@media(hover:hover)_and_(pointer:fine)]:group-hover/source:hidden">
+            {source.openCount}
+          </WaitingCount>
         ) : null}
       </NavItem>
       <div className="absolute inset-y-0 end-1 flex items-center opacity-0 focus-within:opacity-100 has-data-open:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover/source:opacity-100 [@media(hover:none)]:opacity-100 [@media(pointer:coarse)]:opacity-100">
@@ -304,39 +308,43 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
       data-safe-bottom
       className="grid h-dvh grid-cols-1 grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[13rem_minmax(0,1fr)] md:grid-rows-1 xl:grid-cols-[15rem_minmax(0,1fr)]"
     >
-      <aside className="bg-sidebar hidden flex-col gap-5 overflow-y-auto border-e px-2 py-3 md:flex">
-        <Link to="/inbox" search={{ view: "needs" }} className="px-2 py-1">
-          <Wordmark className="text-xl" />
-        </Link>
+      <aside className="bg-sidebar hidden min-h-0 flex-col border-e md:flex">
+        <div data-window-bar className="flex min-h-11 flex-none items-center">
+          <Link to="/inbox" search={{ view: "needs" }} className="flex">
+            <Wordmark className="text-xl" />
+          </Link>
+        </div>
 
-        <nav aria-label="Inbox" className="flex flex-col gap-0.5">
-          {VIEWS.map(({ view, label, icon: Icon }) => (
-            <NavItem
-              key={view}
-              render={
-                <Link
-                  to="/inbox"
-                  search={{ view }}
-                  activeOptions={{ includeSearch: true }}
-                />
-              }
-            >
-              <Icon aria-hidden />
-              <span className="flex-1 truncate">{label}</span>
-              <ViewCount view={view} count={counts.data?.[view]} />
+        <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-2 pt-2 pb-3">
+          <nav aria-label="Inbox" className="flex flex-col gap-0.5">
+            {VIEWS.map(({ view, label, icon: Icon }) => (
+              <NavItem
+                key={view}
+                render={
+                  <Link
+                    to="/inbox"
+                    search={{ view }}
+                    activeOptions={{ includeSearch: true }}
+                  />
+                }
+              >
+                <Icon aria-hidden />
+                <span className="flex-1 truncate">{label}</span>
+                <ViewCount view={view} count={counts.data?.[view]} />
+              </NavItem>
+            ))}
+          </nav>
+
+          <SourcesNav />
+
+          <div className="mt-auto flex flex-col gap-0.5">
+            <NavItem render={<Link to="/settings" />}>
+              <SettingsIcon aria-hidden />
+              Settings
             </NavItem>
-          ))}
-        </nav>
-
-        <SourcesNav />
-
-        <div className="mt-auto flex flex-col gap-0.5">
-          <NavItem render={<Link to="/settings" />}>
-            <SettingsIcon aria-hidden />
-            Settings
-          </NavItem>
-          <ShortcutsDialog />
-          <UserMenu />
+            <ShortcutsDialog />
+            <UserMenu />
+          </div>
         </div>
       </aside>
 

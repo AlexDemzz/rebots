@@ -39,6 +39,13 @@
         color: var(--fg);
         padding-inline: 1rem;
       }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        block-size: env(titlebar-area-height, 0px);
+        -webkit-app-region: drag;
+      }
       form {
         display: flex;
         flex-direction: column;

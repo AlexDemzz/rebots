@@ -1,9 +1,39 @@
 @import "@rebots/ui/globals.css";
 
 [data-safe-top] {
-  padding-block-start: max(0.5rem, env(safe-area-inset-top, 0px));
+  padding-block-start: max(
+    0.5rem - env(titlebar-area-height, 0px),
+    env(safe-area-inset-top, 0px)
+  );
 }
 
 [data-safe-bottom] {
   padding-block-end: env(safe-area-inset-bottom, 0px);
+}
+
+/* The macOS app has no title bar: the page runs to the top of the window, under its
+   close, minimize and zoom buttons. Everywhere else, and in full screen, these areas are 0. */
+[data-window-drag] {
+  position: fixed;
+  inset: 0 0 auto;
+  block-size: env(titlebar-area-height, 0px);
+  pointer-events: none;
+  -webkit-app-region: drag;
+}
+
+:where(
+  a,
+  button,
+  input,
+  textarea,
+  select,
+  [role="dialog"],
+  [role="alertdialog"],
+  [role="menu"]
+) {
+  -webkit-app-region: no-drag;
+}
+
+[data-window-bar] {
+  padding-inline-start: max(1rem, env(titlebar-area-x, 0px) + 0.75rem);
 }

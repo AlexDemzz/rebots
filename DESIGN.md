@@ -179,6 +179,8 @@ App:
 
 **App.** The page itself never scrolls: a full-height grid holds the sidebar, the list and the detail, and each pane scrolls alone. Panes collapse one at a time as the window narrows: first list and detail become one pane with a back button, then the sidebar becomes a top bar. Reading content is capped at 42rem.
 
+The macOS app has no title bar: the wordmark sits beside the window's buttons, and the top 44px of the window drag it. Whatever starts a page at the top left takes `data-window-bar`, which clears those buttons.
+
 **Marketing.** Wrap every page in `LandingShell` (`apps/web/src/components/landing/landing-shell.tsx`): it brings the header, the footer and `page-grid`, a centered 62rem column. Sections are its direct children, and `col-[full]` runs one edge to edge.
 
 - **Rhythm:** a section opens with `pt-(--section-space)`. Only the last one before a full-width band or the end of the page also gets bottom padding, otherwise the gaps double.
