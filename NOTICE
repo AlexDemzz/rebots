@@ -1,0 +1,47 @@
+Re:bots
+Copyright (C) 2026 Alexandre Joly
+
+Re:bots is licensed under the GNU Affero General Public License v3.0 (see
+LICENSE). This repository also contains the third-party work below, which keeps
+its own license.
+
+
+shadcn/ui (https://github.com/shadcn-ui/ui), MIT License
+
+Used in: packages/ui, with local changes; .agents/skills/shadcn and
+.agents/skills/migrate-radix-to-base.
+
+MIT License
+
+Copyright (c) 2023 shadcn
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Vercel Agent Skills (https://github.com/vercel-labs/agent-skills), MIT License
+
+Used in: .agents/skills/vercel-composition-patterns,
+.agents/skills/vercel-react-best-practices and
+.agents/skills/web-design-guidelines. By Vercel. The MIT License terms are the
+ones printed above.
+
+
+ui-sdk (https://github.com/vercel-labs/ui), Apache License 2.0
+
+Used in: .agents/skills/ui-sdk. The license is in LICENSES/Apache-2.0.txt.
