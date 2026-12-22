@@ -19,17 +19,19 @@ const replySchema = z.object({
 export const ReplyForm = ({
   ref,
   bot,
+  defaultText = "",
   disabled,
   onSend,
 }: {
   ref?: Ref<HTMLTextAreaElement>;
   bot: string;
+  defaultText?: string;
   disabled: boolean;
   onSend: (text: string) => Promise<unknown>;
 }) => {
   const modKey = useModKey();
   const form = useForm({
-    defaultValues: { text: "" },
+    defaultValues: { text: defaultText },
     validators: { onSubmit: replySchema },
     onSubmit: async ({ value, formApi }) => {
       await onSend(value.text.trim());

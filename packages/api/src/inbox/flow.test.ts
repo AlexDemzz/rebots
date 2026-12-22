@@ -8,7 +8,9 @@ import { purgeOldDeliveryPayloads, runDueDeliveries } from "./deliveries";
 import { itemInputSchema } from "./item-input";
 import {
   answerItem,
+  contentVersion,
   expireDueItems,
+  markSeen,
   requeueUnsent,
   snoozeItem,
   undoAnswer,
@@ -278,6 +280,107 @@ describe("answering and delivery", () => {
     const deliveries = await runtime.db.select().from(delivery);
 
     expect(deliveries.every((row) => row.status === "cancelled")).toBeTruthy();
+  });
+});
+
+const openAsk = async () => {
+  const harness = await setup();
+  const { runtime, fileOne } = harness;
+  const filed = await fileOne(ask);
+  const read = async () => {
+    const [row] = await runtime.db
+      .select()
+      .from(item)
+      .where(eq(item.id, filed.item.id));
+    if (!row) {
+      throw new Error("The item is gone");
+    }
+    return row;
+  };
+  const answer = (version?: string) =>
+    answerItem(runtime.db, {
+      userId: "usr_1",
+      itemId: filed.item.id,
+      action: "publish",
+      text: null,
+      by: "owner",
+      version,
+      baseUrl: runtime.baseUrl,
+      now: runtime.now(),
+    });
+  return {
+    ...harness,
+    read,
+    answer,
+    shown: await contentVersion(await read()),
+  };
+};
+
+describe("an ask that changes while the owner reads it", () => {
+  it.each([
+    ["title", { title: "Publish the Q4 post and email it to everyone?" }],
+    ["body", { body: "It now goes to the whole list." }],
+    [
+      "actions",
+      { actions: [{ id: "publish", label: "Publish and email everyone" }] },
+    ],
+  ])("refuses an answer to the previous %s", async (_field, change) => {
+    const { fileOne, read, answer, shown } = await openAsk();
+    await fileOne({ ...ask, ...change });
+
+    await expect(answer(shown)).rejects.toMatchObject({
+      code: "content_changed",
+    });
+    await expect(read()).resolves.toMatchObject({
+      status: "open",
+      answer: null,
+    });
+
+    await answer(await contentVersion(await read()));
+
+    await expect(read()).resolves.toMatchObject({ status: "answered" });
+  });
+
+  it("takes the answer when the item was only seen, or asked again with a new deadline", async () => {
+    const { runtime, fileOne, read, answer, shown } = await openAsk();
+    const { id } = await read();
+    await markSeen(runtime.db, "usr_1", id, runtime.now());
+    await fileOne({
+      ...ask,
+      expires_at: new Date(Date.now() + 60 * MINUTE).toISOString(),
+    });
+
+    await answer(shown);
+
+    await expect(read()).resolves.toMatchObject({ status: "answered" });
+  });
+
+  it("refuses the answer when the change lands just before it is saved", async () => {
+    const { fileOne, read, answer, shown, beforeNextUpdate } = await openAsk();
+    beforeNextUpdate(() =>
+      fileOne({ ...ask, title: "Publish the Q4 post tomorrow?" })
+    );
+
+    await expect(answer(shown)).rejects.toMatchObject({
+      code: "content_changed",
+    });
+    await expect(read()).resolves.toMatchObject({ status: "open" });
+  });
+
+  it("keeps what the owner answered when the bot's update lands just after", async () => {
+    const { fileOne, read, answer, shown, beforeNextUpdate } = await openAsk();
+    beforeNextUpdate(() => answer(shown));
+
+    const again = await fileOne({ ...ask, title: "Publish something else?" });
+
+    expect(again).toMatchObject({
+      outcome: "already_answered",
+      item: { answer: { action: "publish" } },
+    });
+    await expect(read()).resolves.toMatchObject({
+      title: ask.title,
+      status: "answered",
+    });
   });
 });
 

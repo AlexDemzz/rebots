@@ -5,7 +5,7 @@ import { wakeLabel } from "@/lib/format";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";
 
-import { markAdvanced, routeLine } from "./triage";
+import { markAdvanced, routeLine, unsentReplies } from "./triage";
 import type { Triage, TriageTarget } from "./triage";
 import type { InboxListItem, InboxView } from "./types";
 
@@ -48,6 +48,7 @@ export const useTriage = (input: {
     }
     return () => {
       queryClient.setQueryData(listKey, previous);
+      markAdvanced();
       input.select(target.id);
     };
   };
@@ -78,9 +79,10 @@ export const useTriage = (input: {
   ) => {
     const rollback = leave(target);
     return answerMutation.mutateAsync(
-      { id: target.id, action, text },
+      { id: target.id, action, text, version: target.version },
       {
         onSuccess: async (result) => {
+          unsentReplies.delete(target.id);
           const label =
             result.item.answer?.actionLabel ?? (text ? "Reply" : "Answer");
           setUndoStack((stack) => [...stack, result.item.id]);
@@ -105,7 +107,14 @@ export const useTriage = (input: {
           });
           await refresh();
         },
-        onError: fail(rollback),
+        onError: async (error) => {
+          if (text) {
+            unsentReplies.set(target.id, text);
+          }
+          fail(rollback)(error);
+          // Refused because the ask changed or was settled meanwhile: show it as it is now.
+          await refresh();
+        },
       }
     );
   };
@@ -113,12 +122,7 @@ export const useTriage = (input: {
   return {
     answer,
     dismiss: (target: TriageTarget) => answer(target, "dismissed", null),
-    markDone: (target: TriageTarget) =>
-      answer(
-        target,
-        target.kind === "approval" ? "handled_elsewhere" : "done",
-        null
-      ),
+    markDone: (target: TriageTarget) => answer(target, "done", null),
     snooze: (target: TriageTarget, until: Date | null) => {
       const rollback = leave(target);
       return snoozeMutation.mutateAsync(

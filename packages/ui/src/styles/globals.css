@@ -453,7 +453,7 @@
    their place at its end. Their section gives up its box so they can stick anywhere along
    the ask. */
 @utility docked-actions {
-  & :is([data-slot="item-answer"], [data-slot="item-approval"]) {
+  & [data-slot="item-answer"] {
     display: contents;
   }
 

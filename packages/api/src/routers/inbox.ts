@@ -21,6 +21,7 @@ import { InboxError } from "../inbox/errors";
 import {
   answerItem,
   closeItem,
+  contentVersion,
   markSeen,
   snoozeItem,
   undoAnswer,
@@ -174,6 +175,7 @@ export const inboxRouter = router({
       .limit(10);
     return {
       ...row.item,
+      version: await contentVersion(row.item),
       source: {
         ...row.source,
         replyMode: row.source.replyUrl ? "webhook" : "pull",
@@ -191,6 +193,8 @@ export const inboxRouter = router({
         id: z.string().min(1),
         action: z.string().min(1).nullable(),
         text: z.string().max(4000).nullable(),
+        // Missing only from a tab or a desktop app opened before the check existed.
+        version: z.string().optional(),
       })
     )
     .mutation(async ({ ctx, input }) => {
@@ -200,6 +204,7 @@ export const inboxRouter = router({
         action: input.action,
         text: input.text,
         by: "owner",
+        version: input.version,
         baseUrl: ctx.inbox.baseUrl,
         now: ctx.inbox.now(),
       }).catch(toTrpcError);

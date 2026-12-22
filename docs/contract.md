@@ -33,7 +33,7 @@ Each tool carries MCP annotations, so a client knows when to ask before a call. 
 Outcomes of `file_items`:
 
 - `created`: a new item.
-- `updated`: the `dedupe_key` exists and the item is open. Its content is replaced.
+- `updated`: the `dedupe_key` exists and the item is open. Its content is replaced. An answer the owner gives to the previous content is refused, and they are shown the new one.
 - `reopened`: the item had expired or been withdrawn. It is open again.
 - `already_answered`: the owner answered. The item comes back **with its answer**, so asking again never duplicates.
 
@@ -45,7 +45,7 @@ Errors come back as tool errors the bot can act on: a schema error names the fie
 | --- | --- | --- |
 | `bot` | string, required | Who asks. |
 | `dedupe_key` | string, required | Stable id of the ask. Unique per source. |
-| `kind` | `question` \| `decision` \| `approval` \| `todo` | Defaults to `question`. |
+| `kind` | `question` \| `decision` \| `approval` \| `todo` | Defaults to `question`. A label: `approval` also sends its notification with a higher priority. |
 | `title` | string ≤ 140, required | The ask itself. Two `?` in it is a 422. |
 | `body` | string ≤ 2000 | Context, plain text. Required with `blocks`. A list of several questions is a 422. |
 | `blocks` | `Block[]` ≤ 8 | Evidence for the ask: text, numbers, a chart, a table. See [Blocks](#blocks). |
@@ -53,7 +53,7 @@ Errors come back as tool errors the bot can act on: a schema error names the fie
 | `allow_text` | boolean, default `true` | Free-text reply allowed. |
 | `default_action` | action id | Applied when `expires_at` passes without an answer. |
 | `expires_at` | ISO 8601 | Deadline. Without `default_action`, the item expires and the bot is told. |
-| `open_url` | URL | Where the owner acts natively. The primary button for approvals. |
+| `open_url` | URL | A link shown beside the actions, such as the page or chat the ask is about. |
 | `context` | any JSON ≤ 8 KB | Echoed back with the answer. |
 
 A title with two `?`, or a body or markdown block that lists several questions, is a `bundled_asks` error: file one item per ask.
@@ -135,6 +135,6 @@ Delivery:
 - `410` pauses replies for the source until the owner saves the webhook again.
 - After the retries run out, the answer stays readable through `list_answers`.
 
-## Approvals
+## Who answered
 
-An answer is information from the owner's inbox. It is not a signature. Bots keep asking for sends, payments and posts where they normally do. They file the approval with `kind: "approval"` and `open_url` pointing there, and resolve the item once it is done. The owner can mark it **Done there** from the inbox.
+`answer.by` is `"owner"` when the owner answered, and `"default"` when the deadline passed and `default_action` was applied without them.

@@ -1,9 +1,9 @@
 import type { InboxDatabase } from "@rebots/db";
 import type { DeliveryState, ItemAnswer } from "@rebots/db/inbox-types";
 import { delivery, item, source } from "@rebots/db/schema/inbox";
-import { and, asc, eq, gt, inArray, isNotNull, lte } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNotNull, lte, sql } from "drizzle-orm";
 
-import { newId } from "./crypto";
+import { newId, toBase64 } from "./crypto";
 import { InboxError } from "./errors";
 import type { NormalizedItem } from "./item-input";
 import { answerEvent, expiredEvent } from "./public";
@@ -52,6 +52,42 @@ const contentFields = (input: NormalizedItem) => ({
   openUrl: input.openUrl,
   context: input.context,
 });
+
+// What the owner reads and answers. The deadline and the context are left out: a bot may
+// renew them each time it asks again, and they don't change what an answer means.
+const READ_FIELDS = [
+  "bot",
+  "kind",
+  "title",
+  "body",
+  "blocks",
+  "actions",
+  "openUrl",
+] as const;
+
+/** Identifies what an item says. Unlike updatedAt, it stays the same when the item is only seen or snoozed. */
+export const contentVersion = async (
+  row: Pick<ItemRow, (typeof READ_FIELDS)[number]>
+): Promise<string> => {
+  const content = JSON.stringify(READ_FIELDS.map((field) => row[field]));
+  return toBase64(
+    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(content))
+  );
+};
+
+/** True of the row while it still says what it said when it was read. */
+const saysTheSame = (row: ItemRow) =>
+  and(
+    ...READ_FIELDS.map(
+      (field) => sql`${item[field]} is ${sql.param(row[field], item[field])}`
+    )
+  );
+
+const contentChanged = () =>
+  new InboxError(
+    "content_changed",
+    "The bot changed this ask while you were reading it. Check it, then answer again."
+  );
 
 const findByDedupeKey = async (
   db: InboxDatabase,
@@ -103,9 +139,14 @@ export const fileItem = async (
     const [updated] = await db
       .update(item)
       .set(contentFields(input))
-      .where(eq(item.id, existing.id))
+      .where(
+        and(eq(item.id, existing.id), inArray(item.status, [...OPEN_STATUSES]))
+      )
       .returning();
-    return { outcome: "updated", item: updated ?? existing };
+    // Settled since it was read above: start over from what it is now.
+    return updated
+      ? { outcome: "updated", item: updated }
+      : fileItem(db, owner, input);
   }
 
   const [reopened] = await db
@@ -232,6 +273,8 @@ export const answerItem = async (
     action: string | null;
     text: string | null;
     by: ItemAnswer["by"];
+    /** The contentVersion the owner was shown. */
+    version?: string;
     baseUrl: string;
     now: Date;
   }
@@ -242,6 +285,10 @@ export const answerItem = async (
       "not_answerable",
       "This item already has an answer, maybe from its deadline"
     );
+  }
+
+  if (input.version && input.version !== (await contentVersion(row))) {
+    throw contentChanged();
   }
 
   const text = input.text?.trim() || null;
@@ -262,9 +309,19 @@ export const answerItem = async (
       deliveryState: routeFor(owner),
       snoozedUntil: null,
     })
-    .where(and(eq(item.id, row.id), inArray(item.status, [...OPEN_STATUSES])))
+    .where(
+      and(
+        eq(item.id, row.id),
+        inArray(item.status, [...OPEN_STATUSES]),
+        saysTheSame(row)
+      )
+    )
     .returning();
   if (!answered) {
+    const current = await loadOwnedItem(db, input.userId, input.itemId);
+    if (isOpen(current.status)) {
+      throw contentChanged();
+    }
     throw new InboxError(
       "not_answerable",
       "This item already has an answer, maybe from its deadline"

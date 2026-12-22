@@ -140,11 +140,6 @@ const ConnectPage = () => {
                 </li>
               ))}
             </LegalList>
-            <p>
-              An answer tells the agent what you decided. It does not replace
-              the approval its platform asks for before a payment, a message or
-              a post.
-            </p>
           </LegalSection>
           <LegalSection id="help" title="If something goes wrong">
             <LegalList>

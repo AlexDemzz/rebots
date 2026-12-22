@@ -151,12 +151,7 @@ export const InboxPreviewLive = ({
   const triage: Triage = {
     answer,
     dismiss: (target: TriageTarget) => answer(target, "dismissed", null),
-    markDone: (target: TriageTarget) =>
-      answer(
-        target,
-        target.kind === "approval" ? "handled_elsewhere" : "done",
-        null
-      ),
+    markDone: (target: TriageTarget) => answer(target, "done", null),
     snooze: (target, until) => {
       run({ type: "snooze", id: target.id, until, now: Date.now() });
       if (until) {

@@ -28,6 +28,7 @@ import {
 import { ItemBlocks } from "./blocks/item-blocks";
 import { TONE_CLASS, outcomeLine } from "./outcome";
 import { ReplyForm } from "./reply-form";
+import { unsentReplies } from "./triage";
 import type { Triage } from "./triage";
 import { KIND_LABEL } from "./types";
 import type { InboxItemDetail } from "./types";
@@ -53,6 +54,7 @@ export type ItemDetailData = Pick<
   | "deliveryState"
   | "undoUntil"
   | "createdAt"
+  | "version"
 > & {
   source: Pick<InboxItemDetail["source"], "id" | "name">;
   deliveries: Pick<
@@ -87,6 +89,7 @@ const targetOf = (item: ItemDetailData) => ({
   bot: item.bot,
   kind: item.kind,
   sourceName: item.source.name,
+  version: item.version,
 });
 
 export const ItemDetailSkeleton = () => (
@@ -195,58 +198,6 @@ const DeadlineLine = ({ item }: { item: ItemDetailData }) => {
     </p>
   );
 };
-
-const ApprovalActions = ({
-  item,
-  triage,
-}: {
-  item: ItemDetailData;
-  triage: Triage;
-}) => (
-  <div data-slot="item-approval" className="flex flex-col gap-2">
-    <div data-slot="item-actions" className="flex flex-wrap gap-2">
-      {item.openUrl ? (
-        <Button
-          render={
-            <a
-              href={item.openUrl}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Open in ${item.source.name}`}
-            />
-          }
-        >
-          Open in {item.source.name}
-          <ArrowUpRightIcon data-icon="inline-end" />
-          <Kbd>O</Kbd>
-        </Button>
-      ) : null}
-      <Button
-        variant="outline"
-        disabled={triage.busy}
-        onClick={() => triage.markDone(targetOf(item))}
-      >
-        Done in {item.source.name}
-        <Kbd>E</Kbd>
-      </Button>
-      {item.actions.map((action, index) => (
-        <Button
-          key={action.id}
-          variant="outline"
-          disabled={triage.busy}
-          onClick={() => triage.answer(targetOf(item), action.id, null)}
-        >
-          {action.label}
-          <Kbd>{index + 1}</Kbd>
-        </Button>
-      ))}
-    </div>
-    <p className="text-muted-foreground text-sm">
-      An answer here isn’t a signature. Approve in {item.source.name}, then mark
-      it done.
-    </p>
-  </div>
-);
 
 const AnswerActions = ({
   item,
@@ -518,16 +469,13 @@ export const ItemDetail = ({
           className="flex flex-col gap-4"
         >
           <DeadlineLine item={item} />
-          {item.kind === "approval" ? (
-            <ApprovalActions item={item} triage={triage} />
-          ) : (
-            <AnswerActions item={item} triage={triage} />
-          )}
+          <AnswerActions item={item} triage={triage} />
           {item.allowText ? (
             <ReplyForm
               key={item.id}
               ref={replyRef}
               bot={item.bot}
+              defaultText={unsentReplies.get(item.id)}
               disabled={triage.busy}
               onSend={(text) => triage.answer(targetOf(item), null, text)}
             />

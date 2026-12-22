@@ -4,7 +4,8 @@ export type InboxErrorCode =
   | "invalid_request"
   | "bundled_asks"
   | "conflict"
-  | "not_answerable";
+  | "not_answerable"
+  | "content_changed";
 
 const STATUS_BY_CODE: Record<InboxErrorCode, number> = {
   unauthorized: 401,
@@ -13,6 +14,7 @@ const STATUS_BY_CODE: Record<InboxErrorCode, number> = {
   bundled_asks: 422,
   conflict: 409,
   not_answerable: 409,
+  content_changed: 409,
 };
 
 export class InboxError extends Error {

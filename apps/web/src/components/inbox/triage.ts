@@ -1,9 +1,10 @@
-import type { InboxListItem } from "./types";
+import type { InboxItemDetail, InboxListItem } from "./types";
 
 export type TriageTarget = Pick<
   InboxListItem,
   "id" | "bot" | "sourceName" | "kind"
->;
+> &
+  Pick<InboxItemDetail, "version">;
 
 /** What the inbox does with an item. The app backs it with the server, the landing preview with local state. */
 export interface Triage {
@@ -22,6 +23,9 @@ export interface Triage {
   markSeen: (target: Pick<InboxListItem, "id" | "seenAt">) => void;
   busy: boolean;
 }
+
+/** Replies the server refused, by item. The field that held them is gone by the time it says so. */
+export const unsentReplies = new Map<string, string>();
 
 const DOUBLE_TAP_MS = 350;
 

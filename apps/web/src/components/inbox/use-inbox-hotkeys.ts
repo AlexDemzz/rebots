@@ -23,10 +23,9 @@ export const canMarkDone = (item: ItemDetailData | undefined) => {
   if (item.status === "answered" || item.status === "delivered") {
     return true;
   }
-  const doneKind =
-    item.kind === "approval" ||
-    (item.kind === "todo" && item.actions.length === 0);
-  return isAnswerable(item) && doneKind;
+  return (
+    isAnswerable(item) && item.kind === "todo" && item.actions.length === 0
+  );
 };
 
 const targetOf = (item: ItemDetailData) => ({
@@ -34,6 +33,7 @@ const targetOf = (item: ItemDetailData) => ({
   bot: item.bot,
   kind: item.kind,
   sourceName: item.source.name,
+  version: item.version,
 });
 
 export const useInboxHotkeys = (input: {

@@ -1,6 +1,7 @@
 import path from "node:path";
 
 import { createClient } from "@libsql/client";
+import type { InStatement } from "@libsql/client";
 import type { InboxDatabase } from "@rebots/db";
 import { relations } from "@rebots/db/relations";
 import { user } from "@rebots/db/schema/auth";
@@ -24,10 +25,26 @@ const acceptEverything: (request: RecordedRequest) => Response = () =>
   new Response(null, { status: 202 });
 
 export const createTestRuntime = async () => {
-  const libsql = drizzle({
-    client: createClient({ url: ":memory:" }),
-    relations,
+  let beforeUpdate: (() => Promise<unknown>) | undefined;
+  const client = new Proxy(createClient({ url: ":memory:" }), {
+    get(target, key) {
+      if (key === "execute") {
+        return async (statement: InStatement) => {
+          const query =
+            typeof statement === "string" ? statement : statement.sql;
+          if (beforeUpdate && query.startsWith("update")) {
+            const run = beforeUpdate;
+            beforeUpdate = undefined;
+            await run();
+          }
+          return target.execute(statement);
+        };
+      }
+      const value: unknown = Reflect.get(target, key);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
   });
+  const libsql = drizzle({ client, relations });
   await migrate(libsql, { migrationsFolder });
   const db: InboxDatabase = libsql;
   await db
@@ -65,6 +82,10 @@ export const createTestRuntime = async () => {
     requests,
     respondWith(handler: (request: RecordedRequest) => Response) {
       respond = handler;
+    },
+    /** Runs this just before the next UPDATE reaches the database, as a request that got there first. */
+    beforeNextUpdate(run: () => Promise<unknown>) {
+      beforeUpdate = run;
     },
     advance(ms: number) {
       clock = new Date(clock.getTime() + ms);

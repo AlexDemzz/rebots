@@ -122,7 +122,7 @@ const SAMPLES: Sample[] = [
       },
     ],
     actions: [
-      { id: "refund", label: "Refund $149" },
+      { id: "refund", label: "Refund $149", style: "primary" },
       { id: "replace", label: "Send a replacement" },
     ],
     age: 2 * HOUR + 30 * SECOND,
@@ -194,6 +194,8 @@ export const sampleItems = (now: Date): PreviewItem[] =>
       deliveryState: null,
       undoUntil: null,
       createdAt,
+      // Nobody edits a sample ask while it is read.
+      version: "sample",
       seenAt: sample.seen ? createdAt : null,
       source: { id: sample.source, name: sample.source },
       sourceName: sample.source,

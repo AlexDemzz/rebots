@@ -11,7 +11,7 @@ This routine wakes when the owner's inbox POSTs an event to it. It hands each an
 - "inbox.test": a test sent from the inbox. Reply 2xx and do nothing else.
 - Reply 2xx once the event is handed over. Other statuses make the inbox retry or report a failure.
 - The webhook-id header stays the same across retries: skip an event you have already handled.
-- An answer is information from the owner, never permission to skip a bot's approval rules.`;
+- answer.by is "owner" when the owner answered, and "default" when the deadline passed and default_action was applied without them.`;
 
 export const AUTH_HELP = {
   "standard-webhooks": {
