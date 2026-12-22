@@ -387,7 +387,7 @@
    Paper drawn to sit beside the riso illustrations. A ticket is a shape of ink with the
    same shape in paper inside it, both bitten by the same notches, so the outline follows
    the bites. `data-torn` tears its head or its foot; the teeth are sized from the nearest
-   container, which the ticket spans. `data-upright` moves the notches to head and foot. */
+   container, which the ticket spans. */
 @utility ticket-paper {
   --ticket-bite: 11px;
   --ticket-line: 2.5px;
@@ -452,22 +452,6 @@
       )
       50% 0 / calc(100cqi / 26) 100% repeat-x;
   }
-
-  /* Three abreast on a phone, so the text follows the row they share. */
-  &[data-upright] {
-    --ticket-bite: 8px;
-    font-size: clamp(0.9375rem, 4cqi, 1.125rem);
-    line-height: 1.2;
-  }
-
-  &[data-upright]::before,
-  &[data-upright]::after {
-    mask:
-      radial-gradient(circle at 50% var(--edge), var(--hole)) 0 0 / 100% 51%
-        no-repeat,
-      radial-gradient(circle at 50% calc(100% - var(--edge)), var(--hole)) 0
-        100% / 100% 51% no-repeat;
-  }
 }
 
 /* A numbered ask on a ticket: the question, then its mark. The number is the list's own,
@@ -511,31 +495,6 @@
   letter-spacing: 0.02em;
   text-transform: uppercase;
   filter: url("#stamp-ink");
-}
-
-/* The cuts follow ticket-holder.webp: the body ends at the foot of the torso, and the legs
-   start higher so the torso always covers their top. The body stretches from the hands. */
-@utility holder-part {
-  &[data-part="legs"] {
-    clip-path: inset(74% 0 0);
-  }
-
-  &[data-part="body"] {
-    clip-path: inset(0 0 21.8%);
-    transform-origin: 50% 7%;
-
-    @media (prefers-reduced-motion: no-preference) {
-      animation: holder-dip 1.2s step-end infinite;
-    }
-
-    li:nth-child(2) & {
-      animation-delay: -0.8s;
-    }
-
-    li:nth-child(3) & {
-      animation-delay: -0.4s;
-    }
-  }
 }
 
 /* The loops hold each position and jump to the next, like the stop-motion scenes. */
@@ -642,21 +601,6 @@
   }
   82% {
     transform: skewX(0.6deg);
-  }
-}
-
-@keyframes holder-dip {
-  0% {
-    transform: none;
-  }
-  25% {
-    transform: scaleY(1.02);
-  }
-  50% {
-    transform: scaleY(1.04);
-  }
-  75% {
-    transform: scaleY(1.02);
   }
 }
 /* --- Landing tickets: end --- */

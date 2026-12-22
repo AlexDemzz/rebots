@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 
-import { ASKS } from "./asks";
-
 /** A cut-paper balloon, askew like the headlines. Its tail comes down 35% along its width. */
 const Balloon = ({ children }: { children: ReactNode }) => (
   <div className="absolute top-0 left-[65.5%] -translate-x-[35%] whitespace-nowrap">
@@ -36,30 +34,11 @@ const Layer = ({ name, className }: { name: string; className?: string }) => (
   />
 );
 
-/** The same drawing twice: the body dips over legs that never leave the ground. */
-const Holder = () => (
-  <span aria-hidden className="relative -mt-[8.4%] grid *:col-1 *:row-1">
-    {["legs", "body"].map((part) => (
-      <img
-        key={part}
-        src="/illustrations/ticket-holder.webp"
-        alt=""
-        width={320}
-        height={338}
-        loading="lazy"
-        decoding="async"
-        data-part={part}
-        className="holder-part w-full"
-      />
-    ))}
-  </span>
-);
-
-/** Step 2: a message that bundles three questions is turned away, then filed as three items. */
+/** Step 2: a message that bundles three questions is turned away at the door. */
 export const RefusedBundle = () => (
   <figure
-    aria-label="A doorman robot turns away a bot carrying three questions tied together. Below, three robots each hold up a ticket with one question."
-    className="@container mx-auto w-full max-w-md"
+    aria-label="A doorman robot turns away a bot carrying three questions tied together."
+    className="@container mx-auto w-full max-w-[30rem]"
   >
     <div className="relative pt-15">
       <Balloon>One ask per item.</Balloon>
@@ -82,18 +61,5 @@ export const RefusedBundle = () => (
         />
       </div>
     </div>
-    <ul className="mt-5 grid grid-cols-3 gap-2">
-      {ASKS.map((ask) => (
-        <li key={ask.title} className="flex flex-col">
-          <p
-            className="ticket-paper flex-1 content-center py-5 pr-2 pl-2.5 font-semibold tracking-tight"
-            data-upright
-          >
-            {ask.title}
-          </p>
-          <Holder />
-        </li>
-      ))}
-    </ul>
   </figure>
 );
