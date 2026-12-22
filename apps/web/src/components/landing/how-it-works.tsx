@@ -1,8 +1,13 @@
+import { mcpResource } from "@rebots/auth/mcp-grant";
+import { Button } from "@rebots/ui/components/button";
 import { cn } from "@rebots/ui/lib/utils";
+import { Link } from "@tanstack/react-router";
+import { ArrowRightIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { FunkyHeadline } from "@/components/brand/funky-headline";
 
+import { CopyLine } from "./copy-line";
 import { ONE_KEY_LOOP } from "./one-key-motion";
 import { PLUG_IN_LOOP } from "./plug-in-motion";
 import { RefusedBundle } from "./refused-bundle";
@@ -79,9 +84,19 @@ export const HowItWorks = ({ origin }: { origin: string }) => (
           as a source you name. There is no adapter to install and nothing built
           for one platform.
         </p>
-        <p className="bg-card self-start rounded-lg border px-3 py-1.5 font-mono text-sm break-all">
-          {origin}/mcp
-        </p>
+        <CopyLine
+          value={mcpResource(origin)}
+          copyLabel="Copy the MCP server URL"
+        />
+        <Button
+          variant="brand-link"
+          size="xl"
+          className="-ms-3 self-start"
+          render={<Link to="/connect" />}
+        >
+          Connect yours
+          <ArrowRightIcon data-icon="inline-end" aria-hidden />
+        </Button>
       </Step>
       <Step
         number={2}
