@@ -66,7 +66,7 @@ export type ItemDetailData = Pick<
 const ACTION_VARIANT = {
   primary: "default",
   danger: "destructive",
-  default: "outline",
+  default: "secondary",
 } as const;
 
 const DUE_CLASS = {
@@ -269,7 +269,7 @@ const DeliveryDetail = ({
         </span>
         <Button
           size="sm"
-          variant="outline"
+          variant="secondary"
           onClick={() => triage.retry(latest.id)}
         >
           Retry now
@@ -352,7 +352,7 @@ const Outcome = ({
           {canUndo ? (
             <Button
               size="sm"
-              variant="outline"
+              variant="secondary"
               onClick={() => triage.undo(item.id)}
             >
               Undo

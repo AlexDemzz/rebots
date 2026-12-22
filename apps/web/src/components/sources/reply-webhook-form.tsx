@@ -319,7 +319,7 @@ export const ReplyWebhookForm = ({
           <>
             <Button
               type="submit"
-              variant={unsaved ? "default" : "outline"}
+              variant={unsaved ? "default" : "secondary"}
               className="self-start"
               disabled={isSubmitting}
             >
@@ -358,7 +358,7 @@ export const TestWebhookButton = ({
     <div className="flex flex-col gap-2">
       <Button
         type="button"
-        variant="outline"
+        variant="secondary"
         className="self-start"
         disabled={disabled || test.isPending}
         onClick={() => test.mutate({ id: sourceId })}

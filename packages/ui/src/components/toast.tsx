@@ -99,7 +99,7 @@ function ToastDescription({
 
 function ToastAction({
   className,
-  render = <Button variant="outline" size="sm" />,
+  render = <Button variant="secondary" size="sm" />,
   ...props
 }: React.ComponentProps<typeof ToastPrimitive.ToastAction>) {
   return (

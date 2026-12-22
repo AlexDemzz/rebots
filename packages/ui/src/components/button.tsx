@@ -4,12 +4,26 @@ import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import * as React from "react";
 
+const SPRING =
+  "motion-safe:transition-press motion-safe:duration-150 motion-safe:ease-out";
+
+// Covers the distance a button travels, so its edge never slips from under the pointer.
+const HIT_AREA = "relative before:absolute before:-inset-1";
+
+// The app's buttons: a hairline and a short ledge in one `--edge` color. A hover raises the
+// button by a pixel, a press lowers it onto the page. Where motion is reduced only the ledge changes.
+const RAISED = cn(
+  SPRING,
+  HIT_AREA,
+  "border-edge shadow-raised active:shadow-none disabled:shadow-none aria-expanded:shadow-none motion-safe:active:translate-y-0.5 motion-safe:disabled:translate-y-0.5 motion-safe:aria-expanded:translate-y-0.5",
+  "fine-hover:not-active:not-aria-expanded:shadow-raised-lifted motion-safe:fine-hover:not-active:not-aria-expanded:-translate-y-px"
+);
+
 // What the brand variants share: a pill, with an ink outline instead of the soft ring.
 const BRAND =
   "outline-ink cursor-pointer rounded-full bg-clip-border outline-offset-4 focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid";
 
-const PRESS =
-  "border-2 motion-safe:transition-press motion-safe:duration-150 motion-safe:ease-out active:not-aria-[haspopup]:translate-none";
+const PRESS = cn(SPRING, "border-2");
 
 // A press lowers the yellow pill onto its hard shadow. Where motion is reduced nothing
 // moves: the shadow still changes. An ink fill never carries that shadow: it would vanish.
@@ -18,28 +32,27 @@ const BRAND_FILL =
 const INK_FILL =
   "bg-ink text-brand border-ink motion-safe:active:not-aria-[haspopup]:translate-y-0.5";
 
-const FLAT =
-  "border-0 motion-safe:transition-colors active:not-aria-[haspopup]:translate-none";
+const FLAT = "border-0 motion-safe:transition-colors";
 
 const buttonVariants = cva(
-  "group/button focus-visible:border-ring focus-visible:ring-ring/30 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 inline-flex shrink-0 items-center justify-center rounded-2xl border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:ring-3 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button focus-visible:border-ring focus-visible:ring-ring/30 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 inline-flex shrink-0 items-center justify-center rounded-2xl border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap outline-none select-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
-        outline:
-          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-input/30 dark:bg-transparent",
-        secondary:
-          "bg-secondary text-secondary-foreground aria-expanded:bg-secondary aria-expanded:text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]",
+        default: cn(RAISED, "bg-brand on-brand [--edge:var(--brand-edge)]"),
+        secondary: cn(RAISED, "bg-card text-foreground dark:bg-accent"),
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
-        destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+          "hover:bg-muted hover:text-foreground active:bg-foreground/10 aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 motion-safe:transition-colors",
+        destructive: cn(
+          RAISED,
+          "bg-destructive/10 text-destructive focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [--edge:color-mix(in_oklch,var(--destructive)_45%,transparent)]"
+        ),
         link: "text-primary underline-offset-4 hover:underline",
         /** The main action on paper. */
         brand: cn(
           BRAND,
           PRESS,
+          HIT_AREA,
           BRAND_FILL,
           "font-bold focus-visible:outline-offset-7"
         ),

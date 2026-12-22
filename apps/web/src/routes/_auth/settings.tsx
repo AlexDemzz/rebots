@@ -132,7 +132,7 @@ const NtfyForm = ({
         </form.Subscribe>
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           disabled={test.isPending || !initial.ntfyTopic}
           onClick={() => test.mutate()}
         >
@@ -175,7 +175,7 @@ const PermissionStatus = ({
           <p className="text-success text-sm">
             Active in the Re:bots desktop app.
           </p>
-          <Button variant="outline" size="sm" onClick={onTestDesktop}>
+          <Button variant="secondary" size="sm" onClick={onTestDesktop}>
             Send test
           </Button>
         </div>
@@ -200,7 +200,7 @@ const PermissionStatus = ({
     }
     default: {
       return (
-        <Button variant="outline" className="self-start" onClick={onRequest}>
+        <Button variant="secondary" className="self-start" onClick={onRequest}>
           Turn on
         </Button>
       );

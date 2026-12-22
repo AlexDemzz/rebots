@@ -106,8 +106,8 @@ Every ask is a ticket: one question on its own slip, handed over a counter and s
 | --- | --- | --- |
 | Headlines | Geist | Londrina Solid, through `FunkyHeadline` |
 | Lines | 1px `border` | 2px `ink` on controls and frames, slightly heavier on drawn objects |
-| Depth | flat, soft shadow on what floats | hard offset shadow |
-| Controls | `Button` and `Card`, default variants | the same components, `brand` variants |
+| Depth | flat panes, a 2px ledge under buttons, soft shadow on what floats | hard offset shadow |
+| Controls | `Button` and `Card`, standard variants | the same components, `brand` variants |
 | Illustrations | none | riso cutouts |
 | Motion | instant or about 100ms | drawings loop in stop motion, controls take 100 to 150ms |
 
@@ -119,8 +119,8 @@ Three printing inks (black, yellow, orange) on warm paper. Use the semantic toke
 
 ### Primary
 
-- **Sunflower Yellow** (`brand`, #ffde09): the brand. Marketing calls to action and hover fills, the download band, the selected row in the light app, the primary button in the dark app.
-- **Ink** (`ink`, #000000): text, logo, marketing outlines, the primary button in the light app.
+- **Sunflower Yellow** (`brand`, #ffde09): the brand. Marketing calls to action and hover fills, the download band, the selected row in the light app, the primary button in the app.
+- **Ink** (`ink`, #000000): text, logo, marketing outlines, the edge of the primary button in the light app.
 
 ### Secondary
 
@@ -196,6 +196,8 @@ A component that appears in both registers, such as the inbox preview, responds 
 
 **App.** Panes, rows and the sidebar are flat, separated by hairlines. Only what floats (menus, dialogs, toasts) gets a soft shadow.
 
+Buttons are the exception: `shadow-raised` is the calm version of the marketing shadow, a 2px ledge straight down in the color of the button's 1px edge (`--edge`). The button rises a pixel on hover, and lies flat on the page when pressed, open or disabled.
+
 **Marketing.** `shadow-hard` is a second printing of ink, offset 4px with no blur. It goes on what the visitor can act on: the `brand` button and its menu, the inbox preview, the cookie toast. The footer ticket and the balloon use `drop-shadow-hard`, which follows their cut edge. A `torn` card already prints its own yellow and orange edge, which takes the place of a shadow. That button lifts off its shadow on hover (`shadow-hard-lifted`) and lands on it when pressed (`shadow-hard-pressed`).
 
 ### Named Rules
@@ -248,7 +250,7 @@ The header holds the wordmark, GitHub stars, Sign in and Download; sections are 
 
 ### Buttons (app)
 
-`default` for the main action, `outline` for alternatives, `destructive` for a dangerous answer, `secondary` to send a reply, `ghost` for tools. A button with a shortcut shows its key in a `Kbd` after the label.
+`default` (yellow) for the main action, `secondary` (white) for every other one, `destructive` for a dangerous answer. These three are raised. `ghost` is for tools and stays flat, so a toolbar never competes with the answers. A new raised variant sets its fill and its `--edge`, nothing else. A button with a shortcut shows its key in a `Kbd` after the label.
 
 ### Inbox Row
 

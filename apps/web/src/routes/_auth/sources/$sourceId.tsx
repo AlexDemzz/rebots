@@ -146,7 +146,7 @@ const Deliveries = ({ source }: { source: SourceDetail }) => {
             {failed ? (
               <Button
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 disabled={retry.isPending}
                 onClick={() => retry.mutate({ id: delivery.id })}
               >
@@ -236,7 +236,7 @@ const SourcePage = () => {
           </Heading>
           <Button
             size="sm"
-            variant="outline"
+            variant="secondary"
             render={
               <Link to="/inbox" search={{ view: "needs", source: data.id }} />
             }

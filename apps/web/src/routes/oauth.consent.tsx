@@ -145,7 +145,7 @@ const ConsentPage = () => {
         <div className="flex justify-end gap-2">
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             disabled={answer.isPending}
             onClick={() => answer.mutate(false)}
           >
