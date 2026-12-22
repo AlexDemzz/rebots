@@ -189,7 +189,7 @@ The sidebar says whose asks are listed, the tabs above the list in what state. T
 
 **Shared edges.** What stands above a column starts and ends on it, measured on the glyphs and not on the buttons around them: the wordmark on the logos of the sidebar, its last button on the counts, the item's bar on the question. Icons beside source logos go in a `NavIcon`, which has a logo's width.
 
-The sidebar ends with one line, as far from the bottom as the wordmark is from the top: the avatar and the name, which open the account's menu, and the settings as an icon. It shows a name and never the address, which is in the menu; without a name, `personName` reads one from the address.
+The sidebar ends with one line, as far from the bottom as the wordmark is from the top: the avatar and the name, which open the account's menu, and the settings as an icon. It shows a name and never the address, which is in the menu; without a name, `personName` reads one from the address. In the desktop app, "Restart to update" stands above that line once a new version is downloaded, and at no other time.
 
 The macOS app has no title bar: the top bars drag the window, and its buttons stand on their line. Every top bar is 3rem high and starts 8px from the window's edge, so its centre is at 32px; `TITLE_BAR_HEIGHT` and `WINDOW_BUTTONS` in `apps/desktop/src/main.ts` put the buttons there, 16px from the left: on the edge of the sidebar's logos when it is open, and of the list's rows when it is hidden. Change one with the other. Whatever bar starts at the top left takes the `window-bar` utility, which clears those buttons.
 

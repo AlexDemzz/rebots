@@ -1,7 +1,8 @@
 name: Desktop
 
 # A `desktop-v*` tag builds the app and publishes it to https://downloads.rebots.app, where the
-# landing's download links lead. A manual run only builds, and keeps the files as artifacts.
+# landing's download links lead and where the installed apps look for updates (the latest*.yml files).
+# A manual run only builds, and keeps the files as artifacts.
 on:
   workflow_dispatch:
   push:
@@ -21,7 +22,7 @@ jobs:
       matrix:
         include:
           - os: macos-latest
-            target: --mac dmg --arm64 --x64
+            target: --mac dmg zip --arm64 --x64
             smoke: ./release/mac-arm64/Rebots.app/Contents/MacOS/Rebots
           - os: windows-latest
             target: --win nsis --x64
@@ -30,7 +31,7 @@ jobs:
             target: --linux AppImage --x64
             smoke: xvfb-run -a ./release/linux-unpacked/rebots --no-sandbox
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
@@ -49,7 +50,32 @@ jobs:
         if: github.ref_type == 'tag'
         run: test "$GITHUB_REF_NAME" = "desktop-v$(node -p 'require("./package.json").version')"
       - run: pnpm build
-      - run: pnpm exec electron-builder ${{ matrix.target }} --publish never
+      # Installed Macs only accept an update signed by the same developer, so a tag never publishes an unsigned one.
+      - name: Get the Apple certificate and notarization key
+        if: runner.os == 'macOS'
+        env:
+          CERTIFICATE: ${{ secrets.MAC_CERTIFICATE }}
+          CERTIFICATE_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
+          API_KEY: ${{ secrets.APPLE_API_KEY }}
+          API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          if [ -n "$CERTIFICATE" ]; then
+            printf '%s' "$API_KEY" > "$RUNNER_TEMP/notarization.p8"
+            {
+              echo "CSC_LINK=$CERTIFICATE"
+              echo "CSC_KEY_PASSWORD=$CERTIFICATE_PASSWORD"
+              echo "APPLE_API_KEY=$RUNNER_TEMP/notarization.p8"
+              echo "APPLE_API_KEY_ID=$API_KEY_ID"
+              echo "APPLE_API_ISSUER=$API_ISSUER"
+            } >> "$GITHUB_ENV"
+          elif [ "$GITHUB_REF_TYPE" = tag ]; then
+            echo "::error::The MAC_CERTIFICATE secret is not set"
+            exit 1
+          else
+            echo "SIGNING=-c.mac.identity=- -c.mac.hardenedRuntime=false" >> "$GITHUB_ENV"
+          fi
+      - run: pnpm exec electron-builder ${{ matrix.target }} --publish never $SIGNING
       - name: Check the packaged app starts and stays up
         run: |
           ${{ matrix.smoke }} & pid=$!
@@ -61,8 +87,10 @@ jobs:
           name: ${{ matrix.os }}
           path: |
             apps/desktop/release/*.dmg
+            apps/desktop/release/*.zip
             apps/desktop/release/*.exe
             apps/desktop/release/*.AppImage
+            apps/desktop/release/latest*.yml
           if-no-files-found: error
 
   publish:
@@ -73,13 +101,14 @@ jobs:
     permissions:
       contents: write
     env:
-      FILES: Rebots-mac-arm64.dmg Rebots-mac-x64.dmg Rebots-windows-x64.exe Rebots-linux-x64.AppImage
+      FILES: Rebots-mac-arm64.dmg Rebots-mac-x64.dmg Rebots-mac-arm64.zip Rebots-mac-x64.zip Rebots-windows-x64.exe Rebots-linux-x64.AppImage
+      FEEDS: latest-mac.yml latest.yml latest-linux.yml
     steps:
       - uses: actions/download-artifact@v4
         with:
           merge-multiple: true
       - name: Check every build is there
-        run: ls -l $FILES
+        run: ls -l $FILES $FEEDS
       # A token limited to one bucket only works through R2's S3 API.
       - name: Upload to downloads.rebots.app
         env:
@@ -93,7 +122,12 @@ jobs:
             aws s3 cp "$file" "s3://rebots-downloads/$file" --no-progress \
               --content-type application/octet-stream --cache-control "public, max-age=300"
           done
+          # Last, so no app hears of a version before its files are there.
+          for file in $FEEDS; do
+            aws s3 cp "$file" "s3://rebots-downloads/$file" --no-progress \
+              --content-type text/yaml --cache-control no-cache
+          done
       - name: Keep this version in the repo's releases
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" $FILES --repo "$GITHUB_REPOSITORY" --title "Desktop ${GITHUB_REF_NAME#desktop-v}" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" $FILES $FEEDS --repo "$GITHUB_REPOSITORY" --title "Desktop ${GITHUB_REF_NAME#desktop-v}" --generate-notes

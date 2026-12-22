@@ -38,7 +38,7 @@ export const OS_GUIDES: Record<DesktopOs, OsGuide> = {
       },
       {
         title: "Open it",
-        body: "If macOS stops the first launch, go to System Settings › Privacy & Security and click Open Anyway.",
+        body: "Open Rebots from your Applications folder. It stays in the menu bar when you close its window.",
       },
       SIGN_IN,
     ],
