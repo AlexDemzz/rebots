@@ -36,7 +36,7 @@ const PILL_TONE: Record<Tone, string> = {
   brand:
     "bg-ink text-brand fine-hover:bg-ink/85 active:bg-ink/75 motion-safe:active:translate-y-0.5",
   plain:
-    "bg-card text-ink fine-hover:bg-brand active:bg-brand motion-safe:active:translate-y-0.5",
+    "bg-card text-foreground fine-hover:bg-brand fine-hover:text-ink active:bg-brand active:text-ink dark:border-foreground/50 dark:outline-foreground motion-safe:active:translate-y-0.5",
 };
 
 const PILL_SIZE = {
