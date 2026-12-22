@@ -67,6 +67,11 @@ export const LandingFooter = ({
                   </FooterLink>
                 </li>
                 <li>
+                  <FooterLink render={<Link to="/connect" />}>
+                    Connect your agents
+                  </FooterLink>
+                </li>
+                <li>
                   <FooterLink render={<Link to="/login" />}>Sign in</FooterLink>
                 </li>
                 {stars === null ? null : (
