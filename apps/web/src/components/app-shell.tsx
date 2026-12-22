@@ -8,6 +8,30 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@rebots/ui/components/dropdown-menu";
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from "@rebots/ui/components/resizable";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupAction,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuAction,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+  useSidebar,
+} from "@rebots/ui/components/sidebar";
+import { cn } from "@rebots/ui/lib/utils";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -16,6 +40,7 @@ import {
   useParams,
   useSearch,
 } from "@tanstack/react-router";
+import { createResizableController } from "@ui-sdk/react/resizable";
 import {
   CheckCheckIcon,
   ClockIcon,
@@ -27,16 +52,16 @@ import {
   SettingsIcon,
   Trash2Icon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { authClient } from "@/lib/auth-client";
 import { useModalOpen } from "@/lib/modal-open";
+import { paneSize, readSidebarOpen, savePaneSize } from "@/lib/pane-layout";
 import { useTRPC } from "@/utils/trpc";
 
 import { Wordmark } from "./brand/wordmark";
 import type { InboxView, SourceListItem } from "./inbox/types";
-import { NavItem } from "./nav-item";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { ConnectDialog, openConnect } from "./sources/connect-dialog";
 import { DisconnectDialog } from "./sources/disconnect-dialog";
@@ -54,6 +79,11 @@ const VIEWS = [
   },
   { view: "done", label: "Done", short: "Done", icon: CheckCheckIcon },
 ] as const;
+
+const sidebarPane = createResizableController();
+
+// How SidebarMenuButton marks the current page; the router knows which one it is.
+const ACTIVE = { "data-active": "" };
 
 const useWindowBadge = (count: number | undefined) => {
   useEffect(() => {
@@ -105,14 +135,8 @@ const UserMenu = () => {
   const { data: session } = authClient.useSession();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <NavItem render={(props) => <button type="button" {...props} />} />
-        }
-      >
-        <span className="truncate">
-          {session?.user.name || session?.user.email || "Account"}
-        </span>
+      <DropdownMenuTrigger render={<SidebarMenuButton variant="muted" />}>
+        <span>{session?.user.name || session?.user.email || "Account"}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" className="w-56">
         <AccountMenuItems />
@@ -123,7 +147,7 @@ const UserMenu = () => {
 
 const MobileNav = ({ counts }: { counts: Counts }) => (
   <header data-safe-top className="border-b md:hidden">
-    <div data-window-bar className="flex min-h-11 items-center gap-2 pe-4">
+    <div className="window-bar flex min-h-11 items-center gap-2 pe-4">
       <Link to="/inbox" search={{ view: "needs" }} className="me-auto flex">
         <Wordmark className="text-xl" />
       </Link>
@@ -177,26 +201,23 @@ const SourcesNav = () => {
     refetchInterval: 15_000,
   });
   return (
-    <nav aria-label="Sources" className="flex flex-col gap-0.5">
-      <div className="flex min-h-6 items-center justify-between ps-2">
-        <Link
-          to="/sources"
-          className="text-muted-foreground hover:text-foreground text-xs"
-        >
+    <nav aria-label="Sources">
+      <SidebarGroup>
+        <SidebarGroupLabel className="-ms-1" render={<Link to="/sources" />}>
           Sources
-        </Link>
-        <Button
-          size="icon-xs"
-          variant="ghost"
+        </SidebarGroupLabel>
+        <SidebarGroupAction
           aria-label="Connect a platform"
           onClick={() => openConnect()}
         >
           <PlusIcon />
-        </Button>
-      </div>
-      {sources.data?.map((source) => (
-        <SourceNavItem key={source.id} source={source} />
-      ))}
+        </SidebarGroupAction>
+        <SidebarMenu>
+          {sources.data?.map((source) => (
+            <SourceNavItem key={source.id} source={source} />
+          ))}
+        </SidebarMenu>
+      </SidebarGroup>
     </nav>
   );
 };
@@ -214,73 +235,203 @@ const SourceNavItem = ({ source }: { source: SourceListItem }) => {
     }
   };
   return (
-    <div className="group/source relative">
-      <NavItem
-        className="group-has-[button:is(:focus,[data-open])]/source:pe-8 [@media(hover:hover)_and_(pointer:fine)]:group-hover/source:pe-8 [@media(hover:none)]:pe-8 [@media(pointer:coarse)]:pe-8"
+    <SidebarMenuItem>
+      <SidebarMenuButton
+        variant="muted"
         render={
           <Link
             to="/inbox"
             search={{ view: "needs", source: source.id }}
             activeOptions={{ includeSearch: true }}
+            activeProps={ACTIVE}
           />
         }
       >
-        <span className="flex-1 truncate">{source.name}</span>
-        {source.openCount ? (
-          <WaitingCount className="group-has-[button:is(:focus,[data-open])]/source:hidden [@media(hover:hover)_and_(pointer:fine)]:group-hover/source:hidden">
-            {source.openCount}
-          </WaitingCount>
-        ) : null}
-      </NavItem>
-      <div className="absolute inset-y-0 end-1 flex items-center opacity-0 focus-within:opacity-100 has-data-open:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover/source:opacity-100 [@media(hover:none)]:opacity-100 [@media(pointer:coarse)]:opacity-100">
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                size="icon-xs"
-                variant="ghost"
-                aria-label={`${source.name} options`}
-              />
-            }
-          >
-            <EllipsisIcon />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-48">
-            <DropdownMenuGroup>
-              <DropdownMenuItem onSelect={() => openConnect(source.name)}>
-                <PlugIcon />
-                Connect agents
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                render={
-                  <Link
-                    to="/sources/$sourceId"
-                    params={{ sourceId: source.id }}
-                  />
-                }
-              >
-                <SettingsIcon />
-                Source settings
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              variant="destructive"
-              onSelect={() => setDisconnectOpen(true)}
-            >
-              <Trash2Icon />
-              Disconnect…
+        <span>{source.name}</span>
+      </SidebarMenuButton>
+      {source.openCount ? (
+        <SidebarMenuBadge hideOnHover>
+          <WaitingCount>{source.openCount}</WaitingCount>
+        </SidebarMenuBadge>
+      ) : null}
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <SidebarMenuAction
+              showOnHover
+              aria-label={`${source.name} options`}
+            />
+          }
+        >
+          <EllipsisIcon />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-48">
+          <DropdownMenuGroup>
+            <DropdownMenuItem onSelect={() => openConnect(source.name)}>
+              <PlugIcon />
+              Connect agents
             </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+            <DropdownMenuItem
+              render={
+                <Link
+                  to="/sources/$sourceId"
+                  params={{ sourceId: source.id }}
+                />
+              }
+            >
+              <SettingsIcon />
+              Source settings
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            variant="destructive"
+            onSelect={() => setDisconnectOpen(true)}
+          >
+            <Trash2Icon />
+            Disconnect…
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <DisconnectDialog
         source={source}
         open={disconnectOpen}
         onOpenChange={setDisconnectOpen}
         onDisconnected={leaveIfOnIt}
       />
-    </div>
+    </SidebarMenuItem>
+  );
+};
+
+const AppSidebar = ({ counts }: { counts: Counts }) => (
+  <Sidebar collapsible="none" className="w-full">
+    <SidebarHeader>
+      <div className="window-bar -ms-2 flex items-center justify-between">
+        <Link to="/inbox" search={{ view: "needs" }} className="flex">
+          <Wordmark className="text-xl" />
+        </Link>
+        <SidebarTrigger />
+      </div>
+    </SidebarHeader>
+
+    <SidebarContent>
+      <nav aria-label="Inbox">
+        <SidebarGroup>
+          <SidebarMenu>
+            {VIEWS.map(({ view, label, icon: Icon }) => (
+              <SidebarMenuItem key={view}>
+                <SidebarMenuButton
+                  variant="muted"
+                  render={
+                    <Link
+                      to="/inbox"
+                      search={{ view }}
+                      activeOptions={{ includeSearch: true }}
+                      activeProps={ACTIVE}
+                    />
+                  }
+                >
+                  <Icon aria-hidden />
+                  <span>{label}</span>
+                </SidebarMenuButton>
+                {counts?.[view] ? (
+                  <SidebarMenuBadge>
+                    <ViewCount view={view} count={counts[view]} />
+                  </SidebarMenuBadge>
+                ) : null}
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroup>
+      </nav>
+      <SourcesNav />
+    </SidebarContent>
+
+    <SidebarFooter>
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            variant="muted"
+            render={<Link to="/settings" activeProps={ACTIVE} />}
+          >
+            <SettingsIcon aria-hidden />
+            <span>Settings</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <ShortcutsDialog />
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <UserMenu />
+        </SidebarMenuItem>
+      </SidebarMenu>
+    </SidebarFooter>
+  </Sidebar>
+);
+
+/** The sidebar and the page, with a handle between them. Dragged shut or toggled, it is the same state. */
+const Panes = ({
+  sidebar,
+  children,
+}: {
+  sidebar: ReactNode;
+  children: ReactNode;
+}) => {
+  const { open, setOpen } = useSidebar();
+  // How the group starts; from there it keeps its own layout.
+  const initial = useMemo(
+    () => ({ open: readSidebarOpen(), size: paneSize("sidebar", "15rem") }),
+    []
+  );
+  const openSize = useRef(initial.size);
+
+  useEffect(() => {
+    if (open !== sidebarPane.isCollapsed("sidebar")) {
+      return;
+    }
+    if (open) {
+      sidebarPane.resize("sidebar", openSize.current);
+    } else {
+      sidebarPane.collapse("sidebar");
+    }
+  }, [open]);
+
+  return (
+    <ResizablePanelGroup
+      controller={sidebarPane}
+      className="min-h-0 flex-1"
+      onLayoutChange={([size]) => {
+        if (open !== size > 0) {
+          setOpen(size > 0);
+        }
+      }}
+      onLayoutCommit={([size]) => {
+        if (size > 0) {
+          openSize.current = size;
+          savePaneSize("sidebar", size);
+        }
+      }}
+    >
+      <ResizablePanel
+        id="sidebar"
+        collapsible
+        defaultSize={initial.open ? initial.size : 0}
+        minSize="12rem"
+        maxSize="24rem"
+        className="max-md:hidden"
+      >
+        {sidebar}
+      </ResizablePanel>
+      <ResizableHandle
+        aria-label="Resize the sidebar"
+        className={cn("max-md:hidden", !open && "w-0")}
+      />
+      <ResizablePanel id="page" className="max-md:flex-1!">
+        <SidebarInset className="h-full min-h-0 overflow-hidden">
+          {children}
+        </SidebarInset>
+      </ResizablePanel>
+    </ResizablePanelGroup>
   );
 };
 
@@ -304,54 +455,14 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
   useHotkey(["G", ","], () => navigate({ to: "/settings" }), hotkeys);
 
   return (
-    <div
+    <SidebarProvider
       data-safe-bottom
-      className="grid h-dvh grid-cols-1 grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[13rem_minmax(0,1fr)] md:grid-rows-1 xl:grid-cols-[15rem_minmax(0,1fr)]"
+      defaultOpen={readSidebarOpen()}
+      className="h-dvh min-h-0 flex-col"
     >
-      <aside className="bg-sidebar hidden min-h-0 flex-col border-e md:flex">
-        <div data-window-bar className="flex min-h-11 flex-none items-center">
-          <Link to="/inbox" search={{ view: "needs" }} className="flex">
-            <Wordmark className="text-xl" />
-          </Link>
-        </div>
-
-        <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-2 pt-2 pb-3">
-          <nav aria-label="Inbox" className="flex flex-col gap-0.5">
-            {VIEWS.map(({ view, label, icon: Icon }) => (
-              <NavItem
-                key={view}
-                render={
-                  <Link
-                    to="/inbox"
-                    search={{ view }}
-                    activeOptions={{ includeSearch: true }}
-                  />
-                }
-              >
-                <Icon aria-hidden />
-                <span className="flex-1 truncate">{label}</span>
-                <ViewCount view={view} count={counts.data?.[view]} />
-              </NavItem>
-            ))}
-          </nav>
-
-          <SourcesNav />
-
-          <div className="mt-auto flex flex-col gap-0.5">
-            <NavItem render={<Link to="/settings" />}>
-              <SettingsIcon aria-hidden />
-              Settings
-            </NavItem>
-            <ShortcutsDialog />
-            <UserMenu />
-          </div>
-        </div>
-      </aside>
-
       <MobileNav counts={counts.data} />
-
-      <main className="min-h-0 min-w-0 overflow-hidden">{children}</main>
+      <Panes sidebar={<AppSidebar counts={counts.data} />}>{children}</Panes>
       <ConnectDialog />
-    </div>
+    </SidebarProvider>
   );
 };

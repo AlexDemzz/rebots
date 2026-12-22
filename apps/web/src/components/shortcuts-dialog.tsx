@@ -6,14 +6,13 @@ import {
   DialogTitle,
 } from "@rebots/ui/components/dialog";
 import { Kbd, KbdGroup } from "@rebots/ui/components/kbd";
+import { SidebarMenuButton } from "@rebots/ui/components/sidebar";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { KeyboardIcon } from "lucide-react";
 import { useState } from "react";
 
 import { useModalOpen, useTrackModal } from "@/lib/modal-open";
 import { useModKey } from "@/lib/use-mod-key";
-
-import { NavItem } from "./nav-item";
 
 interface Shortcut {
   keys: readonly string[];
@@ -52,6 +51,7 @@ const GROUPS: { title: string; shortcuts: Shortcut[] }[] = [
       { keys: ["G", "I"], label: "Inbox" },
       { keys: ["G", "S"], label: "Sources" },
       { keys: ["G", ","], label: "Settings" },
+      { keys: [MOD, "B"], label: "Show or hide the sidebar" },
       { keys: ["?"], label: "This list" },
     ],
   },
@@ -81,14 +81,11 @@ export const ShortcutsDialog = () => {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <NavItem
-        render={(props) => <button type="button" {...props} />}
-        onClick={() => setOpen(true)}
-      >
+      <SidebarMenuButton variant="muted" onClick={() => setOpen(true)}>
         <KeyboardIcon aria-hidden />
         <span className="flex-1">Shortcuts</span>
         <Kbd>?</Kbd>
-      </NavItem>
+      </SidebarMenuButton>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle>Keyboard shortcuts</DialogTitle>

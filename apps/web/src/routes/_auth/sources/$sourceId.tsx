@@ -26,6 +26,7 @@ import {
   HeadingTitle,
 } from "@/components/heading";
 import type { SourceDetail } from "@/components/inbox/types";
+import { ShowSidebarBar } from "@/components/show-sidebar";
 import { DisconnectDialog } from "@/components/sources/disconnect-dialog";
 import { ANSWERS_ROUTINE_RULES } from "@/components/sources/instructions";
 import { AgentLine, McpServerUrl } from "@/components/sources/mcp-setup";
@@ -217,6 +218,7 @@ const SourcePage = () => {
 
   return (
     <div className="h-full overflow-y-auto">
+      <ShowSidebarBar />
       <div className="mx-auto flex max-w-2xl flex-col gap-8 px-6 py-8">
         <header className="flex flex-wrap items-start gap-x-4 gap-y-2">
           <Heading className="flex-1">

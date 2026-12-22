@@ -10,6 +10,7 @@ import {
   HeadingTitle,
 } from "@/components/heading";
 import type { SourceListItem } from "@/components/inbox/types";
+import { ShowSidebarBar } from "@/components/show-sidebar";
 import { openConnect } from "@/components/sources/connect-dialog";
 import { countOf } from "@/components/sources/plural";
 import { relativeTime } from "@/lib/format";
@@ -118,6 +119,7 @@ const SourcesPage = () => {
 
   return (
     <div className="h-full overflow-y-auto">
+      <ShowSidebarBar />
       <div className="mx-auto flex max-w-2xl flex-col gap-6 px-6 py-8">
         <header className="flex items-start gap-4">
           <Heading className="flex-1">

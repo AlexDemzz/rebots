@@ -226,6 +226,12 @@
   color: var(--waiting-foreground);
 }
 
+/* A bar that starts at the top left of the window: in the macOS app, which has no title bar,
+   it clears the close, minimize and zoom buttons. */
+@utility window-bar {
+  padding-inline-start: max(1rem, env(titlebar-area-x, 0px) + 0.75rem);
+}
+
 /* Text on a brand-yellow surface, in light and dark: ink, and the tones that fail AA on yellow darkened. */
 @utility on-brand {
   color: var(--brand-foreground);

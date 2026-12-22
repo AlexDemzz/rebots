@@ -1,6 +1,13 @@
 import { Button } from "@rebots/ui/components/button";
 import { Kbd } from "@rebots/ui/components/kbd";
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from "@rebots/ui/components/resizable";
+import { useSidebar } from "@rebots/ui/components/sidebar";
 import { Skeleton } from "@rebots/ui/components/skeleton";
+import { cn } from "@rebots/ui/lib/utils";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeftIcon, XIcon } from "lucide-react";
@@ -17,8 +24,10 @@ import type {
 } from "@/components/inbox/types";
 import { useInboxHotkeys } from "@/components/inbox/use-inbox-hotkeys";
 import { useTriage } from "@/components/inbox/use-triage";
+import { ShowSidebar } from "@/components/show-sidebar";
 import { openConnect } from "@/components/sources/connect-dialog";
 import { useModalOpen } from "@/lib/modal-open";
+import { paneSize, savePaneSize } from "@/lib/pane-layout";
 import { useTRPC } from "@/utils/trpc";
 
 const searchSchema = z.object({
@@ -141,6 +150,7 @@ const DetailPane = ({
   snoozeOpen: boolean;
   onSnoozeOpenChange: (open: boolean) => void;
 }) => {
+  const { open: sidebarOpen } = useSidebar();
   if (!selectedId) {
     return hasItems ? (
       <p className="text-muted-foreground px-6 py-5 text-xs">
@@ -169,7 +179,13 @@ const DetailPane = ({
   }
   return (
     <>
-      <div className="border-b px-2 py-1.5 lg:hidden">
+      <div
+        className={cn(
+          "flex min-h-11 items-center gap-1 border-b px-2 lg:hidden",
+          !sidebarOpen && "md:window-bar"
+        )}
+      >
+        <ShowSidebar />
         <Button
           size="sm"
           variant="ghost"
@@ -192,6 +208,8 @@ const InboxPage = () => {
   const replyRef = useRef<HTMLTextAreaElement>(null);
   const [snoozeOpen, setSnoozeOpen] = useState(false);
   const modalOpen = useModalOpen();
+  const { open: sidebarOpen } = useSidebar();
+  const listSize = useMemo(() => paneSize("list", "26rem"), []);
 
   const list = useQuery({
     ...trpc.inbox.list.queryOptions({ view, sourceId: source }),
@@ -264,14 +282,25 @@ const InboxPage = () => {
   const filtered = sources.data?.find((entry) => entry.id === source);
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-1 lg:grid-cols-[minmax(18rem,22rem)_minmax(0,1fr)] xl:grid-cols-[minmax(20rem,26rem)_minmax(0,1fr)]">
-      <section
-        aria-label={VIEW_TITLE[view]}
+    <ResizablePanelGroup
+      onLayoutCommit={([size]) => savePaneSize("list", size)}
+    >
+      <ResizablePanel
+        id="list"
+        defaultSize={listSize}
+        minSize="18rem"
+        render={<section aria-label={VIEW_TITLE[view]} />}
         data-has-selection={selectedId ? true : undefined}
-        className="flex min-h-0 flex-col border-e data-has-selection:hidden lg:data-has-selection:flex"
+        className="flex flex-col data-has-selection:hidden max-lg:flex-1! lg:data-has-selection:flex"
       >
-        <header className="flex min-h-11 flex-none items-center gap-2 border-b px-4">
-          <h1 className="font-heading text-base font-medium">
+        <header
+          className={cn(
+            "flex min-h-11 flex-none items-center gap-2 border-b px-4",
+            !sidebarOpen && "md:window-bar"
+          )}
+        >
+          <ShowSidebar />
+          <h1 className="font-heading truncate text-base font-medium">
             {VIEW_TITLE[view]}
           </h1>
           {filtered ? (
@@ -294,7 +323,7 @@ const InboxPage = () => {
             </span>
           ) : null}
           {index === -1 ? null : (
-            <span className="text-muted-foreground ms-auto text-xs tabular-nums">
+            <span className="text-muted-foreground ms-auto flex-none text-xs tabular-nums">
               {index + 1} / {items.length}
             </span>
           )}
@@ -309,12 +338,16 @@ const InboxPage = () => {
             noSources={sources.data?.length === 0}
           />
         </div>
-      </section>
+      </ResizablePanel>
 
-      <section
-        aria-label="Item"
+      <ResizableHandle aria-label="Resize the list" className="max-lg:hidden" />
+
+      <ResizablePanel
+        id="item"
+        minSize="20rem"
+        render={<section aria-label="Item" />}
         data-has-selection={selectedId ? true : undefined}
-        className="hidden min-h-0 overflow-y-auto overscroll-contain data-has-selection:block lg:block"
+        className="hidden overflow-y-auto overscroll-contain data-has-selection:block max-lg:flex-1! lg:block"
       >
         <DetailPane
           view={view}
@@ -328,8 +361,8 @@ const InboxPage = () => {
           snoozeOpen={snoozeOpen}
           onSnoozeOpenChange={setSnoozeOpen}
         />
-      </section>
-    </div>
+      </ResizablePanel>
+    </ResizablePanelGroup>
   );
 };
 

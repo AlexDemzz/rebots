@@ -29,11 +29,8 @@
   select,
   [role="dialog"],
   [role="alertdialog"],
-  [role="menu"]
+  [role="menu"],
+  [role="separator"]
 ) {
   -webkit-app-region: no-drag;
-}
-
-[data-window-bar] {
-  padding-inline-start: max(1rem, env(titlebar-area-x, 0px) + 0.75rem);
 }
