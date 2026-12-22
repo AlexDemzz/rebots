@@ -471,7 +471,7 @@ export const ItemDetail = ({
         <div className="flex min-h-7 flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <MetaLine item={item} />
           {answerable ? (
-            <div className="ms-auto flex items-center gap-1">
+            <div className="ms-auto -me-3.25 flex items-center gap-1">
               <SnoozeMenu
                 item={item}
                 open={snoozeOpen}

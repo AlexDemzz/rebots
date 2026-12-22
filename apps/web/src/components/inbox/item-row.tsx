@@ -75,7 +75,7 @@ export const ItemRow = ({
           {
             "aria-current": selected ? "true" : undefined,
             className: cn(
-              "truncate text-start text-sm outline-none after:absolute after:inset-0",
+              "line-clamp-2 text-start text-sm outline-none after:absolute after:inset-0",
               unread ? "text-foreground font-medium" : "text-foreground/80"
             ),
             children: (

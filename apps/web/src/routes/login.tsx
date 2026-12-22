@@ -189,9 +189,13 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
                 }
               }}
             >
-              <InputOTPGroup>
+              <InputOTPGroup className="w-full">
                 {Array.from({ length: CODE_LENGTH }, (_, index) => (
-                  <InputOTPSlot key={`slot-${index}`} index={index} />
+                  <InputOTPSlot
+                    key={`slot-${index}`}
+                    index={index}
+                    className="flex-1"
+                  />
                 ))}
               </InputOTPGroup>
             </InputOTP>
