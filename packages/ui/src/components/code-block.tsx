@@ -12,6 +12,9 @@ const codeBlockVariants = cva(
       variant: {
         default:
           "bg-muted text-foreground ring-foreground/5 dark:ring-foreground/10 ring-1",
+        /** The marketing card: white in an ink frame. */
+        outline:
+          "bg-card text-foreground border-ink dark:border-border rounded-3xl border-2",
         destructive:
           "bg-destructive/5 text-destructive ring-destructive/15 dark:bg-destructive/10 dark:ring-destructive/20 ring-1",
       },

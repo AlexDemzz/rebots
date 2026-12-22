@@ -13,7 +13,7 @@ export const CopyLine = ({
   value: string;
   copyLabel: string;
 }) => (
-  <CodeBlock className="w-auto max-w-full self-start">
+  <CodeBlock variant="outline" className="w-auto max-w-full self-start">
     <CodeBlockContent wrap>{value}</CodeBlockContent>
     <CodeBlockActions placement="line">
       <CodeBlockCopyButton value={value} aria-label={copyLabel} />
