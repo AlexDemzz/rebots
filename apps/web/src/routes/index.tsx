@@ -15,7 +15,7 @@ const LandingPage = () => {
   const { origin, now, stars } = Route.useLoaderData();
 
   return (
-    <LandingShell stars={stars}>
+    <LandingShell stars={stars} footerTone="brand">
       <Hero />
       <TryTheInbox now={now} />
       <OriginStory />

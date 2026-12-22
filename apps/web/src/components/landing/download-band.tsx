@@ -7,7 +7,7 @@ import { StopMotionScene } from "./stop-motion-scene";
 export const DownloadBand = () => (
   <section
     aria-labelledby="download-title"
-    className="page-grid bg-brand on-brand border-ink col-[full] border-y-2 py-(--section-space)"
+    className="page-grid bg-brand on-brand border-ink col-[full] border-t-2 pt-(--section-space) pb-10"
   >
     <div className="grid items-center gap-x-10 gap-y-8 md:grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)]">
       <div className="@container flex flex-col gap-7">
