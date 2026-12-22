@@ -319,9 +319,12 @@ const parseNotificationPayload = (
   };
 };
 
-const showNativeNotification = (payload: NotificationPayload) => {
+/** Whether the system took it. macOS only says so afterwards: it refuses an app it has no permission or valid signature for. */
+const showNativeNotification = (
+  payload: NotificationPayload
+): Promise<boolean> => {
   if (!Notification.isSupported()) {
-    return false;
+    return Promise.resolve(false);
   }
   const notification = new Notification({
     title: payload.title,
@@ -339,8 +342,15 @@ const showNativeNotification = (payload: NotificationPayload) => {
       mainWindow?.webContents.send("rebots:open-item", payload.id);
     }
   });
+  const { promise, resolve } = Promise.withResolvers<boolean>();
+  notification.on("show", () => resolve(true));
+  notification.on("failed", (_event, error) => {
+    console.error("Notification refused", error);
+    cleanup();
+    resolve(false);
+  });
   notification.show();
-  return true;
+  return promise;
 };
 
 const launch = async () => {
