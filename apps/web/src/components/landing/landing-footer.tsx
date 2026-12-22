@@ -34,7 +34,10 @@ export const LandingFooter = ({
   /** The background it continues: the page's paper, or the yellow of the download band. */
   tone?: "paper" | "brand";
 }) => (
-  <footer className={cn("page-grid", tone === "brand" && "bg-brand on-brand")}>
+  <footer
+    data-safe-bottom
+    className={cn("page-grid", tone === "brand" && "bg-brand on-brand")}
+  >
     <div className="flex flex-col py-8">
       {/* Asleep on the ticket's top edge: the overlap lays its shadow on the outline. */}
       <img
