@@ -10,6 +10,8 @@ export const APP_DOMAIN = "rebots.app";
 export const SENDING_SUBDOMAIN = `mail.${APP_DOMAIN}`;
 // The R2 bucket .github/workflows/desktop.yml publishes the desktop builds to.
 export const DOWNLOADS_URL = `https://downloads.${APP_DOMAIN}`;
+// The public token of the PostHog project that counts visits to rebots.app.
+const POSTHOG_KEY = "";
 export const SENDER = `codes@${SENDING_SUBDOMAIN}`;
 
 export const email = Cloudflare.Email.SendEmail("Email", {
@@ -52,6 +54,10 @@ export const web = Cloudflare.Website.Vite(
         DOWNLOADS_URL: Config.withDefault(
           Config.String("DOWNLOADS_URL"),
           stage === "prod" ? DOWNLOADS_URL : ""
+        ),
+        POSTHOG_KEY: Config.withDefault(
+          Config.String("POSTHOG_KEY"),
+          stage === "prod" ? POSTHOG_KEY : ""
         ),
         REBOTS_GITHUB_TOKEN: Config.Redacted("REBOTS_GITHUB_TOKEN").pipe(
           Config.withDefault(Redacted.make(""))

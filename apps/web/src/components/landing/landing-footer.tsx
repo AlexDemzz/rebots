@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import { Wordmark } from "@/components/brand/wordmark";
+import { askAboutCookies } from "@/lib/analytics";
 import { DESKTOP_OSES, OS_NAMES } from "@/lib/downloads";
 
 import { GHOST_LINK } from "./landing-header";
@@ -107,7 +108,12 @@ export const LandingFooter = ({
               </Link>
             </li>
             <li>
-              <Link to="/privacy" hash="cookies" className={FOOTER_LINK}>
+              <Link
+                to="/privacy"
+                hash="cookies"
+                className={FOOTER_LINK}
+                onClick={askAboutCookies}
+              >
                 Cookies
               </Link>
             </li>

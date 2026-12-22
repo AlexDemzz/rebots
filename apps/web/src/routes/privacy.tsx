@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
+import { CookieChoice } from "@/components/cookie-toast";
 import {
   ContactLink,
   LegalList,
@@ -17,7 +18,7 @@ const PrivacyPage = () => {
     <LegalPage
       stars={stars}
       lines={["Your asks.", { text: "Your business.", scale: 0.72 }]}
-      intro="What rebots.app stores about you, why, who else sees it and how to have it removed. There are no ads and no trackers, and your data is not sold."
+      intro="What rebots.app stores about you, why, who else sees it and how to have it removed. There are no ads, and your data is not sold."
     >
       <LegalSection title="Who is responsible">
         <p>
@@ -47,6 +48,10 @@ const PrivacyPage = () => {
           <li>
             <strong>Technical logs:</strong> Cloudflare records the requests
             made to the site, with their IP address and time.
+          </li>
+          <li>
+            <strong>Your visits:</strong> the pages you open, without the
+            content of your inbox. The section on cookies says how.
           </li>
           <li>
             <strong>Your inbox:</strong> what your agents file (titles, text,
@@ -79,6 +84,11 @@ const PrivacyPage = () => {
             failures. The legal basis is our legitimate interest in a secure
             service.
           </li>
+          <li>
+            To know which pages are read and what brings people here. Without a
+            cookie, the legal basis is our legitimate interest. With one, it is
+            your consent, and you can take it back at any time.
+          </li>
         </LegalList>
         <p>
           Your asks and answers are not used for advertising or to train AI
@@ -90,6 +100,10 @@ const PrivacyPage = () => {
           <li>
             <strong>Cloudflare</strong> hosts the site and its database, and
             delivers the sign-in emails.
+          </li>
+          <li>
+            <strong>PostHog</strong> counts the visits, on its servers in the
+            European Union.
           </li>
           <li>
             <strong>The platforms you connect</strong> receive your answers,
@@ -125,16 +139,37 @@ const PrivacyPage = () => {
             The IP address and browser of your sign-ins stay until your account
             is deleted. The counters by IP address are erased on request.
           </li>
-          <li>Technical logs are kept for up to 30 days.</li>
+          <li>
+            Technical logs are kept for up to 30 days, and visit counts for at
+            most 25 months.
+          </li>
           <li>A sign-in code works for 10 minutes.</li>
         </LegalList>
       </LegalSection>
       <LegalSection id="cookies" title="Cookies">
         <p>
-          Re:bots only sets the cookies that sign you in and keep you signed in.
-          They are strictly necessary, so there is no banner to accept. There
-          are no analytics, advertising or third-party cookies.
+          The cookies that sign you in and keep you signed in are strictly
+          necessary, so they are not up for a choice.
         </p>
+        <p>
+          Everything else is for one purpose, counting visits with PostHog.
+          Until you say yes, and after you say no, it only counts the pages you
+          open. Nothing is stored in your browser. PostHog tells one visit from
+          the next with an anonymous identifier, made on its servers from your
+          IP address and browser, that changes every day.
+        </p>
+        <p>
+          If you say yes, PostHog keeps an identifier in a cookie for 180 days,
+          and in your browser’s storage, so it can recognise your browser from
+          one visit to the next. It also counts clicks on the public pages,
+          without the text you clicked. It never counts clicks in your inbox,
+          records your screen or learns who you are.
+        </p>
+        <p>
+          Your choice is kept in a cookie for 180 days, then you are asked
+          again.
+        </p>
+        <CookieChoice />
       </LegalSection>
       <LegalSection title="Your rights">
         <p>
