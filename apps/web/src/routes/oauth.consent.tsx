@@ -11,7 +11,7 @@ import {
   FieldTitle,
 } from "@rebots/ui/components/field";
 import { RadioGroup, RadioGroupItem } from "@rebots/ui/components/radio-group";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
@@ -68,6 +68,7 @@ const answerConsent = async (accept: boolean, sourceId?: string) => {
 const ConsentPage = () => {
   const { client_id: clientId } = Route.useSearch();
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const clientName = useClientName(clientId).data ?? UNNAMED_CLIENT;
   const sources = useQuery(trpc.sources.list.queryOptions());
   const [choice, setChoice] = useState<string | null>(null);
@@ -85,20 +86,32 @@ const ConsentPage = () => {
         await answerConsent(false);
         return;
       }
-      let sourceId = picked;
-      if (picked === NEW_SOURCE) {
-        const created = await createSource.mutateAsync({
-          name: identity.name.trim() || fallbackName,
-          logo: identity.logo,
-        });
-        sourceId = created.id;
+      if (picked !== NEW_SOURCE) {
+        await answerConsent(true, picked);
+        return;
       }
-      await answerConsent(true, sourceId);
+      const created = await createSource.mutateAsync({
+        name: identity.name.trim() || fallbackName,
+        logo: identity.logo,
+      });
+      try {
+        await answerConsent(true, created.id);
+      } catch (error) {
+        // The source is there now: another try picks it instead of adding a second one.
+        await queryClient.invalidateQueries({
+          queryKey: trpc.sources.list.queryKey(),
+        });
+        setChoice(created.id);
+        throw error;
+      }
     },
     onError: (error) => {
       toast.error(error.message);
     },
   });
+
+  // Once answered, the page is on its way out: a second click must not answer again.
+  const answered = answer.isPending || answer.isSuccess;
 
   return (
     <SplitScreen>
@@ -160,15 +173,12 @@ const ConsentPage = () => {
             <Button
               type="button"
               variant="secondary"
-              disabled={answer.isPending}
+              disabled={answered}
               onClick={() => answer.mutate(false)}
             >
               Deny
             </Button>
-            <Button
-              type="submit"
-              disabled={answer.isPending || sources.isPending}
-            >
+            <Button type="submit" disabled={answered || sources.isPending}>
               {answer.isPending ? "Connecting…" : "Allow"}
             </Button>
           </div>
