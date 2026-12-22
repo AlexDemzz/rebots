@@ -1,4 +1,6 @@
 import { CONSENT_SOURCE_HEADER } from "@rebots/auth/mcp-grant";
+import { SOURCE_NAME_MAX } from "@rebots/db/inbox-types";
+import type { SourceIdentity } from "@rebots/db/inbox-types";
 import { Button } from "@rebots/ui/components/button";
 import {
   Field,
@@ -8,7 +10,6 @@ import {
   FieldSet,
   FieldTitle,
 } from "@rebots/ui/components/field";
-import { Input } from "@rebots/ui/components/input";
 import { RadioGroup, RadioGroupItem } from "@rebots/ui/components/radio-group";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, redirect } from "@tanstack/react-router";
@@ -21,6 +22,8 @@ import {
   HeadingDescription,
   HeadingTitle,
 } from "@/components/heading";
+import { IdentityFields } from "@/components/sources/identity-fields";
+import { SourceTile } from "@/components/sources/source-tile";
 import {
   SplitScreen,
   SplitScreenContent,
@@ -68,9 +71,12 @@ const ConsentPage = () => {
   const clientName = useClientName(clientId).data ?? UNNAMED_CLIENT;
   const sources = useQuery(trpc.sources.list.queryOptions());
   const [choice, setChoice] = useState<string | null>(null);
-  const [name, setName] = useState("");
+  const [identity, setIdentity] = useState<SourceIdentity>({
+    name: "",
+    logo: null,
+  });
   const picked = choice ?? sources.data?.[0]?.id ?? NEW_SOURCE;
-  const newName = name.trim() || clientName;
+  const fallbackName = clientName.trim().slice(0, SOURCE_NAME_MAX);
 
   const createSource = useMutation(trpc.sources.create.mutationOptions());
   const answer = useMutation({
@@ -81,7 +87,10 @@ const ConsentPage = () => {
       }
       let sourceId = picked;
       if (picked === NEW_SOURCE) {
-        const created = await createSource.mutateAsync({ name: newName });
+        const created = await createSource.mutateAsync({
+          name: identity.name.trim() || fallbackName,
+          logo: identity.logo,
+        });
         sourceId = created.id;
       }
       await answerConsent(true, sourceId);
@@ -109,45 +118,44 @@ const ConsentPage = () => {
               show under the platform you pick.
             </HeadingDescription>
           </Heading>
-          <FieldSet>
-            <FieldLegend variant="label">Platform</FieldLegend>
-            <RadioGroup value={picked} onValueChange={setChoice}>
-              {sources.data?.map((source) => (
-                <FieldLabel key={source.id} htmlFor={`source-${source.id}`}>
+          {sources.data?.length ? (
+            <FieldSet>
+              <FieldLegend variant="label">File its asks under</FieldLegend>
+              <RadioGroup value={picked} onValueChange={setChoice}>
+                {sources.data.map((source) => (
+                  <FieldLabel key={source.id} htmlFor={`source-${source.id}`}>
+                    <Field orientation="horizontal">
+                      <RadioGroupItem
+                        value={source.id}
+                        id={`source-${source.id}`}
+                      />
+                      <FieldContent>
+                        <FieldTitle>
+                          <SourceTile source={source} size="xs" />
+                          {source.name}
+                        </FieldTitle>
+                      </FieldContent>
+                    </Field>
+                  </FieldLabel>
+                ))}
+                <FieldLabel htmlFor="source-new">
                   <Field orientation="horizontal">
-                    <RadioGroupItem
-                      value={source.id}
-                      id={`source-${source.id}`}
-                    />
+                    <RadioGroupItem value={NEW_SOURCE} id="source-new" />
                     <FieldContent>
-                      <FieldTitle>{source.name}</FieldTitle>
+                      <FieldTitle>A new platform</FieldTitle>
                     </FieldContent>
                   </Field>
                 </FieldLabel>
-              ))}
-              <FieldLabel htmlFor="source-new">
-                <Field orientation="horizontal">
-                  <RadioGroupItem value={NEW_SOURCE} id="source-new" />
-                  <FieldContent>
-                    <FieldTitle>A new platform</FieldTitle>
-                  </FieldContent>
-                </Field>
-              </FieldLabel>
-            </RadioGroup>
-            {picked === NEW_SOURCE ? (
-              <Field>
-                <FieldLabel htmlFor="source-name">Name</FieldLabel>
-                <Input
-                  id="source-name"
-                  autoComplete="off"
-                  maxLength={60}
-                  placeholder={clientName}
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                />
-              </Field>
-            ) : null}
-          </FieldSet>
+              </RadioGroup>
+            </FieldSet>
+          ) : null}
+          {picked === NEW_SOURCE && !sources.isPending ? (
+            <IdentityFields
+              value={identity}
+              onChange={setIdentity}
+              fallbackName={fallbackName}
+            />
+          ) : null}
           <div className="flex justify-end gap-2">
             <Button
               type="button"

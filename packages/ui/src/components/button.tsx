@@ -19,6 +19,9 @@ const RAISED = cn(
   "fine-hover:not-active:not-aria-expanded:shadow-raised-lifted motion-safe:fine-hover:not-active:not-aria-expanded:-translate-y-px"
 );
 
+const GHOST =
+  "fine-hover:bg-muted fine-hover:text-foreground active:bg-foreground/10 aria-expanded:bg-muted aria-expanded:text-foreground dark:fine-hover:bg-muted/50 motion-safe:transition-colors";
+
 // What the brand variants share: a pill, with an ink outline instead of the soft ring.
 const BRAND =
   "outline-ink cursor-pointer rounded-full bg-clip-border outline-offset-4 focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid";
@@ -41,8 +44,9 @@ const buttonVariants = cva(
       variant: {
         default: cn(RAISED, "bg-brand on-brand [--edge:var(--brand-edge)]"),
         secondary: cn(RAISED, "bg-card text-foreground dark:bg-accent"),
-        ghost:
-          "hover:bg-muted hover:text-foreground active:bg-foreground/10 aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 motion-safe:transition-colors",
+        ghost: GHOST,
+        /** Side actions beside content that matters more. */
+        "ghost-muted": cn("text-muted-foreground", GHOST),
         destructive: cn(
           RAISED,
           "bg-destructive/10 text-destructive focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [--edge:color-mix(in_oklch,var(--destructive)_45%,transparent)]"

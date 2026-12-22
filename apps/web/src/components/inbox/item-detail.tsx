@@ -13,6 +13,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import type { Ref } from "react";
 
+import { SourceTile } from "@/components/sources/source-tile";
 import {
   inOneHour,
   nextMonday,
@@ -28,12 +29,14 @@ import { ItemBlocks } from "./blocks/item-blocks";
 import { TONE_CLASS, outcomeLine } from "./outcome";
 import { targetOf } from "./triage";
 import type { Triage } from "./triage";
-import { KIND_LABEL } from "./types";
 import type { ItemDetailData } from "./types";
 
 export const ItemDetailSkeleton = () => (
   <div className="flex max-w-[42rem] flex-col gap-3 px-6 py-5">
-    <Skeleton className="h-3 w-40" />
+    <div className="flex items-center gap-2.5">
+      <Skeleton className="size-7" />
+      <Skeleton className="h-3.5 w-32" />
+    </div>
     <Skeleton className="h-5 w-3/4" />
     <Skeleton className="h-3 w-full" />
     <Skeleton className="h-3 w-2/3" />
@@ -73,9 +76,9 @@ const SnoozeMenu = ({
 
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
-      <DropdownMenuTrigger render={<Button size="sm" variant="ghost" />}>
+      <DropdownMenuTrigger render={<Button size="sm" variant="ghost-muted" />}>
         Snooze
-        <Kbd>H</Kbd>
+        <Kbd className="@max-md:hidden">H</Kbd>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         ref={menu}
@@ -235,22 +238,23 @@ const Outcome = ({
   );
 };
 
-const MetaLine = ({ item }: { item: ItemDetailData }) => (
-  <p className="text-muted-foreground flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs">
-    <span className="text-foreground font-medium">{item.bot}</span>
-    <span aria-hidden>·</span>
-    <span>{item.source.name}</span>
-    <span aria-hidden>·</span>
-    {item.kind === "approval" ? (
-      <span className="font-semibold">Approval</span>
-    ) : (
-      <span>{KIND_LABEL[item.kind]}</span>
-    )}
-    <span aria-hidden>·</span>
-    <time dateTime={item.createdAt.toISOString()}>
-      {shortTime(item.createdAt)}
-    </time>
-  </p>
+/** Who asks, on one line as tall as the buttons beside it. The source is its logo, and its name for whoever can't tell. */
+const Sender = ({ item }: { item: ItemDetailData }) => (
+  <div className="flex min-w-0 flex-1 basis-28 items-start gap-2.5">
+    <SourceTile source={item.source} size="sm" title={item.source.name} />
+    <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 py-1 text-sm">
+      <span className="min-w-0 font-medium [overflow-wrap:anywhere]">
+        {item.bot}
+      </span>
+      <span className="sr-only">via {item.source.name}</span>
+      <time
+        dateTime={item.createdAt.toISOString()}
+        className="text-muted-foreground flex-none text-xs tabular-nums @max-[21rem]:hidden"
+      >
+        {shortTime(item.createdAt)}
+      </time>
+    </p>
+  </div>
 );
 
 export const ItemDetail = ({
@@ -278,47 +282,49 @@ export const ItemDetail = ({
       aria-labelledby="item-title"
       className={cn("flex max-w-[42rem] flex-col gap-5 px-6 py-5", className)}
     >
-      <header className="flex flex-col gap-2">
-        <div className="flex min-h-7 flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <MetaLine item={item} />
-          {answerable ? (
-            <div className="ms-auto -me-3.25 flex items-center gap-1">
-              <SnoozeMenu
-                item={item}
-                open={snoozeOpen}
-                onOpenChange={onSnoozeOpenChange}
-                onSnooze={(until) => triage.snooze(targetOf(item), until)}
-              />
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={triage.busy}
-                onClick={() => triage.dismiss(targetOf(item))}
-              >
-                Dismiss
-                <Kbd>D</Kbd>
-              </Button>
-            </div>
+      <div className="flex flex-col gap-2">
+        <header className="@container flex flex-col gap-4">
+          <div className="flex min-h-7 flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <Sender item={item} />
+            {answerable ? (
+              <div className="ms-auto -me-3.25 flex items-center">
+                <SnoozeMenu
+                  item={item}
+                  open={snoozeOpen}
+                  onOpenChange={onSnoozeOpenChange}
+                  onSnooze={(until) => triage.snooze(targetOf(item), until)}
+                />
+                <Button
+                  size="sm"
+                  variant="ghost-muted"
+                  disabled={triage.busy}
+                  onClick={() => triage.dismiss(targetOf(item))}
+                >
+                  Dismiss
+                  <Kbd className="@max-md:hidden">D</Kbd>
+                </Button>
+              </div>
+            ) : null}
+          </div>
+          <Title
+            id="item-title"
+            className="font-heading text-lg/tight font-medium"
+          >
+            {item.title}
+          </Title>
+          {item.status === "snoozed" && item.snoozedUntil ? (
+            <p className="text-muted-foreground text-xs">
+              Snoozed until {wakeLabel(item.snoozedUntil)}
+            </p>
           ) : null}
-        </div>
-        <Title
-          id="item-title"
-          className="font-heading text-lg/tight font-medium"
-        >
-          {item.title}
-        </Title>
-        {item.status === "snoozed" && item.snoozedUntil ? (
-          <p className="text-muted-foreground text-xs">
-            Snoozed until {wakeLabel(item.snoozedUntil)}
+        </header>
+
+        {item.body ? (
+          <p className="text-foreground/90 text-sm/relaxed whitespace-pre-wrap">
+            {item.body}
           </p>
         ) : null}
-      </header>
-
-      {item.body ? (
-        <p className="text-foreground/90 text-sm/relaxed whitespace-pre-wrap">
-          {item.body}
-        </p>
-      ) : null}
+      </div>
 
       {item.blocks?.length ? <ItemBlocks blocks={item.blocks} /> : null}
 

@@ -12,6 +12,7 @@ import type { SourceListItem } from "@/components/inbox/types";
 import { ShowSidebarBar } from "@/components/show-sidebar";
 import { openConnect } from "@/components/sources/connect-dialog";
 import { countOf } from "@/components/sources/plural";
+import { SourceTile } from "@/components/sources/source-tile";
 import { relativeTime } from "@/lib/format";
 import { useTRPC } from "@/utils/trpc";
 
@@ -44,8 +45,9 @@ const SourceRow = ({
   source: SourceListItem;
   now: number;
 }) => (
-  <li className="has-[a:focus-visible]:ring-ring/50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/50 relative flex items-baseline gap-4 py-3 has-[a:focus-visible]:ring-3">
-    <div className="flex min-w-0 flex-1 flex-col gap-0.5 ps-2">
+  <li className="has-[a:focus-visible]:ring-ring/50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/50 relative flex items-center gap-3 py-3 ps-2 has-[a:focus-visible]:ring-3">
+    <SourceTile source={source} />
+    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
       <Link
         to="/sources/$sourceId"
         params={{ sourceId: source.id }}

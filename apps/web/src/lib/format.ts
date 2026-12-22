@@ -123,13 +123,16 @@ export const wakeLabel = (date: Date, now = new Date()): string => {
   return days < 7 ? WEEKDAY_CLOCK.format(date) : DATE_TIME.format(date);
 };
 
-export const initials = (name: string): string =>
-  name
-    .split(/[\s/_-]+/u)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("") || "?";
+/** Two letters for a name: "Home lab" is HL, "OpenBot" is OB, "Claude" is Cl. */
+export const initials = (name: string): string => {
+  const words =
+    name.match(/\p{Lu}?[\p{Ll}\p{Lo}\p{M}]+|\p{Lu}+|\p{N}+/gu) ?? [];
+  const [first = "?", second] = words;
+  const letters = [...first];
+  return second
+    ? `${letters[0]}${[...second][0]}`.toUpperCase()
+    : `${letters[0]?.toUpperCase()}${letters[1] ?? ""}`;
+};
 
 export const inOneHour = (now = new Date()) => new Date(now.getTime() + HOUR);
 

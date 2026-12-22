@@ -1,0 +1,36 @@
+import type { SourceIdentity } from "@rebots/db/inbox-types";
+import { Avatar, AvatarFallback } from "@rebots/ui/components/avatar";
+import { cn } from "@rebots/ui/lib/utils";
+import type { ComponentProps } from "react";
+
+import { PLATFORMS } from "@/components/brand/platforms";
+import { initials } from "@/lib/format";
+
+/** A source at a glance: its platform's logo, or two letters of its name. Always goes with the name, which screen readers read instead. */
+export const SourceTile = ({
+  source,
+  ...props
+}: { source: SourceIdentity } & Omit<
+  ComponentProps<typeof Avatar>,
+  "children" | "variant"
+>) => {
+  const platform = PLATFORMS.find(({ id }) => id === source.logo);
+  return (
+    <Avatar aria-hidden variant="tile" {...props}>
+      <AvatarFallback>
+        {platform ? (
+          <span
+            className={cn(
+              platform.figure
+                ? cn(platform.figure, "size-full")
+                : cn(platform.mask, "size-[64%]"),
+              "forced-colors:bg-canvas-text bg-current mask-contain mask-center mask-no-repeat"
+            )}
+          />
+        ) : (
+          initials(source.name)
+        )}
+      </AvatarFallback>
+    </Avatar>
+  );
+};

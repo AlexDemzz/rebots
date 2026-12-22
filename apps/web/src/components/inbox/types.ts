@@ -9,13 +9,6 @@ export type SourceListItem = Outputs["sources"]["list"][number];
 export type SourceDetail = Outputs["sources"]["get"];
 export type InboxView = "needs" | "snoozed" | "waiting" | "done";
 
-export const KIND_LABEL = {
-  question: "Question",
-  decision: "Decision",
-  approval: "Approval",
-  todo: "To-do",
-} as const;
-
 /** What the detail pane reads of an item, so it can be drawn from plain data. */
 export type ItemDetailData = Pick<
   InboxItemDetail,
@@ -39,7 +32,7 @@ export type ItemDetailData = Pick<
   | "createdAt"
   | "version"
 > & {
-  source: Pick<InboxItemDetail["source"], "id" | "name">;
+  source: Pick<InboxItemDetail["source"], "id" | "name" | "logo">;
   deliveries: Pick<
     InboxItemDetail["deliveries"][number],
     "id" | "lastError" | "nextAttemptAt"

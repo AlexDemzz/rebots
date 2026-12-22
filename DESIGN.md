@@ -165,7 +165,7 @@ App:
 - **Title:** the question at the top of an open item.
 - **Body:** the ask itself, descriptions.
 - **Control:** buttons and unread row titles. A read row drops to weight 400.
-- **Label:** bot, source, age, deadline, table cells.
+- **Label:** source, age, deadline, table cells, and the bot in a row. In an open item the bot is a Control.
 
 ### Named Rules
 
@@ -208,7 +208,7 @@ Buttons are the exception: `shadow-raised` is the calm version of the marketing 
 
 **The radius scale is custom.** `rounded-2xl` is 8px here, half of Tailwind's default, so read the scale above before you pick a class.
 
-- **App:** key caps `lg`, nav and menu items `xl`, controls and menus `2xl`, cards and dialogs `4xl`.
+- **App:** key caps `lg`, source tiles `xl` (`md` in a row), nav and menu items `xl`, controls and menus `2xl`, cards and dialogs `4xl`.
 - **Marketing:** controls and their hover fills are pills (`full`). Windows, toasts and the footer ticket use `xl`; download cards and menus use `3xl`.
 - **Tickets:** paper with notches bitten out of its edges, made with the `Card` variants `torn` (printed out of register) and `ticket` (with a perforated stub).
 
@@ -250,16 +250,23 @@ The header holds the wordmark, GitHub stars, Sign in and Download; sections are 
 
 ### Buttons (app)
 
-`default` (yellow) for the main action, `secondary` (white) for every other one, `destructive` for a dangerous answer. These three are raised. `ghost` is for tools and stays flat, so a toolbar never competes with the answers. A new raised variant sets its fill and its `--edge`, nothing else. A button with a shortcut shows its key in a `Kbd` after the label.
+`default` (yellow) for the main action, `secondary` (white) for every other one, `destructive` for a dangerous answer. These three are raised. `ghost` is for tools and stays flat, so a toolbar never competes with the answers; `ghost-muted` is the same in gray, for actions beside content that matters more, such as Snooze and Dismiss. A new raised variant sets its fill and its `--edge`, nothing else. A button with a shortcut shows its key in a `Kbd` after the label.
 
 ### Inbox Row
 
 - **Unread:** an orange marker and a medium title. **Read:** neither, and a lighter title.
 - **Selected:** yellow fill in light. In dark, a faint light fill with a yellow bar on the leading edge.
+- **Who asks:** the source's tile, then the bot. The source's name is left to the sidebar, and the kind shows only for an approval or a to-do.
+
+### Source Tile
+
+`SourceTile` shows a source as its platform's logo, or two letters of its name when it has none (`text-2xs` in a row, a size for nothing else). It is a rounded square in the text color on a faint fill, never in the platform's own colors: color already means yours to answer, or a status. A logo that is itself a filled square gives only its `figure`, and the tile stands in for its background. The owner picks the logo from `PLATFORMS` (`apps/web/src/components/brand/platforms.ts`), which the landing's logo row also uses.
+
+Tell facts about an item apart by position, size and tone. A row of texts joined by middle dots reads as one gray line.
 
 ### Item Detail
 
-In order: who asks, the question, the context, attached blocks, then the answers. Attached blocks sit straight on the surface, without a card around them.
+In order: who asks (tile, bot and time, on one line), the question, the context, attached blocks, then the answers. Attached blocks sit straight on the surface, without a card around them.
 
 The answers are one `Ballot` (`packages/ui/src/components/ballot.tsx`): a full-width row each, starting with its key. The free reply is the last row, so it reads as one more answer and not as a second form. A deadline shows on the row it will pick. Only one thing is yellow: the key of the suggested answer, or the send button once a reply is written.
 

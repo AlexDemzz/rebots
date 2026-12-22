@@ -52,6 +52,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
+import { SourceTile } from "@/components/sources/source-tile";
 import { authClient } from "@/lib/auth-client";
 import { useModalOpen } from "@/lib/modal-open";
 import { paneSize, readSidebarOpen, savePaneSize } from "@/lib/pane-layout";
@@ -251,6 +252,7 @@ const SourceNavItem = ({ source }: { source: SourceListItem }) => {
           />
         }
       >
+        <SourceTile source={source} size="xs" />
         <span>{source.name}</span>
       </SidebarMenuButton>
       {source.openCount ? (

@@ -50,6 +50,8 @@
     "Londrina Solid", "Londrina Solid Fallback", "Londrina Solid Fallback Wide",
     sans-serif;
   --font-sans: "Geist Variable", system-ui, sans-serif;
+  /* Two letters inside an 18px tile. Never for words. */
+  --text-2xs: 0.5625rem;
   --color-ink: var(--ink);
   --color-paper: var(--paper);
   --color-brand: var(--brand);

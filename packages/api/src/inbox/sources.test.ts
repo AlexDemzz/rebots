@@ -13,7 +13,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { createSource, deleteSource } from "./sources";
+import { createSource, deleteSource, updateSourceIdentity } from "./sources";
 import { createTestRuntime } from "./test-support";
 
 const redirectSchema = z.object({
@@ -390,5 +390,35 @@ describe("sign-in protection", () => {
     ]);
     expect(fourth.status).toBe(429);
     expect(otherIp.status).toBe(200);
+  });
+});
+
+describe("source identity", () => {
+  it("renames a source and changes its logo", async () => {
+    const { runtime } = await createTestRuntime();
+    const created = await createSource(runtime.db, "usr_1", "Claude", "claude");
+
+    const updated = await updateSourceIdentity(runtime.db, {
+      userId: "usr_1",
+      sourceId: created.id,
+      name: "Home lab",
+      logo: null,
+    });
+
+    expect(updated).toMatchObject({ name: "Home lab", logo: null });
+  });
+
+  it("refuses to change someone else's source", async () => {
+    const { runtime } = await createTestRuntime();
+    const created = await createSource(runtime.db, "usr_1", "Claude", "claude");
+
+    await expect(
+      updateSourceIdentity(runtime.db, {
+        userId: "usr_2",
+        sourceId: created.id,
+        name: "Mine now",
+        logo: null,
+      })
+    ).rejects.toMatchObject({ code: "not_found" });
   });
 });

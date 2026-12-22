@@ -1,4 +1,8 @@
-import { REPLY_AUTH_FORMATS } from "@rebots/db/inbox-types";
+import {
+  REPLY_AUTH_FORMATS,
+  SOURCE_LOGOS,
+  SOURCE_NAME_MAX,
+} from "@rebots/db/inbox-types";
 import { delivery, item, source } from "@rebots/db/schema/inbox";
 import { TRPCError } from "@trpc/server";
 import { and, count, desc, eq } from "drizzle-orm";
@@ -9,12 +13,18 @@ import { requeueUnsent } from "../inbox/items";
 import {
   createSource,
   deleteSource,
+  updateSourceIdentity,
   updateSourceReply,
 } from "../inbox/sources";
 import { protectedProcedure, router } from "../index";
 import { toTrpcError, viewCondition } from "./inbox";
 
 const idInput = z.object({ id: z.string().min(1) });
+
+const identityInput = z.object({
+  name: z.string().trim().min(1).max(SOURCE_NAME_MAX),
+  logo: z.enum(SOURCE_LOGOS).nullable(),
+});
 
 const replyInput = z
   .object({
@@ -104,22 +114,18 @@ export const sourcesRouter = router({
     };
   }),
 
-  rename: protectedProcedure
-    .input(
-      z.object({
-        id: z.string().min(1),
-        name: z.string().trim().min(1).max(60),
-      })
-    )
-    .mutation(async ({ ctx, input }) => {
-      await loadOwned(ctx, ctx.session.user.id, input.id);
-      const [updated] = await ctx.inbox.db
-        .update(source)
-        .set({ name: input.name })
-        .where(eq(source.id, input.id))
-        .returning();
-      return updated ? publicSource(updated) : null;
-    }),
+  updateIdentity: protectedProcedure
+    .input(idInput.extend(identityInput.shape))
+    .mutation(async ({ ctx, input }) =>
+      publicSource(
+        await updateSourceIdentity(ctx.inbox.db, {
+          userId: ctx.session.user.id,
+          sourceId: input.id,
+          name: input.name,
+          logo: input.logo,
+        }).catch(toTrpcError)
+      )
+    ),
 
   updateReply: protectedProcedure
     .input(replyInput)
@@ -149,10 +155,15 @@ export const sourcesRouter = router({
     }),
 
   create: protectedProcedure
-    .input(z.object({ name: z.string().trim().min(1).max(60) }))
+    .input(identityInput)
     .mutation(async ({ ctx, input }) =>
       publicSource(
-        await createSource(ctx.inbox.db, ctx.session.user.id, input.name)
+        await createSource(
+          ctx.inbox.db,
+          ctx.session.user.id,
+          input.name,
+          input.logo
+        )
       )
     ),
 

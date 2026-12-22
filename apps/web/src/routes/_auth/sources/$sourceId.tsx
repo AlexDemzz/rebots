@@ -37,6 +37,7 @@ import {
 import type { SourceDetail } from "@/components/inbox/types";
 import { ShowSidebarBar } from "@/components/show-sidebar";
 import { DisconnectDialog } from "@/components/sources/disconnect-dialog";
+import { IdentityForm } from "@/components/sources/identity-form";
 import { ANSWERS_ROUTINE_RULES } from "@/components/sources/instructions";
 import { AgentLine, McpServerUrl } from "@/components/sources/mcp-setup";
 import { countOf } from "@/components/sources/plural";
@@ -44,6 +45,7 @@ import {
   ReplyWebhookForm,
   TestWebhookButton,
 } from "@/components/sources/reply-webhook-form";
+import { SourceTile } from "@/components/sources/source-tile";
 import { relativeTime, shortTime } from "@/lib/format";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";
@@ -223,7 +225,8 @@ const SourcePage = () => {
     <div className="h-full overflow-y-auto">
       <ShowSidebarBar />
       <div className="mx-auto flex max-w-2xl flex-col gap-8 px-6 py-8">
-        <header className="flex flex-wrap items-start gap-x-4 gap-y-2">
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <SourceTile source={data} size="lg" />
           <Heading className="flex-1">
             <HeadingTitle as="h1">
               <Link
@@ -261,6 +264,13 @@ const SourcePage = () => {
         ) : null}
 
         <Section
+          title="Identity"
+          description="How this source looks in your inbox."
+        >
+          <IdentityForm key={data.id} source={data} />
+        </Section>
+
+        <Section
           title="Connect"
           description={`Add this MCP server to any agent that files under ${data.name}, then pick ${data.name} on the consent page.`}
         >
@@ -273,11 +283,15 @@ const SourcePage = () => {
           description="Bots pick answers up when they run. Add a webhook to push each answer to them instead."
         >
           <ReplyWebhookForm
-            key={data.updatedAt.getTime()}
+            key={`${data.id} ${data.replyUrl} ${data.replyAuth}`}
             source={data}
-            renderAfter={({ unsaved }) =>
+            renderAfter={({ unsaved, savedAt }) =>
               data.replyUrl ? (
-                <TestWebhookButton sourceId={data.id} disabled={unsaved} />
+                <TestWebhookButton
+                  key={savedAt}
+                  sourceId={data.id}
+                  disabled={unsaved}
+                />
               ) : null
             }
           />

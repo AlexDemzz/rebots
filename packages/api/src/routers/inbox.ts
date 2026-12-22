@@ -140,7 +140,11 @@ export const inboxRouter = router({
         conditions.push(eq(item.kind, input.kind));
       }
       const rows = await ctx.inbox.db
-        .select({ ...listColumns, sourceName: source.name })
+        .select({
+          ...listColumns,
+          sourceName: source.name,
+          sourceLogo: source.logo,
+        })
         .from(item)
         .innerJoin(source, eq(source.id, item.sourceId))
         .where(and(...conditions))
@@ -164,6 +168,7 @@ export const inboxRouter = router({
         source: {
           id: source.id,
           name: source.name,
+          logo: source.logo,
           replyUrl: source.replyUrl,
           replyDisabledAt: source.replyDisabledAt,
         },

@@ -5,6 +5,30 @@ export const REPLY_AUTH_FORMATS = [
 ] as const;
 export type ReplyAuthFormat = (typeof REPLY_AUTH_FORMATS)[number];
 
+export const SOURCE_NAME_MAX = 60;
+
+/** The platforms whose logo a source can show. A picture and a suggested name: nothing else may depend on it. */
+export const SOURCE_LOGOS = [
+  "grok",
+  "claude",
+  "muse",
+  "openai",
+  "orca",
+  "mausbot",
+  "openclaw",
+  "hermes-agent",
+  "hark",
+  "poke",
+  "openbot",
+] as const;
+export type SourceLogo = (typeof SOURCE_LOGOS)[number];
+
+/** What the owner chose to tell a source by. Without a logo, it shows letters of its name. */
+export interface SourceIdentity {
+  name: string;
+  logo: SourceLogo | null;
+}
+
 export const ITEM_KINDS = ["question", "decision", "approval", "todo"] as const;
 export type ItemKind = (typeof ITEM_KINDS)[number];
 

@@ -1,4 +1,10 @@
-import type { ItemAction, ItemBlock, ItemKind } from "@rebots/db/inbox-types";
+import type {
+  ItemAction,
+  ItemBlock,
+  ItemKind,
+  SourceIdentity,
+  SourceLogo,
+} from "@rebots/db/inbox-types";
 
 import type { ItemRowData } from "@/components/inbox/item-row";
 import type { ItemDetailData } from "@/components/inbox/types";
@@ -18,6 +24,7 @@ interface Sample {
   id: string;
   bot: string;
   source: string;
+  logo: SourceLogo;
   kind: ItemKind;
   title: string;
   body: string;
@@ -36,6 +43,7 @@ const SAMPLES: Sample[] = [
     id: "launch",
     bot: LAUNCH.bot,
     source: LAUNCH.source,
+    logo: "openbot",
     kind: "decision",
     title: LAUNCH.title,
     body: "The changelog and the announcement are ready for both dates. The 14th lands before the conference. The 21st leaves a week to close the last beta bugs.",
@@ -64,6 +72,7 @@ const SAMPLES: Sample[] = [
     id: "order-form",
     bot: "sales",
     source: "Dots",
+    logo: "openai",
     kind: "todo",
     title: "Sign the Northwind order form",
     body: "Northwind accepted the quote this morning. The order form is waiting in your e-signature inbox, and I can’t sign for you.",
@@ -81,6 +90,7 @@ const SAMPLES: Sample[] = [
     id: "x-ads",
     bot: "ads",
     source: "Grok Bot",
+    logo: "grok",
     kind: "decision",
     title: "Pause the X ads campaign?",
     body: "X ads brought 10 signups for $640 this week. Each one costs over three times more than a signup from any other channel.",
@@ -107,6 +117,7 @@ const SAMPLES: Sample[] = [
     id: "refund",
     bot: REFUND.bot,
     source: REFUND.source,
+    logo: "claude",
     kind: "approval",
     title: REFUND.title,
     body: "The customer says the lamp arrived cracked and sent a photo. It is their third order and their first complaint.",
@@ -132,6 +143,7 @@ const SAMPLES: Sample[] = [
     id: "titles",
     bot: TITLES.bot,
     source: TITLES.source,
+    logo: "muse",
     kind: "question",
     title: TITLES.title,
     body: "Clicks on the pricing pages fell for a month while impressions held, so the titles are the suspect. The rewrites are staged and can go live today.",
@@ -170,9 +182,9 @@ const SAMPLES: Sample[] = [
 ];
 
 /** Every platform the sample asks come from, answered or not. */
-export const SAMPLE_SOURCES = [
-  ...new Set(SAMPLES.map((sample) => sample.source)),
-];
+export const SAMPLE_SOURCES: SourceIdentity[] = SAMPLES.map(
+  ({ source, logo }) => ({ name: source, logo })
+);
 
 /** The sample inbox as it stands at `now`: ages and the deadline are counted from it. */
 export const sampleItems = (now: Date): PreviewItem[] =>
@@ -202,8 +214,9 @@ export const sampleItems = (now: Date): PreviewItem[] =>
       // Nobody edits a sample ask while it is read.
       version: "sample",
       seenAt: sample.seen ? createdAt : null,
-      source: { id: sample.source, name: sample.source },
+      source: { id: sample.source, name: sample.source, logo: sample.logo },
       sourceName: sample.source,
+      sourceLogo: sample.logo,
       deliveries: [],
     };
   });

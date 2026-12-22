@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 
 import { Wordmark } from "@/components/brand/wordmark";
 import { VIEWS } from "@/components/inbox/views";
+import { SourceTile } from "@/components/sources/source-tile";
 import { WaitingCount } from "@/components/waiting-count";
 
 import { SAMPLE_SOURCES } from "./sample-items";
@@ -106,14 +107,15 @@ export const PreviewSidebar = ({
           <SidebarMenu>
             {SAMPLE_SOURCES.map((source) => {
               const open = state.items.filter(
-                (item) => item.sourceName === source
+                (item) => item.sourceName === source.name
               ).length;
               return (
                 <Row
-                  key={source}
+                  key={source.name}
                   badge={open ? <WaitingCount>{open}</WaitingCount> : null}
                 >
-                  <span>{source}</span>
+                  <SourceTile source={source} size="xs" />
+                  <span>{source.name}</span>
                 </Row>
               );
             })}

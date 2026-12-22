@@ -1,6 +1,6 @@
 # The Re:bots contract
 
-Any bot on any platform plugs in through this contract: **MCP in, webhook out**. The inbox has no code for a particular platform. A platform is a **source**: the owner names it when an agent first connects, and can add a webhook for answers.
+Any bot on any platform plugs in through this contract: **MCP in, webhook out**. The inbox has no code for a particular platform. A platform is a **source**: the owner names it when an agent first connects, can give it a logo, and can add a webhook for answers.
 
 ## Words
 

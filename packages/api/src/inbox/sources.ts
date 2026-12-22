@@ -1,5 +1,9 @@
 import type { InboxDatabase } from "@rebots/db";
-import type { ReplyAuthFormat } from "@rebots/db/inbox-types";
+import type {
+  ReplyAuthFormat,
+  SourceIdentity,
+  SourceLogo,
+} from "@rebots/db/inbox-types";
 import {
   oauthAccessToken,
   oauthConsent,
@@ -18,16 +22,32 @@ const LAST_SEEN_THROTTLE_MS = 60 * 1000;
 export const createSource = async (
   db: InboxDatabase,
   userId: string,
-  name: string
+  name: string,
+  logo: SourceLogo | null = null
 ) => {
   const [created] = await db
     .insert(source)
-    .values({ id: newId("src"), userId, name })
+    .values({ id: newId("src"), userId, name, logo })
     .returning();
   if (!created) {
     throw new InboxError("conflict", "Could not create the source");
   }
   return created;
+};
+
+export const updateSourceIdentity = async (
+  db: InboxDatabase,
+  input: SourceIdentity & { userId: string; sourceId: string }
+) => {
+  const [updated] = await db
+    .update(source)
+    .set({ name: input.name, logo: input.logo })
+    .where(and(eq(source.id, input.sourceId), eq(source.userId, input.userId)))
+    .returning();
+  if (!updated) {
+    throw new InboxError("not_found", "Source not found");
+  }
+  return updated;
 };
 
 export const updateSourceReply = async (

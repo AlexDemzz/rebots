@@ -13,6 +13,7 @@ import {
   ITEM_KINDS,
   ITEM_STATUSES,
   REPLY_AUTH_FORMATS,
+  SOURCE_LOGOS,
 } from "../inbox-types";
 import type { ItemAction, ItemAnswer, ItemBlock } from "../inbox-types";
 import { user } from "./auth";
@@ -37,6 +38,7 @@ export const source = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
+    logo: text("logo", { enum: SOURCE_LOGOS }),
     replyUrl: text("reply_url"),
     replyAuth: text("reply_auth", { enum: REPLY_AUTH_FORMATS })
       .default("standard-webhooks")

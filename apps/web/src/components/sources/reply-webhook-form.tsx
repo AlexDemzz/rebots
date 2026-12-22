@@ -94,7 +94,8 @@ export const ReplyWebhookForm = ({
   renderAfter,
 }: {
   source: ReplySettings;
-  renderAfter?: (state: { unsaved: boolean }) => ReactNode;
+  /** `savedAt` changes with each save, to start over what was said of the previous settings. */
+  renderAfter?: (state: { unsaved: boolean; savedAt: number }) => ReactNode;
 }) => {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -124,6 +125,7 @@ export const ReplyWebhookForm = ({
         }),
       });
       await queryClient.invalidateQueries({ queryKey: trpc.sources.pathKey() });
+      form.reset();
       toast.success(savedMessage(webhook, saved.requeued));
     },
   });
@@ -325,7 +327,7 @@ export const ReplyWebhookForm = ({
             >
               {isSubmitting ? "Saving…" : "Save"}
             </Button>
-            {renderAfter?.({ unsaved })}
+            {renderAfter?.({ unsaved, savedAt: save.submittedAt })}
           </>
         )}
       </form.Subscribe>

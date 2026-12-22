@@ -2,6 +2,7 @@ import { cn } from "@rebots/ui/lib/utils";
 import { renderElement } from "@ui-sdk/react/primitive";
 import type { RenderProp } from "@ui-sdk/react/primitive";
 
+import { SourceTile } from "@/components/sources/source-tile";
 import { compactAge, dueLabel, dueUrgency } from "@/lib/format";
 
 import { TONE_CLASS, outcomeLine } from "./outcome";
@@ -16,6 +17,7 @@ export type ItemRowData = Pick<
   | "title"
   | "bot"
   | "sourceName"
+  | "sourceLogo"
   | "kind"
   | "createdAt"
   | "answer"
@@ -87,16 +89,14 @@ export const ItemRow = ({
           },
           render
         )}
-        <div className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs">
-          <span className="text-foreground/70 truncate">{item.bot}</span>
-          <span aria-hidden>·</span>
-          <span className="truncate">{item.sourceName}</span>
-          {item.kind === "approval" || item.kind === "todo" ? (
-            <>
-              <span aria-hidden>·</span>
-              <Kind kind={item.kind} />
-            </>
-          ) : null}
+        <div className="text-muted-foreground flex min-w-0 items-center gap-2 text-xs">
+          <SourceTile
+            size="xs"
+            source={{ name: item.sourceName, logo: item.sourceLogo }}
+          />
+          <span className="text-foreground/80 truncate">{item.bot}</span>
+          <span className="sr-only">via {item.sourceName}</span>
+          <Kind kind={item.kind} />
         </div>
         {outcome ? (
           <p className={cn("truncate text-xs", TONE_CLASS[outcome.tone])}>
