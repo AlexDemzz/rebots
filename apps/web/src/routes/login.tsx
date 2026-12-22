@@ -12,6 +12,7 @@ import {
   InputOTPSlot,
 } from "@rebots/ui/components/input-otp";
 import { useForm } from "@tanstack/react-form";
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
@@ -115,6 +116,7 @@ const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
 
 const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const [sentAt, setSentAt] = useState(() => Date.now());
   const now = useNow();
@@ -146,6 +148,8 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
         window.location.assign(next);
         return;
       }
+      // A session that expired in this tab may have been someone else's.
+      queryClient.clear();
       navigate({ to: "/inbox", search: { view: "needs" } });
     },
   });

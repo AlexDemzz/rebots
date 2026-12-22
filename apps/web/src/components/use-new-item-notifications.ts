@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
 import { getDesktopBridge } from "@/lib/desktop";
+import { useNotificationAccess } from "@/lib/use-notification-access";
 import { useTRPC } from "@/utils/trpc";
 
 const sender = (item: { bot: string; sourceName: string }) =>
@@ -15,8 +16,11 @@ export const useNewItemNotifications = () => {
   const trpc = useTRPC();
   const navigate = useNavigate();
   const known = useRef<Set<string> | null>(null);
+  const access = useNotificationAccess();
+  const canNotify = access === "desktop-app" || access === "granted";
   const needs = useQuery({
     ...trpc.inbox.list.queryOptions({ view: "needs" }),
+    enabled: canNotify,
     refetchInterval: 15_000,
     refetchIntervalInBackground: true,
   });
@@ -32,7 +36,7 @@ export const useNewItemNotifications = () => {
   }, [navigate]);
 
   useEffect(() => {
-    if (!needs.data) {
+    if (!canNotify || !needs.data) {
       return;
     }
     const ids = new Set(needs.data.map((item) => item.id));
@@ -59,9 +63,6 @@ export const useNewItemNotifications = () => {
       return;
     }
 
-    if (!("Notification" in window) || Notification.permission !== "granted") {
-      return;
-    }
     for (const item of arrived) {
       const notification = new Notification(item.title, {
         body: sender(item),
@@ -72,5 +73,5 @@ export const useNewItemNotifications = () => {
         openItem(navigate, item.id);
       });
     }
-  }, [needs.data, navigate]);
+  }, [canNotify, needs.data, navigate]);
 };

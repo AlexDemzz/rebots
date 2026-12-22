@@ -1,51 +1,53 @@
-import { QueryCache, QueryClient } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
 
 import Loader from "./components/loader";
 import { RouteError } from "./components/route-error";
-import { sessionQuery } from "./lib/session-query";
 import { toast } from "./lib/toast";
+import { userQuery } from "./lib/user-query";
 import { routeTree } from "./routeTree.gen";
 import { TRPCProvider } from "./utils/trpc";
 import { createTrpcClient } from "./utils/trpc-client";
-import { isRefusal, trpcErrorCode } from "./utils/trpc-error";
+import { trpcErrorCode } from "./utils/trpc-error";
 
-const MAX_RETRIES = 3;
-
-const createQueryClient = () => {
+export const getRouter = () => {
+  // When the API refuses the session, asking who is signed in again leads to the login page.
+  const leaveEndedSession = (error: unknown) => {
+    const ended = trpcErrorCode(error) === "UNAUTHORIZED";
+    if (ended && queryClient.getQueryData(userQuery.queryKey)) {
+      queryClient.removeQueries({ queryKey: userQuery.queryKey });
+      router.invalidate();
+    }
+    return ended;
+  };
   const queryClient: QueryClient = new QueryClient({
+    mutationCache: new MutationCache({ onError: leaveEndedSession }),
     queryCache: new QueryCache({
       onError: (error, query) => {
-        if (trpcErrorCode(error) === "UNAUTHORIZED") {
-          queryClient.removeQueries({ queryKey: sessionQuery.queryKey });
+        if (leaveEndedSession(error)) {
+          return;
         }
         // Nothing on screen reads it: a preload, or a loader whose route shows the error.
         if (query.getObserversCount() === 0) {
           return;
         }
         toast.error(error.message, {
-          action: { label: "Retry", onAction: () => query.invalidate() },
+          action: {
+            label: "Retry",
+            onAction: () =>
+              queryClient.invalidateQueries({ queryKey: query.queryKey }),
+          },
         });
       },
     }),
-    defaultOptions: {
-      queries: {
-        staleTime: 60 * 1000,
-        // The server never retries: the visitor is waiting for the page.
-        retry: (failures, error) =>
-          typeof window !== "undefined" &&
-          failures < MAX_RETRIES &&
-          !isRefusal(error),
-      },
-    },
+    defaultOptions: { queries: { staleTime: 60 * 1000 } },
   });
-  return queryClient;
-};
-
-export const getRouter = () => {
-  const queryClient = createQueryClient();
+  // Set here because a query sent by the server loses its own gcTime.
+  queryClient.setQueryDefaults(userQuery.queryKey, {
+    gcTime: Number.POSITIVE_INFINITY,
+  });
   const trpcClient = createTrpcClient();
   const trpc = createTRPCOptionsProxy({
     client: trpcClient,
@@ -56,9 +58,11 @@ export const getRouter = () => {
     routeTree,
     scrollRestoration: true,
     defaultPreload: "intent",
-    // Every preload reaches the loader; TanStack Query decides what is fresh enough.
+    // TanStack Query holds the data, so the router keeps no copy of a preload.
     defaultPreloadStaleTime: 0,
     context: { trpc, queryClient },
+    // Otherwise a skeleton stays up for half a second, even once its data is there.
+    defaultPendingMinMs: 0,
     defaultPendingComponent: () => <Loader />,
     defaultNotFoundComponent: () => (
       <p className="text-muted-foreground p-6 text-sm">

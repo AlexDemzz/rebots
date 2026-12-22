@@ -333,7 +333,6 @@ export const Route = createFileRoute("/_auth/sources/$sourceId")({
       <Spinner />
     </Centered>
   ),
-  pendingMinMs: 0,
   notFoundComponent: () => (
     <Centered>
       <p className="text-muted-foreground text-sm">Source not found.</p>

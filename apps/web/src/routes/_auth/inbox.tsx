@@ -35,6 +35,7 @@ import { openConnect } from "@/components/sources/connect-dialog";
 import { useModalOpen } from "@/lib/modal-open";
 import { paneSize, savePaneSize } from "@/lib/pane-layout";
 import { useTRPC } from "@/utils/trpc";
+import { trpcErrorCode } from "@/utils/trpc-error";
 
 const searchSchema = z.object({
   view: z
@@ -134,7 +135,7 @@ const DetailPane = ({
   selectedId,
   hasItems,
   detail,
-  isError,
+  isMissing,
   triage,
   replyRef,
   snoozeOpen,
@@ -145,7 +146,7 @@ const DetailPane = ({
   selectedId: string | undefined;
   hasItems: boolean;
   detail: InboxItemDetail | undefined;
-  isError: boolean;
+  isMissing: boolean;
   triage: Triage;
   replyRef: React.Ref<HTMLTextAreaElement>;
   snoozeOpen: boolean;
@@ -171,7 +172,7 @@ const DetailPane = ({
         onSnoozeOpenChange={onSnoozeOpenChange}
       />
     );
-  } else if (isError) {
+  } else if (isMissing) {
     body = (
       <p className="text-muted-foreground px-6 py-5 text-xs">
         This item no longer exists. Its source may have been disconnected.
@@ -291,6 +292,8 @@ const InboxPage = () => {
   const detail = useQuery({
     ...trpc.inbox.get.queryOptions({ id: selectedId ?? "" }),
     enabled: Boolean(selectedId),
+    retry: (failures, error) =>
+      failures < 3 && trpcErrorCode(error) !== "NOT_FOUND",
   });
 
   const select = (id: string | undefined) => {
@@ -397,7 +400,7 @@ const InboxPage = () => {
         selectedId={selectedId}
         hasItems={items.length > 0}
         detail={current}
-        isError={detail.isError}
+        isMissing={trpcErrorCode(detail.error) === "NOT_FOUND"}
         triage={triage}
         replyRef={replyRef}
         snoozeOpen={snoozeOpen}
@@ -416,20 +419,19 @@ export const Route = createFileRoute("/_auth/inbox")({
     cause,
     context: { queryClient, trpc },
     deps: { view, source, item },
+    preload,
   }) => {
     const detail = item
       ? queryClient.query(trpc.inbox.get.queryOptions({ id: item })).catch(noop)
       : undefined;
-    await queryClient.query({
-      ...trpc.inbox.list.queryOptions({ view, sourceId: source }),
-      staleTime: "static",
-    });
+    const list = trpc.inbox.list.queryOptions({ view, sourceId: source });
+    // Hovering refreshes a list that an answer changed. A click settles for the cached one.
+    await queryClient.query(preload ? list : { ...list, staleTime: "static" });
     // Within the inbox the selection moves at once, and a skeleton stands in for the item.
     if (cause === "enter") {
       await detail;
     }
   },
   pendingComponent: InboxPending,
-  pendingMinMs: 0,
   component: InboxPage,
 });

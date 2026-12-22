@@ -26,8 +26,6 @@ export const createTrpcClient = createIsomorphicFn()
         httpBatchLink({
           url: "/api/trpc",
           transformer: superjson,
-          fetch: (url, options) =>
-            fetch(url, { ...options, credentials: "include" }),
         }),
       ],
     })

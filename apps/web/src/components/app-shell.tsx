@@ -99,7 +99,7 @@ const ViewCount = ({
 const useUser = () =>
   useRouteContext({
     from: "/_auth",
-    select: ({ session }) => session.user,
+    select: ({ user }) => user,
   });
 
 // A full load, so nothing of the account stays in memory.

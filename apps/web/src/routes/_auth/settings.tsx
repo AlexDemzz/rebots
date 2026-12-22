@@ -15,7 +15,6 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useSyncExternalStore } from "react";
 import { z } from "zod";
 
 import { DeleteAccount } from "@/components/delete-account";
@@ -27,6 +26,8 @@ import {
 import { ShowSidebarBar } from "@/components/show-sidebar";
 import { getDesktopBridge } from "@/lib/desktop";
 import { toast } from "@/lib/toast";
+import { useNotificationAccess } from "@/lib/use-notification-access";
+import type { NotificationAccess } from "@/lib/use-notification-access";
 import { useTRPC } from "@/utils/trpc";
 
 const ntfySchema = z.object({
@@ -146,22 +147,6 @@ const NtfyForm = ({
   );
 };
 
-const subscribe = () => () => {
-  // Changes made on this page go through state; others show on the next visit.
-};
-
-type NotificationAccess =
-  | NotificationPermission
-  | "unsupported"
-  | "desktop-app";
-
-const readPermission = (): NotificationAccess => {
-  if (getDesktopBridge()) {
-    return "desktop-app";
-  }
-  return "Notification" in window ? Notification.permission : "unsupported";
-};
-
 const PermissionStatus = ({
   permission,
   onRequest,
@@ -212,15 +197,7 @@ const PermissionStatus = ({
 };
 
 const DesktopNotifications = () => {
-  const initial = useSyncExternalStore(
-    subscribe,
-    readPermission,
-    (): NotificationAccess => "default"
-  );
-  const [requested, setRequested] = useState<NotificationPermission | null>(
-    null
-  );
-  const permission = requested ?? initial;
+  const permission = useNotificationAccess();
   return (
     <section className="flex flex-col gap-3">
       <Heading>
@@ -232,9 +209,7 @@ const DesktopNotifications = () => {
       </Heading>
       <PermissionStatus
         permission={permission}
-        onRequest={async () => {
-          setRequested(await Notification.requestPermission());
-        }}
+        onRequest={() => Notification.requestPermission()}
         onTestDesktop={async () => {
           const ok = await getDesktopBridge()?.notify({
             title: "Re:bots",

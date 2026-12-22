@@ -32,7 +32,13 @@ import { protectedProcedure, router } from "../index";
 export const INBOX_VIEWS = ["needs", "snoozed", "waiting", "done"] as const;
 export type InboxView = (typeof INBOX_VIEWS)[number];
 
-const { blocks: _detailOnly, ...listColumns } = getColumns(item);
+// What only the item itself shows stays out of the list, which is polled.
+const {
+  blocks: _blocks,
+  body: _body,
+  context: _context,
+  ...listColumns
+} = getColumns(item);
 
 const undelivered = and(
   eq(item.status, "answered"),
@@ -99,16 +105,18 @@ export const inboxRouter = router({
   counts: protectedProcedure.query(async ({ ctx }) => {
     const now = ctx.inbox.now();
     const userId = ctx.session.user.id;
-    const entries = await Promise.all(
-      INBOX_VIEWS.map(async (view) => {
-        const [row] = await ctx.inbox.db
-          .select({ value: count() })
-          .from(item)
-          .where(and(eq(item.userId, userId), viewCondition(view, now)));
-        return [view, row?.value ?? 0] as const;
+    const countIn = (view: InboxView) =>
+      count(sql`case when ${viewCondition(view, now)} then 1 end`);
+    const [row] = await ctx.inbox.db
+      .select({
+        needs: countIn("needs"),
+        snoozed: countIn("snoozed"),
+        waiting: countIn("waiting"),
+        done: countIn("done"),
       })
-    );
-    return Object.fromEntries(entries) as Record<InboxView, number>;
+      .from(item)
+      .where(eq(item.userId, userId));
+    return row ?? { needs: 0, snoozed: 0, waiting: 0, done: 0 };
   }),
 
   list: protectedProcedure
