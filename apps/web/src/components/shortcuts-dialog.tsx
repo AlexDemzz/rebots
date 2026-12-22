@@ -6,11 +6,9 @@ import {
   DialogTitle,
 } from "@rebots/ui/components/dialog";
 import { Kbd, KbdGroup } from "@rebots/ui/components/kbd";
-import { SidebarMenuButton } from "@rebots/ui/components/sidebar";
 import { useHotkey } from "@tanstack/react-hotkeys";
-import { KeyboardIcon } from "lucide-react";
-import { useState } from "react";
 
+import { createDialogStore } from "@/lib/dialog-store";
 import { useModalOpen, useTrackModal } from "@/lib/modal-open";
 import { useModKey } from "@/lib/use-mod-key";
 
@@ -48,6 +46,7 @@ const GROUPS: { title: string; shortcuts: Shortcut[] }[] = [
   {
     title: "Go to",
     shortcuts: [
+      { keys: [MOD, "K"], label: "Search every inbox and page" },
       { keys: ["G", "I"], label: "Inbox" },
       { keys: ["G", "S"], label: "Sources" },
       { keys: ["G", ","], label: "Settings" },
@@ -73,19 +72,18 @@ const Keys = ({ shortcut }: { shortcut: Shortcut }) => {
   );
 };
 
+const { setOpen, useOpen } = createDialogStore();
+
+export const openShortcuts = () => setOpen(true);
+
 export const ShortcutsDialog = () => {
-  const [open, setOpen] = useState(false);
+  const open = useOpen();
   useTrackModal(open);
   const modalOpen = useModalOpen();
   useHotkey("?", () => setOpen(true), { enabled: !modalOpen });
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <SidebarMenuButton variant="muted" onClick={() => setOpen(true)}>
-        <KeyboardIcon aria-hidden />
-        <span className="flex-1">Shortcuts</span>
-        <Kbd>?</Kbd>
-      </SidebarMenuButton>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle>Keyboard shortcuts</DialogTitle>

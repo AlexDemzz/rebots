@@ -1,11 +1,9 @@
+import { Avatar, AvatarFallback } from "@rebots/ui/components/avatar";
 import { Button } from "@rebots/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@rebots/ui/components/dropdown-menu";
 import {
@@ -16,11 +14,7 @@ import {
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
-  SidebarGroupAction,
-  SidebarGroupLabel,
-  SidebarHeader,
   SidebarInset,
   SidebarMenu,
   SidebarMenuAction,
@@ -31,41 +25,36 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@rebots/ui/components/sidebar";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@rebots/ui/components/tooltip";
 import { cn } from "@rebots/ui/lib/utils";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Link,
-  useNavigate,
-  useParams,
-  useRouteContext,
-  useSearch,
-} from "@tanstack/react-router";
+import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { createResizableController } from "@ui-sdk/react/resizable";
-import {
-  EllipsisIcon,
-  PlugIcon,
-  PlusIcon,
-  SettingsIcon,
-  Trash2Icon,
-} from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { LayersIcon, PlusIcon, SearchIcon, SettingsIcon } from "lucide-react";
+import { useEffect, useMemo, useRef } from "react";
 import type { ReactNode } from "react";
 
 import { SourceTile } from "@/components/sources/source-tile";
-import { authClient } from "@/lib/auth-client";
+import { initials } from "@/lib/format";
 import { useModalOpen } from "@/lib/modal-open";
 import { paneSize, readSidebarOpen, savePaneSize } from "@/lib/pane-layout";
 import { useTRPC } from "@/utils/trpc";
 
+import { AccountMenuItems, useAccount } from "./account-menu";
 import { Wordmark } from "./brand/wordmark";
-import type { InboxView, SourceListItem } from "./inbox/types";
-import { VIEWS } from "./inbox/views";
+import { GoTo, openGoTo } from "./go-to";
+import type { InboxCounts, InboxView, SourceListItem } from "./inbox/types";
+import { useInboxPlace } from "./inbox/use-inbox-place";
+import { shownCount } from "./inbox/views";
+import { NavIcon } from "./nav-icon";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { ConnectDialog, openConnect } from "./sources/connect-dialog";
-import { DisconnectDialog } from "./sources/disconnect-dialog";
 import { useNewItemNotifications } from "./use-new-item-notifications";
-import { WaitingCount } from "./waiting-count";
 
 const sidebarPane = createResizableController();
 
@@ -76,66 +65,6 @@ const useWindowBadge = (count: number | undefined) => {
   useEffect(() => {
     document.title = count ? `(${count}) Re:bots` : "Re:bots";
   }, [count]);
-};
-
-type Counts = Record<InboxView, number> | undefined;
-
-const ViewCount = ({
-  view,
-  count,
-}: {
-  view: InboxView;
-  count: number | undefined;
-}) => {
-  if (!count) {
-    return null;
-  }
-  return view === "needs" ? (
-    <WaitingCount>{count}</WaitingCount>
-  ) : (
-    <span className="tabular-nums">{count}</span>
-  );
-};
-
-const useUser = () =>
-  useRouteContext({
-    from: "/_auth",
-    select: ({ user }) => user,
-  });
-
-// A full load, so nothing of the account stays in memory.
-const leave = () => window.location.assign("/login");
-
-const AccountMenuItems = () => {
-  const user = useUser();
-  return (
-    <DropdownMenuGroup>
-      <DropdownMenuLabel>{user.email}</DropdownMenuLabel>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem
-        variant="destructive"
-        onSelect={() =>
-          authClient.signOut({ fetchOptions: { onSuccess: leave } })
-        }
-      >
-        Sign out
-      </DropdownMenuItem>
-    </DropdownMenuGroup>
-  );
-};
-
-const UserMenu = () => {
-  const user = useUser();
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger render={<SidebarMenuButton variant="muted" />}>
-        <span>{user.name || user.email}</span>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" className="w-56">
-        <AccountMenuItems />
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
 };
 
 const HomeLink = ({ className }: { className?: string }) => (
@@ -152,101 +81,134 @@ const HomeLink = ({ className }: { className?: string }) => (
   </Link>
 );
 
-const MobileNav = ({ counts }: { counts: Counts }) => (
-  <header data-safe-top className="border-b md:hidden">
-    <div className="window-bar flex min-h-11 items-center gap-2 pe-4">
-      <HomeLink className="me-auto min-h-8" />
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={<Button variant="ghost" size="icon" aria-label="More" />}
-        >
-          <EllipsisIcon />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
-          <DropdownMenuGroup>
-            <DropdownMenuItem render={<Link to="/sources" />}>
-              Sources
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => openConnect()}>
-              Connect a platform
-            </DropdownMenuItem>
-            <DropdownMenuItem render={<Link to="/settings" />}>
-              Settings
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <AccountMenuItems />
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
-    <nav
-      aria-label="Inbox"
-      className="grid grid-cols-4 gap-1 px-2 pb-2 text-center"
-    >
-      {VIEWS.map(({ view, short }) => (
-        <Link
-          key={view}
-          to="/inbox"
-          search={{ view }}
-          activeOptions={{ includeSearch: true }}
-          className="text-muted-foreground data-[status=active]:bg-accent data-[status=active]:text-foreground focus-visible:ring-ring/50 flex min-h-9 items-center justify-center gap-1 rounded-xl text-xs outline-none focus-visible:ring-3"
-        >
-          {short}
-          <ViewCount view={view} count={counts?.[view]} />
-        </Link>
-      ))}
-    </nav>
-  </header>
+const AccountMenu = () => {
+  const { name } = useAccount();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <SidebarMenuButton variant="muted" aria-label={`Account, ${name}`} />
+        }
+      >
+        <Avatar aria-hidden size="sm">
+          <AvatarFallback>{initials(name)}</AvatarFallback>
+        </Avatar>
+        <span className="text-foreground">{name}</span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" className="w-60">
+        <AccountMenuItems>
+          <DropdownMenuItem render={<Link to="/sources" />}>
+            Manage sources
+          </DropdownMenuItem>
+        </AccountMenuItems>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
+
+/** Who is signed in, and the settings: one line that stands as far from the bottom as the top bar does from the top. */
+const AccountBar = () => (
+  <div className="mb-2 flex h-12 flex-none items-center px-1">
+    <SidebarMenu className="flex-row">
+      <SidebarMenuItem className="min-w-0 flex-1">
+        <AccountMenu />
+      </SidebarMenuItem>
+      <SidebarMenuItem className="flex-none">
+        <Tooltip delay={400}>
+          <TooltipTrigger
+            render={
+              <SidebarMenuButton
+                variant="muted"
+                aria-label="Settings"
+                render={<Link to="/settings" activeProps={ACTIVE} />}
+              />
+            }
+          >
+            <SettingsIcon aria-hidden />
+          </TooltipTrigger>
+          <TooltipContent>Settings</TooltipContent>
+        </Tooltip>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  </div>
 );
 
-const SourcesNav = () => {
+const SourcesNav = ({ counts }: { counts: InboxCounts | undefined }) => {
   const trpc = useTRPC();
+  const { view } = useInboxPlace();
+  const total = shownCount(counts, view);
   const sources = useQuery({
     ...trpc.sources.list.queryOptions(),
     refetchInterval: 15_000,
   });
   return (
-    <nav aria-label="Sources">
+    <nav aria-label="Inboxes">
       <SidebarGroup>
-        <SidebarGroupLabel className="-ms-1" render={<Link to="/sources" />}>
-          Sources
-        </SidebarGroupLabel>
-        <SidebarGroupAction
-          aria-label="Connect a platform"
-          onClick={() => openConnect()}
-        >
-          <PlusIcon />
-        </SidebarGroupAction>
         <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              variant="muted"
+              render={
+                <Link
+                  to="/inbox"
+                  search={{ view, source: undefined }}
+                  // Not current while a source is picked.
+                  activeOptions={{
+                    includeSearch: true,
+                    explicitUndefined: true,
+                  }}
+                  activeProps={ACTIVE}
+                />
+              }
+            >
+              <NavIcon>
+                <LayersIcon />
+              </NavIcon>
+              <span>All inboxes</span>
+            </SidebarMenuButton>
+            {total ? <SidebarMenuBadge>{total}</SidebarMenuBadge> : null}
+          </SidebarMenuItem>
           {sources.data?.map((source) => (
-            <SourceNavItem key={source.id} source={source} />
+            <SourceNavItem
+              key={source.id}
+              source={source}
+              view={view}
+              count={shownCount(counts?.bySource[source.id], view)}
+            />
           ))}
+          <SidebarMenuItem>
+            <SidebarMenuButton variant="muted" onClick={() => openConnect()}>
+              <NavIcon>
+                <PlusIcon />
+              </NavIcon>
+              <span>Connect a platform</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         </SidebarMenu>
       </SidebarGroup>
     </nav>
   );
 };
 
-const SourceNavItem = ({ source }: { source: SourceListItem }) => {
-  const navigate = useNavigate();
-  const { source: filtered } = useSearch({ strict: false });
+const SourceNavItem = ({
+  source,
+  view,
+  count,
+}: {
+  source: SourceListItem;
+  view: InboxView;
+  count: number | undefined;
+}) => {
   const { sourceId } = useParams({ strict: false });
-  const [disconnectOpen, setDisconnectOpen] = useState(false);
-  const leaveIfOnIt = () => {
-    if (sourceId === source.id) {
-      navigate({ to: "/sources" });
-    } else if (filtered === source.id) {
-      navigate({ to: "/inbox", search: { view: "needs" } });
-    }
-  };
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
         variant="muted"
+        isActive={sourceId === source.id}
         render={
           <Link
             to="/inbox"
-            search={{ view: "needs", source: source.id }}
+            search={{ view, source: source.id }}
             activeOptions={{ includeSearch: true }}
             activeProps={ACTIVE}
           />
@@ -255,123 +217,46 @@ const SourceNavItem = ({ source }: { source: SourceListItem }) => {
         <SourceTile source={source} size="xs" />
         <span>{source.name}</span>
       </SidebarMenuButton>
-      {source.openCount ? (
-        <SidebarMenuBadge hideOnHover>
-          <WaitingCount>{source.openCount}</WaitingCount>
-        </SidebarMenuBadge>
-      ) : null}
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <SidebarMenuAction
-              showOnHover
-              aria-label={`${source.name} options`}
-            />
-          }
-        >
-          <EllipsisIcon />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-48">
-          <DropdownMenuGroup>
-            <DropdownMenuItem onSelect={() => openConnect(source.name)}>
-              <PlugIcon />
-              Connect agents
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              render={
-                <Link
-                  to="/sources/$sourceId"
-                  params={{ sourceId: source.id }}
-                />
-              }
-            >
-              <SettingsIcon />
-              Source settings
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            variant="destructive"
-            onSelect={() => setDisconnectOpen(true)}
-          >
-            <Trash2Icon />
-            Disconnect…
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      <DisconnectDialog
-        source={source}
-        open={disconnectOpen}
-        onOpenChange={setDisconnectOpen}
-        onDisconnected={leaveIfOnIt}
-      />
+      {count ? <SidebarMenuBadge hideOnHover>{count}</SidebarMenuBadge> : null}
+      <SidebarMenuAction
+        showOnHover
+        aria-label={`${source.name} settings`}
+        render={
+          <Link to="/sources/$sourceId" params={{ sourceId: source.id }} />
+        }
+      >
+        <SettingsIcon />
+      </SidebarMenuAction>
     </SidebarMenuItem>
   );
 };
 
-const AppSidebar = ({ counts }: { counts: Counts }) => (
+const AppSidebar = ({ counts }: { counts: InboxCounts | undefined }) => (
   <Sidebar collapsible="none" className="w-full">
-    <SidebarHeader>
-      <div className="window-bar -ms-2 flex items-center justify-between">
-        <HomeLink className="min-h-7" />
-        <SidebarTrigger />
-      </div>
-    </SidebarHeader>
+    {/* The logo starts where the logos below it do, and the last button ends where the counts do. */}
+    <div className="window-bar mt-2 flex h-12 flex-none items-center pe-2.25">
+      <HomeLink className="me-auto min-h-7" />
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label="Go to"
+        aria-keyshortcuts="Meta+K Control+K"
+        onClick={() => openGoTo()}
+      >
+        <SearchIcon />
+      </Button>
+      <SidebarTrigger />
+    </div>
 
     <SidebarContent>
-      <nav aria-label="Inbox">
-        <SidebarGroup>
-          <SidebarMenu>
-            {VIEWS.map(({ view, label, icon: Icon }) => (
-              <SidebarMenuItem key={view}>
-                <SidebarMenuButton
-                  variant="muted"
-                  render={
-                    <Link
-                      to="/inbox"
-                      search={{ view }}
-                      activeOptions={{ includeSearch: true }}
-                      activeProps={ACTIVE}
-                    />
-                  }
-                >
-                  <Icon aria-hidden />
-                  <span>{label}</span>
-                </SidebarMenuButton>
-                {counts?.[view] ? (
-                  <SidebarMenuBadge>
-                    <ViewCount view={view} count={counts[view]} />
-                  </SidebarMenuBadge>
-                ) : null}
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
-      </nav>
-      <SourcesNav />
+      <SourcesNav counts={counts} />
     </SidebarContent>
 
-    <SidebarFooter>
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <SidebarMenuButton
-            variant="muted"
-            render={<Link to="/settings" activeProps={ACTIVE} />}
-          >
-            <SettingsIcon aria-hidden />
-            <span>Settings</span>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-        <SidebarMenuItem>
-          <ShortcutsDialog />
-        </SidebarMenuItem>
-        <SidebarMenuItem>
-          <UserMenu />
-        </SidebarMenuItem>
-      </SidebarMenu>
-    </SidebarFooter>
+    <AccountBar />
   </Sidebar>
 );
+
+const hasSidebar = () => window.matchMedia("(width >= 48rem)").matches;
 
 /** The sidebar and the page, with a handle between them. Dragged shut or toggled, it is the same state. */
 const Panes = ({
@@ -405,7 +290,8 @@ const Panes = ({
       controller={sidebarPane}
       className="min-h-0 flex-1"
       onLayoutChange={([size]) => {
-        if (open !== size > 0) {
+        // A narrow window hides the sidebar on its own: that is not a choice to remember.
+        if (hasSidebar() && open !== size > 0) {
           setOpen(size > 0);
         }
       }}
@@ -420,20 +306,29 @@ const Panes = ({
         id="sidebar"
         collapsible
         defaultSize={initial.open ? initial.size : 0}
-        minSize="12rem"
+        minSize="14.5rem"
         maxSize="24rem"
         className="max-md:hidden"
       >
         {sidebar}
       </ResizablePanel>
       <ResizableHandle
+        bare
         aria-label="Resize the sidebar"
         className={cn("max-md:hidden", !open && "w-0")}
       />
       <ResizablePanel id="page" className="max-md:flex-1!">
-        <SidebarInset className="h-full min-h-0 overflow-hidden">
-          {children}
-        </SidebarInset>
+        {/* One sheet, lying on the sidebar's tone. A narrow window is all sheet. */}
+        <div
+          className={cn(
+            "flex h-full md:py-2 md:pe-2",
+            !open && "md:ps-2 md:[--bar-offset:0.5rem]"
+          )}
+        >
+          <SidebarInset className="min-h-0 min-w-0 overflow-clip">
+            {children}
+          </SidebarInset>
+        </div>
       </ResizablePanel>
     </ResizablePanelGroup>
   );
@@ -460,13 +355,16 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
 
   return (
     <SidebarProvider
+      data-safe-top
       data-safe-bottom
+      data-full-bleed
       defaultOpen={readSidebarOpen()}
       className="h-dvh min-h-0 flex-col"
     >
-      <MobileNav counts={counts.data} />
       <Panes sidebar={<AppSidebar counts={counts.data} />}>{children}</Panes>
       <ConnectDialog />
+      <GoTo />
+      <ShortcutsDialog />
     </SidebarProvider>
   );
 };

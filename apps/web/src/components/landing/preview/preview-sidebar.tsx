@@ -1,22 +1,19 @@
+import { Avatar, AvatarFallback } from "@rebots/ui/components/avatar";
 import { Button } from "@rebots/ui/components/button";
-import { Kbd } from "@rebots/ui/components/kbd";
 import {
-  SidebarFooter,
   SidebarGroup,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuBadge,
   SidebarMenuItem,
   sidebarMenuButtonVariants,
 } from "@rebots/ui/components/sidebar";
 import { cn } from "@rebots/ui/lib/utils";
-import { KeyboardIcon, PanelLeftIcon, SettingsIcon } from "lucide-react";
+import { LayersIcon, PanelLeftIcon, SettingsIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Wordmark } from "@/components/brand/wordmark";
-import { VIEWS } from "@/components/inbox/views";
+import { NavIcon } from "@/components/nav-icon";
 import { SourceTile } from "@/components/sources/source-tile";
-import { WaitingCount } from "@/components/waiting-count";
 
 import { SAMPLE_SOURCES } from "./sample-items";
 import type { PreviewState } from "./triage-machine";
@@ -46,7 +43,7 @@ const Row = ({
   badge?: ReactNode;
   children: ReactNode;
 }) => (
-  <SidebarMenuItem>
+  <SidebarMenuItem className="min-w-0 flex-1">
     <div
       data-active={active ? "" : undefined}
       data-size="default"
@@ -65,76 +62,48 @@ export const PreviewSidebar = ({
 }: {
   state: PreviewState;
   onToggle: () => void;
-}) => {
-  const counts = {
-    needs: state.items.length,
-    snoozed: state.snoozed,
-    waiting: state.answered.length,
-    done: 0,
-  };
-  return (
-    <div className="bg-sidebar hidden w-48 flex-none flex-col border-e @4xl:flex">
-      <div className="flex min-h-11 items-center justify-between ps-4 pe-2">
-        <Wordmark className="text-xl" />
-        <PreviewSidebarToggle onToggle={onToggle} />
-      </div>
-      <div
-        aria-hidden
-        className="pointer-events-none flex min-h-0 flex-1 flex-col gap-2 overflow-hidden"
-      >
-        <SidebarGroup>
-          <SidebarMenu>
-            {VIEWS.map(({ view, label, icon: Icon }) => (
-              <Row
-                key={view}
-                active={view === "needs"}
-                badge={
-                  view === "needs" && counts.needs ? (
-                    <WaitingCount>{counts.needs}</WaitingCount>
-                  ) : (
-                    counts[view] || null
-                  )
-                }
-              >
-                <Icon />
-                <span>{label}</span>
+}) => (
+  <div className="bg-sidebar hidden w-48 flex-none flex-col pt-2 @4xl:flex">
+    <div className="flex h-12 flex-none items-center justify-between ps-4 pe-2.25">
+      <Wordmark className="text-xl" />
+      <PreviewSidebarToggle onToggle={onToggle} />
+    </div>
+    <div
+      aria-hidden
+      className="pointer-events-none flex min-h-0 flex-1 flex-col gap-2 overflow-hidden"
+    >
+      <SidebarGroup>
+        <SidebarMenu>
+          <Row active badge={state.items.length || null}>
+            <NavIcon>
+              <LayersIcon />
+            </NavIcon>
+            <span>All inboxes</span>
+          </Row>
+          {SAMPLE_SOURCES.map((source) => {
+            const open = state.items.filter(
+              (item) => item.sourceName === source.name
+            ).length;
+            return (
+              <Row key={source.name} badge={open || null}>
+                <SourceTile source={source} size="xs" />
+                <span>{source.name}</span>
               </Row>
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel className="-ms-1">Sources</SidebarGroupLabel>
-          <SidebarMenu>
-            {SAMPLE_SOURCES.map((source) => {
-              const open = state.items.filter(
-                (item) => item.sourceName === source.name
-              ).length;
-              return (
-                <Row
-                  key={source.name}
-                  badge={open ? <WaitingCount>{open}</WaitingCount> : null}
-                >
-                  <SourceTile source={source} size="xs" />
-                  <span>{source.name}</span>
-                </Row>
-              );
-            })}
-          </SidebarMenu>
-        </SidebarGroup>
-        <SidebarFooter className="mt-auto">
-          <SidebarMenu>
-            <Row>
-              <SettingsIcon />
-              <span>Settings</span>
-            </Row>
-            <Row>
-              <KeyboardIcon />
-              <span className="flex-1">Shortcuts</span>
-              <Kbd>?</Kbd>
-            </Row>
-          </SidebarMenu>
-        </SidebarFooter>
+            );
+          })}
+        </SidebarMenu>
+      </SidebarGroup>
+      <div className="mt-auto mb-2 flex h-12 flex-none items-center px-1">
+        <SidebarMenu className="flex-row">
+          <Row>
+            <Avatar size="sm">
+              <AvatarFallback>SR</AvatarFallback>
+            </Avatar>
+            <span className="text-foreground">Sam Rivera</span>
+          </Row>
+        </SidebarMenu>
+        <SettingsIcon className="text-muted-foreground mx-3 size-4 flex-none" />
       </div>
     </div>
-  );
-};
+  </div>
+);

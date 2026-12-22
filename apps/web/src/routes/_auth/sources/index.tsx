@@ -3,13 +3,9 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
 
-import {
-  Heading,
-  HeadingDescription,
-  HeadingTitle,
-} from "@/components/heading";
 import type { SourceListItem } from "@/components/inbox/types";
-import { ShowSidebarBar } from "@/components/show-sidebar";
+import { PageHeader, PageTitle } from "@/components/page-header";
+import { GUTTERS, PaneScroller } from "@/components/pane";
 import { openConnect } from "@/components/sources/connect-dialog";
 import { countOf } from "@/components/sources/plural";
 import { SourceTile } from "@/components/sources/source-tile";
@@ -107,26 +103,25 @@ const SourcesPage = () => {
   const sources = useSuspenseQuery(trpc.sources.list.queryOptions());
 
   return (
-    <div className="h-full overflow-y-auto">
-      <ShowSidebarBar />
-      <div className="mx-auto flex max-w-2xl flex-col gap-6 px-6 py-8">
-        <header className="flex items-start gap-4">
-          <Heading className="flex-1">
-            <HeadingTitle as="h1">Sources</HeadingTitle>
-            <HeadingDescription>
-              Each platform files items over MCP and gets answers back its own
-              way.
-            </HeadingDescription>
-          </Heading>
-          <Button onClick={() => openConnect()}>
-            <PlusIcon data-icon="inline-start" />
-            Connect a platform
-          </Button>
-        </header>
+    <>
+      <PageHeader>
+        <PageTitle>Sources</PageTitle>
+        <Button size="sm" className="ms-auto" onClick={() => openConnect()}>
+          <PlusIcon data-icon="inline-start" />
+          Connect a platform
+        </Button>
+      </PageHeader>
+      <PaneScroller className={GUTTERS}>
+        <div className="mx-auto flex max-w-2xl flex-col gap-6 px-6 pt-3 pb-12">
+          <p className="text-muted-foreground text-sm">
+            Each platform files items over MCP and gets answers back its own
+            way.
+          </p>
 
-        <SourceList sources={sources.data} now={sources.dataUpdatedAt} />
-      </div>
-    </div>
+          <SourceList sources={sources.data} now={sources.dataUpdatedAt} />
+        </div>
+      </PaneScroller>
+    </>
   );
 };
 

@@ -29,6 +29,14 @@ export interface PreviewState {
   snoozed: number;
 }
 
+/** What each view holds. Closed asks never come back to the preview. */
+export const countsOf = (state: PreviewState) => ({
+  needs: state.items.length,
+  snoozed: state.snoozed,
+  waiting: state.answered.length,
+  done: 0,
+});
+
 export type PreviewEvent =
   | { type: "select"; id: string | undefined; now: number }
   | { type: "step"; offset: number; now: number }

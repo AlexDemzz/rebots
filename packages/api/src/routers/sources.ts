@@ -16,8 +16,9 @@ import {
   updateSourceIdentity,
   updateSourceReply,
 } from "../inbox/sources";
+import { viewCondition } from "../inbox/views";
 import { protectedProcedure, router } from "../index";
-import { toTrpcError, viewCondition } from "./inbox";
+import { toTrpcError } from "./inbox";
 
 const idInput = z.object({ id: z.string().min(1) });
 

@@ -1,17 +1,23 @@
 @import "@rebots/ui/globals.css";
 
+/* In the macOS app a narrow window has no margin around its sheet: its 3rem bar comes down
+   to the line of the window's buttons. */
 [data-safe-top] {
-  padding-block-start: max(
-    0.5rem - env(titlebar-area-height, 0px),
-    env(safe-area-inset-top, 0px)
-  );
+  padding-block-start: env(safe-area-inset-top, 0px);
+
+  @media (width < 48rem) {
+    padding-block-start: max(
+      env(safe-area-inset-top, 0px),
+      (env(titlebar-area-height, 0px) - 3rem) / 2
+    );
+  }
 }
 
 [data-safe-bottom] {
   padding-block-end: env(safe-area-inset-bottom, 0px);
 }
 
-/* A page whose picture runs to the window's edge: the reserved scrollbar gutter would show as a strip beside it. */
+/* The app, and a page whose picture runs to the window's edge: the reserved scrollbar gutter would show as a strip beside them. */
 :root:has([data-full-bleed]) {
   scrollbar-gutter: auto;
 }
@@ -21,7 +27,8 @@
 [data-window-drag] {
   position: fixed;
   inset: 0 0 auto;
-  block-size: env(titlebar-area-height, 0px);
+  /* Not lower than the bars: what is under them must take its clicks. */
+  block-size: min(env(titlebar-area-height, 0px), 3.5rem);
   pointer-events: none;
   -webkit-app-region: drag;
 }

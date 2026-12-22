@@ -60,60 +60,71 @@ export const ItemRow = ({
     <li
       id={`row-${item.id}`}
       data-selected={selected || undefined}
-      className="data-selected:bg-brand not-dark:data-selected:on-brand dark:data-selected:bg-foreground/8 dark:data-selected:before:bg-brand [@media(hover:hover)_and_(pointer:fine)]:not-data-selected:hover:bg-accent/60 has-[:focus-visible]:ring-ring/50 forced-colors:data-selected:outline-highlight relative grid grid-cols-[0.625rem_minmax(0,1fr)_auto] gap-x-2.5 border-b py-2.5 ps-3 pe-4 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-inset data-selected:before:absolute data-selected:before:inset-y-0 data-selected:before:start-0 data-selected:before:w-0.75 forced-colors:data-selected:outline-2 forced-colors:data-selected:-outline-offset-2"
+      className="fine-hover:not-data-selected:bg-muted/50 data-selected:bg-muted has-[:focus-visible]:ring-ring/60 forced-colors:data-selected:outline-highlight relative flex gap-2.5 rounded-2xl px-2.5 py-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset forced-colors:data-selected:outline-2 forced-colors:data-selected:-outline-offset-2"
     >
-      <span
-        aria-hidden
-        className={cn(
-          "mt-1 size-2.5 rounded-full",
-          unread
-            ? "waiting-marker forced-colors:bg-canvas-text"
-            : "bg-transparent"
-        )}
-      />
-      <div className="flex min-w-0 flex-col gap-0.5">
-        {renderElement(
-          "a",
-          {
-            "aria-current": selected ? "true" : undefined,
-            className: cn(
-              "line-clamp-2 text-start text-sm outline-none after:absolute after:inset-0",
-              unread ? "text-foreground font-medium" : "text-foreground/80"
-            ),
-            children: (
-              <>
-                {unread ? <span className="sr-only">Unread: </span> : null}
-                {item.title}
-              </>
-            ),
-          },
-          render
-        )}
-        <div className="text-muted-foreground flex min-w-0 items-center gap-2 text-xs">
-          <SourceTile
-            size="xs"
-            source={{ name: item.sourceName, logo: item.sourceLogo }}
+      {/* Every row has a logo, so every text starts on one edge. What is new is a dot on its corner, which takes no room. */}
+      <span className="relative mt-1.25 h-fit flex-none">
+        <SourceTile
+          size="sm"
+          tone={selected ? "ink" : "default"}
+          source={{ name: item.sourceName, logo: item.sourceLogo }}
+        />
+        {unread ? (
+          <span
+            aria-hidden
+            className="waiting-marker forced-colors:bg-canvas-text absolute -end-1 -top-1 size-2.5 rounded-full"
           />
-          <span className="text-foreground/80 truncate">{item.bot}</span>
-          <span className="sr-only">via {item.sourceName}</span>
-          <Kind kind={item.kind} />
+        ) : null}
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div className="flex items-baseline gap-3">
+          {renderElement(
+            "a",
+            {
+              "aria-current": selected ? "true" : undefined,
+              className: cn(
+                "line-clamp-2 min-w-0 flex-1 text-start text-sm outline-none after:absolute after:inset-0",
+                unread ? "font-medium" : "text-foreground/80",
+                selected && "text-foreground"
+              ),
+              children: (
+                <>
+                  {unread ? <span className="sr-only">Unread: </span> : null}
+                  {item.title}
+                </>
+              ),
+            },
+            render
+          )}
+          <time
+            dateTime={item.createdAt.toISOString()}
+            title={item.createdAt.toLocaleString()}
+            className="text-muted-foreground flex-none text-xs tabular-nums"
+          >
+            {compactAge(item.createdAt)}
+          </time>
+        </div>
+        <div className="text-muted-foreground flex items-baseline gap-3 text-xs">
+          <p className="flex min-w-0 flex-1 gap-2">
+            <span className="text-foreground/80 truncate">{item.bot}</span>
+            <span className="sr-only">via {item.sourceName}</span>
+            <Kind kind={item.kind} />
+          </p>
+          {due ? (
+            <span
+              className={cn(
+                "flex-none tabular-nums",
+                DUE_CLASS[dueUrgency(due)]
+              )}
+            >
+              {dueLabel(due)}
+            </span>
+          ) : null}
         </div>
         {outcome ? (
           <p className={cn("truncate text-xs", TONE_CLASS[outcome.tone])}>
             {outcome.text}
           </p>
-        ) : null}
-      </div>
-      <div className="flex flex-col items-end gap-0.5 text-xs tabular-nums">
-        <time
-          dateTime={item.createdAt.toISOString()}
-          title={item.createdAt.toLocaleString()}
-          className="text-muted-foreground"
-        >
-          {compactAge(item.createdAt)}
-        </time>
-        {due ? (
-          <span className={DUE_CLASS[dueUrgency(due)]}>{dueLabel(due)}</span>
         ) : null}
       </div>
     </li>

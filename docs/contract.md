@@ -53,7 +53,7 @@ Errors come back as tool errors the bot can act on: a schema error names the fie
 | `allow_text` | boolean, default `true` | Free-text reply allowed. |
 | `default_action` | action id | Applied when `expires_at` passes without an answer. |
 | `expires_at` | ISO 8601 | Deadline. Without `default_action`, the item expires and the bot is told. |
-| `open_url` | URL | A link shown beside the actions, such as the page or chat the ask is about. |
+| `open_url` | URL | The page or chat the ask is about. The item's toolbar shows it as "Open". |
 | `context` | any JSON ≤ 8 KB | Echoed back with the answer. |
 
 A title with two `?`, or a body or markdown block that lists several questions, is a `bundled_asks` error: file one item per ask.

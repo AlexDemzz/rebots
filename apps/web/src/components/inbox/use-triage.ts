@@ -68,6 +68,17 @@ export const useTriage = (input: {
 
   const answerMutation = useMutation(trpc.inbox.answer.mutationOptions());
   const snoozeMutation = useMutation(trpc.inbox.snooze.mutationOptions());
+  const unsnooze = useMutation(
+    trpc.inbox.snooze.mutationOptions({
+      onSuccess: async (row) => {
+        await refresh();
+        input.select(row.id);
+      },
+      onError: (error) => {
+        toast.error(error.message);
+      },
+    })
+  );
   const closeMutation = useMutation(trpc.inbox.close.mutationOptions());
   const retryMutation = useMutation(trpc.inbox.retryDelivery.mutationOptions());
   const seenMutation = useMutation(trpc.inbox.markSeen.mutationOptions());
@@ -124,16 +135,31 @@ export const useTriage = (input: {
     dismiss: (target: TriageTarget) => answer(target, "dismissed", null),
     markDone: (target: TriageTarget) => answer(target, "done", null),
     snooze: (target: TriageTarget, until: Date | null) => {
+      const before = input.items.find((entry) => entry.id === target.id);
       const rollback = leave(target);
       return snoozeMutation.mutateAsync(
         { id: target.id, until },
         {
           onSuccess: async (row) => {
-            toast.info(
-              row.snoozedUntil
-                ? `Snoozed until ${wakeLabel(row.snoozedUntil)}`
-                : "Back in Needs you"
-            );
+            if (row.snoozedUntil) {
+              toast.info(`Snoozed until ${wakeLabel(row.snoozedUntil)}`, {
+                id: "snooze",
+                action: {
+                  label: "Undo",
+                  onAction: () =>
+                    unsnooze.mutate({
+                      id: target.id,
+                      // Snoozed again: back to the time it had.
+                      until:
+                        before?.status === "snoozed"
+                          ? before.snoozedUntil
+                          : null,
+                    }),
+                },
+              });
+            } else {
+              toast.info("Back in Needs you");
+            }
             await refresh();
           },
           onError: fail(rollback),

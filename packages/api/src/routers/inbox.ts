@@ -1,19 +1,6 @@
 import { delivery, item, source } from "@rebots/db/schema/inbox";
 import { TRPCError } from "@trpc/server";
-import {
-  and,
-  asc,
-  count,
-  desc,
-  eq,
-  getColumns,
-  gt,
-  inArray,
-  lte,
-  or,
-  sql,
-} from "drizzle-orm";
-import type { SQL } from "drizzle-orm";
+import { and, asc, desc, eq, getColumns, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { retryDeliveryNow, scheduleDelivery } from "../inbox/deliveries";
@@ -27,10 +14,8 @@ import {
   undoAnswer,
 } from "../inbox/items";
 import { UNDO_WINDOW_MS } from "../inbox/retry";
+import { INBOX_VIEWS, countItems, viewCondition } from "../inbox/views";
 import { protectedProcedure, router } from "../index";
-
-export const INBOX_VIEWS = ["needs", "snoozed", "waiting", "done"] as const;
-export type InboxView = (typeof INBOX_VIEWS)[number];
 
 // What only the item itself shows stays out of the list, which is polled.
 const {
@@ -39,41 +24,6 @@ const {
   context: _context,
   ...listColumns
 } = getColumns(item);
-
-const undelivered = and(
-  eq(item.status, "answered"),
-  inArray(item.deliveryState, ["failed", "not_sent"])
-);
-
-export const viewCondition = (view: InboxView, now: Date): SQL | undefined => {
-  switch (view) {
-    case "needs": {
-      return or(
-        eq(item.status, "open"),
-        and(eq(item.status, "snoozed"), lte(item.snoozedUntil, now)),
-        undelivered
-      );
-    }
-    case "snoozed": {
-      return and(eq(item.status, "snoozed"), gt(item.snoozedUntil, now));
-    }
-    case "waiting": {
-      return and(
-        inArray(item.status, ["answered", "delivered"]),
-        or(
-          eq(item.status, "delivered"),
-          sql`coalesce(${item.deliveryState}, '') not in ('failed', 'not_sent')`
-        )
-      );
-    }
-    case "done": {
-      return inArray(item.status, ["resolved", "expired", "withdrawn"]);
-    }
-    default: {
-      return undefined;
-    }
-  }
-};
 
 const trpcCodeFor = (status: number) => {
   switch (status) {
@@ -102,22 +52,9 @@ export const toTrpcError = (error: unknown): never => {
 const idInput = z.object({ id: z.string().min(1) });
 
 export const inboxRouter = router({
-  counts: protectedProcedure.query(async ({ ctx }) => {
-    const now = ctx.inbox.now();
-    const userId = ctx.session.user.id;
-    const countIn = (view: InboxView) =>
-      count(sql`case when ${viewCondition(view, now)} then 1 end`);
-    const [row] = await ctx.inbox.db
-      .select({
-        needs: countIn("needs"),
-        snoozed: countIn("snoozed"),
-        waiting: countIn("waiting"),
-        done: countIn("done"),
-      })
-      .from(item)
-      .where(eq(item.userId, userId));
-    return row ?? { needs: 0, snoozed: 0, waiting: 0, done: 0 };
-  }),
+  counts: protectedProcedure.query(({ ctx }) =>
+    countItems(ctx.inbox.db, ctx.session.user.id, ctx.inbox.now())
+  ),
 
   list: protectedProcedure
     .input(

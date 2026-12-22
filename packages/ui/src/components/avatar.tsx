@@ -10,16 +10,20 @@ function Avatar({
   className,
   size = "default",
   variant = "default",
+  tone = "default",
   ...props
 }: React.ComponentProps<typeof AvatarRoot> & {
   size?: "default" | "xs" | "sm" | "lg";
   /** `tile` is a rounded square, for a thing instead of a person. */
   variant?: "default" | "tile";
+  /** `ink` inverts a tile, for the one that is open. */
+  tone?: "default" | "ink";
 }) {
   return (
     <AvatarRoot
       data-size={size}
       data-variant={variant}
+      data-tone={tone}
       className={cn(
         "group/avatar after:border-border relative flex size-8 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:mix-blend-darken data-[size=lg]:size-10 data-[size=sm]:size-6 data-[size=xs]:size-4.5 data-[variant=tile]:overflow-hidden data-[variant=tile]:rounded-xl data-[variant=tile]:after:hidden data-[variant=tile]:data-[size=default]:size-9 data-[variant=tile]:data-[size=sm]:size-7 data-[variant=tile]:data-[size=xs]:rounded-md dark:after:mix-blend-lighten",
         className
@@ -51,7 +55,7 @@ function AvatarFallback({
   return (
     <AvatarFallbackPrimitive
       className={cn(
-        "bg-muted text-muted-foreground group-data-[variant=tile]/avatar:bg-foreground/8 group-data-[variant=tile]/avatar:text-foreground group-data-[size=xs]/avatar:text-2xs flex size-full items-center justify-center rounded-full text-sm group-data-[size=sm]/avatar:text-xs group-data-[variant=tile]/avatar:rounded-none group-data-[variant=tile]/avatar:font-semibold",
+        "bg-muted text-muted-foreground group-data-[variant=tile]/avatar:bg-foreground/8 group-data-[variant=tile]/avatar:text-foreground group-data-[size=xs]/avatar:text-2xs group-data-[tone=ink]/avatar:bg-foreground! group-data-[tone=ink]/avatar:text-background! flex size-full items-center justify-center rounded-full text-sm group-data-[size=sm]/avatar:text-xs group-data-[variant=tile]/avatar:rounded-none group-data-[variant=tile]/avatar:font-semibold",
         className
       )}
       {...props}

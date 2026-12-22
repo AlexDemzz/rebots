@@ -2,17 +2,18 @@ import { Button } from "@rebots/ui/components/button";
 import { Card } from "@rebots/ui/components/card";
 import { Kbd } from "@rebots/ui/components/kbd";
 import { cn } from "@rebots/ui/lib/utils";
-import { ArrowLeftIcon } from "lucide-react";
+import { ArrowLeftIcon, MenuIcon } from "lucide-react";
 import { useState } from "react";
 import type { ComponentProps, ReactNode, Ref } from "react";
 
-import { Wordmark } from "@/components/brand/wordmark";
+import { ItemBar } from "@/components/inbox/item-bar";
 import { ItemDetail } from "@/components/inbox/item-detail";
 import { ItemRow } from "@/components/inbox/item-row";
 import type { Triage } from "@/components/inbox/triage";
-import { WaitingCount } from "@/components/waiting-count";
+import { ViewTabs } from "@/components/inbox/view-tabs";
 
 import { PreviewSidebar, PreviewSidebarToggle } from "./preview-sidebar";
+import { countsOf } from "./triage-machine";
 import type { PreviewState } from "./triage-machine";
 
 // The app's 13rem plot would push the answer buttons out of a window this short, and
@@ -20,24 +21,20 @@ import type { PreviewState } from "./triage-machine";
 const COMPACT_PLOT = "[--plot-height:8rem] @2xl:[--plot-height:10rem]";
 
 const SCROLLER =
-  "min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin]";
+  "min-h-0 flex-1 overflow-y-auto overscroll-contain [--scroll-fade-reveal:2rem] [--scroll-fade-size:2rem] [scrollbar-width:thin]";
+
+// The app's sheet, lying on the sidebar's tone.
+const SHEET =
+  "bg-card min-h-0 flex-1 overflow-clip @4xl:my-2 @4xl:me-2 @4xl:rounded-4xl";
 
 // A touch screen has no keys to press, so the app's key caps would only be noise there.
 const NO_KEY_CAPS = "pointer-coarse:**:data-[slot=kbd]:hidden";
-
-const Position = ({ state }: { state: PreviewState }) => {
-  const index = state.items.findIndex((item) => item.id === state.selectedId);
-  return index === -1 ? null : (
-    <span className="text-muted-foreground ms-auto text-xs tabular-nums">
-      {index + 1} / {state.items.length}
-    </span>
-  );
-};
 
 const Panes = ({
   state,
   triage,
   onOpen,
+  onStep,
   replyRef,
   snoozeOpen,
   onSnoozeOpenChange,
@@ -50,18 +47,43 @@ const Panes = ({
   const hasSelection = selected ? true : undefined;
 
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] @2xl:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] @4xl:grid-cols-[minmax(0,17rem)_minmax(0,1fr)]">
+    <div
+      className={cn(
+        SHEET,
+        "grid grid-cols-1 grid-rows-[minmax(0,1fr)] @2xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] @4xl:grid-cols-[minmax(0,20.5rem)_minmax(0,1fr)]",
+        showSidebar && "@4xl:ms-2"
+      )}
+    >
       <section
         aria-label="Needs you"
         data-has-selection={hasSelection}
-        className="flex min-h-0 min-w-0 flex-col data-has-selection:hidden @2xl:border-e @2xl:data-has-selection:flex"
+        className="@2xl:border-hairline flex min-h-0 min-w-0 flex-col data-has-selection:hidden @2xl:border-e @2xl:data-has-selection:flex"
       >
-        <header className="flex min-h-11 flex-none items-center gap-2 border-b px-4">
+        <h3 className="sr-only">Needs you</h3>
+        <div className="flex h-12 flex-none items-center gap-1 px-2">
           {showSidebar}
-          <h3 className="font-heading text-base font-medium">Needs you</h3>
-          <Position state={state} />
-        </header>
-        <ul className={SCROLLER}>
+          {/* What stands for the sidebar where there is no room for it. */}
+          <span
+            aria-hidden
+            className="grid size-7 place-items-center @4xl/window:hidden"
+          >
+            <MenuIcon className="size-4" />
+          </span>
+          {/* Sample asks have no other views to open. */}
+          <div aria-hidden className="pointer-events-none min-w-0 flex-1">
+            <ViewTabs
+              current="needs"
+              counts={countsOf(state)}
+              renderTab={() => <span />}
+            />
+          </div>
+        </div>
+        <ul
+          className={cn(
+            SCROLLER,
+            "scroll-fade-y flex flex-col gap-px px-2 pb-4"
+          )}
+        >
           {state.items.map((item) => (
             <ItemRow
               key={item.id}
@@ -87,27 +109,40 @@ const Panes = ({
       >
         {selected ? (
           <>
-            <div className="flex flex-none items-center border-b py-1.5 ps-2 pe-4 @2xl:hidden">
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => onOpen(undefined)}
-              >
-                <ArrowLeftIcon data-icon="inline-start" />
-                Needs you
-              </Button>
-              <Position state={state} />
-            </div>
+            <ItemBar
+              item={selected}
+              triage={triage}
+              position={{
+                index: state.items.indexOf(selected),
+                total: state.items.length,
+                step: onStep,
+              }}
+              snoozeOpen={snoozeOpen}
+              onSnoozeOpenChange={onSnoozeOpenChange}
+              leading={
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  aria-label="Back to Needs you"
+                  className="-ms-2 @2xl/window:hidden"
+                  onClick={() => onOpen(undefined)}
+                >
+                  <ArrowLeftIcon />
+                </Button>
+              }
+            />
             {/* Keyed so each ask opens scrolled to its top. */}
-            <div key={selected.id} className={SCROLLER}>
+            <div
+              key={selected.id}
+              // Not at the bottom, where the answers are docked.
+              className={cn(SCROLLER, "scroll-fade-t")}
+            >
               <ItemDetail
                 item={selected}
                 triage={triage}
                 replyRef={replyRef}
-                snoozeOpen={snoozeOpen}
-                onSnoozeOpenChange={onSnoozeOpenChange}
                 titleAs="h3"
-                className="max-w-none px-4 py-4 @2xl:px-6 @2xl:py-5"
+                className="pb-5"
               />
             </div>
           </>
@@ -130,6 +165,7 @@ export interface PreviewWindowProps {
   state: PreviewState;
   triage: Triage;
   onOpen: (id: string | undefined) => void;
+  onStep: (offset: number) => void;
   replyRef: Ref<HTMLTextAreaElement>;
   snoozeOpen: boolean;
   onSnoozeOpenChange: (open: boolean) => void;
@@ -145,6 +181,7 @@ export const PreviewWindow = ({
   state,
   triage,
   onOpen,
+  onStep,
   replyRef,
   snoozeOpen,
   onSnoozeOpenChange,
@@ -160,7 +197,7 @@ export const PreviewWindow = ({
       aria-label="Sample Re:bots inbox"
       tabIndex={0}
       // The padding is the hard shadow's room, so the focus ring clears it on every side.
-      className="outline-ink @container rounded-xl pe-1 pb-1 outline-offset-4 focus-visible:outline-2"
+      className="outline-ink @container/window rounded-xl pe-1 pb-1 outline-offset-4 focus-visible:outline-2"
       {...region}
     >
       {/* One height at every width, like an app window: the panes scroll inside it, so
@@ -168,30 +205,22 @@ export const PreviewWindow = ({
       <Card variant="hard" size="flush" className="h-[35rem] overflow-clip">
         <div
           className={cn(
-            "docked-actions flex min-h-0 flex-1 flex-col @4xl:flex-row",
+            "docked-actions bg-sidebar flex min-h-0 flex-1 flex-col @4xl:flex-row",
             COMPACT_PLOT,
             NO_KEY_CAPS
           )}
         >
-          {/* As in the app: a sidebar where there is room for one, a top bar where there isn't.
+          {/* As in the app: a sidebar where there is room for one.
               With nothing left to answer there is no bar to bring it back from, so it stays. */}
           {sidebarOpen || !waiting ? (
             <PreviewSidebar state={state} onToggle={toggleSidebar} />
           ) : null}
-          <div className="bg-sidebar flex min-h-11 flex-none items-center gap-2.5 border-b px-4 @4xl:hidden">
-            <Wordmark className="text-xl" />
-            {waiting ? (
-              <WaitingCount>
-                {waiting}
-                <span className="sr-only"> waiting on you</span>
-              </WaitingCount>
-            ) : null}
-          </div>
           {waiting ? (
             <Panes
               state={state}
               triage={triage}
               onOpen={onOpen}
+              onStep={onStep}
               replyRef={replyRef}
               snoozeOpen={snoozeOpen}
               onSnoozeOpenChange={onSnoozeOpenChange}
@@ -204,7 +233,7 @@ export const PreviewWindow = ({
               }
             />
           ) : (
-            empty
+            <div className={cn(SHEET, "flex flex-col")}>{empty}</div>
           )}
         </div>
       </Card>

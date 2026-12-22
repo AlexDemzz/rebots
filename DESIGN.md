@@ -10,18 +10,22 @@ colors:
   waiting-text: "oklch(0.52 0.138 50)"
   riso-blue: "oklch(0.416 0.227 266)"
   card: "oklch(1 0 none)"
-  muted: "oklch(0.94 0.012 95)"
-  muted-foreground: "oklch(0.5 0 none)"
+  muted: "oklch(0.925 0.014 95)"
+  muted-foreground: "oklch(0.45 0 none)"
   border: "oklch(0 0 none / 12%)"
+  hairline: "oklch(0 0 none / 5%)"
+  sidebar: "oklch(0.95 0.013 95)"
   destructive: "oklch(0.52 0.2 25)"
   success: "oklch(0.5 0.13 155)"
   warning: "oklch(0.5 0.11 90)"
   background-dark: "oklch(0.17 0 none)"
   card-dark: "oklch(0.215 0 none)"
-  muted-dark: "oklch(0.26 0 none)"
+  muted-dark: "oklch(0.3 0 none)"
   accent-dark: "oklch(0.27 0 none)"
-  muted-foreground-dark: "oklch(0.72 0 none)"
+  muted-foreground-dark: "oklch(0.76 0 none)"
   border-dark: "oklch(1 0 none / 14%)"
+  hairline-dark: "oklch(1 0 none / 4%)"
+  sidebar-dark: "oklch(0.15 0 none)"
   waiting-text-dark: "oklch(0.8 0.133 55)"
   destructive-dark: "oklch(0.72 0.16 25)"
   success-dark: "oklch(0.72 0.15 155)"
@@ -50,9 +54,9 @@ typography:
     lineHeight: 1.625
   page-title:
     fontFamily: "Geist Variable, system-ui, sans-serif"
-    fontSize: "1.25rem"
+    fontSize: "0.875rem"
     fontWeight: 500
-    lineHeight: 1.4
+    lineHeight: 1.43
   title:
     fontFamily: "Geist Variable, system-ui, sans-serif"
     fontSize: "1.125rem"
@@ -105,7 +109,7 @@ Every ask is a ticket: one question on its own slip, handed over a counter and s
 |  | App | Marketing |
 | --- | --- | --- |
 | Headlines | Geist | Londrina Solid, through `FunkyHeadline` |
-| Lines | 1px `border` | 2px `ink` on controls and frames, slightly heavier on drawn objects |
+| Lines | 1px `hairline` between blocks, `border` around fields and tables | 2px `ink` on controls and frames, slightly heavier on drawn objects |
 | Depth | flat panes, a 2px ledge under buttons, soft shadow on what floats | hard offset shadow |
 | Controls | `Button` and `Card`, standard variants | the same components, `brand` variants |
 | Illustrations | none, except on split screens | riso cutouts |
@@ -119,12 +123,12 @@ Three printing inks (black, yellow, orange) on warm paper. Use the semantic toke
 
 ### Primary
 
-- **Sunflower Yellow** (`brand`, #ffde09): the brand. Marketing calls to action and hover fills, the download band, the selected row in the light app, the primary button in the app.
+- **Sunflower Yellow** (`brand`, #ffde09): the brand. Marketing calls to action and hover fills, the download band, the primary button and the suggested answer in the app.
 - **Ink** (`ink`, #000000): text, logo, marketing outlines, the edge of the primary button in the light app.
 
 ### Secondary
 
-- **Waiting Orange** (`waiting`, #fe7802): unread markers and waiting counts, drawn with `waiting-marker`, which adds the ink ring. For orange words, use `waiting-text`, the shade that passes AA.
+- **Waiting Orange** (`waiting`, #fe7802): unread markers, drawn with `waiting-marker`, which adds the ink ring. For orange words, use `waiting-text`, the shade that passes AA.
 
 ### Tertiary
 
@@ -137,7 +141,7 @@ Three printing inks (black, yellow, orange) on warm paper. Use the semantic toke
 
 ### Named Rules
 
-**The Orange Means You Rule.** Orange says "this waits on your answer", so it disappears when the inbox is empty. Every other count is a plain gray number. Orange is otherwise only a printing ink: in the illustrations, and on the misregistered edge of drawn tickets.
+**The Orange Means You Rule.** Orange says "this waits on your answer", so it disappears when the inbox is empty. A count is a plain gray number. Orange is otherwise only a printing ink: in the illustrations, and on the misregistered edge of drawn tickets.
 
 **The Yellow Is a Surface Rule.** Yellow on paper has a 1.25:1 contrast, so on light it is a fill with ink on top. Yellow text sits only on ink or on the dark background.
 
@@ -161,7 +165,7 @@ Marketing:
 
 App:
 
-- **Page title:** the h1 of settings and source pages, through `HeadingTitle`.
+- **Page title:** the h1 of settings and source pages, 0.875rem at weight 500 in their `PageHeader`.
 - **Title:** the question at the top of an open item.
 - **Body:** the ask itself, descriptions.
 - **Control:** buttons and unread row titles. A read row drops to weight 400.
@@ -177,9 +181,17 @@ App:
 
 ## Layout
 
-**App.** The page itself never scrolls: a full-height grid holds the sidebar, the list and the detail, and each pane scrolls alone. Panes collapse one at a time as the window narrows: first list and detail become one pane with a back button, then the sidebar becomes a top bar. Reading content is capped at 42rem.
+**App.** The page itself never scrolls. One sheet (`card`) with rounded corners and no outline lies 8px inside the window, on the sidebar's tone (`sidebar`). It holds the list and the item, with a `hairline` between them. Each pane scrolls alone, in a `PaneScroller`, which fades the edge where there is more. Panes collapse one at a time as the window narrows: first list and item become one pane with a back button, then the sidebar becomes a menu and the sheet fills the window. An item fills its pane, from its bar to its answers. Only the pages of settings and sources keep a centred column (`max-w-2xl`).
 
-The macOS app has no title bar: the wordmark sits beside the window's buttons, and the top 44px of the window drag it. Whatever bar starts at the top left takes the `window-bar` utility, which clears those buttons.
+Every page has the same 3rem top bar: the tabs and the item's bar in the inbox, a `PageHeader` elsewhere, with the page's title, a short fact and its one action. No page opens with a larger title of its own.
+
+The sidebar says whose asks are listed, the tabs above the list in what state. They are independent: picking a source keeps the tab, and the sidebar's counts follow the tab.
+
+**Shared edges.** What stands above a column starts and ends on it, measured on the glyphs and not on the buttons around them: the wordmark on the logos of the sidebar, its last button on the counts, the item's bar on the question. Icons beside source logos go in a `NavIcon`, which has a logo's width.
+
+The sidebar ends with one line, as far from the bottom as the wordmark is from the top: the avatar and the name, which open the account's menu, and the settings as an icon. It shows a name and never the address, which is in the menu; without a name, `personName` reads one from the address.
+
+The macOS app has no title bar: the top bars drag the window, and its buttons stand on their line. Every top bar is 3rem high and starts 8px from the window's edge, so its centre is at 32px; `TITLE_BAR_HEIGHT` and `WINDOW_BUTTONS` in `apps/desktop/src/main.ts` put the buttons there, 16px from the left: on the edge of the sidebar's logos when it is open, and of the list's rows when it is hidden. Change one with the other. Whatever bar starts at the top left takes the `window-bar` utility, which clears those buttons.
 
 The sidebar and the list are resized by dragging their edge, and ⌘B or Ctrl+B hides the sidebar. Its button then moves to the start of the page's own bar, through `ShowSidebar`.
 
@@ -194,7 +206,7 @@ A component that appears in both registers, such as the inbox preview, responds 
 
 ## Elevation & Depth
 
-**App.** Panes, rows and the sidebar are flat, separated by hairlines. Only what floats (menus, dialogs, toasts) gets a soft shadow.
+**App.** Panes, rows and the sidebar are flat. Their tones tell them apart, and a `hairline` is barely there where two blocks share a tone. Only what floats (menus, dialogs, toasts) gets a soft shadow.
 
 Buttons are the exception: `shadow-raised` is the calm version of the marketing shadow, a 2px ledge straight down in the color of the button's 1px edge (`--edge`). The button rises a pixel on hover, and lies flat on the page when pressed, open or disabled.
 
@@ -208,7 +220,7 @@ Buttons are the exception: `shadow-raised` is the calm version of the marketing 
 
 **The radius scale is custom.** `rounded-2xl` is 8px here, half of Tailwind's default, so read the scale above before you pick a class.
 
-- **App:** key caps `lg`, source tiles `xl` (`md` in a row), nav and menu items `xl`, controls and menus `2xl`, cards and dialogs `4xl`.
+- **App:** key caps `lg`, menu items and source tiles `xl` (tiles of 18px `md`), controls, menus, rows and nav items `2xl`, toolbars `3xl`, the sheet, cards and dialogs `4xl`. View tabs are pills (`full`).
 - **Marketing:** controls and their hover fills are pills (`full`). Windows, toasts and the footer ticket use `xl`; download cards and menus use `3xl`.
 - **Tickets:** paper with notches bitten out of its edges, made with the `Card` variants `torn` (printed out of register) and `ticket` (with a perforated stub).
 
@@ -250,13 +262,17 @@ The header holds the wordmark, GitHub stars, Sign in and Download; sections are 
 
 ### Buttons (app)
 
-`default` (yellow) for the main action, `secondary` (white) for every other one, `destructive` for a dangerous answer. These three are raised. `ghost` is for tools and stays flat, so a toolbar never competes with the answers; `ghost-muted` is the same in gray, for actions beside content that matters more, such as Snooze and Dismiss. A new raised variant sets its fill and its `--edge`, nothing else. A button with a shortcut shows its key in a `Kbd` after the label.
+`default` (yellow) for the main action, `secondary` (white) for every other one, `destructive` for a dangerous answer. These three are raised. `ghost` is for tools and stays flat, so a toolbar never competes with the answers; `ghost-muted` is the same in gray, for actions beside content that matters more, such as the tools of a `Toolbar`. A new raised variant sets its fill and its `--edge`, nothing else. A button with a shortcut shows its key in a `Kbd` after the label, or in its tooltip in a `Toolbar`.
+
+### View Tabs
+
+`ViewTabs`, on `NavPills`: plain words, with a faint pill behind the open view that slides to the next. A count has the size and weight of its word, in a lighter gray. "Done" has none: its total only grows.
 
 ### Inbox Row
 
-- **Unread:** an orange marker and a medium title. **Read:** neither, and a lighter title.
-- **Selected:** yellow fill in light. In dark, a faint light fill with a yellow bar on the leading edge.
-- **Who asks:** the source's tile, then the bot. The source's name is left to the sidebar, and the kind shows only for an approval or a to-do.
+- **Every row opens with its source's tile**, so every title starts on one edge.
+- **Unread:** an orange marker on the tile's corner and a medium title. **Read:** neither, and a lighter title. The marker never gets a column of its own: read rows would show a hole.
+- **Selected:** a `muted` fill, and the tile turns to ink. Never yellow, which would swallow the orange marker and take the color of the suggested answer.
 
 ### Source Tile
 
@@ -266,9 +282,11 @@ Tell facts about an item apart by position, size and tone. A row of texts joined
 
 ### Item Detail
 
-In order: who asks (tile, bot and time, on one line), the question, the context, attached blocks, then the answers. Attached blocks sit straight on the surface, without a card around them.
+In order: the item's bar, the question, the context, attached blocks, then the answers. Attached blocks sit straight on the surface, without a card around them.
 
-The answers are one `Ballot` (`packages/ui/src/components/ballot.tsx`): a full-width row each, starting with its key. The free reply is the last row, so it reads as one more answer and not as a second form. A deadline shows on the row it will pick. Only one thing is yellow: the key of the suggested answer, or the send button once a reply is written.
+The bar (`ItemBar`) stays above the scrolling item: who asks (tile, bot and time), then a `Toolbar` with what can be done besides answering. Its tools are icons, with their names and keys in tooltips. "Open", which leads to the page the bot gave, keeps its word while there is room. Snooze is a Zz (`SnoozeIcon`).
+
+The answers are one `Ballot` (`packages/ui/src/components/ballot.tsx`): a full-width row each on a faint fill, starting with its key. The free reply is the last row, so it reads as one more answer and not as a second form. A deadline shows on the row it will pick. Only one thing is yellow: the key of the suggested answer, or the send button once a reply is written.
 
 ### Inputs
 
@@ -297,3 +315,5 @@ Make them with the `rebots-illustration` skill, which owns the style, the cast a
 ### Copy
 
 Marketing copy is in the present tense and covers macOS, Windows and Linux alike. In prose, write both shortcuts (⌘⇧O or Ctrl+Shift+O); in the app, take the modifier from `useModKey`.
+
+In the app, the list of what a source's bots asked is an **inbox** ("All inboxes", "Open inbox"). "Source" is for the connection itself: its settings, its webhook.

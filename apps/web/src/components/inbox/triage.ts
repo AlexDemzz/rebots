@@ -51,7 +51,7 @@ export const recentlyAdvanced = () =>
 export const routeLine = (state: string | null, sourceName: string) => {
   switch (state) {
     case "sending": {
-      return `Goes to ${sourceName} when the bar runs out.`;
+      return `Goes to ${sourceName} in a few seconds.`;
     }
     case "awaiting_pickup": {
       return `${sourceName} picks it up on its next run.`;

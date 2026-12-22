@@ -190,6 +190,7 @@ export const InboxPreviewLive = ({
       state={state}
       triage={triage}
       onOpen={(id) => run({ type: "select", id, now: Date.now() })}
+      onStep={(offset) => run({ type: "step", offset, now: Date.now() })}
       replyRef={replyRef}
       snoozeOpen={snoozeOpen}
       onSnoozeOpenChange={setSnoozeOpen}

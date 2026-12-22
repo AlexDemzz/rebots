@@ -10,7 +10,7 @@ const Ballot = ({ className, ...props }: React.ComponentProps<"ul">) => (
   <ul
     data-slot="ballot"
     className={cn(
-      "w-full divide-y overflow-clip rounded-4xl border text-sm",
+      "divide-hairline border-hairline bg-muted/35 dark:bg-muted/45 w-full divide-y overflow-clip rounded-4xl border text-sm",
       className
     )}
     {...props}
@@ -22,7 +22,7 @@ const BallotItem = ({ className, ...props }: React.ComponentProps<"li">) => (
 );
 
 const ballotChoiceVariants = cva(
-  "focus-visible:ring-ring/30 flex min-h-11 w-full items-center gap-3 px-3 py-2 text-start outline-none select-none focus-visible:ring-3 focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50 motion-safe:transition-colors",
+  "focus-visible:ring-ring/60 flex min-h-11 w-full items-center gap-3 px-3 py-2 text-start outline-none select-none focus-visible:ring-3 focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50 motion-safe:transition-colors",
   {
     variants: {
       variant: {
@@ -32,7 +32,7 @@ const ballotChoiceVariants = cva(
         suggested:
           "bg-muted/60 fine-hover:bg-muted active:bg-foreground/10 **:data-[slot=kbd]:bg-brand **:data-[slot=kbd]:text-ink font-medium **:data-[slot=kbd]:font-semibold",
         danger:
-          "text-destructive fine-hover:bg-destructive/10 active:bg-destructive/20 focus-visible:ring-destructive/40 **:data-[slot=kbd]:bg-foreground/8",
+          "text-destructive fine-hover:bg-destructive/10 active:bg-destructive/20 focus-visible:ring-destructive/70 **:data-[slot=kbd]:bg-foreground/8",
       },
     },
     defaultVariants: { variant: "default" },
@@ -75,7 +75,7 @@ const BallotReply = ({ className, ...props }: React.ComponentProps<"form">) => (
   <form
     data-slot="ballot-reply"
     className={cn(
-      "focus-within:bg-muted/50 flex flex-wrap items-end gap-x-2 px-3 py-1.5",
+      "focus-within:bg-muted/50 has-[textarea:focus]:ring-ring/60 **:data-[slot=kbd]:bg-foreground/8 flex flex-wrap items-end gap-x-2 rounded-b-4xl px-3 py-1.5 has-[textarea:focus]:ring-2 has-[textarea:focus]:ring-inset",
       className
     )}
     {...props}

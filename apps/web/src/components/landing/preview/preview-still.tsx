@@ -30,6 +30,7 @@ export const PreviewStill = ({ now }: { now: number }) => (
       state={initialState(sampleItems(new Date(now)))}
       triage={INERT}
       onOpen={settled}
+      onStep={settled}
       replyRef={null}
       snoozeOpen={false}
       onSnoozeOpenChange={settled}

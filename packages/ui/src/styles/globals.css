@@ -79,6 +79,7 @@
   --color-input: var(--input);
   --color-edge: var(--edge);
   --color-border: var(--border);
+  --color-hairline: var(--hairline);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
@@ -140,6 +141,8 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   /* What a pressed pill animates: its place, its hard shadow and its fill. */
   --transition-property-press: translate, box-shadow, background-color;
+  /* The pill behind the open tab, on its way to another. */
+  --transition-property-pill: inset-inline-start, width;
 }
 
 :root {
@@ -168,14 +171,16 @@
   --primary-foreground: var(--paper);
   --secondary: var(--muted);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.94 0.012 95);
-  --muted-foreground: oklch(0.5 0 none);
+  --muted: oklch(0.925 0.014 95);
+  --muted-foreground: oklch(0.45 0 none);
   --accent: oklch(0.94 0.012 95);
   --accent-foreground: var(--foreground);
   --destructive: oklch(0.52 0.2 25);
   --success: oklch(0.5 0.13 155);
   --warning: oklch(0.5 0.11 90);
   --border: oklch(0 0 none / 12%);
+  /* Between blocks that their tone already tells apart: the panes, the answers. */
+  --hairline: oklch(0 0 none / 5%);
   --input: oklch(0 0 none / 12%);
   /* The border and the ledge of a raised button. */
   --edge: oklch(0.84 0.012 95);
@@ -186,7 +191,8 @@
   --chart-3: oklch(0.55 0.11 165);
   --chart-4: oklch(0.52 0.16 300);
   --chart-5: var(--muted-foreground);
-  --sidebar: var(--background);
+  /* What the sheet of the app lies on. */
+  --sidebar: oklch(0.95 0.013 95);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -212,13 +218,14 @@
     --card: oklch(0.215 0 none);
     --primary: var(--brand);
     --primary-foreground: var(--ink);
-    --muted: oklch(0.26 0 none);
-    --muted-foreground: oklch(0.72 0 none);
+    --muted: oklch(0.3 0 none);
+    --muted-foreground: oklch(0.76 0 none);
     --accent: oklch(0.27 0 none);
     --destructive: oklch(0.72 0.16 25);
     --success: oklch(0.72 0.15 155);
     --warning: oklch(0.85 0.15 95);
     --border: oklch(1 0 none / 14%);
+    --hairline: oklch(1 0 none / 4%);
     --input: oklch(1 0 none / 16%);
     --edge: oklch(0.4 0 none);
     --brand-edge: color-mix(in oklch, var(--brand), var(--ink) 45%);
@@ -226,7 +233,8 @@
     --chart-2: var(--brand);
     --chart-3: oklch(0.74 0.11 170);
     --chart-4: oklch(0.72 0.13 300);
-    --sidebar-accent: oklch(1 0 none / 8%);
+    --sidebar: oklch(0.15 0 none);
+    --sidebar-accent: oklch(1 0 none / 12%);
   }
 }
 
@@ -238,9 +246,13 @@
 }
 
 /* A bar that starts at the top left of the window: in the macOS app, which has no title bar,
-   it clears the close, minimize and zoom buttons. */
+   it clears the close, minimize and zoom buttons. Elsewhere it starts at `--bar-inset`.
+   `--bar-offset` is how far from the window's edge the bar itself begins. */
 @utility window-bar {
-  padding-inline-start: max(1rem, env(titlebar-area-x, 0px) + 0.75rem);
+  padding-inline-start: max(
+    var(--bar-inset, 1rem),
+    env(titlebar-area-x, 0px) + 0.25rem - var(--bar-offset, 0px)
+  );
 }
 
 /* Text on a brand-yellow surface, in light and dark: ink, and the tones that fail AA on yellow darkened. */
@@ -464,21 +476,16 @@
    at its end. */
 @utility docked-actions {
   /* The bar spans the pane, so what scrolls under it is cut by a rule, not mid-cell. The
-     inline margins undo the detail's padding (px-4, px-6 from @2xl). */
+     inline margins undo the detail's padding (px-6). */
   & [data-slot="item-answer"] {
     position: sticky;
     inset-block-end: 0;
     z-index: 1;
     margin-block: -0.75rem;
-    margin-inline: -1rem;
-    padding: 0.75rem 1rem;
+    margin-inline: -1.5rem;
+    padding: 0.75rem 1.5rem;
     border-block-start: 1px solid var(--border);
     background-color: var(--card);
-
-    @container (width >= 42rem) {
-      margin-inline: -1.5rem;
-      padding-inline: 1.5rem;
-    }
   }
 }
 

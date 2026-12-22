@@ -134,6 +134,27 @@ export const initials = (name: string): string => {
     : `${letters[0]?.toUpperCase()}${letters[1] ?? ""}`;
 };
 
+/** What to call someone. Signing in with a code asks for no name, so it is read from their address. */
+export const personName = ({
+  name,
+  email,
+}: {
+  name: string;
+  email: string;
+}) => {
+  if (name.trim()) {
+    return name.trim();
+  }
+  const [local = ""] = email.split("@");
+  const [address = ""] = local.split("+");
+  const words = address.split(/[._-]+/u).flatMap((word) => {
+    // "joly36" is Joly, but "007" has nothing else to go by.
+    const letters = word.replace(/\d+$/u, "") || word;
+    return letters ? `${letters[0]?.toUpperCase()}${letters.slice(1)}` : [];
+  });
+  return words.join(" ") || email;
+};
+
 export const inOneHour = (now = new Date()) => new Date(now.getTime() + HOUR);
 
 export const tomorrowMorning = (now = new Date()): Date => {

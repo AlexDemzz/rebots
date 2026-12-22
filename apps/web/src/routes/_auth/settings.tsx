@@ -23,7 +23,8 @@ import {
   HeadingDescription,
   HeadingTitle,
 } from "@/components/heading";
-import { ShowSidebarBar } from "@/components/show-sidebar";
+import { PageHeader, PageTitle } from "@/components/page-header";
+import { GUTTERS, PaneScroller } from "@/components/pane";
 import { getDesktopBridge } from "@/lib/desktop";
 import { toast } from "@/lib/toast";
 import { useNotificationAccess } from "@/lib/use-notification-access";
@@ -229,27 +230,31 @@ const SettingsPage = () => {
   const settings = useSuspenseQuery(trpc.settings.get.queryOptions());
 
   return (
-    <div className="h-full overflow-y-auto">
-      <ShowSidebarBar />
-      <div className="mx-auto flex max-w-2xl flex-col gap-8 px-6 py-8">
-        <HeadingTitle as="h1">Settings</HeadingTitle>
-        <section className="flex flex-col gap-4">
-          <Heading>
-            <HeadingTitle>Phone notifications</HeadingTitle>
-            <HeadingDescription>
-              New items are pushed through ntfy. Install the ntfy app, subscribe
-              to a hard-to-guess topic, and enter it here. Anyone who knows the
-              topic can read the titles, so don&apos;t use a short word.
-            </HeadingDescription>
-          </Heading>
-          <NtfyForm initial={settings.data} />
-        </section>
-        <Separator />
-        <DesktopNotifications />
-        <Separator />
-        <DeleteAccount />
-      </div>
-    </div>
+    <>
+      <PageHeader>
+        <PageTitle>Settings</PageTitle>
+      </PageHeader>
+      <PaneScroller className={GUTTERS}>
+        <div className="mx-auto flex max-w-2xl flex-col gap-8 px-6 pt-3 pb-12">
+          <section className="flex flex-col gap-4">
+            <Heading>
+              <HeadingTitle>Phone notifications</HeadingTitle>
+              <HeadingDescription>
+                New items are pushed through ntfy. Install the ntfy app,
+                subscribe to a hard-to-guess topic, and enter it here. Anyone
+                who knows the topic can read the titles, so don&apos;t use a
+                short word.
+              </HeadingDescription>
+            </Heading>
+            <NtfyForm initial={settings.data} />
+          </section>
+          <Separator />
+          <DesktopNotifications />
+          <Separator />
+          <DeleteAccount />
+        </div>
+      </PaneScroller>
+    </>
   );
 };
 

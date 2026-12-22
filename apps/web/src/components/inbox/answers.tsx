@@ -12,7 +12,6 @@ import { FieldError } from "@rebots/ui/components/field";
 import { Kbd, KbdGroup } from "@rebots/ui/components/kbd";
 import { cn } from "@rebots/ui/lib/utils";
 import { useForm, useStore } from "@tanstack/react-form";
-import { ArrowUpRightIcon } from "lucide-react";
 import type { Ref } from "react";
 import { z } from "zod";
 
@@ -220,25 +219,6 @@ export const Answers = ({
             </BallotItem>
           ) : null}
         </Ballot>
-      ) : null}
-      {item.openUrl ? (
-        <Button
-          size="sm"
-          variant="ghost"
-          className="-ms-3"
-          render={
-            <a
-              href={item.openUrl}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Open in ${item.source.name}`}
-            />
-          }
-        >
-          Open in {item.source.name}
-          <ArrowUpRightIcon data-icon="inline-end" />
-          <Kbd>O</Kbd>
-        </Button>
       ) : null}
     </section>
   );

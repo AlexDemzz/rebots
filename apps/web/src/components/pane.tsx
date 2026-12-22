@@ -1,0 +1,21 @@
+import { cn } from "@rebots/ui/lib/utils";
+import type { ComponentProps } from "react";
+
+/** Give it to what stands above a centred column too, so a visible scrollbar never moves one off the other. */
+export const GUTTERS =
+  "[scrollbar-gutter:stable_both-edges] [scrollbar-width:thin]";
+
+/** A pane that scrolls alone, and fades where there is more. `relative` keeps the charts' hidden text from lengthening the page. */
+export const PaneScroller = ({
+  className,
+  ...props
+}: ComponentProps<"div">) => (
+  <div
+    data-slot="pane-scroller"
+    className={cn(
+      "scroll-fade-y relative min-h-0 flex-1 scroll-py-10 [scrollbar-width:thin] overflow-y-auto overscroll-contain [--scroll-fade-reveal:2rem] [--scroll-fade-size:2rem]",
+      className
+    )}
+    {...props}
+  />
+);

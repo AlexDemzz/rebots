@@ -3,6 +3,13 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@rebots/ui/components/alert";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbSeparator,
+} from "@rebots/ui/components/breadcrumb";
 import { Button } from "@rebots/ui/components/button";
 import {
   CodeBlock,
@@ -35,7 +42,8 @@ import {
   HeadingTitle,
 } from "@/components/heading";
 import type { SourceDetail } from "@/components/inbox/types";
-import { ShowSidebarBar } from "@/components/show-sidebar";
+import { PageHeader, PageTitle } from "@/components/page-header";
+import { GUTTERS, PaneScroller } from "@/components/pane";
 import { DisconnectDialog } from "@/components/sources/disconnect-dialog";
 import { IdentityForm } from "@/components/sources/identity-form";
 import { ANSWERS_ROUTINE_RULES } from "@/components/sources/instructions";
@@ -174,15 +182,11 @@ const Deliveries = ({ source }: { source: SourceDetail }) => {
   );
 };
 
-const summary = (source: SourceDetail) => {
-  const filed = `${countOf(source.itemCount, "item", "items")} filed`;
-  const by = source.bots.length
-    ? ` by ${source.bots.map((bot) => bot.name).join(", ")}`
-    : "";
-  const call = source.lastSeenAt
-    ? `last call ${relativeTime(source.lastSeenAt)}`
-    : "no call yet";
-  return `${filed}${by} · ${call}`;
+const filed = (source: SourceDetail) => {
+  const items = `${countOf(source.itemCount, "item", "items")} filed`;
+  return source.bots.length
+    ? `${items} by ${source.bots.map((bot) => bot.name).join(", ")}`
+    : items;
 };
 
 const DisconnectSection = ({ source }: { source: SourceDetail }) => {
@@ -210,8 +214,14 @@ const DisconnectSection = ({ source }: { source: SourceDetail }) => {
   );
 };
 
+/** The page while there is no source to show. */
 const Centered = ({ children }: { children: ReactNode }) => (
-  <div className="grid h-full place-items-center">{children}</div>
+  <>
+    <PageHeader>
+      <PageTitle>Sources</PageTitle>
+    </PageHeader>
+    <div className="grid min-h-0 flex-1 place-items-center">{children}</div>
+  </>
 );
 
 const SourcePage = () => {
@@ -222,110 +232,118 @@ const SourcePage = () => {
   );
 
   return (
-    <div className="h-full overflow-y-auto">
-      <ShowSidebarBar />
-      <div className="mx-auto flex max-w-2xl flex-col gap-8 px-6 py-8">
-        <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <SourceTile source={data} size="lg" />
-          <Heading className="flex-1">
-            <HeadingTitle as="h1">
-              <Link
-                to="/sources"
-                className="text-muted-foreground focus-visible:ring-ring/50 [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground rounded-lg outline-none focus-visible:ring-3"
-              >
+    <>
+      <PageHeader>
+        <Breadcrumb className="min-w-0">
+          <BreadcrumbList className="flex-nowrap">
+            <BreadcrumbItem>
+              <BreadcrumbLink render={<Link to="/sources" />}>
                 Sources
-              </Link>
-              <span className="text-muted-foreground">{" / "}</span>
-              {data.name}
-            </HeadingTitle>
-            <HeadingDescription>{summary(data)}</HeadingDescription>
-          </Heading>
-          <Button
-            size="sm"
-            variant="secondary"
-            render={
-              <Link to="/inbox" search={{ view: "needs", source: data.id }} />
-            }
-          >
-            Open its items
-          </Button>
-        </header>
-
-        {data.replyDisabledAt ? (
-          <Alert variant="destructive">
-            <TriangleAlertIcon />
-            <AlertTitle>Answers to {data.name} are paused</AlertTitle>
-            <AlertDescription>
-              {data.replyDisabledReason ?? "The webhook said it is gone."} Fix
-              the webhook on {data.name}, check the URL below, then save it.
-              Answers that didn&apos;t arrive are sent again.
-            </AlertDescription>
-          </Alert>
-        ) : null}
-
-        <Section
-          title="Identity"
-          description="How this source looks in your inbox."
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator>/</BreadcrumbSeparator>
+            <BreadcrumbItem className="min-w-0">
+              <SourceTile source={data} size="xs" />
+              <PageTitle>{data.name}</PageTitle>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+        <span className="text-muted-foreground flex-none text-xs max-sm:hidden">
+          {data.lastSeenAt
+            ? `Last call ${relativeTime(data.lastSeenAt)}`
+            : "No call yet"}
+        </span>
+        <Button
+          size="sm"
+          variant="secondary"
+          className="ms-auto"
+          render={
+            <Link to="/inbox" search={{ view: "needs", source: data.id }} />
+          }
         >
-          <IdentityForm key={data.id} source={data} />
-        </Section>
+          Open inbox
+        </Button>
+      </PageHeader>
+      <PaneScroller className={GUTTERS}>
+        <div className="mx-auto flex max-w-2xl flex-col gap-8 px-6 pt-3 pb-12">
+          <p className="text-muted-foreground text-sm">{filed(data)}</p>
 
-        <Section
-          title="Connect"
-          description={`Add this MCP server to any agent that files under ${data.name}, then pick ${data.name} on the consent page.`}
-        >
-          <McpServerUrl />
-          <AgentLine />
-        </Section>
-
-        <Section
-          title="Answers"
-          description="Bots pick answers up when they run. Add a webhook to push each answer to them instead."
-        >
-          <ReplyWebhookForm
-            key={`${data.id} ${data.replyUrl} ${data.replyAuth}`}
-            source={data}
-            renderAfter={({ unsaved, savedAt }) =>
-              data.replyUrl ? (
-                <TestWebhookButton
-                  key={savedAt}
-                  sourceId={data.id}
-                  disabled={unsaved}
-                />
-              ) : null
-            }
-          />
-          {data.replyUrl ? (
-            <CodeBlock size="sm">
-              <CodeBlockHeader>
-                <CodeBlockTitle>
-                  Instructions for the routine that receives the webhook
-                </CodeBlockTitle>
-                <CodeBlockActions>
-                  <CodeBlockCopyButton
-                    value={ANSWERS_ROUTINE_RULES}
-                    aria-label="Copy the routine instructions"
-                  />
-                </CodeBlockActions>
-              </CodeBlockHeader>
-              <CodeBlockContent wrap className="max-h-96">
-                {ANSWERS_ROUTINE_RULES}
-              </CodeBlockContent>
-            </CodeBlock>
+          {data.replyDisabledAt ? (
+            <Alert variant="destructive">
+              <TriangleAlertIcon />
+              <AlertTitle>Answers to {data.name} are paused</AlertTitle>
+              <AlertDescription>
+                {data.replyDisabledReason ?? "The webhook said it is gone."} Fix
+                the webhook on {data.name}, check the URL below, then save it.
+                Answers that didn&apos;t arrive are sent again.
+              </AlertDescription>
+            </Alert>
           ) : null}
-        </Section>
 
-        {data.replyUrl ? (
-          <Section title="Recent deliveries">
-            <Deliveries source={data} />
+          <Section
+            title="Identity"
+            description="How this source looks in your inbox."
+          >
+            <IdentityForm key={data.id} source={data} />
           </Section>
-        ) : null}
 
-        <Separator />
+          <Section
+            title="Connect"
+            description={`Add this MCP server to any agent that files under ${data.name}, then pick ${data.name} on the consent page.`}
+          >
+            <McpServerUrl />
+            <AgentLine />
+          </Section>
 
-        <DisconnectSection source={data} />
-      </div>
-    </div>
+          <Section
+            title="Answers"
+            description="Bots pick answers up when they run. Add a webhook to push each answer to them instead."
+          >
+            <ReplyWebhookForm
+              key={`${data.id} ${data.replyUrl} ${data.replyAuth}`}
+              source={data}
+              renderAfter={({ unsaved, savedAt }) =>
+                data.replyUrl ? (
+                  <TestWebhookButton
+                    key={savedAt}
+                    sourceId={data.id}
+                    disabled={unsaved}
+                  />
+                ) : null
+              }
+            />
+            {data.replyUrl ? (
+              <CodeBlock size="sm">
+                <CodeBlockHeader>
+                  <CodeBlockTitle>
+                    Instructions for the routine that receives the webhook
+                  </CodeBlockTitle>
+                  <CodeBlockActions>
+                    <CodeBlockCopyButton
+                      value={ANSWERS_ROUTINE_RULES}
+                      aria-label="Copy the routine instructions"
+                    />
+                  </CodeBlockActions>
+                </CodeBlockHeader>
+                <CodeBlockContent wrap className="max-h-96">
+                  {ANSWERS_ROUTINE_RULES}
+                </CodeBlockContent>
+              </CodeBlock>
+            ) : null}
+          </Section>
+
+          {data.replyUrl ? (
+            <Section title="Recent deliveries">
+              <Deliveries source={data} />
+            </Section>
+          ) : null}
+
+          <Separator />
+
+          <DisconnectSection source={data} />
+        </div>
+      </PaneScroller>
+    </>
   );
 };
 
