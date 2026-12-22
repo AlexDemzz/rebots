@@ -1,65 +1,78 @@
 import type { SourceIdentity } from "@rebots/db/inbox-types";
-import { Button } from "@rebots/ui/components/button";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
 
-import { toast } from "@/lib/toast";
+import { useDraft } from "@/lib/use-draft";
+import { useOptimisticSave } from "@/lib/use-optimistic-save";
 import { useTRPC } from "@/utils/trpc";
 
 import { IdentityFields } from "./identity-fields";
 
-/** Changes the platform and name of a source that already exists. */
-export const IdentityForm = ({
-  source,
-}: {
-  source: SourceIdentity & { id: string };
-}) => {
+type IdentifiedSource = SourceIdentity & { id: string };
+
+const useSaveIdentity = (id: string) => {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const [draft, setDraft] = useState<SourceIdentity>({
-    name: source.name,
-    logo: source.logo,
-  });
-  const name = draft.name.trim() || source.name;
-  const unsaved = name !== source.name || draft.logo !== source.logo;
+  const listKey = trpc.sources.list.queryKey();
+  const sourceKey = trpc.sources.get.queryKey({ id });
+
   const save = useMutation(
-    trpc.sources.updateIdentity.mutationOptions({
-      onSuccess: async (saved) => {
-        setDraft({ name: saved.name, logo: saved.logo });
+    trpc.sources.updateIdentity.mutationOptions(
+      useOptimisticSave<IdentifiedSource>({
+        mutationKey: trpc.sources.updateIdentity.mutationKey(),
+        scope: `source-identity-${id}`,
+        queryKeys: [listKey, sourceKey],
         // The inbox shows the name and logo on each of the source's items.
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: trpc.sources.pathKey() }),
-          queryClient.invalidateQueries({ queryKey: trpc.inbox.pathKey() }),
-        ]);
-        toast.success("Saved");
-      },
-      onError: (error) => {
-        toast.error(error.message);
-      },
-    })
+        staleKeys: [trpc.sources.pathKey(), trpc.inbox.pathKey()],
+        read: () => {
+          const source = queryClient.getQueryData(sourceKey);
+          return source && { id, name: source.name, logo: source.logo };
+        },
+        show: ({ name, logo }) => {
+          queryClient.setQueryData(
+            sourceKey,
+            (source) => source && { ...source, name, logo }
+          );
+          queryClient.setQueryData(listKey, (sources) =>
+            sources?.map((source) =>
+              source.id === id ? { ...source, name, logo } : source
+            )
+          );
+        },
+        retry: (values) => save.mutate(values),
+      })
+    )
   );
+  return save.mutate;
+};
+
+/** The platform and name of a source that already exists. Each change saves itself. */
+export const IdentityForm = ({ source }: { source: IdentifiedSource }) => {
+  const save = useSaveIdentity(source.id);
+  const [name, setName] = useDraft(source.name);
+
+  const commit = (next: SourceIdentity) => {
+    // A source always has a name: an emptied field gets the old one back.
+    const kept = next.name.trim() || source.name;
+    setName(kept);
+    if (kept !== source.name || next.logo !== source.logo) {
+      save({ id: source.id, name: kept, logo: next.logo });
+    }
+  };
 
   return (
     <form
-      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
-        save.mutate({ id: source.id, name, logo: draft.logo });
+        commit({ name, logo: source.logo });
       }}
     >
       <IdentityFields
-        value={draft}
-        onChange={setDraft}
+        value={{ name, logo: source.logo }}
+        onChange={(next) => setName(next.name)}
+        onCommit={commit}
         fallbackName={source.name}
+        labels="legend"
       />
-      <Button
-        type="submit"
-        variant={unsaved ? "default" : "secondary"}
-        className="self-start"
-        disabled={save.isPending}
-      >
-        {save.isPending ? "Saving…" : "Save"}
-      </Button>
     </form>
   );
 };

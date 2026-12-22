@@ -292,6 +292,8 @@ The answers are one `Ballot` (`packages/ui/src/components/ballot.tsx`): a full-w
 
 The fill is borderless and too faint on a card, so there add a 1px ring around it. Every field keeps a visible label.
 
+**A setting saves itself:** a choice when it is picked, a text when its field is left or on Enter. The change shows at once and nothing confirms it. If it is refused, the last saved value comes back, and a toast says so with a Retry (`useOptimisticSave`). A Save button is for fields that only make sense together, or a save that sets something off, such as a source's webhook.
+
 ### States
 
 Hover styles apply only to a precise pointer (`fine-hover`). Pair every color that carries a state with text, a shape or a position.

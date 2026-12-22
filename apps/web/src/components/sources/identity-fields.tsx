@@ -31,26 +31,34 @@ const nameFor = (name: string, next: string) => {
 export const IdentityFields = ({
   value,
   onChange,
+  onCommit,
   fallbackName,
+  labels = "label",
 }: {
   value: SourceIdentity;
   onChange: (value: SourceIdentity) => void;
+  /** A choice is made: a platform is picked, or the name is left. */
+  onCommit?: (value: SourceIdentity) => void;
   fallbackName: string;
+  /** `legend` where the two fields are sections of the page. */
+  labels?: "legend" | "label";
 }) => {
   const nameId = useId();
   const legendId = useId();
   const pick = (id = OTHER) => {
     const platform = PLATFORMS.find((entry) => entry.id === id);
-    onChange({
+    const next = {
       logo: platform?.id ?? null,
       name: nameFor(value.name, platform?.name ?? ""),
-    });
+    };
+    onChange(next);
+    onCommit?.(next);
   };
 
   return (
     <FieldGroup>
       <FieldSet>
-        <FieldLegend id={legendId} variant="label">
+        <FieldLegend id={legendId} variant={labels}>
           Platform
         </FieldLegend>
         <ToggleGroup
@@ -84,7 +92,9 @@ export const IdentityFields = ({
         </ToggleGroup>
       </FieldSet>
       <Field>
-        <FieldLabel htmlFor={nameId}>Name</FieldLabel>
+        <FieldLabel htmlFor={nameId} variant={labels}>
+          Name
+        </FieldLabel>
         <Input
           id={nameId}
           autoComplete="off"
@@ -92,6 +102,7 @@ export const IdentityFields = ({
           placeholder={fallbackName}
           value={value.name}
           onChange={(event) => onChange({ ...value, name: event.target.value })}
+          onBlur={() => onCommit?.(value)}
         />
       </Field>
     </FieldGroup>

@@ -1,3 +1,4 @@
+import type { AppRouter } from "@rebots/api/routers/index";
 import { Button } from "@rebots/ui/components/button";
 import {
   Field,
@@ -8,13 +9,14 @@ import {
 } from "@rebots/ui/components/field";
 import { Input } from "@rebots/ui/components/input";
 import { Separator } from "@rebots/ui/components/separator";
-import { useForm } from "@tanstack/react-form";
 import {
   useMutation,
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import type { inferRouterOutputs } from "@trpc/server";
+import { useState } from "react";
 import { z } from "zod";
 
 import { DeleteAccount } from "@/components/delete-account";
@@ -27,8 +29,10 @@ import { PageHeader, PageTitle } from "@/components/page-header";
 import { GUTTERS, PaneScroller } from "@/components/pane";
 import { getDesktopBridge } from "@/lib/desktop";
 import { toast } from "@/lib/toast";
+import { useDraft } from "@/lib/use-draft";
 import { useNotificationAccess } from "@/lib/use-notification-access";
 import type { NotificationAccess } from "@/lib/use-notification-access";
+import { useOptimisticSave } from "@/lib/use-optimistic-save";
 import { useTRPC } from "@/utils/trpc";
 
 const ntfySchema = z.object({
@@ -42,16 +46,38 @@ const ntfySchema = z.object({
     .regex(/^[\w-]{0,64}$/u, "Letters, digits, '_' and '-' only"),
 });
 
-const NtfyForm = ({
-  initial,
-}: {
-  initial: { ntfyServer: string; ntfyTopic: string | null };
-}) => {
+type NtfySettings = inferRouterOutputs<AppRouter>["settings"]["get"];
+
+const NTFY_SCOPE = "ntfy-settings";
+
+/** Each field saves itself when it is left. */
+const NtfyForm = ({ saved }: { saved: NtfySettings }) => {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const save = useMutation(trpc.settings.update.mutationOptions());
+  const settingsKey = trpc.settings.get.queryKey();
+  const [server, setServer] = useDraft(saved.ntfyServer);
+  const [topic, setTopic] = useDraft(saved.ntfyTopic ?? "");
+  const [errors, setErrors] = useState<{
+    ntfyServer?: string[];
+    ntfyTopic?: string[];
+  }>({});
+
+  const save = useMutation(
+    trpc.settings.update.mutationOptions(
+      useOptimisticSave<NtfySettings>({
+        mutationKey: trpc.settings.update.mutationKey(),
+        scope: NTFY_SCOPE,
+        queryKeys: [settingsKey],
+        read: () => queryClient.getQueryData(settingsKey),
+        show: (values) => queryClient.setQueryData(settingsKey, values),
+        retry: (values) => save.mutate(values),
+      })
+    )
+  );
   const test = useMutation(
     trpc.settings.testNotification.mutationOptions({
+      // After a save that leaving a field for this button has just started.
+      scope: { id: NTFY_SCOPE },
       onSuccess: () => {
         toast.success("Sent. Check your phone.");
       },
@@ -60,90 +86,86 @@ const NtfyForm = ({
       },
     })
   );
-  const form = useForm({
-    defaultValues: {
-      ntfyServer: initial.ntfyServer,
-      ntfyTopic: initial.ntfyTopic ?? "",
-    },
-    validators: { onSubmit: ntfySchema },
-    onSubmit: async ({ value }) => {
-      await save.mutateAsync({
-        ntfyServer: value.ntfyServer,
-        ntfyTopic: value.ntfyTopic.trim() || null,
-      });
-      await queryClient.invalidateQueries({
-        queryKey: trpc.settings.get.queryKey(),
-      });
-      toast.success("Saved");
-    },
-  });
+
+  const commit = () => {
+    const parsed = ntfySchema.safeParse({
+      ntfyServer: server,
+      ntfyTopic: topic,
+    });
+    setErrors(parsed.success ? {} : z.flattenError(parsed.error).fieldErrors);
+    if (!parsed.success) {
+      return;
+    }
+    const next = {
+      ntfyServer: parsed.data.ntfyServer,
+      ntfyTopic: parsed.data.ntfyTopic || null,
+    };
+    setTopic(next.ntfyTopic ?? "");
+    if (
+      next.ntfyServer !== saved.ntfyServer ||
+      next.ntfyTopic !== saved.ntfyTopic
+    ) {
+      save.mutate(next);
+    }
+  };
 
   return (
     <form
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        form.handleSubmit();
+        commit();
       }}
       className="flex flex-col gap-4"
     >
       <FieldGroup>
-        <form.Field name="ntfyServer">
-          {(field) => (
-            <Field
-              data-invalid={field.state.meta.errors.length > 0 || undefined}
-            >
-              <FieldLabel htmlFor={field.name}>Server</FieldLabel>
-              <Input
-                id={field.name}
-                type="url"
-                value={field.state.value}
-                onBlur={field.handleBlur}
-                onChange={(event) => field.handleChange(event.target.value)}
-              />
-              <FieldError errors={field.state.meta.errors} />
-            </Field>
-          )}
-        </form.Field>
-        <form.Field name="ntfyTopic">
-          {(field) => (
-            <Field
-              data-invalid={field.state.meta.errors.length > 0 || undefined}
-            >
-              <FieldLabel htmlFor={field.name}>Topic</FieldLabel>
-              <Input
-                id={field.name}
-                autoComplete="off"
-                spellCheck={false}
-                placeholder="rebots-7f3k2q9x"
-                value={field.state.value}
-                onBlur={field.handleBlur}
-                onChange={(event) => field.handleChange(event.target.value)}
-              />
-              <FieldDescription>
-                Leave empty to turn phone notifications off.
-              </FieldDescription>
-              <FieldError errors={field.state.meta.errors} />
-            </Field>
-          )}
-        </form.Field>
+        <Field data-invalid={errors.ntfyServer ? true : undefined}>
+          <FieldLabel htmlFor="ntfyServer">Server</FieldLabel>
+          <Input
+            id="ntfyServer"
+            type="url"
+            value={server}
+            aria-invalid={errors.ntfyServer ? true : undefined}
+            onBlur={commit}
+            onChange={(event) => setServer(event.target.value)}
+          />
+          <FieldError
+            errors={errors.ntfyServer?.map((message) => ({ message }))}
+          />
+        </Field>
+        <Field data-invalid={errors.ntfyTopic ? true : undefined}>
+          <FieldLabel htmlFor="ntfyTopic">Topic</FieldLabel>
+          <Input
+            id="ntfyTopic"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="rebots-7f3k2q9x"
+            value={topic}
+            aria-invalid={errors.ntfyTopic ? true : undefined}
+            onBlur={commit}
+            onChange={(event) => setTopic(event.target.value)}
+          />
+          <FieldDescription>
+            Leave empty to turn phone notifications off.
+          </FieldDescription>
+          <FieldError
+            errors={errors.ntfyTopic?.map((message) => ({ message }))}
+          />
+        </Field>
       </FieldGroup>
-      <div className="flex gap-2">
-        <form.Subscribe selector={(state) => state.isSubmitting}>
-          {(isSubmitting) => (
-            <Button type="submit" disabled={isSubmitting}>
-              Save
-            </Button>
-          )}
-        </form.Subscribe>
-        <Button
-          type="button"
-          variant="secondary"
-          disabled={test.isPending || !initial.ntfyTopic}
-          onClick={() => test.mutate()}
-        >
-          Send a test
-        </Button>
-      </div>
+      {/* With two fields, Enter only submits a form that has a button for it. */}
+      <button type="submit" hidden>
+        Save
+      </button>
+      <Button
+        type="button"
+        variant="secondary"
+        className="self-start"
+        disabled={test.isPending || !saved.ntfyTopic}
+        onClick={() => test.mutate()}
+      >
+        Send a test
+      </Button>
     </form>
   );
 };
@@ -246,7 +268,7 @@ const SettingsPage = () => {
                 short word.
               </HeadingDescription>
             </Heading>
-            <NtfyForm initial={settings.data} />
+            <NtfyForm saved={settings.data} />
           </section>
           <Separator />
           <DesktopNotifications />
