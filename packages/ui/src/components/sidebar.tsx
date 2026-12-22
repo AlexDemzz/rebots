@@ -490,6 +490,8 @@ const sidebarMenuButtonVariants = cva(
       size: {
         default: "h-8 text-sm",
         sm: "h-7 text-xs",
+        /** A square around an icon alone. */
+        icon: "size-8 flex-none justify-center p-0 has-[>svg:first-child]:pl-0 has-[>svg:last-child]:pr-0",
         lg: "h-12 px-3 text-sm group-data-[collapsible=icon]:p-0!",
       },
     },

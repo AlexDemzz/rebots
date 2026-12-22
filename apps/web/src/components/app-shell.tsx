@@ -113,12 +113,13 @@ const AccountBar = () => (
       <SidebarMenuItem className="min-w-0 flex-1">
         <AccountMenu />
       </SidebarMenuItem>
-      <SidebarMenuItem className="flex-none">
+      <SidebarMenuItem className="me-1 flex-none">
         <Tooltip delay={400}>
           <TooltipTrigger
             render={
               <SidebarMenuButton
                 variant="muted"
+                size="icon"
                 aria-label="Settings"
                 render={<Link to="/settings" activeProps={ACTIVE} />}
               />

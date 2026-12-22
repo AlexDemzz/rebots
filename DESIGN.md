@@ -165,7 +165,7 @@ Marketing:
 
 App:
 
-- **Page title:** the h1 of settings and source pages, 0.875rem at weight 500 in their `PageHeader`.
+- **Page title:** the h1 of the settings and the list of sources, 0.875rem at weight 500 in their `PageHeader`.
 - **Title:** the question at the top of an open item.
 - **Body:** the ask itself, descriptions.
 - **Control:** buttons and unread row titles. A read row drops to weight 400.
@@ -183,7 +183,7 @@ App:
 
 **App.** The page itself never scrolls. One sheet (`card`) with rounded corners and no outline lies 8px inside the window, on the sidebar's tone (`sidebar`). It holds the list and the item, with a `hairline` between them. Each pane scrolls alone, in a `PaneScroller`, which fades the edge where there is more. Panes collapse one at a time as the window narrows: first list and item become one pane with a back button, then the sidebar becomes a menu and the sheet fills the window. An item fills its pane, from its bar to its answers. Only the pages of settings and sources keep a centred column (`max-w-2xl`).
 
-Every page has the same 3rem top bar: the tabs and the item's bar in the inbox, a `PageHeader` elsewhere, with the page's title, a short fact and its one action. No page opens with a larger title of its own.
+Every page has the same 3rem top bar: the tabs and the item's bar in the inbox, a `PageHeader` elsewhere, with the page's title and its one action. The page of one thing, such as a source, has only "Back" in its bar. The thing opens the column below: its tile, its name at the size of an item's title, a line of gray facts, and the actions at the end of that line.
 
 The sidebar says whose asks are listed, the tabs above the list in what state. They are independent: picking a source keeps the tab, and the sidebar's counts follow the tab.
 

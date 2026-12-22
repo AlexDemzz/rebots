@@ -3,13 +3,6 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@rebots/ui/components/alert";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbSeparator,
-} from "@rebots/ui/components/breadcrumb";
 import { Button } from "@rebots/ui/components/button";
 import {
   CodeBlock,
@@ -32,7 +25,7 @@ import {
   notFound,
   useNavigate,
 } from "@tanstack/react-router";
-import { TriangleAlertIcon } from "lucide-react";
+import { ChevronLeftIcon, TriangleAlertIcon } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
@@ -42,7 +35,7 @@ import {
   HeadingTitle,
 } from "@/components/heading";
 import type { SourceDetail } from "@/components/inbox/types";
-import { PageHeader, PageTitle } from "@/components/page-header";
+import { PageHeader } from "@/components/page-header";
 import { GUTTERS, PaneScroller } from "@/components/pane";
 import { DisconnectDialog } from "@/components/sources/disconnect-dialog";
 import { IdentityForm } from "@/components/sources/identity-form";
@@ -182,11 +175,18 @@ const Deliveries = ({ source }: { source: SourceDetail }) => {
   );
 };
 
-const filed = (source: SourceDetail) => {
-  const items = `${countOf(source.itemCount, "item", "items")} filed`;
-  return source.bots.length
-    ? `${items} by ${source.bots.map((bot) => bot.name).join(", ")}`
-    : items;
+const NAMES = new Intl.ListFormat("en");
+
+/** What came from this source, and when it last called. */
+const activity = (source: SourceDetail) => {
+  const filed = `${countOf(source.itemCount, "item", "items")} filed`;
+  const by = source.bots.length
+    ? ` by ${NAMES.format(source.bots.map((bot) => bot.name))}`
+    : "";
+  const call = source.lastSeenAt
+    ? `Last call ${relativeTime(source.lastSeenAt)}.`
+    : "No call yet.";
+  return `${filed}${by}. ${call}`;
 };
 
 const DisconnectSection = ({ source }: { source: SourceDetail }) => {
@@ -214,12 +214,25 @@ const DisconnectSection = ({ source }: { source: SourceDetail }) => {
   );
 };
 
+/** The way out of the page, on its column. The arrow stands on the edge, not the button around it. */
+const BackBar = () => (
+  <PageHeader>
+    <Button
+      size="sm"
+      variant="ghost-muted"
+      className="-ms-3.75 max-md:-ms-2"
+      render={<Link to="/sources" />}
+    >
+      <ChevronLeftIcon data-icon="inline-start" className="rtl:rotate-180" />
+      Back
+    </Button>
+  </PageHeader>
+);
+
 /** The page while there is no source to show. */
 const Centered = ({ children }: { children: ReactNode }) => (
   <>
-    <PageHeader>
-      <PageTitle>Sources</PageTitle>
-    </PageHeader>
+    <BackBar />
     <div className="grid min-h-0 flex-1 place-items-center">{children}</div>
   </>
 );
@@ -233,40 +246,34 @@ const SourcePage = () => {
 
   return (
     <>
-      <PageHeader>
-        <Breadcrumb className="min-w-0">
-          <BreadcrumbList className="flex-nowrap">
-            <BreadcrumbItem>
-              <BreadcrumbLink render={<Link to="/sources" />}>
-                Sources
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator>/</BreadcrumbSeparator>
-            <BreadcrumbItem className="min-w-0">
-              <SourceTile source={data} size="xs" />
-              <PageTitle>{data.name}</PageTitle>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-        <span className="text-muted-foreground flex-none text-xs max-sm:hidden">
-          {data.lastSeenAt
-            ? `Last call ${relativeTime(data.lastSeenAt)}`
-            : "No call yet"}
-        </span>
-        <Button
-          size="sm"
-          variant="secondary"
-          className="ms-auto"
-          render={
-            <Link to="/inbox" search={{ view: "needs", source: data.id }} />
-          }
-        >
-          Open inbox
-        </Button>
-      </PageHeader>
+      <BackBar />
       <PaneScroller className={GUTTERS}>
         <div className="mx-auto flex max-w-2xl flex-col gap-8 px-6 pt-3 pb-12">
-          <p className="text-muted-foreground text-sm">{filed(data)}</p>
+          <header className="flex flex-col gap-4">
+            <SourceTile source={data} size="lg" />
+            <div className="flex items-end gap-4">
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <h1 className="font-heading text-lg/tight font-medium [overflow-wrap:anywhere]">
+                  {data.name}
+                </h1>
+                <p className="text-muted-foreground text-sm">
+                  {activity(data)}
+                </p>
+              </div>
+              <Button
+                variant="secondary"
+                className="flex-none"
+                render={
+                  <Link
+                    to="/inbox"
+                    search={{ view: "needs", source: data.id }}
+                  />
+                }
+              >
+                Open inbox
+              </Button>
+            </div>
+          </header>
 
           {data.replyDisabledAt ? (
             <Alert variant="destructive">
@@ -280,12 +287,7 @@ const SourcePage = () => {
             </Alert>
           ) : null}
 
-          <Section
-            title="Identity"
-            description="How this source looks in your inbox."
-          >
-            <IdentityForm key={data.id} source={data} />
-          </Section>
+          <IdentityForm key={data.id} source={data} />
 
           <Section
             title="Connect"
