@@ -18,12 +18,13 @@ import {
   DownloadButton,
 } from "@/components/landing/get-started-actions";
 import { LandingShell } from "@/components/landing/landing-shell";
+import { DOWNLOAD_LINES } from "@/components/landing/page-lines";
 import { PlatformLogo } from "@/components/landing/platform-logos";
 import { getRepoStars } from "@/functions/get-repo-stars";
 import { appStructuredData } from "@/lib/app-structured-data";
 import { DESKTOP_OSES, OS_NAMES } from "@/lib/downloads";
 import type { DesktopOs } from "@/lib/downloads";
-import { marketingHead } from "@/lib/marketing-head";
+import { DOWNLOAD_OG_IMAGE, marketingHead } from "@/lib/marketing-head";
 
 const DESCRIPTION =
   "Download the Re:bots desktop app for macOS, Windows and Linux, and answer your AI agents from your menu bar or tray.";
@@ -73,7 +74,7 @@ const DownloadPage = () => {
           as="h1"
           id="download-title"
           className="text-9xl"
-          lines={["Download", { text: "Re:bots.", scale: 1.4 }]}
+          lines={DOWNLOAD_LINES}
         />
         <p className="max-w-[46ch] text-lg/relaxed">
           Your inbox, in your menu bar or tray. It counts the asks that are
@@ -110,6 +111,7 @@ export const Route = createFileRoute("/download/")({
       path: "/download",
       title: "Download Re:bots for macOS, Windows and Linux",
       description: DESCRIPTION,
+      image: DOWNLOAD_OG_IMAGE,
     }),
     scripts: [
       appStructuredData({ path: "/download", description: DESCRIPTION }),

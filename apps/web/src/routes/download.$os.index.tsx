@@ -9,7 +9,7 @@ import { LandingShell } from "@/components/landing/landing-shell";
 import { getRepoStars } from "@/functions/get-repo-stars";
 import { appStructuredData } from "@/lib/app-structured-data";
 import { OS_NAMES, isDesktopOs } from "@/lib/downloads";
-import { marketingHead } from "@/lib/marketing-head";
+import { DOWNLOAD_OG_IMAGE, marketingHead } from "@/lib/marketing-head";
 
 const SECTION_TITLE =
   "font-heading text-2xl/tight font-semibold tracking-tight";
@@ -113,6 +113,7 @@ export const Route = createFileRoute("/download/$os/")({
         path,
         title: `Download Re:bots for ${OS_NAMES[os]}`,
         description,
+        image: DOWNLOAD_OG_IMAGE,
       }),
       scripts: [appStructuredData({ path, description, oses: [os] })],
     };

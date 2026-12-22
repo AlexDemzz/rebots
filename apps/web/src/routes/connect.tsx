@@ -11,8 +11,9 @@ import {
   LegalList,
   LegalSection,
 } from "@/components/landing/legal-page";
+import { CONNECT_LINES } from "@/components/landing/page-lines";
 import { getRepoStars } from "@/functions/get-repo-stars";
-import { marketingHead } from "@/lib/marketing-head";
+import { CONNECT_OG_IMAGE, marketingHead } from "@/lib/marketing-head";
 import { requestOrigin } from "@/lib/request-origin";
 
 const PROMPTS = [
@@ -52,11 +53,7 @@ const ConnectPage = () => {
     <LandingShell stars={stars}>
       <div className="flex flex-col gap-10 pt-8 pb-(--section-space)">
         <div className="@container">
-          <FunkyHeadline
-            as="h1"
-            className="text-8xl"
-            lines={["Connect", { text: "your agents.", scale: 0.8 }]}
-          />
+          <FunkyHeadline as="h1" className="text-8xl" lines={CONNECT_LINES} />
         </div>
         <div className="flex max-w-[65ch] flex-col gap-10 text-base/relaxed">
           <div className="flex flex-col gap-4">
@@ -191,6 +188,7 @@ export const Route = createFileRoute("/connect")({
       title: "Connect your agents · Re:bots",
       description:
         "Add the Re:bots MCP server to Claude, Poke, Claude Code or any MCP client, and get every question from your agents in one inbox.",
+      image: CONNECT_OG_IMAGE,
     }),
   component: ConnectPage,
 });

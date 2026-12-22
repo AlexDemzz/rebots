@@ -1,10 +1,11 @@
 // Renders the Re:bots raster assets from the mark and the riso artwork: icons, tray images,
-// the Open Graph image, the smaller widths of the illustrations served with `srcset` and the
+// the Open Graph images, the smaller widths of the illustrations served with `srcset` and the
 // frame sheets of the stop-motion loops.
 //
 //   node scripts/brand-assets.mjs                 every asset
 //   node scripts/brand-assets.mjs og sizes        only the ones named: icons, desktop, tray, og, sizes, motion
 //   node scripts/brand-assets.mjs motion:plug-in  one stop-motion loop
+//   node scripts/brand-assets.mjs og:og-download  one Open Graph image
 //
 // Needs Google Chrome (CHROME_PATH overrides the macOS default) and ImageMagick's `magick`.
 // The illustrations themselves come from the rebots-illustration skill.
@@ -26,6 +27,10 @@ import {
 import { ACCENT_BOT_LOOP } from "../apps/web/src/components/landing/accent-bot-motion.ts";
 import { HERO_LINES } from "../apps/web/src/components/landing/hero-lines.ts";
 import { ONE_KEY_LOOP } from "../apps/web/src/components/landing/one-key-motion.ts";
+import {
+  CONNECT_LINES,
+  DOWNLOAD_LINES,
+} from "../apps/web/src/components/landing/page-lines.ts";
 import { PLUG_IN_LOOP } from "../apps/web/src/components/landing/plug-in-motion.ts";
 
 const CHROME =
@@ -178,39 +183,81 @@ const funkyHtml = (lines) =>
     })
     .join("");
 
-const openGraph = () => {
+// One image per page that has its own, served as <name>.png. `font` is the size of a headline
+// line at scale 1, and `width`, `right` and `bottom` place the scene, all in pixels.
+const OPEN_GRAPH = {
+  og: {
+    lines: HERO_LINES,
+    font: 100,
+    scene: { slug: "hero-scene", width: 640, right: 24, bottom: 16 },
+  },
+  "og-download": {
+    lines: DOWNLOAD_LINES,
+    font: 128,
+    scene: { slug: "og-download", width: 610, right: -30, bottom: 10 },
+  },
+  "og-connect": {
+    lines: CONNECT_LINES,
+    font: 136,
+    scene: { slug: "plug-in", width: 690, right: 24, bottom: 16 },
+  },
+};
+
+const drawOpenGraph = (name) => {
+  const { lines, font, scene: art } = OPEN_GRAPH[name];
   const require = createRequire(path.join(root, "packages/ui/package.json"));
   const londrina = dataUri(
     require.resolve("@fontsource/londrina-solid/files/londrina-solid-latin-900-normal.woff2"),
     "font/woff2"
   );
-  const sceneFile = path.join(work, "og-scene.png");
-  resize(path.join(illustrations, "hero-scene.png"), "1280x", sceneFile);
+  const sceneFile = path.join(work, `${name}-scene.png`);
+  resize(
+    path.join(illustrations, `${art.slug}.png`),
+    `${art.width * 2}x`,
+    sceneFile
+  );
   const scene = dataUri(sceneFile, "image/png");
   const html = `<style>
 @font-face { font-family: "Londrina Solid"; font-weight: 900; src: url(${londrina}) format("woff2"); }
 body { width: 1200px; height: 630px; overflow: hidden; background: ${PAPER}; color: ${INK}; }
 main { position: relative; width: 1200px; height: 630px; }
-h1 { position: absolute; inset: 40px auto auto 56px; margin: 0; font-family: "Londrina Solid"; font-weight: 900; font-size: 100px; text-transform: uppercase; }
+h1 { position: absolute; inset: 40px auto auto 56px; margin: 0; font-family: "Londrina Solid"; font-weight: 900; font-size: ${font}px; text-transform: uppercase; }
 h1 span { display: block; line-height: 0.92; white-space: nowrap; }
 h1 i { display: inline-block; font-style: normal; }
-img { position: absolute; inset: auto 24px 16px auto; width: 640px; }
+img { position: absolute; inset: auto ${art.right}px ${art.bottom}px auto; width: ${art.width}px; }
 svg { position: absolute; inset: auto auto 50px 60px; height: 46px; width: auto; }
 </style>
 <main>
-  <h1>${funkyHtml(HERO_LINES)}</h1>
+  <h1>${funkyHtml(lines)}</h1>
   <img src="${scene}" alt="">
   <svg viewBox="${WORDMARK_VIEW_BOX}"><path d="${WORDMARK_LETTERS}"/><path transform="${WORDMARK_MARK}" d="${MARK_PATH}"/></svg>
 </main>`;
-  const out = path.join(work, "og.png");
+  const out = path.join(work, `${name}.png`);
   screenshot(html, 1200, 630, out);
   run("magick", [
     out,
+    // A few flat inks fit a palette, at a third of the weight.
+    "-dither",
+    "None",
+    "-colors",
+    "256",
     "-strip",
     "-define",
     "png:compression-level=9",
-    path.join(webPublic, "og.png"),
+    `PNG8:${path.join(webPublic, `${name}.png`)}`,
   ]);
+};
+
+// `og` draws every image; `og:<name>` draws one.
+const openGraph = (name) => {
+  if (name && !(name in OPEN_GRAPH)) {
+    throw new Error(
+      `No Open Graph image ${name}. Pick from ${Object.keys(OPEN_GRAPH).join(", ")}.`
+    );
+  }
+  for (const image of name ? [name] : Object.keys(OPEN_GRAPH)) {
+    drawOpenGraph(image);
+  }
 };
 
 const WEBP = ["-quality", "80", "-define", "webp:alpha-quality=90"];
