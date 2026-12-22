@@ -103,6 +103,29 @@
   --radius-4xl: 0.75rem;
   --shadow-hard: 4px 4px 0 var(--ink);
   --drop-shadow-hard: 4px 4px 0 var(--ink);
+  /* The breath of the robot asleep in the landing footer, in held steps like the
+     stop-motion scenes. */
+  --animate-nap: nap 3.2s step-end infinite;
+  @keyframes nap {
+    0% {
+      scale: 1;
+    }
+    16% {
+      scale: 0.996 1.02;
+    }
+    32% {
+      scale: 0.992 1.042;
+    }
+    50% {
+      scale: 0.99 1.055;
+    }
+    68% {
+      scale: 0.994 1.032;
+    }
+    84% {
+      scale: 0.998 1.012;
+    }
+  }
   --shadow-hard-lifted: 6px 6px 0 var(--ink);
   --shadow-hard-pressed: 2px 2px 0 var(--ink);
   /* Stronger than the built-in keywords: out for what enters, leaves or is pressed,
@@ -226,6 +249,130 @@
 
   & > :where(*) {
     grid-column: content;
+  }
+}
+
+/* The ticket the landing footer is printed on: a main part and a stub, side by side from
+   48rem and stacked below. Each part is an ink shape under a card shape inset by the
+   outline, both bitten at the two corners where the parts meet, so the outline follows the
+   bites. The parts set where those corners are and round the others like the inbox window;
+   the stub draws the perforation. */
+@utility link-ticket {
+  --ticket-bite: 0.875rem;
+  --ticket-line: 2px;
+  --ticket-radius: var(--radius-xl);
+  --ticket-radius-inner: calc(var(--ticket-radius) - var(--ticket-line));
+  display: grid;
+  filter: drop-shadow(var(--drop-shadow-hard));
+
+  @media (width >= 48rem) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  & > * {
+    position: relative;
+    isolation: isolate;
+  }
+
+  & > *::before,
+  & > *::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    mask:
+      radial-gradient(
+        circle at var(--bite-a),
+        transparent var(--bite-r),
+        #000 calc(var(--bite-r) + 0.5px)
+      ),
+      radial-gradient(
+        circle at var(--bite-b),
+        transparent var(--bite-r),
+        #000 calc(var(--bite-r) + 0.5px)
+      );
+    mask-composite: intersect;
+  }
+
+  & > *::before {
+    --bite-r: var(--ticket-bite);
+    inset: 0;
+    background-color: var(--ink);
+  }
+
+  & > *::after {
+    --bite-r: calc(var(--ticket-bite) + var(--ticket-line));
+    background-color: var(--card);
+  }
+}
+
+@utility link-ticket-main {
+  --bite-a: 0 100%;
+  --bite-b: 100% 100%;
+
+  &::before {
+    border-radius: var(--ticket-radius) var(--ticket-radius) 0 0;
+  }
+
+  &::after {
+    border-radius: var(--ticket-radius-inner) var(--ticket-radius-inner) 0 0;
+    --bite-a: calc(-1 * var(--ticket-line)) 100%;
+    --bite-b: calc(100% + var(--ticket-line)) 100%;
+    inset: var(--ticket-line) var(--ticket-line) 0;
+  }
+
+  @media (width >= 48rem) {
+    --bite-a: 100% 0;
+
+    &::before {
+      border-radius: var(--ticket-radius) 0 0 var(--ticket-radius);
+    }
+
+    &::after {
+      border-radius: var(--ticket-radius-inner) 0 0 var(--ticket-radius-inner);
+      --bite-a: 100% calc(-1 * var(--ticket-line));
+      --bite-b: 100% calc(100% + var(--ticket-line));
+      inset: var(--ticket-line) 0 var(--ticket-line) var(--ticket-line);
+    }
+  }
+}
+
+@utility link-ticket-stub {
+  --bite-a: 0 0;
+  --bite-b: 100% 0;
+  --ticket-perforation: var(--ink) 0 6px, transparent 6px 12px;
+
+  &::before {
+    border-radius: 0 0 var(--ticket-radius) var(--ticket-radius);
+  }
+
+  &::after {
+    border-radius: 0 0 var(--ticket-radius-inner) var(--ticket-radius-inner);
+    background:
+      repeating-linear-gradient(to right, var(--ticket-perforation)) center
+        top / calc(100% - 4 * var(--ticket-bite)) 2px no-repeat,
+      var(--card);
+    --bite-a: calc(-1 * var(--ticket-line)) 0;
+    --bite-b: calc(100% + var(--ticket-line)) 0;
+    inset: 0 var(--ticket-line) var(--ticket-line);
+  }
+
+  @media (width >= 48rem) {
+    --bite-b: 0 100%;
+
+    &::before {
+      border-radius: 0 var(--ticket-radius) var(--ticket-radius) 0;
+    }
+
+    &::after {
+      border-radius: 0 var(--ticket-radius-inner) var(--ticket-radius-inner) 0;
+      background:
+        repeating-linear-gradient(to bottom, var(--ticket-perforation)) left
+          center / 2px calc(100% - 4 * var(--ticket-bite)) no-repeat,
+        var(--card);
+      --bite-a: 0 calc(-1 * var(--ticket-line));
+      --bite-b: 0 calc(100% + var(--ticket-line));
+      inset: var(--ticket-line) var(--ticket-line) var(--ticket-line) 0;
+    }
   }
 }
 

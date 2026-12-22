@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { LandingFooter } from "./landing-footer";
 import { LandingHeader } from "./landing-header";
@@ -6,10 +6,12 @@ import { LandingHeader } from "./landing-header";
 /** The frame of every marketing page. */
 export const LandingShell = ({
   stars,
+  footerTone,
   children,
 }: {
   /** See LandingHeader. */
   stars: number | null;
+  footerTone?: ComponentProps<typeof LandingFooter>["tone"];
   children: ReactNode;
 }) => (
   <div className="flex min-h-svh flex-col overflow-x-clip">
@@ -23,6 +25,6 @@ export const LandingShell = ({
     <main id="main" className="page-grid flex-1">
       {children}
     </main>
-    <LandingFooter />
+    <LandingFooter stars={stars} tone={footerTone} />
   </div>
 );
