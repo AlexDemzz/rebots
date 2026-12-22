@@ -1,8 +1,8 @@
 import { FunkyHeadline } from "@/components/brand/funky-headline";
 
-import { ASKS } from "./asks";
 import { LOST_TICKET_LOOP } from "./lost-ticket-motion";
 import { StopMotionScene } from "./stop-motion-scene";
+import { TornAsks } from "./torn-asks";
 
 export const OriginStory = () => (
   <section aria-labelledby="story-title" className="pt-(--section-space)">
@@ -23,32 +23,7 @@ export const OriginStory = () => (
           in a single chat message. Two got a reply. The third scrolled away,
           and nobody went back for it.
         </p>
-        <div className="flex max-w-[26rem] flex-col gap-2.5 text-base/snug">
-          <div className="border-ink bg-card rounded-2xl rounded-es-sm border-2 px-4 py-3">
-            <p className="text-muted-foreground text-xs">A bot, in a chat</p>
-            <ol className="mt-1.5 list-inside list-decimal">
-              {ASKS.map((ask) => (
-                <li key={ask.title}>{ask.title}</li>
-              ))}
-            </ol>
-          </div>
-          <div className="border-ink bg-brand self-end rounded-2xl rounded-ee-sm border-2 px-4 py-2">
-            <p className="text-brand-muted-foreground text-xs">You</p>
-            <p>Yes, and yes.</p>
-          </div>
-          <p className="border-ink flex items-baseline gap-2.5 rounded-2xl border-2 border-dashed px-4 py-3">
-            <span
-              aria-hidden
-              className="waiting-marker size-2.5 flex-none rounded-full"
-            />
-            <span>
-              {ASKS[2].title}{" "}
-              <strong className="text-waiting-text font-semibold">
-                Still waiting.
-              </strong>
-            </span>
-          </p>
-        </div>
+        <TornAsks />
         <p className="max-w-[48ch] text-lg/relaxed">
           So in Re:bots every ask is its own item, with its own status. It stays
           in front of you until it is answered, expired, withdrawn or resolved.
