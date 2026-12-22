@@ -21,8 +21,13 @@ import { LandingShell } from "@/components/landing/landing-shell";
 import { DOWNLOAD_LINES } from "@/components/landing/page-lines";
 import { PlatformLogo } from "@/components/landing/platform-logos";
 import { appStructuredData } from "@/lib/app-structured-data";
-import { DESKTOP_OSES, OS_NAMES } from "@/lib/downloads";
-import type { DesktopOs } from "@/lib/downloads";
+import {
+  DESKTOP_OSES,
+  MOBILE_OSES,
+  MOBILE_OS_NAMES,
+  OS_NAMES,
+} from "@/lib/downloads";
+import type { DesktopOs, MobileOs } from "@/lib/downloads";
 import { DOWNLOAD_OG_IMAGE, marketingHead } from "@/lib/marketing-head";
 import { repoStarsQuery } from "@/lib/repo-stars-query";
 
@@ -61,6 +66,46 @@ const OsCard = ({ os }: { os: DesktopOs }) => (
   </Card>
 );
 
+/** Nothing to press in it: there is no build and no store page to lead to. */
+const MobileOsCard = ({ os }: { os: MobileOs }) => (
+  <Card
+    variant="outline"
+    className="[--logo-knockout:var(--card)]"
+    render={<li />}
+  >
+    <CardHeader>
+      <PlatformLogo os={os} className="mb-4 size-9" />
+      <CardTitle
+        render={({ children, ...props }) => <h2 {...props}>{children}</h2>}
+      >
+        {MOBILE_OS_NAMES[os]}
+      </CardTitle>
+      <CardDescription render={<p />}>Coming soon</CardDescription>
+    </CardHeader>
+  </Card>
+);
+
+/**
+ * What a phone or a tablet gets in place of the download pill. The touch screen decides, in
+ * CSS, so it is already there in the server's page, which is the same for every visitor.
+ */
+const MobileStart = () => (
+  <div className="hidden flex-col items-start gap-5 pointer-coarse:flex">
+    <p className="max-w-[46ch] text-lg/relaxed">
+      The iOS and Android apps are coming soon. Your inbox already works here,
+      in your browser.
+    </p>
+    <Button
+      variant="brand"
+      size="2xl"
+      render={<Link to="/inbox" search={{ view: "needs" }} />}
+    >
+      Open in your browser
+      <ArrowRightIcon data-icon="inline-end" aria-hidden />
+    </Button>
+  </div>
+);
+
 const DownloadPage = () => {
   const { stars } = Route.useLoaderData();
 
@@ -81,9 +126,9 @@ const DownloadPage = () => {
           waiting and notifies you when a new one lands.
         </p>
         {/* Every build is listed below, so an unknown system needs no pill here. The pill
-            comes once the system is known: its room is kept, except at phone width. */}
-        <div className="min-h-12 max-md:empty:hidden">
-          <DownloadButton fallback={null} />
+            comes once the system is known, and its room is kept until then. */}
+        <div className="min-h-12">
+          <DownloadButton fallback={<MobileStart />} />
         </div>
       </section>
       <ul
@@ -92,6 +137,14 @@ const DownloadPage = () => {
       >
         {DESKTOP_OSES.map((os) => (
           <OsCard key={os} os={os} />
+        ))}
+      </ul>
+      <ul
+        aria-label="Coming soon"
+        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-5 pt-5"
+      >
+        {MOBILE_OSES.map((os) => (
+          <MobileOsCard key={os} os={os} />
         ))}
       </ul>
       <p className="flex flex-wrap items-center gap-x-5 pt-8 pb-(--section-space)">

@@ -258,7 +258,7 @@ The header holds the wordmark, GitHub stars, Sign in and Download; sections are 
 
 - **A story or a step** is a drawn object or scene with live text on it: a torn ticket, a doorman with a speech balloon. One idea per scene, and every figure in it adds something the text doesn't say.
 - **A list of short points** is an open grid, with no box around the items: a spot icon, a 1.25rem title and a paragraph each, as in `apps/web/src/components/landing/dependable.tsx`.
-- **`outline` cards** are for picking a download.
+- **`outline` cards** are for picking a download. A system whose app is announced gets the same card, with "Coming soon" where the others give their version, and nothing to press.
 
 ### Buttons (app)
 
@@ -317,5 +317,7 @@ Make them with the `rebots-illustration` skill, which owns the style, the cast a
 ### Copy
 
 Marketing copy is in the present tense and covers macOS, Windows and Linux alike. It says what the visitor gets, in one or two short sentences: "bot" and "question", never "ask", "item" or a word of the protocol, which belong to `/connect` and the docs. A title states the good outcome, and a point made once on the page is not made again. In prose, write both shortcuts (⌘⇧O or Ctrl+Shift+O); in the app, take the modifier from `useModKey`.
+
+The iOS and Android apps are the one thing that is "coming soon": say it without a date, and beside what already works, the browser. The menu of builds leaves them out, because each of its rows downloads a file.
 
 In the app, the list of what a source's bots asked is an **inbox** ("All inboxes", "Open inbox"). "Source" is for the connection itself: its settings, its webhook.

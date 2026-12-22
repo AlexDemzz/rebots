@@ -50,6 +50,16 @@ export const OS_NAMES: Record<DesktopOs, string> = {
   linux: "Linux",
 };
 
+/** Systems whose app is announced: they have a name to show and nothing to download. */
+export const MOBILE_OSES = ["ios", "android"] as const;
+
+export type MobileOs = (typeof MOBILE_OSES)[number];
+
+export const MOBILE_OS_NAMES: Record<MobileOs, string> = {
+  ios: "iOS",
+  android: "Android",
+};
+
 export const isDesktopOs = (value: string): value is DesktopOs =>
   Object.hasOwn(OS_NAMES, value);
 

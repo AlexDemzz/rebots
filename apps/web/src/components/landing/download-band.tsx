@@ -22,7 +22,8 @@ export const DownloadBand = () => (
         />
         <p className="max-w-[40ch] text-lg/relaxed">
           Re:bots runs on macOS, Windows and Linux, in your menu bar or tray.
-          The same inbox opens in any browser.
+          The same inbox opens in any browser, and iOS and Android apps are
+          coming soon.
         </p>
         <GetStartedActions variant="ink" />
       </div>
