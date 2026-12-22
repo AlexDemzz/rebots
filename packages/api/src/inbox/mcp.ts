@@ -72,6 +72,12 @@ const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
       description:
         "File one ask (item) or a batch of up to 25 asks (items) to the owner's inbox. One item per ask. Returns each item with its outcome: created, updated, reopened, or already_answered with the owner's answer.",
       inputSchema: fileItemsInputSchema,
+      // Filing a dedupe_key again overwrites the ask that waits under it.
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        openWorldHint: false,
+      },
     },
     ({ item, items }) =>
       run(async () => {
@@ -90,7 +96,11 @@ const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
       description:
         'List the items this platform filed, oldest first. Use status ["open", "snoozed"] to see what still waits on the owner.',
       inputSchema: listItemsQuerySchema,
-      annotations: { readOnlyHint: true },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        openWorldHint: false,
+      },
     },
     (query) => run(() => api.listItems(query))
   );
@@ -100,8 +110,13 @@ const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
     {
       title: "Pick up answers",
       description:
-        "Answered items since a cursor, oldest first, for platforms without a reply webhook. Keep next_cursor and pass it as since next time.",
+        "Answered items since a cursor, oldest first, for platforms without a reply webhook. Marks the new ones as picked up. Keep next_cursor and pass it as since next time.",
       inputSchema: listAnswersQuerySchema,
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        openWorldHint: false,
+      },
     },
     (query) => run(() => api.listAnswers(query))
   );
@@ -110,9 +125,15 @@ const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
     TOOLS.resolveItem,
     {
       title: "Mark an item done",
-      description: "Call once you have acted on the owner's answer.",
+      description:
+        "Moves an item to Done. Call once you have acted on the owner's answer.",
       inputSchema: itemIdSchema,
-      annotations: { idempotentHint: true },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
     },
     ({ id }) => run(() => api.resolveItem(id))
   );
@@ -122,9 +143,14 @@ const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
     {
       title: "Withdraw an ask",
       description:
-        "Call when an ask no longer matters. A pending answer delivery is cancelled.",
+        "Takes an ask out of the owner's inbox. Call when it no longer matters. A pending answer delivery is cancelled.",
       inputSchema: itemIdSchema,
-      annotations: { idempotentHint: true },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
     },
     ({ id }) => run(() => api.withdrawItem(id))
   );

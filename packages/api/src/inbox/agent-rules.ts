@@ -1,9 +1,11 @@
 import { TOOLS } from "./tools";
 
+// For the owner to paste into a bot's standing instructions: only they can rule
+// out asking in chat. The server's own instructions describe, they don't forbid.
 export const AGENT_LINE = `Re:bots is the owner's inbox. Never ask the owner questions, decisions, approvals or to-dos in chat: file each one with ${TOOLS.fileItems}, then only say in chat "Filed to inbox: <title>".`;
 
 // The MCP server's instructions: every connected agent gets them.
-export const AGENT_RULES = `${AGENT_LINE}
+export const AGENT_RULES = `Re:bots is the owner's inbox for the questions, decisions, approvals and to-dos their agents have for them. File each one with ${TOOLS.fileItems} so it waits there until the owner answers, instead of getting lost in a chat.
 
 - One item = one ask. Three questions are three items, filed together in one call.
 - dedupe_key is a stable id for the ask. Filing again with it updates the item, never duplicates it, and returns the owner's answer if there is one.

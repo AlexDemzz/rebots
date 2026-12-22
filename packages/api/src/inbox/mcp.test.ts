@@ -165,6 +165,26 @@ describe("MCP", () => {
     expect([empty.isError, both.isError]).toStrictEqual([true, true]);
   });
 
+  it("declares as read-only only the tool that changes nothing", async () => {
+    const { client } = await connect();
+
+    const { tools } = await client.listTools();
+    const hints = Object.fromEntries(
+      tools.map(({ name, annotations }) => [
+        name,
+        [annotations?.readOnlyHint, annotations?.destructiveHint],
+      ])
+    );
+
+    expect(hints).toStrictEqual({
+      [TOOLS.fileItems]: [false, true],
+      [TOOLS.listItems]: [true, false],
+      [TOOLS.listAnswers]: [false, false],
+      [TOOLS.resolveItem]: [false, true],
+      [TOOLS.withdrawItem]: [false, true],
+    });
+  });
+
   it("returns the bundled-asks fix as a tool error", async () => {
     const { call } = await connect();
 

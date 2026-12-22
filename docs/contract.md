@@ -28,6 +28,8 @@ The server's `instructions` carry the rules every bot follows, and the tool sche
 | `resolve_item` | The bot acted on the answer. The item moves to Done. |
 | `withdraw_item` | The ask no longer matters. A pending answer delivery is cancelled. |
 
+Each tool carries MCP annotations, so a client knows when to ask before a call. Only `list_items` is read-only: `list_answers` also marks the answers as picked up. `file_items`, `resolve_item` and `withdraw_item` are marked destructive, because they replace or close an ask that waits on the owner.
+
 Outcomes of `file_items`:
 
 - `created`: a new item.
