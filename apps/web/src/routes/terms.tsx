@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import {
-  ContactLink,
   LegalList,
   LegalPage,
   LegalSection,
@@ -89,9 +88,9 @@ const TermsPage = () => {
       </LegalSection>
       <LegalSection title="Leaving">
         <p>
-          You can stop at any time and have your account deleted by writing to{" "}
-          <ContactLink />. We can suspend an account that breaks these terms,
-          and we say why unless the law prevents it.
+          You can stop at any time and delete your account in Settings. We can
+          suspend an account that breaks these terms, and we say why unless the
+          law prevents it.
         </p>
       </LegalSection>
       <LegalSection title="Changes and law">

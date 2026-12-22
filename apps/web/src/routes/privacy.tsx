@@ -128,7 +128,7 @@ const PrivacyPage = () => {
         <LegalList>
           <li>
             Asks and answers stay until you delete the source they were filed
-            under, or until your account is deleted.
+            under, or until you delete your account.
           </li>
           <li>
             The copy of an answer sent to a webhook is erased 30 days after it
@@ -136,8 +136,9 @@ const PrivacyPage = () => {
             stays as long as its ask.
           </li>
           <li>
-            The IP address and browser of your sign-ins stay until your account
-            is deleted. The counters by IP address are erased on request.
+            A sign-in ends when you sign out, or after 7 days without use. Its
+            IP address and browser are erased then. The counters by IP address
+            are erased after about a day.
           </li>
           <li>
             Technical logs are kept for up to 30 days, and visit counts for at
@@ -156,7 +157,8 @@ const PrivacyPage = () => {
           Until you say yes, and after you say no, it only counts the pages you
           open. Nothing is stored in your browser. PostHog tells one visit from
           the next with an anonymous identifier, made on its servers from your
-          IP address and browser, that changes every day.
+          IP address and browser, that changes every day. It does not keep your
+          IP address.
         </p>
         <p>
           If you say yes, PostHog keeps an identifier in a cookie for 180 days,
@@ -176,8 +178,8 @@ const PrivacyPage = () => {
           You have the right to access your data, to have it corrected or
           erased, to restrict or object to its use, to receive it in a portable
           form, and to leave instructions for what happens to it after your
-          death. Write to <ContactLink /> and ask. To delete your account, write
-          from the address you sign in with.
+          death. Write to <ContactLink /> and ask. You can delete your account
+          yourself, with everything in it, in Settings.
         </p>
         <p>
           You can also complain to the{" "}

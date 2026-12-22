@@ -15,6 +15,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, useSyncExternalStore } from "react";
 import { z } from "zod";
 
+import { DeleteAccount } from "@/components/delete-account";
 import {
   Heading,
   HeadingDescription,
@@ -265,6 +266,8 @@ const SettingsPage = () => {
         </section>
         <Separator />
         <DesktopNotifications />
+        <Separator />
+        <DeleteAccount />
       </div>
     </div>
   );
