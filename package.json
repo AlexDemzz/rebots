@@ -11,6 +11,7 @@
     "build": "pnpm -r --if-present build",
     "check-types": "pnpm -r check-types",
     "dev:web": "pnpm --filter @rebots/infra dev",
+    "dev:web:prod-db": "DEV_ON_PROD_DB=true pnpm dev:web",
     "dev:desktop": "REBOTS_URL=http://localhost:3001 pnpm --filter @rebots/desktop start",
     "db:generate": "pnpm --filter @rebots/db db:generate",
     "deploy": "pnpm --filter @rebots/infra deploy",

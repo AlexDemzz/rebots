@@ -22,6 +22,14 @@ export const db = Cloudflare.D1.Database("database", {
   migrations: "../../packages/db/src/migrations",
 });
 
+// `pnpm dev:web:prod-db`: the dev Worker reads and writes the prod database and sends real
+// emails. A reference is never migrated from here, and prod's own cron already does the
+// scheduled work.
+const devOnProdDb = Config.Boolean("DEV_ON_PROD_DB").pipe(
+  Config.withDefault(false),
+  Effect.orDie
+);
+
 // The repo's star count shown in the landing header, refreshed from GitHub in the background.
 export const repoStars = Cloudflare.KV.Namespace("repo-stars");
 
@@ -29,10 +37,11 @@ export const web = Cloudflare.Website.Vite(
   "web",
   Effect.gen(function* webProps() {
     const stage = yield* Alchemy.Stage;
+    const onProdDb = stage !== "prod" && (yield* devOnProdDb);
     return {
       rootDir: "../../apps/web",
       main: "src/server.ts",
-      crons: ["* * * * *"],
+      crons: onProdDb ? [] : ["* * * * *"],
       compatibility: {
         flags: ["nodejs_compat", "global_fetch_strictly_public"],
       },
@@ -43,8 +52,10 @@ export const web = Cloudflare.Website.Vite(
         ? { domain: { name: APP_DOMAIN, aliases: [`www.${APP_DOMAIN}`] } }
         : {}),
       env: {
-        DB: db,
-        EMAIL: email,
+        DB: onProdDb
+          ? Cloudflare.D1.Database.ref("database", { stage: "prod" })
+          : db,
+        EMAIL: email.pipe(Alchemy.remote(onProdDb)),
         REPO_STARS: repoStars,
         EMAIL_FROM: SENDER,
         BETTER_AUTH_SECRET: Config.Redacted("BETTER_AUTH_SECRET"),
@@ -92,6 +103,8 @@ export default Alchemy.Stack(
         previewEnabled: false,
       }).pipe(adopt(true));
     }
+    // Declared even when unused, or `dev:web:prod-db` would delete the local database.
+    yield* db;
     const webWorker = yield* web;
 
     return {

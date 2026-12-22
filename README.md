@@ -31,6 +31,7 @@ packages/infra  Alchemy stack: D1 database, Worker, cron
 ```sh
 pnpm install
 pnpm dev:web                         # Alchemy dev: Worker + local D1 on http://localhost:3001
+pnpm dev:web:prod-db                 # same, on the prod database and with real emails: answers are real
 pnpm --filter @rebots/api test    # domain tests on an in-memory SQLite
 pnpm exec ultracite check            # lint and format check
 ```

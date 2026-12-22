@@ -174,7 +174,8 @@ export const createAuth = (
           });
         },
       }),
-      jwt(),
+      // Nothing reads the set-auth-jwt header, and it costs a signature on every session read.
+      jwt({ disableSettingJwtHeader: true }),
       mcp({
         resource: mcpResource(env.BETTER_AUTH_URL),
         loginPage: "/login",
