@@ -273,7 +273,7 @@ Hover styles apply only to a precise pointer (`fine-hover`). Pair every color th
 
 ### Logo
 
-Use the `Wordmark` and `Mark` SVGs, in one color. In a sentence, write "Re:bots". Other products' logos are drawn in the current text color.
+Use the `Wordmark` and `Mark` SVGs, in one color. The wordmark is outlined from Poppins SemiBold; Poppins is not loaded as a font and sets no text. In a sentence, write "Re:bots". Other products' logos are drawn in the current text color.
 
 ### Illustrations
 

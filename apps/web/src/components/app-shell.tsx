@@ -137,12 +137,24 @@ const UserMenu = () => {
   );
 };
 
+const HomeLink = ({ className }: { className?: string }) => (
+  <Link
+    to="/inbox"
+    search={{ view: "needs" }}
+    aria-label="Re:bots, inbox"
+    className={cn(
+      "outline-ring flex items-center rounded-md outline-offset-4 focus-visible:outline-2",
+      className
+    )}
+  >
+    <Wordmark className="text-xl" />
+  </Link>
+);
+
 const MobileNav = ({ counts }: { counts: Counts }) => (
   <header data-safe-top className="border-b md:hidden">
     <div className="window-bar flex min-h-11 items-center gap-2 pe-4">
-      <Link to="/inbox" search={{ view: "needs" }} className="me-auto flex">
-        <Wordmark className="text-xl" />
-      </Link>
+      <HomeLink className="me-auto min-h-8" />
       <DropdownMenu>
         <DropdownMenuTrigger
           render={<Button variant="ghost" size="icon" aria-label="More" />}
@@ -299,9 +311,7 @@ const AppSidebar = ({ counts }: { counts: Counts }) => (
   <Sidebar collapsible="none" className="w-full">
     <SidebarHeader>
       <div className="window-bar -ms-2 flex items-center justify-between">
-        <Link to="/inbox" search={{ view: "needs" }} className="flex">
-          <Wordmark className="text-xl" />
-        </Link>
+        <HomeLink className="min-h-7" />
         <SidebarTrigger />
       </div>
     </SidebarHeader>

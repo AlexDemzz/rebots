@@ -179,7 +179,7 @@ export const PreviewWindow = ({
             <PreviewSidebar state={state} onToggle={toggleSidebar} />
           ) : null}
           <div className="bg-sidebar flex min-h-11 flex-none items-center gap-2.5 border-b px-4 @4xl:hidden">
-            <Wordmark className="text-lg" />
+            <Wordmark className="text-xl" />
             {waiting ? (
               <WaitingCount>
                 {waiting}

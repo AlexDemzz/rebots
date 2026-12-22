@@ -78,8 +78,8 @@ svg { display: block; }
 .note { max-inline-size: 62ch; font-size: 0.8125rem; line-height: 1.5; }
 .cap { font-size: 0.75rem; line-height: 1.4; color: var(--gray); }
 
-.wordmark { font-family: var(--display); font-weight: 600; line-height: 1; letter-spacing: -0.04em; white-space: nowrap; }
-.wordmark svg { display: inline-block; inline-size: auto; block-size: 0.51em; margin-inline: 0.06em 0.02em; vertical-align: -0.01em; }
+.wordmark { line-height: 1; }
+.wordmark svg { display: inline-block; inline-size: auto; block-size: 0.749em; fill: currentColor; }
 
 /* Hero: a landing hero on paper, giant stacked type, the riso cutout sits over it */
 .hero { container-type: inline-size; display: grid; gap: 18px; padding: 20px 22px 26px; border-block-end: var(--stroke) solid var(--ink); }
@@ -211,7 +211,6 @@ svg { display: block; }
 .window.dark .list li.on { box-shadow: inset 3px 0 0 var(--yellow); }
 .window .bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-block-end: 1px solid var(--w-line); }
 .window .bar .wordmark { font-size: 1.125rem; }
-.window .bar .wordmark svg { block-size: 0.54em; }
 .window .list li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 9px 14px; border-block-end: 1px solid var(--w-line); }
 .window .list li.on { background: var(--w-sel); color: var(--w-sel-text); }
 .window .list li.on .src { color: inherit; }
@@ -245,6 +244,7 @@ svg { display: block; }
 <svg width="0" height="0" style="position: absolute" aria-hidden="true">
   <defs>
     <path id="colon" d="M19.79 10.686A5.5 5.5 0 1 0 12.21 10.686A7.333 7.333 0 0 1 12.21 21.314A5.5 5.5 0 1 0 19.79 21.314A7.333 7.333 0 0 1 19.79 10.686Z"/>
+    <g id="wordmark"><path d="M379 -562V-415H342Q276 -415 242.5 -384Q209 -353 209 -276V0H69V-554H209V-468Q236 -512 279.5 -537Q323 -562 379 -562ZM952 -235H547Q552 -175 589 -141Q626 -107 680 -107Q758 -107 791 -174H942Q918 -94 850 -42.5Q782 9 683 9Q603 9 539.5 -26.5Q476 -62 440.5 -127Q405 -192 405 -277Q405 -363 440 -428Q475 -493 538 -528Q601 -563 683 -563Q762 -563 824.5 -529Q887 -495 921.5 -432.5Q956 -370 956 -289Q956 -259 952 -235ZM811 -329Q810 -383 772 -415.5Q734 -448 679 -448Q627 -448 591.5 -416.5Q556 -385 548 -329ZM1651.4 -563Q1722.4 -563 1779.9 -528Q1837.4 -493 1870.9 -428.5Q1904.4 -364 1904.4 -279Q1904.4 -194 1870.9 -128.5Q1837.4 -63 1779.9 -27Q1722.4 9 1651.4 9Q1589.4 9 1542.9 -15.5Q1496.4 -40 1468.4 -79V0H1328.4V-740H1468.4V-473Q1495.4 -513 1542.9 -538Q1590.4 -563 1651.4 -563ZM1614.4 -440Q1576.4 -440 1542.9 -420.5Q1509.4 -401 1488.9 -364Q1468.4 -327 1468.4 -277Q1468.4 -227 1488.9 -190Q1509.4 -153 1542.9 -133.5Q1576.4 -114 1614.4 -114Q1653.4 -114 1686.9 -134Q1720.4 -154 1740.9 -191Q1761.4 -228 1761.4 -279Q1761.4 -329 1740.9 -365.5Q1720.4 -402 1686.9 -421Q1653.4 -440 1614.4 -440ZM1939.4 -277Q1939.4 -362 1976.9 -427Q2014.4 -492 2079.4 -527.5Q2144.4 -563 2224.4 -563Q2304.4 -563 2369.4 -527.5Q2434.4 -492 2471.9 -427Q2509.4 -362 2509.4 -277Q2509.4 -192 2470.9 -127Q2432.4 -62 2366.9 -26.5Q2301.4 9 2220.4 9Q2140.4 9 2076.4 -26.5Q2012.4 -62 1975.9 -127Q1939.4 -192 1939.4 -277ZM2365.4 -277Q2365.4 -356 2323.9 -398.5Q2282.4 -441 2222.4 -441Q2162.4 -441 2121.9 -398.5Q2081.4 -356 2081.4 -277Q2081.4 -198 2120.9 -155.5Q2160.4 -113 2220.4 -113Q2258.4 -113 2291.9 -131.5Q2325.4 -150 2345.4 -187Q2365.4 -224 2365.4 -277ZM2743.4 -439V-171Q2743.4 -143 2756.9 -130.5Q2770.4 -118 2802.4 -118H2867.4V0H2779.4Q2602.4 0 2602.4 -172V-439H2536.4V-554H2602.4V-691H2743.4V-554H2867.4V-439ZM2906.4 -175H3047.4Q3051.4 -143 3078.9 -122Q3106.4 -101 3147.4 -101Q3187.4 -101 3209.9 -117Q3232.4 -133 3232.4 -158Q3232.4 -185 3204.9 -198.5Q3177.4 -212 3117.4 -228Q3055.4 -243 3015.9 -259Q2976.4 -275 2947.9 -308Q2919.4 -341 2919.4 -397Q2919.4 -443 2945.9 -481Q2972.4 -519 3021.9 -541Q3071.4 -563 3138.4 -563Q3237.4 -563 3296.4 -513.5Q3355.4 -464 3361.4 -380H3227.4Q3224.4 -413 3199.9 -432.5Q3175.4 -452 3134.4 -452Q3096.4 -452 3075.9 -438Q3055.4 -424 3055.4 -399Q3055.4 -371 3083.4 -356.5Q3111.4 -342 3170.4 -327Q3230.4 -312 3269.4 -296Q3308.4 -280 3336.9 -246.5Q3365.4 -213 3366.4 -158Q3366.4 -110 3339.9 -72Q3313.4 -34 3263.9 -12.5Q3214.4 9 3148.4 9Q3080.4 9 3026.4 -15.5Q2972.4 -40 2940.9 -82Q2909.4 -124 2906.4 -175Z"/><use href="#colon" transform="translate(814.5 -586.2) scale(19.324)"/></g>
   </defs>
 </svg>
 
@@ -252,7 +252,7 @@ svg { display: block; }
 
   <header class="hero">
     <div class="bar">
-      <span class="wordmark" lang="en">re<span class="sr-only">:</span><svg viewBox="10 1 12 30" aria-hidden="true"><use href="#colon" fill="currentColor"/></svg>bots</span>
+      <span class="wordmark" lang="en"><svg viewBox="69 -740 3298 749" role="img" aria-label="Re:bots"><use href="#wordmark"/></svg></span>
       <ul class="links" lang="en"><li>Product</li><li>Docs</li><li>Pricing</li><li>Changelog</li></ul>
       <span class="go" lang="en"><span>Sign in</span><span class="cta">Get started</span></span>
     </div>
@@ -268,22 +268,22 @@ svg { display: block; }
   </header>
 
   <section class="section" aria-labelledby="logo-t">
-    <h2 id="logo-t">Logo <small>Geist, deux-points liquide</small></h2>
+    <h2 id="logo-t">Logo <small>Poppins, deux-points liquide</small></h2>
     <div class="logos">
       <figure class="plate">
         <div class="well yellow"><svg viewBox="10 1 12 30" role="img" aria-label="Le signe&#8239;: deux gouttes encore collées"><use href="#colon" fill="var(--ink)"/></svg></div>
         <figcaption class="cap">Le signe sur le jaune, la version principale</figcaption>
       </figure>
       <figure class="plate">
-        <div class="well yellow"><p class="wordmark" lang="en">re<span class="sr-only">:</span><svg viewBox="10 1 12 30" aria-hidden="true"><use href="#colon" fill="var(--ink)"/></svg>bots</p></div>
+        <div class="well yellow"><p class="wordmark" lang="en"><svg viewBox="69 -740 3298 749" role="img" aria-label="Re:bots"><use href="#wordmark"/></svg></p></div>
         <figcaption class="cap">Le nom&#8239;: le signe remplace les deux-points</figcaption>
       </figure>
       <figure class="plate">
-        <div class="well"><p class="wordmark" lang="en">re<span class="sr-only">:</span><svg viewBox="10 1 12 30" aria-hidden="true"><use href="#colon" fill="var(--ink)"/></svg>bots</p></div>
+        <div class="well"><p class="wordmark" lang="en"><svg viewBox="69 -740 3298 749" role="img" aria-label="Re:bots"><use href="#wordmark"/></svg></p></div>
         <figcaption class="cap">Sur blanc ou papier</figcaption>
       </figure>
       <figure class="plate">
-        <div class="well ink"><p class="wordmark" lang="en" style="color: var(--yellow)">re<span class="sr-only">:</span><svg viewBox="10 1 12 30" aria-hidden="true"><use href="#colon" fill="var(--yellow)"/></svg>bots</p></div>
+        <div class="well ink"><p class="wordmark" lang="en" style="color: var(--yellow)"><svg viewBox="69 -740 3298 749" role="img" aria-label="Re:bots"><use href="#wordmark"/></svg></p></div>
         <figcaption class="cap">En jaune sur l’encre</figcaption>
       </figure>
     </div>
@@ -331,11 +331,11 @@ svg { display: block; }
   </section>
 
   <section class="section" aria-labelledby="type-t">
-    <h2 id="type-t">Typographie <small>Deux polices, c’est tout&#8239;: Geist partout, Londrina Solid pour les grands titres du site</small></h2>
+    <h2 id="type-t">Typographie <small>Deux polices en plus du logo&#8239;: Geist partout, Londrina Solid pour les grands titres du site</small></h2>
     <div class="type">
       <div class="specimen">
         <p class="aa" aria-hidden="true">Aa</p>
-        <p class="note">Geist pour tout&#8239;: le nom en semi-gras, les titres et la question de chaque demande en semi-gras serré, le texte en regular. Londrina Solid, la police funky, est réservée aux grands titres du site. Aucune autre police.</p>
+        <p class="note">Geist pour tout le texte&#8239;: les titres et la question de chaque demande en semi-gras serré, le texte en regular. Londrina Solid, la police funky, est réservée aux grands titres du site. Aucune autre police.</p>
       </div>
       <ol class="scale" lang="en">
         <li><span class="tag">Display 56</span><span style="font-family: var(--display); font-size: clamp(2.25rem, 6cqi, 3.5rem); line-height: 1.05">One inbox</span></li>
@@ -429,7 +429,7 @@ svg { display: block; }
       <figure class="plate">
         <div class="xprofile">
           <div class="banner" lang="en">
-            <p class="wordmark">re<span class="sr-only">:</span><svg viewBox="10 1 12 30" aria-hidden="true"><use href="#colon" fill="var(--ink)"/></svg>bots</p>
+            <p class="wordmark"><svg viewBox="69 -740 3298 749" role="img" aria-label="Re:bots"><use href="#wordmark"/></svg></p>
             <span class="art-scene" aria-hidden="true"></span>
           </div>
           <div class="who" lang="en">
@@ -445,7 +445,7 @@ svg { display: block; }
       <div class="ui">
         <figure class="plate">
           <div class="window light" lang="en">
-            <div class="bar"><span class="wordmark">re<span class="sr-only">:</span><svg viewBox="10 1 12 30" aria-hidden="true"><use href="#colon" fill="currentColor"/></svg>bots</span><span class="count">3</span></div>
+            <div class="bar"><span class="wordmark"><svg viewBox="69 -740 3298 749" role="img" aria-label="Re:bots"><use href="#wordmark"/></svg></span><span class="count">3</span></div>
             <ul class="list">
               <li class="on"><span class="dot"></span><span class="q">Publish the 12 rewritten titles?</span><span class="src">seo</span></li>
               <li><span class="dot"></span><span class="q">Refund order 4821?</span><span class="src">aso</span></li>
@@ -462,7 +462,7 @@ svg { display: block; }
         </figure>
         <figure class="plate">
           <div class="window dark" lang="en">
-            <div class="bar"><span class="wordmark">re<span class="sr-only">:</span><svg viewBox="10 1 12 30" aria-hidden="true"><use href="#colon" fill="currentColor"/></svg>bots</span><span class="count">3</span></div>
+            <div class="bar"><span class="wordmark"><svg viewBox="69 -740 3298 749" role="img" aria-label="Re:bots"><use href="#wordmark"/></svg></span><span class="count">3</span></div>
             <ul class="list">
               <li class="on"><span class="dot"></span><span class="q">Publish the 12 rewritten titles?</span><span class="src">seo</span></li>
               <li><span class="dot"></span><span class="q">Refund order 4821?</span><span class="src">aso</span></li>

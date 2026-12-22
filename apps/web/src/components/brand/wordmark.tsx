@@ -12,12 +12,12 @@ import {
 export const Wordmark = ({ className, ...props }: ComponentProps<"svg">) => (
   <svg
     viewBox={WORDMARK_VIEW_BOX}
-    width="309"
-    height="72"
+    width="330"
+    height="75"
     fill="currentColor"
     role="img"
     aria-label="Re:bots"
-    className={cn("inline-block h-[0.722em] w-auto shrink-0", className)}
+    className={cn("inline-block h-[0.749em] w-auto shrink-0", className)}
     {...props}
   >
     <path d={WORDMARK_LETTERS} />
