@@ -1,3 +1,12 @@
+import { Button } from "@rebots/ui/components/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@rebots/ui/components/card";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowRightIcon } from "lucide-react";
 
@@ -20,24 +29,35 @@ const DESCRIPTION =
   "Download the Re:bots desktop app for macOS, Windows and Linux, and answer your AI agents from your menu bar or tray.";
 
 const OsCard = ({ os }: { os: DesktopOs }) => (
-  <li className="border-ink bg-card flex flex-col items-start gap-5 rounded-3xl border-2 p-6 [--logo-knockout:var(--card)]">
-    <PlatformLogo os={os} className="size-9" />
-    <div className="flex flex-1 flex-col gap-1">
-      <h2 className="font-heading text-2xl/tight font-semibold tracking-tight">
+  <Card
+    variant="outline"
+    className="[--logo-knockout:var(--card)]"
+    render={<li />}
+  >
+    <CardHeader className="flex-1 content-start">
+      <PlatformLogo os={os} className="mb-4 size-9" />
+      <CardTitle
+        render={({ children, ...props }) => <h2 {...props}>{children}</h2>}
+      >
         {OS_NAMES[os]}
-      </h2>
-      <p>{OS_GUIDES[os].summary}</p>
-    </div>
-    <BuildLinks os={os} tone="plain" size="compact" />
-    <Link
-      to="/download/$os"
-      params={{ os }}
-      className="outline-ink fine-hover:bg-brand -mx-3 -mb-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 font-semibold underline decoration-2 underline-offset-4 focus-visible:outline-2 motion-safe:transition-colors"
-    >
-      Install on {OS_NAMES[os]}
-      <ArrowRightIcon aria-hidden className="size-[1em] flex-none" />
-    </Link>
-  </li>
+      </CardTitle>
+      <CardDescription render={<p />}>{OS_GUIDES[os].summary}</CardDescription>
+    </CardHeader>
+    <CardContent>
+      <BuildLinks os={os} variant="brand-outline" size="xl" />
+    </CardContent>
+    <CardFooter>
+      <Button
+        variant="brand-link"
+        size="xl"
+        className="-mx-3 -mb-2"
+        render={<Link to="/download/$os" params={{ os }} />}
+      >
+        Install on {OS_NAMES[os]}
+        <ArrowRightIcon data-icon="inline-end" aria-hidden />
+      </Button>
+    </CardFooter>
+  </Card>
 );
 
 const DownloadPage = () => {

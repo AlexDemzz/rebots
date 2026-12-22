@@ -4,6 +4,23 @@ import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import * as React from "react";
 
+// What the brand variants share: a pill, with an ink outline instead of the soft ring.
+const BRAND =
+  "outline-ink cursor-pointer rounded-full bg-clip-border outline-offset-4 focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid";
+
+const PRESS =
+  "border-2 motion-safe:transition-press motion-safe:duration-150 motion-safe:ease-out active:not-aria-[haspopup]:translate-none";
+
+// A press lowers the yellow pill onto its hard shadow. Where motion is reduced nothing
+// moves: the shadow still changes. An ink fill never carries that shadow: it would vanish.
+const BRAND_FILL =
+  "bg-brand text-ink border-ink shadow-hard fine-hover:not-active:shadow-hard-lifted active:shadow-hard-pressed motion-safe:fine-hover:not-active:-translate-0.5 motion-safe:active:not-aria-[haspopup]:translate-0.5";
+const INK_FILL =
+  "bg-ink text-brand border-ink motion-safe:active:not-aria-[haspopup]:translate-y-0.5";
+
+const FLAT =
+  "border-0 motion-safe:transition-colors active:not-aria-[haspopup]:translate-none";
+
 const buttonVariants = cva(
   "group/button focus-visible:border-ring focus-visible:ring-ring/30 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 inline-flex shrink-0 items-center justify-center rounded-2xl border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:ring-3 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
@@ -19,6 +36,37 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
+        /** The main action on paper. */
+        brand: cn(
+          BRAND,
+          PRESS,
+          BRAND_FILL,
+          "font-bold focus-visible:outline-offset-7"
+        ),
+        /** The main action on yellow. */
+        ink: cn(
+          BRAND,
+          PRESS,
+          INK_FILL,
+          "fine-hover:bg-ink/85 active:bg-ink/75 font-bold"
+        ),
+        "brand-outline": cn(
+          BRAND,
+          PRESS,
+          "border-ink bg-card text-foreground fine-hover:bg-brand fine-hover:text-ink active:bg-brand active:text-ink dark:border-foreground/50 dark:outline-foreground font-bold motion-safe:active:not-aria-[haspopup]:translate-y-0.5"
+        ),
+        "brand-ghost": cn(BRAND, FLAT, "fine-hover:bg-brand outline-offset-2"),
+        "brand-link": cn(
+          BRAND,
+          FLAT,
+          "fine-hover:bg-brand in-[.on-brand]:fine-hover:bg-paper font-semibold underline decoration-2 underline-offset-4 outline-offset-0"
+        ),
+        /** One part of a `brand` or `ink` ButtonGroup, which draws the pill around it. */
+        "brand-segment": cn(
+          BRAND,
+          FLAT,
+          "fine-hover:bg-current/12 font-bold aria-expanded:bg-current/12"
+        ),
       },
       size: {
         default:
@@ -26,12 +74,32 @@ const buttonVariants = cva(
         xs: "h-6 gap-1 px-2.5 text-xs has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-3",
         sm: "h-7 gap-1 px-3 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         lg: "h-9 gap-1.5 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
+        xl: "h-11 gap-2 px-4 [&_svg:not([class*='size-'])]:size-[1.125em]",
+        "2xl":
+          "h-12 gap-2 px-6 text-base [&_svg:not([class*='size-'])]:size-[1.125em]",
         icon: "size-8",
         "icon-xs": "size-6 [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-7",
         "icon-lg": "size-9",
+        "icon-2xl":
+          "size-12 text-base [&_svg:not([class*='size-'])]:size-[1.125em]",
       },
     },
+    compoundVariants: [
+      { variant: "brand-ghost", className: "px-3" },
+      // In a list of links, body-sized and lighter.
+      {
+        variant: "brand-ghost",
+        size: "2xl",
+        className: "h-11 font-normal",
+      },
+      {
+        variant: "brand-link",
+        className:
+          "gap-1.5 px-3 text-base [&_svg:not([class*='size-'])]:size-[1em]",
+      },
+      { variant: "brand-segment", className: "h-full" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",
@@ -54,4 +122,4 @@ function Button({
   );
 }
 
-export { Button, buttonVariants };
+export { BRAND_FILL, Button, INK_FILL, PRESS, buttonVariants };

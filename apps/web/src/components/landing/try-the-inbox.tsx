@@ -20,7 +20,7 @@ export const TryTheInbox = ({
         This is the inbox, running on sample asks.
       </p>
     </div>
-    <InboxPreview emptyAction={<PrimaryAction size="compact" />} now={now} />
+    <InboxPreview emptyAction={<PrimaryAction size="xl" />} now={now} />
     <div className="mt-8">
       <AgentMarquee />
     </div>

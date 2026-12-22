@@ -1,9 +1,28 @@
 "use client";
 
 import * as MenuPrimitive from "@ui-sdk/react/menu";
+import { cva } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import { ChevronRightIcon, CheckIcon } from "lucide-react";
 import * as React from "react";
+
+const menuContentVariants = cva(
+  "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto duration-100 outline-none data-closed:overflow-hidden",
+  {
+    variants: {
+      variant: {
+        default:
+          "bg-popover text-popover-foreground ring-foreground/5 dark:ring-foreground/10 rounded-2xl p-1 shadow-lg ring-1",
+        brand:
+          "border-ink bg-card text-ink shadow-hard **:[[role=separator]]:bg-ink/15 rounded-3xl border-2 p-1.5 **:[[role=separator]]:mx-3.5 **:[[role=separator]]:my-1.5 **:[[role=separator]]:h-0.5",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  }
+);
 
 function DropdownMenu({
   ...props
@@ -23,18 +42,18 @@ function DropdownMenuContent({
   side = "bottom",
   sideOffset = 4,
   className,
+  variant = "default",
   ...props
-}: React.ComponentProps<typeof MenuPrimitive.MenuContent>) {
+}: React.ComponentProps<typeof MenuPrimitive.MenuContent> &
+  VariantProps<typeof menuContentVariants>) {
   return (
     <MenuPrimitive.MenuContent
       align={align}
       alignOffset={alignOffset}
       side={side}
       sideOffset={sideOffset}
-      className={cn(
-        "bg-popover text-popover-foreground ring-foreground/5 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 dark:ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-2xl p-1 shadow-lg ring-1 duration-100 outline-none data-closed:overflow-hidden",
-        className
-      )}
+      data-variant={variant}
+      className={cn(menuContentVariants({ variant }), className)}
       {...props}
     />
   );
@@ -72,7 +91,7 @@ function DropdownMenuItem({
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.MenuItem> & {
   inset?: boolean;
-  variant?: "default" | "destructive";
+  variant?: "default" | "destructive" | "brand";
 }) {
   return (
     <MenuPrimitive.MenuItem
@@ -80,6 +99,8 @@ function DropdownMenuItem({
       data-variant={variant}
       className={cn(
         "group/dropdown-menu-item focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:*:[svg]:text-destructive relative flex min-h-7 cursor-default items-center gap-2 rounded-xl px-2 py-1.5 text-sm outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        variant === "brand" &&
+          "focus:bg-brand min-h-11 cursor-pointer gap-3 rounded-full px-3.5 py-0 text-base font-medium [&_svg:not([class*='size-'])]:size-4.5",
         className
       )}
       {...props}

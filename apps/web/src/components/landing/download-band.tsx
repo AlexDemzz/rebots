@@ -24,7 +24,7 @@ export const DownloadBand = () => (
           Re:bots runs on macOS, Windows and Linux, in your menu bar or tray.
           The same inbox opens in any browser.
         </p>
-        <GetStartedActions tone="brand" />
+        <GetStartedActions variant="ink" />
       </div>
       <StopMotionScene
         className="mx-auto w-full max-w-[22rem]"

@@ -1,3 +1,4 @@
+import { Button } from "@rebots/ui/components/button";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { ArrowRightIcon } from "lucide-react";
 
@@ -76,13 +77,15 @@ const OsDownloadPage = () => {
               </div>
             ))}
           </dl>
-          <Link
-            to="/download"
-            className="outline-ink fine-hover:bg-brand -mx-3 inline-flex min-h-11 items-center gap-1.5 self-start rounded-full px-3 font-semibold underline decoration-2 underline-offset-4 focus-visible:outline-2 motion-safe:transition-colors"
+          <Button
+            variant="brand-link"
+            size="xl"
+            className="-mx-3 self-start"
+            render={<Link to="/download" />}
           >
             All downloads
-            <ArrowRightIcon aria-hidden className="size-[1em] flex-none" />
-          </Link>
+            <ArrowRightIcon data-icon="inline-end" aria-hidden />
+          </Button>
         </section>
       </div>
     </LandingShell>

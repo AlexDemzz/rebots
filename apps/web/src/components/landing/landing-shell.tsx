@@ -1,3 +1,4 @@
+import { Button } from "@rebots/ui/components/button";
 import type { ComponentProps, ReactNode } from "react";
 
 import { LandingFooter } from "./landing-footer";
@@ -15,12 +16,18 @@ export const LandingShell = ({
   children: ReactNode;
 }) => (
   <div className="flex min-h-svh flex-col overflow-x-clip">
-    <a
-      href="#main"
-      className="bg-brand text-ink border-ink outline-ink sr-only rounded-full border-2 px-4 py-2 text-sm font-bold outline-offset-4 focus-visible:not-sr-only focus-visible:fixed focus-visible:start-4 focus-visible:top-4 focus-visible:z-10 focus-visible:outline-2"
+    <Button
+      variant="brand"
+      size="xl"
+      className="not-focus-visible:sr-only focus-visible:fixed focus-visible:start-4 focus-visible:top-4 focus-visible:z-10"
+      render={({ children: label, ...props }) => (
+        <a {...props} href="#main">
+          {label}
+        </a>
+      )}
     >
       Skip to the content
-    </a>
+    </Button>
     <LandingHeader stars={stars} />
     <main id="main" className="page-grid flex-1">
       {children}

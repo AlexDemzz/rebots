@@ -1,14 +1,11 @@
 import { SITE_REPO_URL } from "@rebots/api/repo-stars";
-import { cn } from "@rebots/ui/lib/utils";
+import { Button } from "@rebots/ui/components/button";
 import { Link } from "@tanstack/react-router";
 
 import { Wordmark } from "@/components/brand/wordmark";
 
 import { DownloadPageLink } from "./get-started-actions";
 import { GithubLogo } from "./github-logo";
-
-export const GHOST_LINK =
-  "outline-ink fine-hover:bg-brand inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium outline-offset-2 focus-visible:outline-2 motion-safe:transition-colors";
 
 // GitHub's own style: 1k, 12.3k.
 const compactCount = new Intl.NumberFormat("en", {
@@ -23,18 +20,24 @@ const GithubStars = ({ stars }: { stars: number | null }) => {
   }
 
   return (
-    <a
-      href={SITE_REPO_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Re:bots on GitHub, ${stars} ${stars === 1 ? "star" : "stars"}`}
-      className={cn(GHOST_LINK, "min-w-11 justify-center")}
+    <Button
+      variant="brand-ghost"
+      size="xl"
+      className="min-w-11"
+      render={
+        <a
+          href={SITE_REPO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Re:bots on GitHub, ${stars} ${stars === 1 ? "star" : "stars"}`}
+        />
+      }
     >
-      <GithubLogo className="size-4.5 flex-none" />
+      <GithubLogo />
       <span className="tabular-nums max-sm:hidden">
         {compactCount.format(stars).toLowerCase()}
       </span>
-    </a>
+    </Button>
   );
 };
 
@@ -54,10 +57,10 @@ export const LandingHeader = ({
         <Wordmark className="text-2xl" />
       </Link>
       <GithubStars stars={stars} />
-      <Link to="/login" className={GHOST_LINK}>
+      <Button variant="brand-ghost" size="xl" render={<Link to="/login" />}>
         Sign in
-      </Link>
-      <DownloadPageLink size="compact" />
+      </Button>
+      <DownloadPageLink size="xl" />
     </div>
   </header>
 );

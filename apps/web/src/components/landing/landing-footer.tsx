@@ -1,15 +1,17 @@
 import { SITE_REPO_URL } from "@rebots/api/repo-stars";
+import { Button } from "@rebots/ui/components/button";
+import { Card, CardContent, CardFooter } from "@rebots/ui/components/card";
 import { cn } from "@rebots/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { Wordmark } from "@/components/brand/wordmark";
 import { askAboutCookies } from "@/lib/analytics";
 import { DESKTOP_OSES, OS_NAMES } from "@/lib/downloads";
 
-import { GHOST_LINK } from "./landing-header";
-
-const FOOTER_LINK = cn(GHOST_LINK, "-mx-3 text-base font-normal");
+const FooterLink = (
+  props: Pick<ComponentProps<typeof Button>, "render" | "onClick" | "children">
+) => <Button variant="brand-ghost" size="2xl" className="-mx-3" {...props} />;
 
 const FooterColumn = ({
   title,
@@ -49,85 +51,83 @@ export const LandingFooter = ({
         decoding="async"
         className="motion-safe:animate-nap relative z-1 ms-6 -mb-1 h-auto w-40 origin-bottom md:ms-8 md:w-44"
       />
-      <div className="link-ticket">
-        <div className="link-ticket-main flex flex-col gap-x-10 gap-y-8 p-6 md:p-8 lg:flex-row lg:justify-between lg:pe-14">
-          <p className="font-heading max-w-[16ch] text-2xl/tight font-semibold tracking-tight text-balance">
-            One inbox for everything your bots are waiting on.
-          </p>
-          <div className="flex flex-wrap gap-x-14 gap-y-8">
-            <FooterColumn title="Product">
-              <li>
-                <Link
-                  to="/inbox"
-                  search={{ view: "needs" }}
-                  className={FOOTER_LINK}
-                >
-                  Open the inbox
-                </Link>
-              </li>
-              <li>
-                <Link to="/login" className={FOOTER_LINK}>
-                  Sign in
-                </Link>
-              </li>
-              {stars === null ? null : (
+      <Card variant="ticket">
+        <CardContent>
+          <div className="flex flex-col gap-x-10 gap-y-8 lg:flex-row lg:justify-between lg:pe-6">
+            <p className="font-heading max-w-[16ch] text-2xl/tight font-semibold tracking-tight text-balance">
+              One inbox for everything your bots are waiting on.
+            </p>
+            <div className="flex flex-wrap gap-x-14 gap-y-8">
+              <FooterColumn title="Product">
                 <li>
-                  <a
-                    href={SITE_REPO_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={FOOTER_LINK}
+                  <FooterLink
+                    render={<Link to="/inbox" search={{ view: "needs" }} />}
                   >
-                    GitHub
-                  </a>
+                    Open the inbox
+                  </FooterLink>
                 </li>
-              )}
-            </FooterColumn>
-            <FooterColumn title="Download">
-              {DESKTOP_OSES.map((os) => (
-                <li key={os}>
-                  <Link
-                    to="/download/$os"
-                    params={{ os }}
-                    className={FOOTER_LINK}
-                  >
-                    {OS_NAMES[os]}
-                  </Link>
+                <li>
+                  <FooterLink render={<Link to="/login" />}>Sign in</FooterLink>
                 </li>
-              ))}
+                {stars === null ? null : (
+                  <li>
+                    <FooterLink
+                      render={({ children, ...props }) => (
+                        <a
+                          {...props}
+                          href={SITE_REPO_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {children}
+                        </a>
+                      )}
+                    >
+                      GitHub
+                    </FooterLink>
+                  </li>
+                )}
+              </FooterColumn>
+              <FooterColumn title="Download">
+                {DESKTOP_OSES.map((os) => (
+                  <li key={os}>
+                    <FooterLink
+                      render={<Link to="/download/$os" params={{ os }} />}
+                    >
+                      {OS_NAMES[os]}
+                    </FooterLink>
+                  </li>
+                ))}
+              </FooterColumn>
+            </div>
+          </div>
+        </CardContent>
+        <CardFooter>
+          <div className="md:pe-8">
+            <FooterColumn title="Legal">
+              <li>
+                <FooterLink render={<Link to="/privacy" />}>Privacy</FooterLink>
+              </li>
+              <li>
+                <FooterLink render={<Link to="/terms" />}>Terms</FooterLink>
+              </li>
+              <li>
+                <FooterLink
+                  render={<Link to="/privacy" hash="cookies" />}
+                  onClick={askAboutCookies}
+                >
+                  Cookies
+                </FooterLink>
+              </li>
+              <li>
+                <FooterLink render={<Link to="/legal" />}>
+                  Legal notice
+                </FooterLink>
+              </li>
             </FooterColumn>
           </div>
-        </div>
-        <div className="link-ticket-stub p-6 md:p-8 md:pe-16">
-          <FooterColumn title="Legal">
-            <li>
-              <Link to="/privacy" className={FOOTER_LINK}>
-                Privacy
-              </Link>
-            </li>
-            <li>
-              <Link to="/terms" className={FOOTER_LINK}>
-                Terms
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/privacy"
-                hash="cookies"
-                className={FOOTER_LINK}
-                onClick={askAboutCookies}
-              >
-                Cookies
-              </Link>
-            </li>
-            <li>
-              <Link to="/legal" className={FOOTER_LINK}>
-                Legal notice
-              </Link>
-            </li>
-          </FooterColumn>
-        </div>
-      </div>
+        </CardFooter>
+      </Card>
       <div className="mt-10 flex items-center justify-between gap-6">
         <Wordmark className="text-3xl" />
         <p className="text-sm">© Re:bots</p>

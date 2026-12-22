@@ -1,3 +1,4 @@
+import { Button } from "@rebots/ui/components/button";
 import { PauseIcon, PlayIcon } from "lucide-react";
 import { useId, useState } from "react";
 
@@ -65,19 +66,20 @@ export const AgentMarquee = () => {
         <p id={labelId} className="text-muted-foreground text-sm">
           Plugs into any agent that speaks MCP
         </p>
-        <button
-          type="button"
+        <Button
+          variant="brand-outline"
+          size="icon"
           aria-pressed={paused}
           aria-label="Pause the logos"
           onClick={() => setPaused(!paused)}
-          className="border-ink outline-ink fine-hover:bg-brand relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border-2 outline-offset-4 after:absolute after:-inset-1.5 after:rounded-full focus-visible:outline-2 motion-reduce:hidden"
+          className="relative after:absolute after:-inset-1.5 motion-reduce:hidden"
         >
           {paused ? (
             <PlayIcon aria-hidden className="size-3.5 fill-current" />
           ) : (
             <PauseIcon aria-hidden className="size-3.5 fill-current" />
           )}
-        </button>
+        </Button>
       </div>
       <div className="agent-marquee-viewport">
         <AgentList labelledBy={labelId} />

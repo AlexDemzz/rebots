@@ -97,7 +97,7 @@ The CSS is the source of truth: tokens and shared utilities live in `packages/ui
 
 **Creative North Star: "The Ticket Counter"**
 
-Every ask is a ticket: one question on its own slip, handed over a counter and stamped. The whole product shares that idea, the paper and the inks, in two registers. **Pick the register before you design anything:**
+Every ask is a ticket: one question on its own slip, handed over a counter and stamped. The whole product shares that idea, the paper and the inks, in two registers. **Pick the register before you design anything.** Both use the same shadcn components from `packages/ui`; the register decides the variant:
 
 - **App** (everything behind sign-in, plus sign-in and consent): the counter. Flat and quiet, because people answer from the keyboard dozens of times a day. Follows the system's light or dark scheme.
 - **Marketing** (landing, download, legal pages): the poster. Printed and loud. Always on light paper, which a route gets with `staticData: { scheme: "light" }`.
@@ -107,7 +107,7 @@ Every ask is a ticket: one question on its own slip, handed over a counter and s
 | Headlines | Geist | Londrina Solid, through `FunkyHeadline` |
 | Lines | 1px `border` | 2px `ink` on controls and frames, slightly heavier on drawn objects |
 | Depth | flat, soft shadow on what floats | hard offset shadow |
-| Controls | `Button`, 8px corners | pills from `apps/web/src/components/landing/get-started-actions.tsx` |
+| Controls | `Button` and `Card`, default variants | the same components, `brand` variants |
 | Illustrations | none | riso cutouts |
 | Motion | instant or about 100ms | drawings loop in stop motion, controls take 100 to 150ms |
 
@@ -192,7 +192,7 @@ A component that appears in both registers, such as the inbox preview, responds 
 
 **App.** Panes, rows and the sidebar are flat, separated by hairlines. Only what floats (menus, dialogs, toasts) gets a soft shadow.
 
-**Marketing.** `shadow-hard` is a second printing of ink, offset 4px with no blur. It goes on what the visitor can act on: the yellow pill and its menu, the inbox preview, the cookie toast. The footer ticket and the balloon use `drop-shadow-hard`, which follows their cut edge. `ticket-paper` already prints its own yellow and orange edge, which takes the place of a shadow. A pill lifts off its shadow on hover (`shadow-hard-lifted`) and lands on it when pressed (`shadow-hard-pressed`).
+**Marketing.** `shadow-hard` is a second printing of ink, offset 4px with no blur. It goes on what the visitor can act on: the `brand` button and its menu, the inbox preview, the cookie toast. The footer ticket and the balloon use `drop-shadow-hard`, which follows their cut edge. A `torn` card already prints its own yellow and orange edge, which takes the place of a shadow. That button lifts off its shadow on hover (`shadow-hard-lifted`) and lands on it when pressed (`shadow-hard-pressed`).
 
 ### Named Rules
 
@@ -204,35 +204,43 @@ A component that appears in both registers, such as the inbox preview, responds 
 
 - **App:** key caps `lg`, nav and menu items `xl`, controls and menus `2xl`, cards and dialogs `4xl`.
 - **Marketing:** controls and their hover fills are pills (`full`). Windows, toasts and the footer ticket use `xl`; download cards and menus use `3xl`.
-- **Tickets:** paper with notches bitten out of its edges, made with `ticket-paper` (torn, printed out of register) or `link-ticket` (with a perforated stub).
+- **Tickets:** paper with notches bitten out of its edges, made with the `Card` variants `torn` (printed out of register) and `ticket` (with a perforated stub).
 
 ## Components
 
-### Pills (marketing)
+Start from a shadcn component in `packages/ui`. When no variant fits, add one to that component, so the next screen can use it. Drawings are the exception: illustrations, the speech balloon, the stamp.
 
-Three tones, chosen by the background and the rank of the action:
+### Buttons (marketing)
 
-- **`paper`:** yellow with a hard shadow. The main action on paper.
-- **`brand`:** ink with yellow text. The main action on yellow.
-- **`plain`:** white, yellow on hover. The quieter action, or two answers of equal weight. It is the one tone with dark colors, because the cookie toast shows over the app.
+`Button` variants, all pills with a 2px ink focus outline:
 
-Focus is a 2px ink outline (`outline-ink focus-visible:outline-2 outline-offset-4`), where the app uses a soft ring.
+- **`brand`:** yellow with a hard shadow. The main action on paper.
+- **`ink`:** ink with yellow text. The main action on yellow.
+- **`brand-outline`:** white, yellow on hover. The quieter action, or two answers of equal weight. It has dark colors, because the cookie toast shows over the app.
+- **`brand-ghost`:** bare text, for header and footer links.
+- **`brand-link`:** semibold, underlined, ending with an arrow, for a link that stands alone in a page. A link inside a sentence is a plain underline.
+- **`brand-segment`:** one part of a `ButtonGroup` with the variant `brand` or `ink`, which draws a single pill around its parts.
 
-**The download is the main action of every marketing page.** `GetStartedActions` pairs it with the link to the browser inbox. It is a split pill: "Download for" the detected system, and a menu with every build. Until the system is known it reads "Download" and links to `/download`, as the header's pill always does. In a tight spot, use `PrimaryAction`.
+Use size `2xl` in a page, and `xl` (44px, the smallest touch target) in a header, a card or a toast. For a link, pass it through `render`.
 
-### Links (marketing)
+**The download is the main action of every marketing page.** `GetStartedActions` (`apps/web/src/components/landing/get-started-actions.tsx`) pairs it with the link to the browser inbox. It is a split button: "Download for" the detected system, and a menu with every build. Until the system is known it reads "Download" and links to `/download`, as the header's button always does. In a tight spot, use `PrimaryAction`.
 
-- **Header and footer:** bare text (`GHOST_LINK`).
-- **Standalone, inside a page:** semibold, underlined, ending with an arrow.
-- **Inside a sentence:** a plain underline.
+The header holds the wordmark, GitHub stars, Sign in and Download; sections are reached by scrolling, so it has no in-page links.
 
-The first two are at least 44px high and fill with a pill on hover, yellow on paper and paper on yellow. The header holds the wordmark, GitHub stars, Sign in and Download; sections are reached by scrolling, so it has no in-page links.
+### Cards (marketing)
+
+`Card` variants:
+
+- **`outline`:** an ink frame, for one choice among several, such as a download.
+- **`hard`:** an ink frame on a hard shadow, for a window or a toast. Size `flush` lets the content reach the frame.
+- **`torn`:** drawn paper beside the illustrations, with `data-torn` set to `head` or `foot`.
+- **`ticket`:** a ticket whose `CardContent` is the main part and `CardFooter` the perforated stub.
 
 ### Marketing Blocks
 
 - **A story or a step** is a drawn object or scene with live text on it: a torn ticket, a doorman with a speech balloon. One idea per scene, and every figure in it adds something the text doesn't say.
 - **A list of short points** is an open grid, with no box around the items: a spot icon, a 1.25rem title and a paragraph each, as in `apps/web/src/components/landing/dependable.tsx`.
-- **Outlined cards** are for picking a download.
+- **`outline` cards** are for picking a download.
 
 ### Buttons (app)
 

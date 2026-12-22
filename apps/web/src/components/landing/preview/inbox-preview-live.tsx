@@ -1,3 +1,4 @@
+import { Button } from "@rebots/ui/components/button";
 import { RotateCcwIcon } from "lucide-react";
 import { useEffect, useReducer, useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -8,7 +9,6 @@ import { useInboxHotkeys } from "@/components/inbox/use-inbox-hotkeys";
 import { wakeLabel } from "@/lib/format";
 import { toast } from "@/lib/toast";
 
-import { PillButton } from "../get-started-actions";
 import { LiquidRelease } from "./liquid-release";
 import { PreviewWindow } from "./preview-window";
 import { sampleItems } from "./sample-items";
@@ -50,10 +50,10 @@ const AllAnswered = ({
     </div>
     <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-4">
       {action}
-      <PillButton onClick={onReplay}>
-        <RotateCcwIcon aria-hidden className="size-[1.125em] flex-none" />
+      <Button variant="brand-outline" size="xl" onClick={onReplay}>
+        <RotateCcwIcon data-icon="inline-start" aria-hidden />
         Answer them again
-      </PillButton>
+      </Button>
     </div>
   </div>
 );

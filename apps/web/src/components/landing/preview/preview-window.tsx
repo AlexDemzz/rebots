@@ -1,4 +1,5 @@
 import { Button } from "@rebots/ui/components/button";
+import { Card } from "@rebots/ui/components/card";
 import { Kbd } from "@rebots/ui/components/kbd";
 import { cn } from "@rebots/ui/lib/utils";
 import { ArrowLeftIcon } from "lucide-react";
@@ -12,7 +13,6 @@ import type { Triage } from "@/components/inbox/triage";
 import { canMarkDone } from "@/components/inbox/use-inbox-hotkeys";
 import { WaitingCount } from "@/components/waiting-count";
 
-import { WINDOW_HEIGHT } from "./preview-size";
 import type { PreviewState } from "./triage-machine";
 
 // The app's 13rem plot would push the answer buttons out of a window this short, and
@@ -219,43 +219,46 @@ export const PreviewWindow = ({
       className="group/preview outline-ink @container rounded-xl pe-1 pb-1 outline-offset-4 focus-visible:outline-2"
       {...region}
     >
-      <div
-        className={cn(
-          "border-ink bg-card shadow-hard docked-actions flex flex-col overflow-clip rounded-xl border-2",
-          WINDOW_HEIGHT,
-          COMPACT_PLOT,
-          NO_KEY_CAPS
-        )}
-      >
-        <div className="bg-sidebar flex min-h-11 flex-none items-center gap-2.5 border-b px-4">
-          <Wordmark className="text-lg" />
+      {/* One height at every width, like an app window: the panes scroll inside it, so
+          opening or answering an ask never moves the page under it. PREVIEW_HEIGHT follows. */}
+      <Card variant="hard" size="flush" className="h-[35rem] overflow-clip">
+        <div
+          className={cn(
+            "docked-actions flex min-h-0 flex-1 flex-col",
+            COMPACT_PLOT,
+            NO_KEY_CAPS
+          )}
+        >
+          <div className="bg-sidebar flex min-h-11 flex-none items-center gap-2.5 border-b px-4">
+            <Wordmark className="text-lg" />
+            {waiting ? (
+              <WaitingCount>
+                {waiting}
+                <span className="sr-only"> waiting on you</span>
+              </WaitingCount>
+            ) : null}
+            <p className="text-muted-foreground ms-auto text-xs">
+              Sample asks. Nothing is sent.
+            </p>
+          </div>
           {waiting ? (
-            <WaitingCount>
-              {waiting}
-              <span className="sr-only"> waiting on you</span>
-            </WaitingCount>
-          ) : null}
-          <p className="text-muted-foreground ms-auto text-xs">
-            Sample asks. Nothing is sent.
-          </p>
-        </div>
-        {waiting ? (
-          <Panes
-            state={state}
-            triage={triage}
-            onOpen={onOpen}
-            replyRef={replyRef}
-            snoozeOpen={snoozeOpen}
-            onSnoozeOpenChange={onSnoozeOpenChange}
+            <Panes
+              state={state}
+              triage={triage}
+              onOpen={onOpen}
+              replyRef={replyRef}
+              snoozeOpen={snoozeOpen}
+              onSnoozeOpenChange={onSnoozeOpenChange}
+            />
+          ) : (
+            empty
+          )}
+          <KeyHints
+            item={state.items.find((item) => item.id === state.selectedId)}
+            waiting={waiting}
           />
-        ) : (
-          empty
-        )}
-        <KeyHints
-          item={state.items.find((item) => item.id === state.selectedId)}
-          waiting={waiting}
-        />
-      </div>
+        </div>
+      </Card>
     </section>
   );
 };
