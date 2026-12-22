@@ -264,7 +264,12 @@ const WEBP = ["-quality", "80", "-define", "webp:alpha-quality=90"];
 
 // Illustrations drawn at more than one size get narrower copies next to the 1200px one the
 // rebots-illustration skill writes, so a phone does not download the desktop file.
-const SERVED_WIDTHS = { "hero-scene": [600, 900] };
+const SERVED_WIDTHS = {
+  "hero-scene": [600, 900],
+  "night-booth": [800],
+  "bots-arrive": [800],
+  "sorting-hall": [800],
+};
 
 const illustrationSizes = () => {
   for (const [slug, widths] of Object.entries(SERVED_WIDTHS)) {

@@ -17,6 +17,11 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 
 import { Wordmark } from "@/components/brand/wordmark";
+import {
+  SplitScreen,
+  SplitScreenContent,
+  SplitScreenPicture,
+} from "@/components/split-screen";
 import { authClient, oauthRedirect } from "@/lib/auth-client";
 
 const CODE_LENGTH = 6;
@@ -236,8 +241,8 @@ const LoginPage = () => {
   const [email, setEmail] = useState<string | null>(null);
 
   return (
-    <main className="grid min-h-dvh place-items-center px-4 py-10">
-      <div className="flex w-full max-w-xs flex-col gap-6">
+    <SplitScreen>
+      <SplitScreenContent>
         <h1>
           <Wordmark className="text-3xl" />
         </h1>
@@ -259,8 +264,13 @@ const LoginPage = () => {
             </p>
           </>
         )}
-      </div>
-    </main>
+      </SplitScreenContent>
+      <SplitScreenPicture
+        slug="night-booth"
+        alt="At night, a robot leans on the counter of a lit ticket booth and hands a ticket to a smaller robot."
+        className="object-[60%_60%]"
+      />
+    </SplitScreen>
   );
 };
 

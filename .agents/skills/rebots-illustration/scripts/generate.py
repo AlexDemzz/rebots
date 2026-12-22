@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Generate one Re:bots riso illustration as a transparent cutout.
+"""Generate one Re:bots riso illustration, a transparent cutout or a full-bleed picture.
 
-usage: generate.py <slug> "<subject>" [--icon] [--edit SLUG] [--master-only] [--size 1536x1024] [--quality high] [--webp-width 1200]
+usage: generate.py <slug> "<subject>" [--icon | --full-bleed] [--edit SLUG] [--master-only] [--size 1536x1024] [--quality high] [--webp-width 1200]
 
 Writes the master PNG to apps/web/illustrations/<slug>.png, the served WebP to
 apps/web/public/illustrations/<slug>.webp, and a review sheet (paper + yellow) to the
@@ -57,6 +57,12 @@ CUTOUT = (
     "Isolated cutout: the objects float on a fully transparent background with clean alpha edges, and the only "
     "thing under them is a small dithered contact shadow. Lettering appears only where the description asks for it."
 )
+FULL_BLEED = (
+    "Full-bleed poster: the printed scene fills the whole canvas to all four edges, sky, ground and background "
+    "included, every part of it inked. The characters and the main object sit in the middle of the frame, and the outer "
+    "fifth on each side holds only scenery, so the picture can be cropped. Lettering appears only where the "
+    "description asks for it."
+)
 
 
 EDIT = (
@@ -91,7 +97,9 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("slug")
     parser.add_argument("subject")
-    parser.add_argument("--icon", action="store_true", help="one object alone, sized for a list item; the subject describes it in full")
+    shape = parser.add_mutually_exclusive_group()
+    shape.add_argument("--full-bleed", action="store_true", help="a picture with its own background that fills a panel; the subject describes the background too")
+    shape.add_argument("--icon", action="store_true", help="one object alone, sized for a list item; the subject describes it in full")
     parser.add_argument("--edit", metavar="SLUG", help="redraw the master of SLUG with the one change the subject describes")
     parser.add_argument("--master-only", action="store_true", help="write the master and the review sheet, no served WebP")
     parser.add_argument("--size", default=None, help="WIDTHxHEIGHT; default 1536x1024 for a scene, 1024x1024 for an icon, the reference's size with --edit")
@@ -119,21 +127,22 @@ def main() -> int:
         size = args.size or ("1024x1024" if args.icon else "1536x1024")
     webp_width = args.webp_width or (320 if args.icon else 1200)
 
+    framing = FULL_BLEED if args.full_bleed else CUTOUT
     options = {
         "model": MODEL,
         "size": size,
         "quality": args.quality,
-        "background": "transparent",
+        "background": "opaque" if args.full_bleed else "transparent",
         "output_format": "png",
         "n": 1,
     }
     headers = {"Authorization": f"Bearer {key}"}
     if reference:
-        prompt = f"{EDIT.format(change=args.subject.strip())} {STYLE} {CUTOUT}"
+        prompt = f"{EDIT.format(change=args.subject.strip())} {STYLE} {framing}"
         data, content_type = multipart({**options, "prompt": prompt}, {"image": reference})
         endpoint = "edits"
     else:
-        prompt = f"{args.subject.strip()} {ICON if args.icon else cast_for(args.subject)} {STYLE} {CUTOUT}"
+        prompt = f"{args.subject.strip()} {ICON if args.icon else cast_for(args.subject)} {STYLE} {framing}"
         data, content_type = json.dumps({**options, "prompt": prompt}).encode(), "application/json"
         endpoint = "generations"
     request = urllib.request.Request(
@@ -179,7 +188,7 @@ def main() -> int:
     if not args.master_only:
         print(f"served  {served.relative_to(REPO)} ({served.stat().st_size // 1024} KB)")
     print(f"review  {sheet}")
-    if float(corner) > 0.02:
+    if not args.full_bleed and float(corner) > 0.02:
         print("WARNING: the corner is not transparent; the model painted a background. Regenerate.")
     return 0
 

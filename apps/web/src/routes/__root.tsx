@@ -11,6 +11,7 @@ import {
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 
 import { CookieToast } from "@/components/cookie-toast";
+import { NotFound } from "@/components/not-found";
 import { getPostHogKey } from "@/functions/get-posthog-key";
 import { requestOrigin } from "@/lib/request-origin";
 
@@ -115,4 +116,5 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
     };
   },
   component: RootDocument,
+  notFoundComponent: NotFound,
 });

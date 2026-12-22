@@ -11,6 +11,11 @@
   padding-block-end: env(safe-area-inset-bottom, 0px);
 }
 
+/* A page whose picture runs to the window's edge: the reserved scrollbar gutter would show as a strip beside it. */
+:root:has([data-full-bleed]) {
+  scrollbar-gutter: auto;
+}
+
 /* The macOS app has no title bar: the page runs to the top of the window, under its
    close, minimize and zoom buttons. Everywhere else, and in full screen, these areas are 0. */
 [data-window-drag] {
