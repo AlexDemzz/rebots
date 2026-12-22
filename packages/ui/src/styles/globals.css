@@ -498,7 +498,7 @@
     margin-block-start: auto;
     margin-inline: -1.5rem;
     padding: 0.75rem 1.5rem;
-    border-block-start: 1px solid var(--border);
+    border-block-start: 1px solid var(--hairline);
     background-color: var(--card);
     max-block-size: var(--docked-actions-max);
     overflow-y: auto;
