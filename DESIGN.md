@@ -1,0 +1,275 @@
+---
+name: "Re:bots"
+description: "One inbox for everything your bots are waiting on: a flat, quiet app and a loud, printed marketing site."
+colors:
+  ink: "oklch(0 0 none)"
+  paper: "oklch(0.975 0.012 95)"
+  brand: "oklch(0.9 0.185 98)"
+  brand-muted-foreground: "oklch(0.4 0 none)"
+  waiting: "oklch(0.72 0.19 50)"
+  waiting-text: "oklch(0.52 0.138 50)"
+  riso-blue: "oklch(0.416 0.227 266)"
+  card: "oklch(1 0 none)"
+  muted: "oklch(0.94 0.012 95)"
+  muted-foreground: "oklch(0.5 0 none)"
+  border: "oklch(0 0 none / 12%)"
+  destructive: "oklch(0.52 0.2 25)"
+  success: "oklch(0.5 0.13 155)"
+  warning: "oklch(0.5 0.11 90)"
+  background-dark: "oklch(0.17 0 none)"
+  card-dark: "oklch(0.215 0 none)"
+  muted-dark: "oklch(0.26 0 none)"
+  accent-dark: "oklch(0.27 0 none)"
+  muted-foreground-dark: "oklch(0.72 0 none)"
+  border-dark: "oklch(1 0 none / 14%)"
+  waiting-text-dark: "oklch(0.8 0.133 55)"
+  destructive-dark: "oklch(0.72 0.16 25)"
+  success-dark: "oklch(0.72 0.15 155)"
+  warning-dark: "oklch(0.85 0.15 95)"
+typography:
+  display:
+    fontFamily: "Londrina Solid, Impact, sans-serif"
+    fontSize: "6rem"
+    fontWeight: 900
+    lineHeight: 0.92
+  headline:
+    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 600
+    lineHeight: 1.25
+    letterSpacing: "-0.025em"
+  lead:
+    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 400
+    lineHeight: 1.625
+  prose:
+    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.625
+  page-title:
+    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 500
+    lineHeight: 1.4
+  title:
+    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 500
+    lineHeight: 1.25
+  body:
+    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.625
+  control:
+    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 500
+    lineHeight: 1.43
+  label:
+    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 400
+    lineHeight: 1.33
+rounded:
+  sm: "0.1875rem"
+  md: "0.25rem"
+  lg: "0.3125rem"
+  xl: "0.375rem"
+  2xl: "0.5rem"
+  3xl: "0.625rem"
+  4xl: "0.75rem"
+  full: "9999px"
+spacing:
+  page-gutter: "clamp(1rem, 0.5rem + 2.5vw, 2rem)"
+  section-space: "clamp(3.5rem, 2rem + 5vw, 6rem)"
+  card: "1.25rem"
+  card-sm: "1rem"
+---
+
+# Design System: Re:bots
+
+The CSS is the source of truth: tokens and shared utilities live in `packages/ui/src/styles/globals.css`, and the frontmatter above is a copy. This file holds what the code can't tell you: which rule applies where, and why.
+
+## Overview
+
+**Creative North Star: "The Ticket Counter"**
+
+Every ask is a ticket: one question on its own slip, handed over a counter and stamped. The whole product shares that idea, the paper and the inks, in two registers. **Pick the register before you design anything:**
+
+- **App** (everything behind sign-in, plus sign-in and consent): the counter. Flat and quiet, because people answer from the keyboard dozens of times a day. Follows the system's light or dark scheme.
+- **Marketing** (landing, download, legal pages): the poster. Printed and loud. Always on light paper, which a route gets with `staticData: { scheme: "light" }`.
+
+|  | App | Marketing |
+| --- | --- | --- |
+| Headlines | Geist | Londrina Solid, through `FunkyHeadline` |
+| Lines | 1px `border` | 2px `ink` on controls and frames, slightly heavier on drawn objects |
+| Depth | flat, soft shadow on what floats | hard offset shadow |
+| Controls | `Button`, 8px corners | pills from `apps/web/src/components/landing/get-started-actions.tsx` |
+| Illustrations | none | riso cutouts |
+| Motion | instant or about 100ms | drawings loop in stop motion, controls take 100 to 150ms |
+
+Two pieces cross over. The cookie toast is drawn in the marketing register and can appear over the app. The landing's sample inbox is real app UI inside a marketing frame, so its contents follow the app column.
+
+## Colors
+
+Three printing inks (black, yellow, orange) on warm paper. Use the semantic tokens (`bg-card`, `text-muted-foreground`) so dark mode follows; the hex values are for work outside CSS.
+
+### Primary
+
+- **Sunflower Yellow** (`brand`, #ffde09): the brand. Marketing calls to action and hover fills, the download band, the selected row in the light app, the primary button in the dark app.
+- **Ink** (`ink`, #000000): text, logo, marketing outlines, the primary button in the light app.
+
+### Secondary
+
+- **Waiting Orange** (`waiting`, #fe7802): unread markers and waiting counts, drawn with `waiting-marker`, which adds the ink ring. For orange words, use `waiting-text`, the shade that passes AA.
+
+### Tertiary
+
+- **Riso Cobalt** (`riso-blue`, #152fc4): the blue of the illustrations, for marks drawn beside them, such as the "Yes" stamp. Links and controls stay ink.
+
+### Neutral
+
+- **Paper** (`paper`, #f9f7ee): the light background, and the text color in dark.
+- **Status:** `destructive` for reject, failed and overdue; `success` for enabled and good numbers; `warning` for retrying and a deadline that is close. `warning` is a dark yellow so it can't be read as the waiting orange.
+
+### Named Rules
+
+**The Orange Means You Rule.** Orange says "this waits on your answer", so it disappears when the inbox is empty. Every other count is a plain gray number. Orange is otherwise only a printing ink: in the illustrations, and on the misregistered edge of drawn tickets.
+
+**The Yellow Is a Surface Rule.** Yellow on paper has a 1.25:1 contrast, so on light it is a fill with ink on top. Yellow text sits only on ink or on the dark background.
+
+**The On-Brand Rule.** A yellow surface that holds text gets the `on-brand` utility, which darkens the tones that fail AA on yellow.
+
+## Typography
+
+**Display font:** Londrina Solid Black. **Everything else:** Geist Variable.
+
+Geist stays out of the way of the question being asked. Londrina looks cut out by hand and is for display headlines, plus the big tilted step numbers (`font-funky`).
+
+### Hierarchy
+
+Marketing:
+
+- **Display:** `text-8xl` for section headlines and legal openers, `text-9xl` for download pages and the closing yellow band; the hero has its own size. That is the size of a line at `scale: 1`, and each line multiplies it (0.62 to 2 today). `FunkyHeadline` then shrinks the block until its widest line fits the nearest `@container`, so wrap it in one.
+- **Headline:** step and card titles in Geist. 1.25rem for smaller blocks.
+- **Lead:** opening paragraphs, 40 to 48ch wide.
+- **Prose:** other paragraphs, and legal text up to 65ch.
+- **Caption:** 0.875rem in `muted-foreground`, for a short note beside a title or a list. All other marketing text is ink.
+
+App:
+
+- **Page title:** the h1 of settings and source pages, through `HeadingTitle`.
+- **Title:** the question at the top of an open item.
+- **Body:** the ask itself, descriptions.
+- **Control:** buttons and unread row titles. A read row drops to weight 400.
+- **Label:** bot, source, age, deadline, table cells.
+
+### Named Rules
+
+**The Two Fonts Rule.** Geist and Londrina Solid are the only typefaces. The system monospace is for literal machine values: a URL to copy, code, an event type.
+
+**The Flush Left Rule.** Every line of a display headline hangs from the left edge at its natural width. Set each line's `scale` so the right edge is clearly ragged: two lines that end almost together look like a failed alignment.
+
+**The Steady Numbers Rule.** Counts, ages, countdowns and table figures use `tabular-nums`.
+
+## Layout
+
+**App.** The page itself never scrolls: a full-height grid holds the sidebar, the list and the detail, and each pane scrolls alone. Panes collapse one at a time as the window narrows: first list and detail become one pane with a back button, then the sidebar becomes a top bar. Reading content is capped at 42rem.
+
+**Marketing.** Wrap every page in `LandingShell` (`apps/web/src/components/landing/landing-shell.tsx`): it brings the header, the footer and `page-grid`, a centered 62rem column. Sections are its direct children, and `col-[full]` runs one edge to edge.
+
+- **Rhythm:** a section opens with `pt-(--section-space)`. Only the last one before a full-width band or the end of the page also gets bottom padding, otherwise the gaps double.
+- **Two columns:** text on the left, drawing on the right. Only consecutive rows inside one section, such as the steps of "How it works", alternate sides. Stacked, the text comes first.
+- Check phone width first.
+
+A component that appears in both registers, such as the inbox preview, responds to its container instead of the viewport.
+
+## Elevation & Depth
+
+**App.** Panes, rows and the sidebar are flat, separated by hairlines. Only what floats (menus, dialogs, toasts) gets a soft shadow.
+
+**Marketing.** `shadow-hard` is a second printing of ink, offset 4px with no blur. It goes on what the visitor can act on: the yellow pill and its menu, the inbox preview, the cookie toast. The footer ticket and the balloon use `drop-shadow-hard`, which follows their cut edge. `ticket-paper` already prints its own yellow and orange edge, which takes the place of a shadow. A pill lifts off its shadow on hover (`shadow-hard-lifted`) and lands on it when pressed (`shadow-hard-pressed`).
+
+### Named Rules
+
+**The No Shadow Under Ink Rule.** An ink shadow vanishes under an ink fill, so ink pills go without one.
+
+## Shapes
+
+**The radius scale is custom.** `rounded-2xl` is 8px here, half of Tailwind's default, so read the scale above before you pick a class.
+
+- **App:** key caps `lg`, nav and menu items `xl`, controls and menus `2xl`, cards and dialogs `4xl`.
+- **Marketing:** controls and their hover fills are pills (`full`). Windows, toasts and the footer ticket use `xl`; download cards and menus use `3xl`.
+- **Tickets:** paper with notches bitten out of its edges, made with `ticket-paper` (torn, printed out of register) or `link-ticket` (with a perforated stub).
+
+## Components
+
+### Pills (marketing)
+
+Three tones, chosen by the background and the rank of the action:
+
+- **`paper`:** yellow with a hard shadow. The main action on paper.
+- **`brand`:** ink with yellow text. The main action on yellow.
+- **`plain`:** white, yellow on hover. The quieter action, or two answers of equal weight. It is the one tone with dark colors, because the cookie toast shows over the app.
+
+Focus is a 2px ink outline (`outline-ink focus-visible:outline-2 outline-offset-4`), where the app uses a soft ring.
+
+**The download is the main action of every marketing page.** `GetStartedActions` pairs it with the link to the browser inbox. It is a split pill: "Download for" the detected system, and a menu with every build. Until the system is known it reads "Download" and links to `/download`, as the header's pill always does. In a tight spot, use `PrimaryAction`.
+
+### Links (marketing)
+
+- **Header and footer:** bare text (`GHOST_LINK`).
+- **Standalone, inside a page:** semibold, underlined, ending with an arrow.
+- **Inside a sentence:** a plain underline.
+
+The first two are at least 44px high and fill with a pill on hover, yellow on paper and paper on yellow. The header holds the wordmark, GitHub stars, Sign in and Download; sections are reached by scrolling, so it has no in-page links.
+
+### Marketing Blocks
+
+- **A story or a step** is a drawn object or scene with live text on it: a torn ticket, a doorman with a speech balloon. One idea per scene, and every figure in it adds something the text doesn't say.
+- **A list of short points** is an open grid, with no box around the items: a spot icon, a 1.25rem title and a paragraph each, as in `apps/web/src/components/landing/dependable.tsx`.
+- **Outlined cards** are for picking a download.
+
+### Buttons (app)
+
+`default` for the main action, `outline` for alternatives, `destructive` for a dangerous answer, `secondary` to send a reply, `ghost` for tools. A button with a shortcut shows its key in a `Kbd` after the label.
+
+### Inbox Row
+
+- **Unread:** an orange marker and a medium title. **Read:** neither, and a lighter title.
+- **Selected:** yellow fill in light. In dark, a faint light fill with a yellow bar on the leading edge.
+
+### Item Detail
+
+In order: who asks, the question, the context, attached blocks, then the answers, each numbered with its key. Attached blocks sit straight on the surface, without a card around them.
+
+### Inputs
+
+The fill is borderless and too faint on a card, so there add a 1px ring around it, as `apps/web/src/components/inbox/reply-form.tsx` does. Every field keeps a visible label.
+
+### States
+
+Hover styles apply only to a precise pointer (`fine-hover`). Pair every color that carries a state with text, a shape or a position.
+
+### Logo
+
+Use the `Wordmark` and `Mark` SVGs, in one color. In a sentence, write "Re:bots". Other products' logos are drawn in the current text color.
+
+### Illustrations
+
+Make them with the `rebots-illustration` skill, which owns the style, the cast and the minimum sizes. For anything the size of a UI icon, use `Mark`.
+
+### Motion
+
+- **App:** an answer takes effect at once; no keypress waits for an animation.
+- **Marketing drawings:** stop motion. Each pose is held, then jumps to the next, in a seamless loop that plays on its own. Use `StopMotionScene` for redrawn frames and `step-end` keyframes for cut-out layers. The hero stays still so the inbox preview below it gets the attention.
+- **Marketing controls:** short `ease-out` transitions. The logo row is the one continuous scroll.
+- **The liquid release** is the brand's one signature motion: when the last ask is answered, the two drops of the colon stretch and let go, once. It plays today only in the landing's sample inbox (`apps/web/src/components/landing/preview/liquid-release.tsx`).
+- **Reduced motion:** a loop becomes its still image, and movement becomes a fade or nothing. Put CSS motion behind `motion-safe:`.
+
+### Copy
+
+Marketing copy is in the present tense and covers macOS, Windows and Linux alike. In prose, write both shortcuts (⌘⇧O or Ctrl+Shift+O); in the app, take the modifier from `useModKey`.
