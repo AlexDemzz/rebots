@@ -51,6 +51,10 @@ export const web = Cloudflare.Website.Vite(
         BETTER_AUTH_URL: Cloudflare.Worker.URL,
         REBOTS_ENCRYPTION_KEY: Config.Redacted("REBOTS_ENCRYPTION_KEY"),
         ALLOWED_EMAILS: Config.withDefault(Config.String("ALLOWED_EMAILS"), ""),
+        REVIEW_EMAIL: Config.withDefault(Config.String("REVIEW_EMAIL"), ""),
+        REVIEW_CODE: Config.Redacted("REVIEW_CODE").pipe(
+          Config.withDefault(Redacted.make(""))
+        ),
         DOWNLOADS_URL: Config.withDefault(
           Config.String("DOWNLOADS_URL"),
           stage === "prod" ? DOWNLOADS_URL : ""
