@@ -314,6 +314,6 @@ Make them with the `rebots-illustration` skill, which owns the style, the cast a
 
 ### Copy
 
-Marketing copy is in the present tense and covers macOS, Windows and Linux alike. In prose, write both shortcuts (⌘⇧O or Ctrl+Shift+O); in the app, take the modifier from `useModKey`.
+Marketing copy is in the present tense and covers macOS, Windows and Linux alike. It says what the visitor gets, in one or two short sentences: "bot" and "question", never "ask", "item" or a word of the protocol, which belong to `/connect` and the docs. A title states the good outcome, and a point made once on the page is not made again. In prose, write both shortcuts (⌘⇧O or Ctrl+Shift+O); in the app, take the modifier from `useModKey`.
 
 In the app, the list of what a source's bots asked is an **inbox** ("All inboxes", "Open inbox"). "Source" is for the connection itself: its settings, its webhook.

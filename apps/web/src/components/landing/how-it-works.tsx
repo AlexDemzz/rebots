@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { FunkyHeadline } from "@/components/brand/funky-headline";
 
 import { CopyLine } from "./copy-line";
+import { DefaultApplies } from "./default-applies";
 import { ONE_KEY_LOOP } from "./one-key-motion";
 import { PLUG_IN_LOOP } from "./plug-in-motion";
 import { RefusedBundle } from "./refused-bundle";
@@ -65,7 +66,7 @@ export const HowItWorks = ({ origin }: { origin: string }) => (
     <ol className="mt-12 flex flex-col gap-14 md:gap-16">
       <Step
         number={1}
-        title="Connect your agents"
+        title="Connect your bots"
         visual={
           <StopMotionScene
             className="mx-auto w-full max-w-[30rem]"
@@ -79,11 +80,7 @@ export const HowItWorks = ({ origin }: { origin: string }) => (
           />
         }
       >
-        <p>
-          Add your inbox to any MCP client and sign in. Each platform shows up
-          as a source you name. There is no adapter to install and nothing built
-          for one platform.
-        </p>
+        <p>Paste this address into any agent that supports MCP, and sign in.</p>
         <CopyLine
           value={mcpResource(origin)}
           copyLabel="Copy the MCP server URL"
@@ -100,15 +97,11 @@ export const HowItWorks = ({ origin }: { origin: string }) => (
       </Step>
       <Step
         number={2}
-        title="Every ask becomes its own item"
+        title="One question at a time"
         visual={<RefusedBundle />}
         flip
       >
-        <p>
-          Agents file with one tool. A message that bundles several questions is
-          refused, with an error that tells the agent to split it. So your inbox
-          only ever holds one ask per item.
-        </p>
+        <p>When a bot sends several at once, Re:bots tells it to split them.</p>
       </Step>
       <Step
         number={3}
@@ -126,9 +119,17 @@ export const HowItWorks = ({ origin }: { origin: string }) => (
           />
         }
       >
+        <p>Press 1, click or write back. You get a few seconds to undo.</p>
+      </Step>
+      <Step
+        number={4}
+        title="Away? It still gets an answer."
+        visual={<DefaultApplies />}
+        flip
+      >
         <p>
-          Press 1, click a button or write a sentence. The answer goes back to
-          the bot that asked, and you get about eight seconds to undo it.
+          A bot can set a deadline and a default answer. If you don’t reply in
+          time, the default applies.
         </p>
       </Step>
     </ol>

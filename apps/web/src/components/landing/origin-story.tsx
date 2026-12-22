@@ -20,8 +20,8 @@ export const OriginStory = () => (
       <p className="max-w-[48ch] text-lg/relaxed">
         Re:bots exists because of one lost answer. A bot put three questions in
         a single chat message. Two got a reply, and the third scrolled away. So
-        here every ask is its own item, and it stays in front of you until it is
-        answered, expired, withdrawn or resolved.
+        here every question stands on its own, and stays in front of you until
+        it is settled.
       </p>
     </div>
     <TornAsks />

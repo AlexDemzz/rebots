@@ -9,12 +9,10 @@ import type {
 import type { ItemRowData } from "@/components/inbox/item-row";
 import type { ItemDetailData } from "@/components/inbox/types";
 
-import { ASKS } from "../asks";
+import { LAUNCH, REFUND, TITLES } from "../asks";
 
 /** One sample ask, shaped like the rows the real list and detail pane read. */
 export type PreviewItem = ItemDetailData & ItemRowData;
-
-const [TITLES, REFUND, LAUNCH] = ASKS;
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;

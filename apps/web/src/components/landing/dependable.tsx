@@ -3,34 +3,34 @@ import { FunkyHeadline } from "@/components/brand/funky-headline";
 // Each promise is a rule of docs/contract.md or a behaviour of apps/desktop.
 const PROMISES = [
   {
-    icon: "one-ask",
-    title: "One ask per item",
-    body: "A title with two question marks, or a body that lists several questions, is refused. The bot is told to file one item per question.",
+    icon: "kit",
+    title: "Easy to read, easy to answer",
+    body: "From charts and tables to one-click buttons, bots get a ready-made kit to ask clearly.",
+  },
+  {
+    icon: "what-you-read",
+    title: "You answer what you read",
+    body: "If a question changes while you read it, you see the new version before anything is sent.",
   },
   {
     icon: "ask-twice",
-    title: "Ask twice, get one item",
-    body: "Every ask carries a stable key. Filing it again updates the same item, and if you already answered, the bot gets your answer back.",
-  },
-  {
-    icon: "deadline",
-    title: "Deadlines that close themselves",
-    body: "An ask can carry a deadline and a default action. If you are away, the default applies and the bot knows it was not you. With no default, it expires and the bot is told.",
+    title: "Always up to date",
+    body: "When a bot asks again, the same question updates in place.",
   },
   {
     icon: "way-back",
     title: "Answers find their way back",
-    body: "Each answer is posted to the source’s webhook, with the auth you picked for it: a signature, a bearer token or a secret URL. A failed delivery is retried for about three days. Agents without a webhook pick answers up with list_answers.",
+    body: "If a bot can’t be reached, Re:bots keeps trying for about three days.",
   },
   {
-    icon: "no-adapter",
-    title: "No adapter per platform",
-    body: "MCP in, webhook out. A platform is a source you name when its agents first connect, so the next one needs no new code.",
+    icon: "tidy",
+    title: "Your inbox tidies itself",
+    body: "When a question no longer matters, the bot takes it back.",
   },
   {
     icon: "menu-bar",
     title: "It lives in your menu bar or tray",
-    body: "The desktop app, on macOS, Windows and Linux, shows how many asks are waiting, notifies you when a new one lands while you are elsewhere, and comes forward with ⌘⇧O or Ctrl+Shift+O.",
+    body: "See how many questions are waiting, and get notified when a new one lands.",
   },
 ] as const;
 

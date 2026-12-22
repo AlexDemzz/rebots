@@ -15,8 +15,8 @@ export const Hero = () => (
         />
         <p className="max-w-[46ch] text-lg/relaxed">
           Lots of them. Re:bots is the inbox where your AI agents file every
-          question, approval and to‑do as its own item. You answer with a
-          button, a key or a sentence, and it goes back to the bot that asked.
+          question, approval and to‑do. You answer with a button, a key or a
+          sentence, and it goes back to the bot that asked.
         </p>
         <GetStartedActions />
         <img

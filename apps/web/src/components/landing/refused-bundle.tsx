@@ -41,7 +41,7 @@ export const RefusedBundle = () => (
     className="@container mx-auto w-full max-w-[30rem]"
   >
     <div className="relative pt-15">
-      <Balloon>One ask per item.</Balloon>
+      <Balloon>One at a time.</Balloon>
       <div className="grid *:col-1 *:row-1">
         <div className="motion-safe:animate-bundle-push relative origin-[15%_100%]">
           <Layer name="carrier" />

@@ -16,3 +16,5 @@ export const ASKS = [
     source: "OpenBot",
   },
 ] as const;
+
+export const [TITLES, REFUND, LAUNCH] = ASKS;

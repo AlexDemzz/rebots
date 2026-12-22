@@ -41,7 +41,7 @@ export const Route = createFileRoute("/")({
       path: "/",
       title: "Re:bots: the inbox for everything your AI agents ask you",
       description:
-        "Re:bots is the inbox where your AI agents file each question, approval and to-do as its own item. Answer with a button, a key or a sentence.",
+        "Re:bots is the inbox where your AI agents file every question, approval and to-do. Answer with a button, a key or a sentence.",
     }),
   component: LandingPage,
 });

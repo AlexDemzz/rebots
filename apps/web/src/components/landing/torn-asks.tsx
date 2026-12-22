@@ -1,8 +1,6 @@
 import { Card } from "@rebots/ui/components/card";
 
-import { ASKS } from "./asks";
-
-const [TITLES, REFUND, LAUNCH] = ASKS;
+import { LAUNCH, REFUND, TITLES } from "./asks";
 
 /** Roughens a stamped mark and eats specks out of it, like ink on paper. */
 const StampInk = () => (
