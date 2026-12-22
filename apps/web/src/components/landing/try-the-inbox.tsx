@@ -9,17 +9,12 @@ export const TryTheInbox = ({
   now: number;
 }) => (
   <section id="app" aria-labelledby="app-title" className="scroll-mt-4 pt-6">
-    <div className="mb-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-      <h2
-        id="app-title"
-        className="font-heading text-xl/tight font-semibold tracking-tight"
-      >
-        Go on, answer them.
-      </h2>
-      <p className="text-muted-foreground text-sm">
-        This is the inbox, running on sample asks.
-      </p>
-    </div>
+    <h2
+      id="app-title"
+      className="font-heading mb-4 text-xl/tight font-semibold tracking-tight"
+    >
+      Go on, answer them.
+    </h2>
     <InboxPreview emptyAction={<PrimaryAction size="xl" />} now={now} />
     <div className="mt-8">
       <AgentMarquee />

@@ -7,10 +7,8 @@ import type { ComponentProps, ReactNode, Ref } from "react";
 
 import { Wordmark } from "@/components/brand/wordmark";
 import { ItemDetail } from "@/components/inbox/item-detail";
-import type { ItemDetailData } from "@/components/inbox/item-detail";
 import { ItemRow } from "@/components/inbox/item-row";
 import type { Triage } from "@/components/inbox/triage";
-import { canMarkDone } from "@/components/inbox/use-inbox-hotkeys";
 import { WaitingCount } from "@/components/waiting-count";
 
 import type { PreviewState } from "./triage-machine";
@@ -24,68 +22,6 @@ const SCROLLER =
 
 // A touch screen has no keys to press, so the app's key caps would only be noise there.
 const NO_KEY_CAPS = "pointer-coarse:**:data-[slot=kbd]:hidden";
-
-const KEYS_ID = "preview-keys";
-
-// The inbox's own shortcuts, from components/inbox/use-inbox-hotkeys.ts, listed only when
-// they do something on the open ask. With nothing left to answer, the only one that still
-// does something takes the last answer back.
-const keysFor = (item: ItemDetailData | undefined, waiting: number) => {
-  if (!item) {
-    return waiting > 0
-      ? [
-          { keys: ["J", "K"], does: "next, previous" },
-          { keys: ["Z"], does: "undo" },
-        ]
-      : [{ keys: ["Z"], does: "undo" }];
-  }
-  const actions = item.actions.length;
-  return [
-    { keys: ["J", "K"], does: "next, previous" },
-    actions > 1
-      ? { keys: ["1", String(actions)], joiner: "to", does: "answer" }
-      : null,
-    actions === 1 ? { keys: ["1"], does: "answer" } : null,
-    item.allowText ? { keys: ["R"], does: "reply" } : null,
-    { keys: ["H"], does: "snooze" },
-    { keys: ["D"], does: "dismiss" },
-    canMarkDone(item) ? { keys: ["E"], does: "done" } : null,
-    { keys: ["Z"], does: "undo" },
-  ].filter((entry) => entry !== null);
-};
-
-const KeyHints = ({
-  item,
-  waiting,
-}: {
-  item: ItemDetailData | undefined;
-  waiting: number;
-}) => (
-  <div className="bg-sidebar text-muted-foreground flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t px-4 py-2 text-xs pointer-coarse:hidden">
-    <p className="me-auto">
-      <span className="group-focus-within/preview:hidden">
-        Click the inbox to use its keys
-      </span>
-      <span className="text-foreground hidden font-medium group-focus-within/preview:inline">
-        Keys are on
-      </span>
-    </p>
-    {/* Described to assistive tech at every width, drawn only where there is room. */}
-    <ul
-      id={KEYS_ID}
-      className="sr-only flex-wrap gap-x-4 gap-y-1.5 @2xl:not-sr-only @2xl:flex"
-    >
-      {keysFor(item, waiting).map((entry) => (
-        <li key={entry.does} className="flex items-center gap-1.5">
-          <Kbd>{entry.keys[0]}</Kbd>
-          {"joiner" in entry ? <span>{entry.joiner}</span> : null}
-          {entry.keys[1] ? <Kbd>{entry.keys[1]}</Kbd> : null}
-          <span>{entry.does}</span>
-        </li>
-      ))}
-    </ul>
-  </div>
-);
 
 const Position = ({ state }: { state: PreviewState }) => {
   const index = state.items.findIndex((item) => item.id === state.selectedId);
@@ -213,10 +149,9 @@ export const PreviewWindow = ({
   return (
     <section
       aria-label="Sample Re:bots inbox"
-      aria-describedby={KEYS_ID}
       tabIndex={0}
       // The padding is the hard shadow's room, so the focus ring clears it on every side.
-      className="group/preview outline-ink @container rounded-xl pe-1 pb-1 outline-offset-4 focus-visible:outline-2"
+      className="outline-ink @container rounded-xl pe-1 pb-1 outline-offset-4 focus-visible:outline-2"
       {...region}
     >
       {/* One height at every width, like an app window: the panes scroll inside it, so
@@ -237,9 +172,6 @@ export const PreviewWindow = ({
                 <span className="sr-only"> waiting on you</span>
               </WaitingCount>
             ) : null}
-            <p className="text-muted-foreground ms-auto text-xs">
-              Sample asks. Nothing is sent.
-            </p>
           </div>
           {waiting ? (
             <Panes
@@ -253,10 +185,6 @@ export const PreviewWindow = ({
           ) : (
             empty
           )}
-          <KeyHints
-            item={state.items.find((item) => item.id === state.selectedId)}
-            waiting={waiting}
-          />
         </div>
       </Card>
     </section>

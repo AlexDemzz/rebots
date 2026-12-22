@@ -3,7 +3,7 @@ import { RotateCcwIcon } from "lucide-react";
 import { useEffect, useReducer, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-import { markAdvanced } from "@/components/inbox/triage";
+import { markAdvanced, routeLine } from "@/components/inbox/triage";
 import type { Triage, TriageTarget } from "@/components/inbox/triage";
 import { useInboxHotkeys } from "@/components/inbox/use-inbox-hotkeys";
 import { wakeLabel } from "@/lib/format";
@@ -120,7 +120,7 @@ export const InboxPreviewLive = ({
     run({ type: "answer", id: target.id, action, text, now });
     toast.success(`${given.actionLabel ?? "Reply"} · ${target.bot}`, {
       id: ANSWER_TOAST,
-      description: `Your real inbox sends this to ${target.sourceName} in 8 seconds.`,
+      description: routeLine("sending", target.sourceName) ?? undefined,
       duration: UNDO_WINDOW_MS,
       action: {
         label: "Undo",
