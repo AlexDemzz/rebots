@@ -38,8 +38,9 @@ const settledMessage = (
 
 export const runScheduledWork = async (runtime: InboxRuntime) => {
   const now = runtime.now();
-  const woken = await wakeSnoozedItems(runtime.db, now);
+  // Settled first, so nobody is told that an ask is back when its deadline has just closed it.
   const settled = await expireDueItems(runtime.db, runtime.baseUrl, now);
+  const woken = await wakeSnoozedItems(runtime.db, now);
   const deliveries = await runDueDeliveries(runtime);
   const purged = await purgeOldDeliveryPayloads(runtime.db, now);
   const signInRecords = await purgeSignInRecords(runtime.db, now);

@@ -49,7 +49,7 @@ export const sourceApi = (runtime: InboxRuntime, caller: SourceRow) => ({
     }
 
     const results = await mapSequentially(inputs, (input) =>
-      fileItem(runtime.db, caller, normalizeItem(input))
+      fileItem(runtime.db, caller, normalizeItem(input), runtime.now())
     );
     runtime.waitUntil(
       notifyNewItems(

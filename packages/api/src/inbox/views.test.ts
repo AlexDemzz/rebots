@@ -32,6 +32,7 @@ describe("counting items", () => {
       userId: "usr_1",
       itemId: first?.item.id ?? "",
       until: new Date(now.getTime() + 3_600_000),
+      now,
     });
 
     const none = { needs: 0, snoozed: 0, waiting: 0, done: 0 };

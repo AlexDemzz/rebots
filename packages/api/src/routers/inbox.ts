@@ -194,6 +194,7 @@ export const inboxRouter = router({
         userId: ctx.session.user.id,
         itemId: input.id,
         until: input.until,
+        now: ctx.inbox.now(),
       }).catch(toTrpcError)
     ),
 

@@ -20,6 +20,7 @@ import { answerEvent, expiredEvent } from "./public";
 import type { InboxEvent, ItemRow } from "./public";
 import { UNDO_WINDOW_MS } from "./retry";
 import { mapSequentially } from "./sequential";
+import { latestSnooze } from "./snooze";
 
 export type SourceRow = typeof source.$inferSelect;
 
@@ -112,10 +113,22 @@ const findByDedupeKey = async (
   return row;
 };
 
+/** Brings a snoozed ask back sooner when its bot moves the deadline closer. The minimum of null is null. */
+const wakeBefore = (expiresAt: Date | null, now: Date) => {
+  if (!expiresAt) {
+    return {};
+  }
+  const latest = latestSnooze(expiresAt, now) ?? now;
+  return {
+    snoozedUntil: sql<Date>`min(${item.snoozedUntil}, ${latest.getTime()})`,
+  };
+};
+
 export const fileItem = async (
   db: InboxDatabase,
   owner: Pick<SourceRow, "id" | "userId">,
-  input: NormalizedItem
+  input: NormalizedItem,
+  now: Date
 ): Promise<{ outcome: FileOutcome; item: ItemRow }> => {
   const existing = await findByDedupeKey(db, owner.id, input.dedupeKey);
 
@@ -148,7 +161,7 @@ export const fileItem = async (
   if (isOpen(existing.status)) {
     const [updated] = await db
       .update(item)
-      .set(contentFields(input))
+      .set({ ...contentFields(input), ...wakeBefore(input.expiresAt, now) })
       .where(
         and(eq(item.id, existing.id), inArray(item.status, [...OPEN_STATUSES]))
       )
@@ -156,7 +169,7 @@ export const fileItem = async (
     // Settled since it was read above: start over from what it is now.
     return updated
       ? { outcome: "updated", item: updated }
-      : fileItem(db, owner, input);
+      : fileItem(db, owner, input, now);
   }
 
   const [reopened] = await db
@@ -413,30 +426,47 @@ export const closeItem = async (
   return closed ?? row;
 };
 
+const notAnswerable = () =>
+  new InboxError(
+    "not_answerable",
+    "This item already has an answer, maybe from its deadline"
+  );
+
+/** Puts an ask off until a time, or brings it back with null. It always returns in time to be answered. */
 export const snoozeItem = async (
   db: InboxDatabase,
-  input: { userId: string; itemId: string; until: Date | null }
+  input: { userId: string; itemId: string; until: Date | null; now: Date }
 ): Promise<ItemRow> => {
   const row = await loadOwnedItem(db, input.userId, input.itemId);
   if (!isOpen(row.status)) {
-    throw new InboxError(
-      "not_answerable",
-      "This item already has an answer, maybe from its deadline"
-    );
+    throw notAnswerable();
   }
-  const { until } = input;
-  const capped =
-    until && row.expiresAt && until > row.expiresAt ? row.expiresAt : until;
+  let { until } = input;
+  if (until && row.expiresAt) {
+    const latest = latestSnooze(row.expiresAt, input.now);
+    if (!latest) {
+      throw new InboxError(
+        "invalid_request",
+        "Its deadline is too close to snooze it"
+      );
+    }
+    until = until > latest ? latest : until;
+  }
   const [updated] = await db
     .update(item)
     .set(
-      capped
-        ? { status: "snoozed", snoozedUntil: capped }
+      // Undoing a second snooze can ask for a time that has passed.
+      until && until > input.now
+        ? { status: "snoozed", snoozedUntil: until }
         : { status: "open", snoozedUntil: null }
     )
-    .where(eq(item.id, row.id))
+    .where(and(eq(item.id, row.id), inArray(item.status, [...OPEN_STATUSES])))
     .returning();
-  return updated ?? row;
+  // Settled by its deadline since it was read above.
+  if (!updated) {
+    throw notAnswerable();
+  }
+  return updated;
 };
 
 export const markSeen = async (

@@ -1,3 +1,4 @@
+import { latestSnooze } from "@rebots/api/inbox/snooze";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,6 +29,7 @@ import {
   tomorrowMorning,
   wakeLabel,
 } from "@/lib/format";
+import { useNow } from "@/lib/use-now";
 
 import { SnoozeIcon } from "./snooze-icon";
 import { targetOf } from "./triage";
@@ -51,11 +53,12 @@ const SnoozeMenu = ({
   onOpenChange: (open: boolean) => void;
   onSnooze: (until: Date | null) => void;
 }) => {
-  const deadline = item.expiresAt;
+  const now = new Date(useNow(30_000));
+  const latest = item.expiresAt && latestSnooze(item.expiresAt, now);
   const presets = SNOOZE_PRESETS.map((preset) => ({
     label: preset.label,
-    at: preset.at(),
-  })).filter((preset) => !deadline || preset.at < deadline);
+    at: preset.at(now),
+  })).filter((preset) => !item.expiresAt || (latest && preset.at < latest));
   const menu = useRef<HTMLDivElement>(null);
 
   // Opened by its key, the menu saw no press on its trigger and takes no focus on its own.
@@ -89,12 +92,17 @@ const SnoozeMenu = ({
               </span>
             </DropdownMenuItem>
           ))}
-          {deadline ? (
-            <DropdownMenuItem onSelect={() => onSnooze(deadline)}>
-              <span className="flex-1">Until the deadline</span>
+          {latest ? (
+            <DropdownMenuItem onSelect={() => onSnooze(latest)}>
+              <span className="flex-1">Before the deadline</span>
               <span className="text-muted-foreground tabular-nums">
-                {wakeLabel(deadline)}
+                {wakeLabel(latest)}
               </span>
+            </DropdownMenuItem>
+          ) : null}
+          {item.expiresAt && !latest ? (
+            <DropdownMenuItem disabled>
+              Too close to its deadline
             </DropdownMenuItem>
           ) : null}
           {item.status === "snoozed" ? (

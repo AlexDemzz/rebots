@@ -15,6 +15,7 @@ import {
   snoozeItem,
   undoAnswer,
 } from "./items";
+import { runScheduledWork } from "./jobs";
 import { assertOutboundUrl } from "./outbound-url";
 import { sourceApi } from "./source-api";
 import { createSource, updateSourceReply } from "./sources";
@@ -623,21 +624,73 @@ describe("owner-side closing", () => {
     ).resolves.toBe("resolved");
   });
 
-  it("never snoozes past the deadline", async () => {
-    const harness = await setup();
-    const deadline = new Date(harness.runtime.now().getTime() + 2 * MINUTE);
-    const filed = await harness.fileOne({
-      ...ask,
-      expires_at: deadline.toISOString(),
-    });
+  it.each([
+    ["the owner snoozes it for days", 7 * 24 * 60, 120, 105],
+    ["little time is left", 60, 20, 10],
+  ])(
+    "wakes an ask in time to answer it when %s",
+    async (_, snoozeFor, dueIn, wakesIn) => {
+      const { runtime, fileOne, advance } = await setup();
+      const start = runtime.now().getTime();
+      const filed = await fileOne({
+        ...ask,
+        default_action: "hold",
+        expires_at: new Date(start + dueIn * MINUTE).toISOString(),
+      });
+      await snoozeItem(runtime.db, {
+        userId: "usr_1",
+        itemId: filed.item.id,
+        until: new Date(start + snoozeFor * MINUTE),
+        now: runtime.now(),
+      });
 
-    const snoozed = await snoozeItem(harness.runtime.db, {
+      advance((wakesIn - 1) * MINUTE);
+      const asleep = await runScheduledWork(runtime);
+      advance(MINUTE);
+      const awake = await runScheduledWork(runtime);
+
+      expect(asleep).toMatchObject({ woken: 0, settled: 0 });
+      expect(awake).toMatchObject({ woken: 1, settled: 0 });
+    }
+  );
+
+  it("wakes a snoozed ask when its bot moves the deadline closer", async () => {
+    const { runtime, fileOne, advance } = await setup();
+    const inMinutes = (minutes: number) =>
+      new Date(runtime.now().getTime() + minutes * MINUTE);
+    const filed = await fileOne(ask);
+    await snoozeItem(runtime.db, {
       userId: "usr_1",
       itemId: filed.item.id,
-      until: new Date(deadline.getTime() + 24 * 60 * MINUTE),
+      until: inMinutes(24 * 60),
+      now: runtime.now(),
     });
 
-    expect(snoozed.snoozedUntil?.getTime()).toBe(deadline.getTime());
+    await fileOne({ ...ask, expires_at: inMinutes(3).toISOString() });
+    advance(MINUTE);
+
+    await expect(runScheduledWork(runtime)).resolves.toMatchObject({
+      woken: 1,
+      settled: 0,
+    });
+  });
+
+  it("refuses to snooze an ask whose deadline is minutes away", async () => {
+    const { runtime, fileOne } = await setup();
+    const now = runtime.now();
+    const filed = await fileOne({
+      ...ask,
+      expires_at: new Date(now.getTime() + 3 * MINUTE).toISOString(),
+    });
+
+    await expect(
+      snoozeItem(runtime.db, {
+        userId: "usr_1",
+        itemId: filed.item.id,
+        until: new Date(now.getTime() + 60 * MINUTE),
+        now,
+      })
+    ).rejects.toThrow("too close");
   });
 });
 
