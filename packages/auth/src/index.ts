@@ -19,6 +19,8 @@ export interface AuthConfig {
   BETTER_AUTH_URL: string;
   BETTER_AUTH_SECRET: string;
   ALLOWED_EMAILS?: string;
+  REVIEW_EMAIL?: string;
+  REVIEW_CODE?: string;
 }
 
 export type SendSignInCode = (input: {
@@ -41,6 +43,14 @@ const normalizeEmail = (email: string) => email.trim().toLowerCase();
 const parseAllowedEmails = (raw?: string): Set<string> | null => {
   const entries = (raw ?? "").split(",").map(normalizeEmail).filter(Boolean);
   return entries.length > 0 ? new Set(entries) : null;
+};
+
+// App directories test with an account that needs no mailbox: this one address
+// signs in with a fixed code. Off unless both values are set.
+const parseReviewAccount = ({ REVIEW_EMAIL, REVIEW_CODE }: AuthConfig) => {
+  const email = normalizeEmail(REVIEW_EMAIL ?? "");
+  const code = REVIEW_CODE?.trim() ?? "";
+  return email && /^\d{6}$/u.test(code) ? { email, code } : null;
 };
 
 const assertAllowedEmail = (allowedEmails: Set<string>, email: unknown) => {
@@ -103,6 +113,8 @@ export const createAuth = (
   sendSignInCode: SendSignInCode
 ) => {
   const allowedEmails = parseAllowedEmails(env.ALLOWED_EMAILS);
+  const review = parseReviewAccount(env);
+  const isReview = (email: string) => normalizeEmail(email) === review?.email;
   return betterAuth({
     database: drizzleAdapter(database, {
       provider: "sqlite",
@@ -148,8 +160,11 @@ export const createAuth = (
         otpLength: 6,
         expiresIn: CODE_LIFETIME_SECONDS,
         allowedAttempts: 5,
+        // Undefined falls back to a random code.
+        generateOTP: ({ email, type }) =>
+          type === "sign-in" && isReview(email) ? review?.code : undefined,
         sendVerificationOTP: async ({ email, otp, type }) => {
-          if (type !== "sign-in") {
+          if (type !== "sign-in" || isReview(email)) {
             return;
           }
           await sendSignInCode({

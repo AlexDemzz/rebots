@@ -53,6 +53,8 @@ cd packages/infra && NODE_ENV=production npx alchemy deploy --stage prod --yes
 
 There are no passwords. People enter their email, get a 6-digit code (valid 10 minutes, 5 tries) and are signed in; a first sign-in creates the account. Codes are sent with Cloudflare Email Sending from `codes@mail.rebots.app`; the sending subdomain is provisioned by the `prod` stage only. Under `alchemy dev`, emails are not sent: the dev log prints the subject (which contains the code) and the message lands in `packages/infra/.alchemy/local/email`.
 
+App directories (ChatGPT, Claude) review the MCP server with an account that has no mailbox. Set `REVIEW_EMAIL` and `REVIEW_CODE` (6 digits) and that one address signs in with that code, without an email. Leave them unset otherwise, and keep only sample data in the account: a fixed code is weaker than an emailed one.
+
 ## Desktop
 
 ```sh
