@@ -15,3 +15,33 @@ export const KIND_LABEL = {
   approval: "Approval",
   todo: "To-do",
 } as const;
+
+/** What the detail pane reads of an item, so it can be drawn from plain data. */
+export type ItemDetailData = Pick<
+  InboxItemDetail,
+  | "id"
+  | "bot"
+  | "kind"
+  | "title"
+  | "body"
+  | "blocks"
+  | "actions"
+  | "allowText"
+  | "defaultAction"
+  | "expiresAt"
+  | "openUrl"
+  | "status"
+  | "snoozedUntil"
+  | "answer"
+  | "answeredAt"
+  | "deliveryState"
+  | "undoUntil"
+  | "createdAt"
+  | "version"
+> & {
+  source: Pick<InboxItemDetail["source"], "id" | "name">;
+  deliveries: Pick<
+    InboxItemDetail["deliveries"][number],
+    "id" | "lastError" | "nextAttemptAt"
+  >[];
+};

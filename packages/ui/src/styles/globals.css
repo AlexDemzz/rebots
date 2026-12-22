@@ -458,17 +458,12 @@
 }
 
 /* For a detail pane in a window too short for it, such as the landing's sample inbox: the
-   answer buttons ride the bottom edge while the ask scrolls under them, and settle in
-   their place at its end. Their section gives up its box so they can stick anywhere along
-   the ask. */
+   answers ride the bottom edge while the ask scrolls under them, and settle in their place
+   at its end. */
 @utility docked-actions {
-  & [data-slot="item-answer"] {
-    display: contents;
-  }
-
   /* The bar spans the pane, so what scrolls under it is cut by a rule, not mid-cell. The
      inline margins undo the detail's padding (px-4, px-6 from @2xl). */
-  & [data-slot="item-actions"] {
+  & [data-slot="item-answer"] {
     position: sticky;
     inset-block-end: 0;
     z-index: 1;

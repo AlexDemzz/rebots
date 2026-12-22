@@ -1,10 +1,18 @@
-import type { InboxItemDetail, InboxListItem } from "./types";
+import type { InboxItemDetail, InboxListItem, ItemDetailData } from "./types";
 
 export type TriageTarget = Pick<
   InboxListItem,
   "id" | "bot" | "sourceName" | "kind"
 > &
   Pick<InboxItemDetail, "version">;
+
+export const targetOf = (item: ItemDetailData): TriageTarget => ({
+  id: item.id,
+  bot: item.bot,
+  kind: item.kind,
+  sourceName: item.source.name,
+  version: item.version,
+});
 
 /** What the inbox does with an item. The app backs it with the server, the landing preview with local state. */
 export interface Triage {

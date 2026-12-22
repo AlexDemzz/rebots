@@ -1,9 +1,9 @@
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import type { RefObject } from "react";
 
-import type { ItemDetailData } from "./item-detail";
-import { recentlyAdvanced } from "./triage";
+import { recentlyAdvanced, targetOf } from "./triage";
 import type { Triage } from "./triage";
+import type { ItemDetailData } from "./types";
 
 const ACTION_KEYS = ["1", "2", "3", "4", "5", "6"] as const;
 
@@ -27,14 +27,6 @@ export const canMarkDone = (item: ItemDetailData | undefined) => {
     isAnswerable(item) && item.kind === "todo" && item.actions.length === 0
   );
 };
-
-const targetOf = (item: ItemDetailData) => ({
-  id: item.id,
-  bot: item.bot,
-  kind: item.kind,
-  sourceName: item.source.name,
-  version: item.version,
-});
 
 export const useInboxHotkeys = (input: {
   current: ItemDetailData | undefined;

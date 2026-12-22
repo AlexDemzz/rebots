@@ -259,11 +259,13 @@ The header holds the wordmark, GitHub stars, Sign in and Download; sections are 
 
 ### Item Detail
 
-In order: who asks, the question, the context, attached blocks, then the answers, each numbered with its key. Attached blocks sit straight on the surface, without a card around them.
+In order: who asks, the question, the context, attached blocks, then the answers. Attached blocks sit straight on the surface, without a card around them.
+
+The answers are one `Ballot` (`packages/ui/src/components/ballot.tsx`): a full-width row each, starting with its key. The free reply is the last row, so it reads as one more answer and not as a second form. A deadline shows on the row it will pick. Only one thing is yellow: the key of the suggested answer, or the send button once a reply is written.
 
 ### Inputs
 
-The fill is borderless and too faint on a card, so there add a 1px ring around it, as `apps/web/src/components/inbox/reply-form.tsx` does. Every field keeps a visible label.
+The fill is borderless and too faint on a card, so there add a 1px ring around it. Every field keeps a visible label.
 
 ### States
 

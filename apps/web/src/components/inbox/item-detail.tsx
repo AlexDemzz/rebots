@@ -10,13 +10,10 @@ import { Kbd } from "@rebots/ui/components/kbd";
 import { Skeleton } from "@rebots/ui/components/skeleton";
 import { cn } from "@rebots/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRightIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { Ref } from "react";
 
 import {
-  countdown,
-  dueUrgency,
   inOneHour,
   nextMonday,
   relativeTime,
@@ -24,73 +21,15 @@ import {
   tomorrowMorning,
   wakeLabel,
 } from "@/lib/format";
+import { useNow } from "@/lib/use-now";
 
+import { Answers } from "./answers";
 import { ItemBlocks } from "./blocks/item-blocks";
 import { TONE_CLASS, outcomeLine } from "./outcome";
-import { ReplyForm } from "./reply-form";
-import { unsentReplies } from "./triage";
+import { targetOf } from "./triage";
 import type { Triage } from "./triage";
 import { KIND_LABEL } from "./types";
-import type { InboxItemDetail } from "./types";
-
-/** What the detail pane reads of an item, so it can be drawn from plain data. */
-export type ItemDetailData = Pick<
-  InboxItemDetail,
-  | "id"
-  | "bot"
-  | "kind"
-  | "title"
-  | "body"
-  | "blocks"
-  | "actions"
-  | "allowText"
-  | "defaultAction"
-  | "expiresAt"
-  | "openUrl"
-  | "status"
-  | "snoozedUntil"
-  | "answer"
-  | "answeredAt"
-  | "deliveryState"
-  | "undoUntil"
-  | "createdAt"
-  | "version"
-> & {
-  source: Pick<InboxItemDetail["source"], "id" | "name">;
-  deliveries: Pick<
-    InboxItemDetail["deliveries"][number],
-    "id" | "lastError" | "nextAttemptAt"
-  >[];
-};
-
-const ACTION_VARIANT = {
-  primary: "default",
-  danger: "destructive",
-  default: "secondary",
-} as const;
-
-const DUE_CLASS = {
-  overdue: "text-destructive",
-  soon: "text-warning",
-  later: "text-muted-foreground",
-} as const;
-
-const useNow = (intervalMs: number) => {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), intervalMs);
-    return () => clearInterval(timer);
-  }, [intervalMs]);
-  return now;
-};
-
-const targetOf = (item: ItemDetailData) => ({
-  id: item.id,
-  bot: item.bot,
-  kind: item.kind,
-  sourceName: item.source.name,
-  version: item.version,
-});
+import type { ItemDetailData } from "./types";
 
 export const ItemDetailSkeleton = () => (
   <div className="flex max-w-[42rem] flex-col gap-3 px-6 py-5">
@@ -171,85 +110,6 @@ const SnoozeMenu = ({
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
-  );
-};
-
-const DeadlineLine = ({ item }: { item: ItemDetailData }) => {
-  const now = useNow(30_000);
-  if (!item.expiresAt) {
-    return null;
-  }
-  const left = item.expiresAt.getTime() - now;
-  const fallback = item.actions.find(
-    (action) => action.id === item.defaultAction
-  );
-  const when = left > 0 ? `in ${countdown(left)}` : "now";
-  const consequence = fallback
-    ? `“${fallback.label}” applies ${when}, at ${shortTime(item.expiresAt)}.`
-    : `Expires ${when}, at ${shortTime(item.expiresAt)}. ${item.bot} is told there was no answer.`;
-  return (
-    <p
-      className={cn(
-        "text-xs tabular-nums",
-        DUE_CLASS[dueUrgency(item.expiresAt, now)]
-      )}
-    >
-      {consequence}
-    </p>
-  );
-};
-
-const AnswerActions = ({
-  item,
-  triage,
-}: {
-  item: ItemDetailData;
-  triage: Triage;
-}) => {
-  const todoWithoutActions = item.kind === "todo" && item.actions.length === 0;
-  return (
-    <div data-slot="item-actions" className="flex flex-wrap gap-2">
-      {todoWithoutActions ? (
-        <Button
-          disabled={triage.busy}
-          onClick={() => triage.markDone(targetOf(item))}
-        >
-          Done
-          <Kbd>E</Kbd>
-        </Button>
-      ) : null}
-      {item.actions.map((action, index) => (
-        <Button
-          key={action.id}
-          variant={ACTION_VARIANT[action.style ?? "default"]}
-          disabled={triage.busy}
-          onClick={() => triage.answer(targetOf(item), action.id, null)}
-        >
-          {action.label}
-          {action.id === item.defaultAction ? (
-            <span className="opacity-60">· default</span>
-          ) : null}
-          <Kbd>{index + 1}</Kbd>
-        </Button>
-      ))}
-      {item.openUrl ? (
-        <Button
-          variant="ghost"
-          render={
-            <a
-              href={item.openUrl}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Open in ${item.source.name}`}
-            />
-          }
-        >
-          Open in {item.source.name}
-          <ArrowUpRightIcon data-icon="inline-end" />
-          <Kbd>O</Kbd>
-        </Button>
-      ) : null}
-    </div>
   );
 };
 
@@ -463,24 +323,12 @@ export const ItemDetail = ({
       {item.blocks?.length ? <ItemBlocks blocks={item.blocks} /> : null}
 
       {answerable ? (
-        <section
-          aria-label="Your answer"
-          data-slot="item-answer"
-          className="flex flex-col gap-4"
-        >
-          <DeadlineLine item={item} />
-          <AnswerActions item={item} triage={triage} />
-          {item.allowText ? (
-            <ReplyForm
-              key={item.id}
-              ref={replyRef}
-              bot={item.bot}
-              defaultText={unsentReplies.get(item.id)}
-              disabled={triage.busy}
-              onSend={(text) => triage.answer(targetOf(item), null, text)}
-            />
-          ) : null}
-        </section>
+        <Answers
+          key={item.id}
+          item={item}
+          triage={triage}
+          replyRef={replyRef}
+        />
       ) : (
         <Outcome item={item} triage={triage} />
       )}
