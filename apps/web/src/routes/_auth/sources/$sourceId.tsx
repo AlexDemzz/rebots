@@ -14,8 +14,17 @@ import {
 } from "@rebots/ui/components/code-block";
 import { Separator } from "@rebots/ui/components/separator";
 import { Spinner } from "@rebots/ui/components/spinner";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
+import {
+  Link,
+  createFileRoute,
+  notFound,
+  useNavigate,
+} from "@tanstack/react-router";
 import { TriangleAlertIcon } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -38,6 +47,7 @@ import {
 import { relativeTime, shortTime } from "@/lib/format";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";
+import { trpcErrorCode } from "@/utils/trpc-error";
 
 type Delivery = SourceDetail["deliveries"][number];
 
@@ -198,23 +208,16 @@ const DisconnectSection = ({ source }: { source: SourceDetail }) => {
   );
 };
 
+const Centered = ({ children }: { children: ReactNode }) => (
+  <div className="grid h-full place-items-center">{children}</div>
+);
+
 const SourcePage = () => {
   const { sourceId } = Route.useParams();
   const trpc = useTRPC();
-  const source = useQuery(trpc.sources.get.queryOptions({ id: sourceId }));
-
-  if (!source.data) {
-    return (
-      <div className="grid h-full place-items-center">
-        {source.isError ? (
-          <p className="text-muted-foreground text-sm">Source not found.</p>
-        ) : (
-          <Spinner />
-        )}
-      </div>
-    );
-  }
-  const { data } = source;
+  const { data } = useSuspenseQuery(
+    trpc.sources.get.queryOptions({ id: sourceId })
+  );
 
   return (
     <div className="h-full overflow-y-auto">
@@ -313,5 +316,28 @@ const SourcePage = () => {
 };
 
 export const Route = createFileRoute("/_auth/sources/$sourceId")({
+  // Deliveries are dated in local time, which only the browser can write.
+  ssr: "data-only",
+  loader: async ({ context: { queryClient, trpc }, params: { sourceId } }) => {
+    try {
+      await queryClient.query({
+        ...trpc.sources.get.queryOptions({ id: sourceId }),
+        staleTime: "static",
+      });
+    } catch (error) {
+      throw trpcErrorCode(error) === "NOT_FOUND" ? notFound() : error;
+    }
+  },
+  pendingComponent: () => (
+    <Centered>
+      <Spinner />
+    </Centered>
+  ),
+  pendingMinMs: 0,
+  notFoundComponent: () => (
+    <Centered>
+      <p className="text-muted-foreground text-sm">Source not found.</p>
+    </Centered>
+  ),
   component: SourcePage,
 });

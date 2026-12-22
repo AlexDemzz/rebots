@@ -12,8 +12,8 @@ import {
   LegalSection,
 } from "@/components/landing/legal-page";
 import { CONNECT_LINES } from "@/components/landing/page-lines";
-import { getRepoStars } from "@/functions/get-repo-stars";
 import { CONNECT_OG_IMAGE, marketingHead } from "@/lib/marketing-head";
+import { repoStarsQuery } from "@/lib/repo-stars-query";
 import { requestOrigin } from "@/lib/request-origin";
 
 const PROMPTS = [
@@ -176,9 +176,9 @@ const ConnectPage = () => {
 };
 
 export const Route = createFileRoute("/connect")({
-  loader: async () => ({
+  loader: async ({ context: { queryClient } }) => ({
     origin: requestOrigin(),
-    stars: await getRepoStars(),
+    stars: await queryClient.query(repoStarsQuery),
   }),
   headers: () => ({ "Cache-Control": "public, max-age=300" }),
   staticData: { scheme: "light" },

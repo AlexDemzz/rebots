@@ -7,8 +7,8 @@ import { HowItWorks } from "@/components/landing/how-it-works";
 import { LandingShell } from "@/components/landing/landing-shell";
 import { OriginStory } from "@/components/landing/origin-story";
 import { TryTheInbox } from "@/components/landing/try-the-inbox";
-import { getRepoStars } from "@/functions/get-repo-stars";
 import { marketingHead } from "@/lib/marketing-head";
+import { repoStarsQuery } from "@/lib/repo-stars-query";
 import { requestOrigin } from "@/lib/request-origin";
 
 const LandingPage = () => {
@@ -29,10 +29,10 @@ const LandingPage = () => {
 export const Route = createFileRoute("/")({
   // No session lookup here: the page is the same for everyone, so it can be cached.
   // The star count is read from KV, never from GitHub, so it doesn't slow the page down.
-  loader: async () => ({
+  loader: async ({ context: { queryClient } }) => ({
     origin: requestOrigin(),
     now: Date.now(),
-    stars: await getRepoStars(),
+    stars: await queryClient.query(repoStarsQuery),
   }),
   headers: () => ({ "Cache-Control": "public, max-age=300" }),
   staticData: { scheme: "light" },

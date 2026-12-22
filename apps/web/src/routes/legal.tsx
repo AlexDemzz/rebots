@@ -5,9 +5,9 @@ import {
   LegalPage,
   LegalSection,
 } from "@/components/landing/legal-page";
-import { getRepoStars } from "@/functions/get-repo-stars";
 import { marketingHead } from "@/lib/marketing-head";
 import { PUBLISHER } from "@/lib/publisher";
+import { repoStarsQuery } from "@/lib/repo-stars-query";
 
 const PUBLISHER_ROWS = [
   { term: "Name", value: `${PUBLISHER.name}, ${PUBLISHER.status}` },
@@ -68,7 +68,9 @@ const LegalNoticePage = () => {
 };
 
 export const Route = createFileRoute("/legal")({
-  loader: async () => ({ stars: await getRepoStars() }),
+  loader: async ({ context: { queryClient } }) => ({
+    stars: await queryClient.query(repoStarsQuery),
+  }),
   headers: () => ({ "Cache-Control": "public, max-age=300" }),
   staticData: { scheme: "light" },
   head: () =>

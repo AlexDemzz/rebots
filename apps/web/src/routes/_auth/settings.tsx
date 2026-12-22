@@ -8,9 +8,12 @@ import {
 } from "@rebots/ui/components/field";
 import { Input } from "@rebots/ui/components/input";
 import { Separator } from "@rebots/ui/components/separator";
-import { Spinner } from "@rebots/ui/components/spinner";
 import { useForm } from "@tanstack/react-form";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useSyncExternalStore } from "react";
 import { z } from "zod";
@@ -248,7 +251,7 @@ const DesktopNotifications = () => {
 
 const SettingsPage = () => {
   const trpc = useTRPC();
-  const settings = useQuery(trpc.settings.get.queryOptions());
+  const settings = useSuspenseQuery(trpc.settings.get.queryOptions());
 
   return (
     <div className="h-full overflow-y-auto">
@@ -264,7 +267,7 @@ const SettingsPage = () => {
               topic can read the titles, so don&apos;t use a short word.
             </HeadingDescription>
           </Heading>
-          {settings.data ? <NtfyForm initial={settings.data} /> : <Spinner />}
+          <NtfyForm initial={settings.data} />
         </section>
         <Separator />
         <DesktopNotifications />
@@ -276,5 +279,11 @@ const SettingsPage = () => {
 };
 
 export const Route = createFileRoute("/_auth/settings")({
+  loader: async ({ context: { queryClient, trpc } }) => {
+    await queryClient.query({
+      ...trpc.settings.get.queryOptions(),
+      staleTime: "static",
+    });
+  },
   component: SettingsPage,
 });

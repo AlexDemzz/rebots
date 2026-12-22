@@ -6,10 +6,10 @@ import { FunkyHeadline } from "@/components/brand/funky-headline";
 import { BuildLinks } from "@/components/download/build-links";
 import { OS_GUIDES } from "@/components/download/os-guides";
 import { LandingShell } from "@/components/landing/landing-shell";
-import { getRepoStars } from "@/functions/get-repo-stars";
 import { appStructuredData } from "@/lib/app-structured-data";
 import { OS_NAMES, isDesktopOs } from "@/lib/downloads";
 import { DOWNLOAD_OG_IMAGE, marketingHead } from "@/lib/marketing-head";
+import { repoStarsQuery } from "@/lib/repo-stars-query";
 
 const SECTION_TITLE =
   "font-heading text-2xl/tight font-semibold tracking-tight";
@@ -93,11 +93,11 @@ const OsDownloadPage = () => {
 };
 
 export const Route = createFileRoute("/download/$os/")({
-  loader: async ({ params: { os } }) => {
+  loader: async ({ context: { queryClient }, params: { os } }) => {
     if (!isDesktopOs(os)) {
       throw notFound();
     }
-    return { os, stars: await getRepoStars() };
+    return { os, stars: await queryClient.query(repoStarsQuery) };
   },
   headers: () => ({ "Cache-Control": "public, max-age=300" }),
   staticData: { scheme: "light" },

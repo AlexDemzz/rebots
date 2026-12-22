@@ -20,11 +20,11 @@ import {
 import { LandingShell } from "@/components/landing/landing-shell";
 import { DOWNLOAD_LINES } from "@/components/landing/page-lines";
 import { PlatformLogo } from "@/components/landing/platform-logos";
-import { getRepoStars } from "@/functions/get-repo-stars";
 import { appStructuredData } from "@/lib/app-structured-data";
 import { DESKTOP_OSES, OS_NAMES } from "@/lib/downloads";
 import type { DesktopOs } from "@/lib/downloads";
 import { DOWNLOAD_OG_IMAGE, marketingHead } from "@/lib/marketing-head";
+import { repoStarsQuery } from "@/lib/repo-stars-query";
 
 const DESCRIPTION =
   "Download the Re:bots desktop app for macOS, Windows and Linux, and answer your AI agents from your menu bar or tray.";
@@ -103,7 +103,9 @@ const DownloadPage = () => {
 };
 
 export const Route = createFileRoute("/download/")({
-  loader: async () => ({ stars: await getRepoStars() }),
+  loader: async ({ context: { queryClient } }) => ({
+    stars: await queryClient.query(repoStarsQuery),
+  }),
   headers: () => ({ "Cache-Control": "public, max-age=300" }),
   staticData: { scheme: "light" },
   head: () => ({

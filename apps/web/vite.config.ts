@@ -18,5 +18,20 @@ export default defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
-  plugins: [tailwindcss(), tanstackStart(), viteReact()],
+  plugins: [
+    tailwindcss(),
+    tanstackStart({
+      router: {
+        codeSplittingOptions: {
+          // By default a pendingComponent lands in the entry, which every page loads.
+          defaultBehavior: [
+            ["component", "pendingComponent"],
+            ["errorComponent"],
+            ["notFoundComponent"],
+          ],
+        },
+      },
+    }),
+    viteReact(),
+  ],
 });

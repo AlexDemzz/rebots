@@ -38,6 +38,7 @@ import {
   Link,
   useNavigate,
   useParams,
+  useRouteContext,
   useSearch,
 } from "@tanstack/react-router";
 import { createResizableController } from "@ui-sdk/react/resizable";
@@ -95,19 +96,25 @@ const ViewCount = ({
   );
 };
 
+const useUser = () =>
+  useRouteContext({
+    from: "/_auth",
+    select: ({ session }) => session.user,
+  });
+
+// A full load, so nothing of the account stays in memory.
+const leave = () => window.location.assign("/login");
+
 const AccountMenuItems = () => {
-  const navigate = useNavigate();
-  const { data: session } = authClient.useSession();
+  const user = useUser();
   return (
     <DropdownMenuGroup>
-      <DropdownMenuLabel>{session?.user.email}</DropdownMenuLabel>
+      <DropdownMenuLabel>{user.email}</DropdownMenuLabel>
       <DropdownMenuSeparator />
       <DropdownMenuItem
         variant="destructive"
         onSelect={() =>
-          authClient.signOut({
-            fetchOptions: { onSuccess: () => navigate({ to: "/login" }) },
-          })
+          authClient.signOut({ fetchOptions: { onSuccess: leave } })
         }
       >
         Sign out
@@ -117,11 +124,11 @@ const AccountMenuItems = () => {
 };
 
 const UserMenu = () => {
-  const { data: session } = authClient.useSession();
+  const user = useUser();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<SidebarMenuButton variant="muted" />}>
-        <span>{session?.user.name || session?.user.email || "Account"}</span>
+        <span>{user.name || user.email}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" className="w-56">
         <AccountMenuItems />

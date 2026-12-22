@@ -1,45 +1,52 @@
-import type { AppRouter } from "@rebots/api/routers/index";
 import { QueryCache, QueryClient } from "@tanstack/react-query";
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
-import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
-import superjson from "superjson";
 
 import Loader from "./components/loader";
+import { RouteError } from "./components/route-error";
+import { sessionQuery } from "./lib/session-query";
 import { toast } from "./lib/toast";
 import { routeTree } from "./routeTree.gen";
 import { TRPCProvider } from "./utils/trpc";
+import { createTrpcClient } from "./utils/trpc-client";
+import { isRefusal, trpcErrorCode } from "./utils/trpc-error";
 
-const createQueryClient = () =>
-  new QueryClient({
+const MAX_RETRIES = 3;
+
+const createQueryClient = () => {
+  const queryClient: QueryClient = new QueryClient({
     queryCache: new QueryCache({
       onError: (error, query) => {
+        if (trpcErrorCode(error) === "UNAUTHORIZED") {
+          queryClient.removeQueries({ queryKey: sessionQuery.queryKey });
+        }
+        // Nothing on screen reads it: a preload, or a loader whose route shows the error.
+        if (query.getObserversCount() === 0) {
+          return;
+        }
         toast.error(error.message, {
           action: { label: "Retry", onAction: () => query.invalidate() },
         });
       },
     }),
-    defaultOptions: { queries: { staleTime: 60 * 1000 } },
-  });
-
-const trpcClient = createTRPCClient<AppRouter>({
-  links: [
-    httpBatchLink({
-      url: "/api/trpc",
-      transformer: superjson,
-      fetch(url, options) {
-        return fetch(url, {
-          ...options,
-          credentials: "include",
-        });
+    defaultOptions: {
+      queries: {
+        staleTime: 60 * 1000,
+        // The server never retries: the visitor is waiting for the page.
+        retry: (failures, error) =>
+          typeof window !== "undefined" &&
+          failures < MAX_RETRIES &&
+          !isRefusal(error),
       },
-    }),
-  ],
-});
+    },
+  });
+  return queryClient;
+};
 
 export const getRouter = () => {
   const queryClient = createQueryClient();
+  const trpcClient = createTrpcClient();
   const trpc = createTRPCOptionsProxy({
     client: trpcClient,
     queryClient,
@@ -48,6 +55,8 @@ export const getRouter = () => {
   const router = createTanStackRouter({
     routeTree,
     scrollRestoration: true,
+    defaultPreload: "intent",
+    // Every preload reaches the loader; TanStack Query decides what is fresh enough.
     defaultPreloadStaleTime: 0,
     context: { trpc, queryClient },
     defaultPendingComponent: () => <Loader />,
@@ -56,21 +65,7 @@ export const getRouter = () => {
         Nothing here. <a href="/inbox">Go to the inbox</a>.
       </p>
     ),
-    defaultErrorComponent: ({ error, reset }) => (
-      <div className="flex flex-col items-start gap-2 p-6 text-sm">
-        <p className="font-medium">This screen failed to load.</p>
-        <p className="text-muted-foreground text-xs">
-          {error instanceof Error ? error.message : "Unknown error"}
-        </p>
-        <button
-          type="button"
-          className="underline underline-offset-2"
-          onClick={reset}
-        >
-          Try again
-        </button>
-      </div>
-    ),
+    defaultErrorComponent: RouteError,
     Wrap: ({ children }) => (
       <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
         {children}

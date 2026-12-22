@@ -1,7 +1,8 @@
 import type { Context as ApiContext } from "@rebots/api/context";
 
 import { createInboxRuntime } from "./inbox-runtime";
-import { createAuth, getDb } from "./services";
+import { getDb } from "./services";
+import { getSession } from "./session";
 
 export const createContext = async ({
   req,
@@ -9,9 +10,11 @@ export const createContext = async ({
   req: Request;
 }): Promise<ApiContext> => {
   const db = getDb();
-  const auth = await createAuth(db);
-  const session = await auth.api.getSession({ headers: req.headers });
-  return { db, session, inbox: createInboxRuntime(db) };
+  return {
+    db,
+    session: await getSession(req),
+    inbox: createInboxRuntime(db),
+  };
 };
 
 export type Context = Awaited<ReturnType<typeof createContext>>;

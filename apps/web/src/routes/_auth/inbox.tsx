@@ -8,10 +8,16 @@ import {
 import { useSidebar } from "@rebots/ui/components/sidebar";
 import { Skeleton } from "@rebots/ui/components/skeleton";
 import { cn } from "@rebots/ui/lib/utils";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  noop,
+  useQuery,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeftIcon, XIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { z } from "zod";
 
 import { ItemDetail, ItemDetailSkeleton } from "@/components/inbox/item-detail";
@@ -95,19 +101,14 @@ const ItemList = ({
   source,
   selectedId,
   items,
-  isPending,
   noSources,
 }: {
   view: InboxView;
   source: string | undefined;
   selectedId: string | undefined;
   items: InboxListItem[];
-  isPending: boolean;
   noSources: boolean;
 }) => {
-  if (isPending) {
-    return <ListSkeleton />;
-  }
   if (items.length === 0) {
     return <EmptyList view={view} noSources={noSources} />;
   }
@@ -200,6 +201,76 @@ const DetailPane = ({
   );
 };
 
+/** The list and the item, with a handle between them. Narrow windows show one of the two. */
+const InboxPanes = ({
+  view,
+  selected,
+  heading,
+  list,
+  children,
+}: {
+  view: InboxView;
+  selected: boolean;
+  heading?: ReactNode;
+  list: ReactNode;
+  children: ReactNode;
+}) => {
+  const { open: sidebarOpen } = useSidebar();
+  const listSize = useMemo(() => paneSize("list", "26rem"), []);
+
+  return (
+    <ResizablePanelGroup
+      onLayoutCommit={([size]) => savePaneSize("list", size)}
+    >
+      <ResizablePanel
+        id="list"
+        defaultSize={listSize}
+        minSize="18rem"
+        render={<section aria-label={VIEW_TITLE[view]} />}
+        data-has-selection={selected || undefined}
+        className="flex flex-col data-has-selection:hidden max-lg:flex-1! lg:data-has-selection:flex"
+      >
+        <header
+          className={cn(
+            "flex min-h-11 flex-none items-center gap-2 border-b px-4",
+            !sidebarOpen && "md:window-bar"
+          )}
+        >
+          <ShowSidebar />
+          <h1 className="font-heading truncate text-base font-medium">
+            {VIEW_TITLE[view]}
+          </h1>
+          {heading}
+        </header>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          {list}
+        </div>
+      </ResizablePanel>
+
+      <ResizableHandle aria-label="Resize the list" className="max-lg:hidden" />
+
+      <ResizablePanel
+        id="item"
+        minSize="20rem"
+        render={<section aria-label="Item" />}
+        data-has-selection={selected || undefined}
+        className="hidden overflow-y-auto overscroll-contain data-has-selection:block max-lg:flex-1! lg:block"
+      >
+        {children}
+      </ResizablePanel>
+    </ResizablePanelGroup>
+  );
+};
+
+const InboxPending = () => {
+  const { view, item } = Route.useSearch();
+  return (
+    <InboxPanes view={view} selected={Boolean(item)} list={<ListSkeleton />}>
+      {item ? <ItemDetailSkeleton /> : null}
+    </InboxPanes>
+  );
+};
+
 const InboxPage = () => {
   const { view, source, item: selectedId } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
@@ -208,15 +279,12 @@ const InboxPage = () => {
   const replyRef = useRef<HTMLTextAreaElement>(null);
   const [snoozeOpen, setSnoozeOpen] = useState(false);
   const modalOpen = useModalOpen();
-  const { open: sidebarOpen } = useSidebar();
-  const listSize = useMemo(() => paneSize("list", "26rem"), []);
-
-  const list = useQuery({
+  const list = useSuspenseQuery({
     ...trpc.inbox.list.queryOptions({ view, sourceId: source }),
     refetchInterval: 15_000,
   });
   const sources = useQuery(trpc.sources.list.queryOptions());
-  const items = useMemo(() => list.data ?? [], [list.data]);
+  const items = list.data;
   const index = items.findIndex((entry) => entry.id === selectedId);
   const selected = index === -1 ? undefined : items[index];
 
@@ -252,9 +320,9 @@ const InboxPage = () => {
   useEffect(() => {
     for (const neighbour of [items[index + 1], items[index - 1]]) {
       if (neighbour) {
-        queryClient.prefetchQuery(
-          trpc.inbox.get.queryOptions({ id: neighbour.id })
-        );
+        void queryClient
+          .query(trpc.inbox.get.queryOptions({ id: neighbour.id }))
+          .catch(noop);
       }
     }
   }, [items, index, queryClient, trpc]);
@@ -282,27 +350,11 @@ const InboxPage = () => {
   const filtered = sources.data?.find((entry) => entry.id === source);
 
   return (
-    <ResizablePanelGroup
-      onLayoutCommit={([size]) => savePaneSize("list", size)}
-    >
-      <ResizablePanel
-        id="list"
-        defaultSize={listSize}
-        minSize="18rem"
-        render={<section aria-label={VIEW_TITLE[view]} />}
-        data-has-selection={selectedId ? true : undefined}
-        className="flex flex-col data-has-selection:hidden max-lg:flex-1! lg:data-has-selection:flex"
-      >
-        <header
-          className={cn(
-            "flex min-h-11 flex-none items-center gap-2 border-b px-4",
-            !sidebarOpen && "md:window-bar"
-          )}
-        >
-          <ShowSidebar />
-          <h1 className="font-heading truncate text-base font-medium">
-            {VIEW_TITLE[view]}
-          </h1>
+    <InboxPanes
+      view={view}
+      selected={Boolean(selectedId)}
+      heading={
+        <>
           {filtered ? (
             <span className="text-muted-foreground flex items-center text-xs">
               <Link
@@ -327,46 +379,57 @@ const InboxPage = () => {
               {index + 1} / {items.length}
             </span>
           )}
-        </header>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <ItemList
-            view={view}
-            source={source}
-            selectedId={selectedId}
-            items={items}
-            isPending={list.isPending}
-            noSources={sources.data?.length === 0}
-          />
-        </div>
-      </ResizablePanel>
-
-      <ResizableHandle aria-label="Resize the list" className="max-lg:hidden" />
-
-      <ResizablePanel
-        id="item"
-        minSize="20rem"
-        render={<section aria-label="Item" />}
-        data-has-selection={selectedId ? true : undefined}
-        className="hidden overflow-y-auto overscroll-contain data-has-selection:block max-lg:flex-1! lg:block"
-      >
-        <DetailPane
+        </>
+      }
+      list={
+        <ItemList
           view={view}
           source={source}
           selectedId={selectedId}
-          hasItems={items.length > 0}
-          detail={current}
-          isError={detail.isError}
-          triage={triage}
-          replyRef={replyRef}
-          snoozeOpen={snoozeOpen}
-          onSnoozeOpenChange={setSnoozeOpen}
+          items={items}
+          noSources={sources.data?.length === 0}
         />
-      </ResizablePanel>
-    </ResizablePanelGroup>
+      }
+    >
+      <DetailPane
+        view={view}
+        source={source}
+        selectedId={selectedId}
+        hasItems={items.length > 0}
+        detail={current}
+        isError={detail.isError}
+        triage={triage}
+        replyRef={replyRef}
+        snoozeOpen={snoozeOpen}
+        onSnoozeOpenChange={setSnoozeOpen}
+      />
+    </InboxPanes>
   );
 };
 
 export const Route = createFileRoute("/_auth/inbox")({
+  // The list is full of local times, which only the browser can write. The server sends the data.
+  ssr: "data-only",
   validateSearch: searchSchema,
+  loaderDeps: ({ search: { view, source, item } }) => ({ view, source, item }),
+  loader: async ({
+    cause,
+    context: { queryClient, trpc },
+    deps: { view, source, item },
+  }) => {
+    const detail = item
+      ? queryClient.query(trpc.inbox.get.queryOptions({ id: item })).catch(noop)
+      : undefined;
+    await queryClient.query({
+      ...trpc.inbox.list.queryOptions({ view, sourceId: source }),
+      staleTime: "static",
+    });
+    // Within the inbox the selection moves at once, and a skeleton stands in for the item.
+    if (cause === "enter") {
+      await detail;
+    }
+  },
+  pendingComponent: InboxPending,
+  pendingMinMs: 0,
   component: InboxPage,
 });

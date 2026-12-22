@@ -1,6 +1,5 @@
 import { Button } from "@rebots/ui/components/button";
-import { Skeleton } from "@rebots/ui/components/skeleton";
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
 
@@ -79,23 +78,11 @@ const SourceRow = ({
 
 const SourceList = ({
   sources,
-  failed,
   now,
 }: {
-  sources: SourceListItem[] | undefined;
-  failed: boolean;
+  sources: SourceListItem[];
   now: number;
 }) => {
-  if (!sources && failed) {
-    return (
-      <p className="text-destructive text-sm">
-        Sources didn&apos;t load. Reload the page to try again.
-      </p>
-    );
-  }
-  if (!sources) {
-    return <Skeleton className="h-24" />;
-  }
   if (sources.length === 0) {
     return (
       <p className="text-muted-foreground text-sm">
@@ -115,7 +102,7 @@ const SourceList = ({
 
 const SourcesPage = () => {
   const trpc = useTRPC();
-  const sources = useQuery(trpc.sources.list.queryOptions());
+  const sources = useSuspenseQuery(trpc.sources.list.queryOptions());
 
   return (
     <div className="h-full overflow-y-auto">
@@ -135,16 +122,18 @@ const SourcesPage = () => {
           </Button>
         </header>
 
-        <SourceList
-          sources={sources.data}
-          failed={sources.isError}
-          now={sources.dataUpdatedAt}
-        />
+        <SourceList sources={sources.data} now={sources.dataUpdatedAt} />
       </div>
     </div>
   );
 };
 
 export const Route = createFileRoute("/_auth/sources/")({
+  loader: async ({ context: { queryClient, trpc } }) => {
+    await queryClient.query({
+      ...trpc.sources.list.queryOptions(),
+      staleTime: "static",
+    });
+  },
   component: SourcesPage,
 });
