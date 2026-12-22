@@ -9,14 +9,14 @@ import {
 } from "@rebots/ui/components/ballot";
 import { Button } from "@rebots/ui/components/button";
 import { FieldError } from "@rebots/ui/components/field";
-import { Kbd, KbdGroup } from "@rebots/ui/components/kbd";
+import { Kbd } from "@rebots/ui/components/kbd";
 import { cn } from "@rebots/ui/lib/utils";
 import { useForm, useStore } from "@tanstack/react-form";
+import { matchesKeyboardEvent } from "@tanstack/react-hotkeys";
 import type { Ref } from "react";
 import { z } from "zod";
 
 import { countdown, dueUrgency, shortTime } from "@/lib/format";
-import { useModKey } from "@/lib/use-mod-key";
 import { useNow } from "@/lib/use-now";
 
 import { targetOf, unsentReplies } from "./triage";
@@ -36,6 +36,8 @@ const CHOICE_VARIANT = {
   danger: "danger",
   default: "default",
 } as const;
+
+const SEND_KEYS = ["Meta+Enter", "Control+Enter"] as const;
 
 const DUE_CLASS = {
   overdue: "text-destructive",
@@ -83,7 +85,6 @@ export const Answers = ({
   triage: Triage;
   replyRef: Ref<HTMLTextAreaElement>;
 }) => {
-  const modKey = useModKey();
   const form = useForm({
     defaultValues: { text: unsentReplies.get(item.id) ?? "" },
     validators: { onSubmit: replySchema },
@@ -181,8 +182,9 @@ export const Answers = ({
                         }
                         onKeyDown={(event) => {
                           if (
-                            event.key === "Enter" &&
-                            (event.metaKey || event.ctrlKey)
+                            SEND_KEYS.some((keys) =>
+                              matchesKeyboardEvent(event.nativeEvent, keys)
+                            )
                           ) {
                             event.preventDefault();
                             form.handleSubmit();
@@ -205,14 +207,12 @@ export const Answers = ({
                 {written ? (
                   <Button
                     type="submit"
-                    className="ms-auto -me-1"
+                    // Up a pixel to make room for the 2px ledge: 5px show on every side.
+                    className="ms-auto -me-1.75 -mt-px mb-px h-9 md:h-8"
                     disabled={triage.busy || submitting}
+                    aria-keyshortcuts={SEND_KEYS.join(" ")}
                   >
                     Send
-                    <KbdGroup>
-                      <Kbd>{modKey}</Kbd>
-                      <Kbd>↵</Kbd>
-                    </KbdGroup>
                   </Button>
                 ) : null}
               </BallotReply>

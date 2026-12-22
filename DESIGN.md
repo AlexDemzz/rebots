@@ -262,7 +262,7 @@ The header holds the wordmark, GitHub stars, Sign in and Download; sections are 
 
 ### Buttons (app)
 
-`default` (yellow) for the main action, `secondary` (white) for every other one, `destructive` for a dangerous answer. These three are raised. `ghost` is for tools and stays flat, so a toolbar never competes with the answers; `ghost-muted` is the same in gray, for actions beside content that matters more, such as the tools of a `Toolbar`. A new raised variant sets its fill and its `--edge`, nothing else. A button with a shortcut shows its key in a `Kbd` after the label, or in its tooltip in a `Toolbar`.
+`default` (yellow) for the main action, `secondary` (white) for every other one, `destructive` for a dangerous answer. These three are raised. `ghost` is for tools and stays flat, so a toolbar never competes with the answers; `ghost-muted` is the same in gray, for actions beside content that matters more, such as the tools of a `Toolbar`. A new raised variant sets its fill and its `--edge`, nothing else. A button with a shortcut shows its key in a `Kbd` after the label, or in its tooltip in a `Toolbar`. The exception is the "Send" of a written reply, which says only "Send": its ⌘/Ctrl+Enter is in `aria-keyshortcuts` and in the shortcuts dialog.
 
 ### View Tabs
 
