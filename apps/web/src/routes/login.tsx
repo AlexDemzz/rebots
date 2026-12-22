@@ -12,7 +12,7 @@ import {
   InputOTPSlot,
 } from "@rebots/ui/components/input-otp";
 import { useForm } from "@tanstack/react-form";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
@@ -240,7 +240,20 @@ const LoginPage = () => {
         {email ? (
           <CodeStep email={email} onBack={() => setEmail(null)} />
         ) : (
-          <EmailStep onSent={setEmail} />
+          <>
+            <EmailStep onSent={setEmail} />
+            <p className="text-muted-foreground text-sm">
+              By signing in, you accept the{" "}
+              <Link to="/terms" className="underline underline-offset-4">
+                terms
+              </Link>
+              . The{" "}
+              <Link to="/privacy" className="underline underline-offset-4">
+                privacy page
+              </Link>{" "}
+              says what is stored.
+            </p>
+          </>
         )}
       </div>
     </main>

@@ -23,7 +23,7 @@ const FooterColumn = ({
   </nav>
 );
 
-/** The links are printed on a ticket, the downloads on its stub. */
+/** The links are printed on a ticket, the legal ones on its stub. */
 export const LandingFooter = ({
   stars,
   tone = "paper",
@@ -46,52 +46,76 @@ export const LandingFooter = ({
         className="motion-safe:animate-nap relative z-1 ms-6 -mb-1 h-auto w-40 origin-bottom md:ms-8 md:w-44"
       />
       <div className="link-ticket">
-        <div className="link-ticket-main flex flex-col gap-x-10 gap-y-8 p-6 md:flex-row md:justify-between md:p-8 md:pe-14">
+        <div className="link-ticket-main flex flex-col gap-x-10 gap-y-8 p-6 md:p-8 lg:flex-row lg:justify-between lg:pe-14">
           <p className="font-heading max-w-[16ch] text-2xl/tight font-semibold tracking-tight text-balance">
             One inbox for everything your bots are waiting on.
           </p>
-          <FooterColumn title="Product">
-            <li>
-              <Link
-                to="/inbox"
-                search={{ view: "needs" }}
-                className={FOOTER_LINK}
-              >
-                Open the inbox
-              </Link>
-            </li>
-            <li>
-              <Link to="/login" className={FOOTER_LINK}>
-                Sign in
-              </Link>
-            </li>
-            {stars === null ? null : (
+          <div className="flex flex-wrap gap-x-14 gap-y-8">
+            <FooterColumn title="Product">
               <li>
-                <a
-                  href={SITE_REPO_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={FOOTER_LINK}
-                >
-                  GitHub
-                </a>
-              </li>
-            )}
-          </FooterColumn>
-        </div>
-        <div className="link-ticket-stub p-6 md:p-8 md:pe-16">
-          <FooterColumn title="Download">
-            {DESKTOP_OSES.map((os) => (
-              <li key={os}>
                 <Link
-                  to="/download/$os"
-                  params={{ os }}
+                  to="/inbox"
+                  search={{ view: "needs" }}
                   className={FOOTER_LINK}
                 >
-                  {OS_NAMES[os]}
+                  Open the inbox
                 </Link>
               </li>
-            ))}
+              <li>
+                <Link to="/login" className={FOOTER_LINK}>
+                  Sign in
+                </Link>
+              </li>
+              {stars === null ? null : (
+                <li>
+                  <a
+                    href={SITE_REPO_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={FOOTER_LINK}
+                  >
+                    GitHub
+                  </a>
+                </li>
+              )}
+            </FooterColumn>
+            <FooterColumn title="Download">
+              {DESKTOP_OSES.map((os) => (
+                <li key={os}>
+                  <Link
+                    to="/download/$os"
+                    params={{ os }}
+                    className={FOOTER_LINK}
+                  >
+                    {OS_NAMES[os]}
+                  </Link>
+                </li>
+              ))}
+            </FooterColumn>
+          </div>
+        </div>
+        <div className="link-ticket-stub p-6 md:p-8 md:pe-16">
+          <FooterColumn title="Legal">
+            <li>
+              <Link to="/privacy" className={FOOTER_LINK}>
+                Privacy
+              </Link>
+            </li>
+            <li>
+              <Link to="/terms" className={FOOTER_LINK}>
+                Terms
+              </Link>
+            </li>
+            <li>
+              <Link to="/privacy" hash="cookies" className={FOOTER_LINK}>
+                Cookies
+              </Link>
+            </li>
+            <li>
+              <Link to="/legal" className={FOOTER_LINK}>
+                Legal notice
+              </Link>
+            </li>
           </FooterColumn>
         </div>
       </div>
