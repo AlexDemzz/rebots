@@ -24,7 +24,7 @@ The server's `instructions` carry the rules every bot follows, and the tool sche
 | --- | --- |
 | `file_items` | Files one ask (`item`) or up to 25 asks (`items`). Returns each with its `outcome`. |
 | `list_items` | This source's items, oldest first. Filter by `status`, `bot`, `limit`. |
-| `list_answers` | Answered items since a cursor, oldest first, with `next_cursor`. The pull route for platforms without a webhook. |
+| `list_answers` | Items answered or expired since a cursor, oldest first, with `next_cursor`. An expired one has `status: "expired"` and no answer. The pull route for platforms without a webhook. |
 | `resolve_item` | The bot acted on the answer. The item moves to Done. |
 | `withdraw_item` | The ask no longer matters. A pending answer delivery is cancelled. |
 
@@ -51,8 +51,8 @@ Errors come back as tool errors the bot can act on: a schema error names the fie
 | `blocks` | `Block[]` ≤ 8 | Evidence for the ask: text, numbers, a chart, a table. See [Blocks](#blocks). |
 | `actions` | `[{id, label, style?}]` ≤ 6 | Buttons. `style`: `primary`, `danger`, `default`. Ids `dismissed`, `handled_elsewhere`, `text` are reserved. |
 | `allow_text` | boolean, default `true` | Free-text reply allowed. |
-| `default_action` | action id | Applied when `expires_at` passes without an answer. |
-| `expires_at` | ISO 8601 | Deadline. Without `default_action`, the item expires and the bot is told. |
+| `default_action` | action id | Applied when `expires_at` passes without an answer, with no time to undo. Pick only one that leaves things as they are. Does nothing without `expires_at`. |
+| `expires_at` | ISO 8601 | Deadline, for an ask an outside event makes useless after that time. It holds even if the owner snoozed the item. Without `default_action`, the item expires and the bot is told: by webhook, or in `list_answers`. Expired is not a yes. |
 | `open_url` | URL | The page or chat the ask is about. The item's toolbar shows it as "Open". |
 | `context` | any JSON ≤ 8 KB | Echoed back with the answer. |
 

@@ -1,7 +1,17 @@
 import type { InboxDatabase } from "@rebots/db";
 import type { DeliveryState, ItemAnswer } from "@rebots/db/inbox-types";
 import { delivery, item, source } from "@rebots/db/schema/inbox";
-import { and, asc, eq, gt, inArray, isNotNull, lte, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  gt,
+  inArray,
+  isNotNull,
+  lte,
+  or,
+  sql,
+} from "drizzle-orm";
 
 import { newId, toBase64 } from "./crypto";
 import { InboxError } from "./errors";
@@ -529,23 +539,33 @@ export const statusAfterArrival = (row: Pick<ItemRow, "answer">) =>
     ? ("resolved" as const)
     : ("delivered" as const);
 
+/** When an item was answered or expired: what the cursor of listAnswers follows. */
+export const settledAt = (row: Pick<ItemRow, "answeredAt" | "resolvedAt">) =>
+  row.answeredAt ?? row.resolvedAt;
+
+/** What the bot has to hear about: the owner's answers, the defaults and the asks that expired without one. */
 export const listAnswers = async (
   db: InboxDatabase,
   input: { sourceId: string; since: Date; limit: number; now: Date }
 ) => {
+  // An expired ask can't be undone but waits as long as an answer does. Listed sooner, it
+  // would move the cursor past an answer given just before it.
   const settledBefore = new Date(input.now.getTime() - UNDO_WINDOW_MS);
+  const inPage = (settled: typeof item.answeredAt | typeof item.resolvedAt) =>
+    and(gt(settled, input.since), lte(settled, settledBefore));
   const rows = await db
     .select()
     .from(item)
     .where(
       and(
         eq(item.sourceId, input.sourceId),
-        isNotNull(item.answeredAt),
-        gt(item.answeredAt, input.since),
-        lte(item.answeredAt, settledBefore)
+        or(
+          inPage(item.answeredAt),
+          and(eq(item.status, "expired"), inPage(item.resolvedAt))
+        )
       )
     )
-    .orderBy(asc(item.answeredAt))
+    .orderBy(sql`coalesce(${item.answeredAt}, ${item.resolvedAt})`)
     .limit(input.limit);
 
   const fresh = rows.filter((row) => row.status === "answered");
@@ -633,7 +653,7 @@ const settleDueItem = async (
 
   const [updated] = await db
     .update(item)
-    .set({ status: "expired", snoozedUntil: null })
+    .set({ status: "expired", resolvedAt: now, snoozedUntil: null })
     .where(and(eq(item.id, row.id), inArray(item.status, [...OPEN_STATUSES])))
     .returning();
   if (!updated) {
@@ -670,7 +690,10 @@ export const expireDueItems = async (
     )
     .limit(limit);
 
-  return mapSequentially(due, (row) => settleDueItem(db, row, baseUrl, now));
+  // A millisecond apart: list_answers pages on this time, and would skip the rest of a tie.
+  return mapSequentially(due, (row, index) =>
+    settleDueItem(db, row, baseUrl, new Date(now.getTime() - index))
+  );
 };
 
 export const wakeSnoozedItems = (db: InboxDatabase, now: Date) =>

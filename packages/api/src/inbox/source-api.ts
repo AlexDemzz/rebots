@@ -9,6 +9,7 @@ import {
   listAnswers,
   listSourceItems,
   resolveItem,
+  settledAt,
   withdrawItem,
 } from "./items";
 import type { SourceRow } from "./items";
@@ -85,11 +86,10 @@ export const sourceApi = (runtime: InboxRuntime, caller: SourceRow) => ({
       now: runtime.now(),
     });
     const last = rows.at(-1);
+    const reached = last && settledAt(last);
     return {
       items: rows.map((row) => toPublicItem(row, runtime.baseUrl)),
-      next_cursor: last?.answeredAt
-        ? String(last.answeredAt.getTime())
-        : (query.since ?? null),
+      next_cursor: reached ? String(reached.getTime()) : (query.since ?? null),
     };
   },
 

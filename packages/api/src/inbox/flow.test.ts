@@ -414,6 +414,58 @@ describe("pull-only sources", () => {
 });
 
 describe("deadlines", () => {
+  it("tells a bot without a webhook that its asks expired, page by page", async () => {
+    const { runtime, api, file, advance } = await setup({ webhook: false });
+    const expires_at = new Date(runtime.now().getTime() + MINUTE).toISOString();
+    const [answered, ...expiring] = await file(
+      { ...ask, dedupe_key: "answered" },
+      ...["a", "b", "c"].map((dedupe_key) => ({
+        ...ask,
+        dedupe_key,
+        expires_at,
+      }))
+    );
+    advance(MINUTE - 1000);
+    await answerItem(runtime.db, {
+      userId: "usr_1",
+      itemId: answered?.item.id ?? "",
+      action: "publish",
+      text: null,
+      by: "owner",
+      baseUrl: runtime.baseUrl,
+      now: runtime.now(),
+    });
+    advance(2000);
+    await expireDueItems(runtime.db, runtime.baseUrl, runtime.now());
+
+    // The answer can still be undone: nothing may move the cursor past it.
+    advance(5500);
+    const early = await api.listAnswers({ limit: 2 });
+    advance(MINUTE);
+    const first = await api.listAnswers({ limit: 2 });
+    const second = await api.listAnswers({
+      since: first.next_cursor ?? undefined,
+      limit: 2,
+    });
+    const last = await api.listAnswers({
+      since: second.next_cursor ?? undefined,
+      limit: 2,
+    });
+
+    expect(early).toStrictEqual({ items: [], next_cursor: null });
+    expect(first.items[0]?.id).toBe(answered?.item.id);
+    expect(
+      [...first.items.slice(1), ...second.items].map((row) => [
+        row.dedupe_key,
+        row.status,
+        row.answer,
+      ])
+    ).toStrictEqual(
+      expiring.map((row) => [row.item.dedupe_key, "expired", null]).toReversed()
+    );
+    expect(last).toStrictEqual({ items: [], next_cursor: second.next_cursor });
+  });
+
   it("answers with the default action when the deadline passes", async () => {
     const { runtime, fileOne } = await setup();
     const deadline = new Date(runtime.now().getTime() + 60 * MINUTE);

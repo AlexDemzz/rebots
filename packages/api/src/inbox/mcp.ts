@@ -110,7 +110,7 @@ const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
     {
       title: "Pick up answers",
       description:
-        "Answered items since a cursor, oldest first, for platforms without a reply webhook. Marks the new ones as picked up. Keep next_cursor and pass it as since next time.",
+        "Items answered or expired since a cursor, oldest first, for platforms without a reply webhook. An expired one has no answer. Marks the new ones as picked up. Keep next_cursor and pass it as since next time.",
       inputSchema: listAnswersQuerySchema,
       annotations: {
         readOnlyHint: false,

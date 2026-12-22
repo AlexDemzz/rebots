@@ -38,8 +38,20 @@ export const itemInputSchema = z
     blocks: blocksSchema.default([]),
     actions: z.array(actionSchema).max(LIMITS.actions).default([]),
     allow_text: z.boolean().default(true),
-    default_action: z.string().trim().min(1).optional(),
-    expires_at: z.iso.datetime({ offset: true }).optional(),
+    default_action: z
+      .string()
+      .trim()
+      .min(1)
+      .optional()
+      .describe(
+        "Id of the action applied if expires_at passes unanswered. Pick only one that leaves things as they are. Needs expires_at."
+      ),
+    expires_at: z.iso
+      .datetime({ offset: true })
+      .optional()
+      .describe(
+        "Leave out unless an outside event makes the ask useless after this time. Past it, default_action is applied, or the ask expires. Expired is not a yes."
+      ),
     open_url: z.url({ protocol: /^https?$/u }).optional(),
     context: z.unknown().optional(),
   })
