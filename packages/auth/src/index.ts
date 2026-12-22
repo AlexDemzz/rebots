@@ -123,6 +123,8 @@ export const createAuth = (
         }
       : undefined,
     emailAndPassword: { enabled: false },
+    // Only within a day of signing in: Better Auth refuses an older session.
+    user: { deleteUser: { enabled: true } },
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
     rateLimit: {

@@ -7,6 +7,7 @@ import { itemUrl } from "./public";
 import type { ItemRow } from "./public";
 import type { InboxRuntime } from "./runtime";
 import { mapSequentially } from "./sequential";
+import { purgeSignInRecords } from "./sign-in-records";
 
 const messageFor = (
   runtime: InboxRuntime,
@@ -41,6 +42,7 @@ export const runScheduledWork = async (runtime: InboxRuntime) => {
   const settled = await expireDueItems(runtime.db, runtime.baseUrl, now);
   const deliveries = await runDueDeliveries(runtime);
   const purged = await purgeOldDeliveryPayloads(runtime.db, now);
+  const signInRecords = await purgeSignInRecords(runtime.db, now);
 
   const pushes = [
     ...woken.map((row) => ({
@@ -58,5 +60,6 @@ export const runScheduledWork = async (runtime: InboxRuntime) => {
     settled: settled.filter((outcome) => outcome.kind !== "skipped").length,
     deliveries,
     purged,
+    signInRecords,
   };
 };
