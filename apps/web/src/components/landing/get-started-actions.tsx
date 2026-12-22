@@ -238,29 +238,31 @@ const TEXT_LINK_TONE: Record<SplitTone, string> = {
   brand: "fine-hover:bg-paper",
 };
 
+/** The way in without installing anything. */
+export const BrowserLink = ({ tone = "paper" }: { tone?: SplitTone }) => (
+  <Link
+    to="/inbox"
+    search={{ view: "needs" }}
+    className={cn(
+      "outline-ink -ms-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 font-semibold underline decoration-2 underline-offset-4 focus-visible:outline-2 motion-safe:transition-colors",
+      TEXT_LINK_TONE[tone]
+    )}
+  >
+    Open in your browser
+    <ArrowRightIcon aria-hidden className="size-[1em] flex-none" />
+  </Link>
+);
+
 /** The desktop download, with the browser inbox next to it. */
 export const GetStartedActions = ({
   tone = "paper",
-  fallback,
   className,
 }: {
   tone?: SplitTone;
-  /** See DownloadButton. */
-  fallback?: ReactNode;
   className?: string;
 }) => (
   <div className={cn("flex flex-wrap items-center gap-x-5 gap-y-3", className)}>
-    <DownloadButton tone={tone} fallback={fallback} />
-    <Link
-      to="/inbox"
-      search={{ view: "needs" }}
-      className={cn(
-        "outline-ink -ms-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 font-semibold underline decoration-2 underline-offset-4 focus-visible:outline-2 motion-safe:transition-colors",
-        TEXT_LINK_TONE[tone]
-      )}
-    >
-      Open in your browser
-      <ArrowRightIcon aria-hidden className="size-[1em] flex-none" />
-    </Link>
+    <DownloadButton tone={tone} />
+    <BrowserLink tone={tone} />
   </div>
 );

@@ -4,7 +4,10 @@ import { ArrowRightIcon } from "lucide-react";
 import { FunkyHeadline } from "@/components/brand/funky-headline";
 import { BuildLinks } from "@/components/download/build-links";
 import { OS_GUIDES } from "@/components/download/os-guides";
-import { GetStartedActions } from "@/components/landing/get-started-actions";
+import {
+  BrowserLink,
+  DownloadButton,
+} from "@/components/landing/get-started-actions";
 import { LandingShell } from "@/components/landing/landing-shell";
 import { PlatformLogo } from "@/components/landing/platform-logos";
 import { getRepoStars } from "@/functions/get-repo-stars";
@@ -56,17 +59,24 @@ const DownloadPage = () => {
           Your inbox, in your menu bar or tray. It counts the asks that are
           waiting and notifies you when a new one lands.
         </p>
-        {/* Every build is listed below, so an unknown system needs no pill here. */}
-        <GetStartedActions fallback={null} />
+        {/* Every build is listed below, so an unknown system needs no pill here. The pill
+            comes once the system is known: its room is kept, except at phone width. */}
+        <div className="min-h-12 max-md:empty:hidden">
+          <DownloadButton fallback={null} />
+        </div>
       </section>
       <ul
         aria-label="Every download"
-        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-5 pt-12 pb-(--section-space)"
+        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-5 pt-12"
       >
         {DESKTOP_OSES.map((os) => (
           <OsCard key={os} os={os} />
         ))}
       </ul>
+      <p className="flex flex-wrap items-center gap-x-5 pt-8 pb-(--section-space)">
+        Rather not install anything?
+        <BrowserLink />
+      </p>
     </LandingShell>
   );
 };
