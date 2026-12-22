@@ -8,7 +8,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "pnpm build && electron .",
-    "dist": "pnpm build && electron-builder --mac --win --linux --publish never",
+    "dist": "pnpm build && electron-builder --publish never",
     "check-types": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
@@ -20,9 +20,13 @@
   "build": {
     "appId": "app.rebots.desktop",
     "productName": "Rebots",
+    "directories": {
+      "output": "release"
+    },
     "files": [
       "dist/**",
-      "static/**"
+      "static/**",
+      "!node_modules/**"
     ],
     "mac": {
       "icon": "resources/icon.png",
@@ -43,7 +47,9 @@
             "x64"
           ]
         }
-      ]
+      ],
+      "identity": "-",
+      "hardenedRuntime": false
     },
     "win": {
       "icon": "resources/icon.png",
@@ -69,10 +75,13 @@
             "x64"
           ]
         }
-      ]
+      ],
+      "executableName": "rebots",
+      "syncDesktopName": true
     },
     "appImage": {
-      "artifactName": "${productName}-linux-${arch}.${ext}"
+      "artifactName": "${productName}-linux-x64.${ext}"
     }
-  }
+  },
+  "desktopName": "rebots.desktop"
 }

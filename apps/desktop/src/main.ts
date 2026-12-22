@@ -19,6 +19,8 @@ import type { MenuItemConstructorOptions } from "electron";
 
 import type { NotificationPayload } from "./bridge";
 
+// Self-hosters point the app at their own deployment with "Change server…".
+const DEFAULT_SERVER_URL = "https://rebots.app";
 const SHOW_SHORTCUT = "CommandOrControl+Shift+O";
 const BADGE_FROM_TITLE = /^\((?<count>\d+)\)/u;
 const MAX_TITLE_LENGTH = 140;
@@ -56,10 +58,8 @@ const writeConfig = (config: Config) => {
   writeFileSync(configPath(), JSON.stringify(config, null, 2));
 };
 
-const serverUrl = (): string | null => {
-  const fromEnv = process.env.REBOTS_URL;
-  return fromEnv || readConfig().url || null;
-};
+const serverUrl = (): string =>
+  process.env.REBOTS_URL || readConfig().url || DEFAULT_SERVER_URL;
 
 let mainWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
@@ -76,18 +76,11 @@ const isSameOrigin = (target: string, base: string) => {
   }
 };
 
-const isAppFrame = (url: string | undefined): boolean => {
-  const base = serverUrl();
-  return Boolean(url && base && isSameOrigin(url, base));
-};
+const isAppFrame = (url: string | undefined): boolean =>
+  Boolean(url && isSameOrigin(url, serverUrl()));
 
 const loadApp = (window: BrowserWindow) => {
-  const url = serverUrl();
-  if (url) {
-    window.loadURL(new URL("/inbox", url).toString());
-  } else {
-    window.loadFile(appFile("static", "setup.html"));
-  }
+  window.loadURL(new URL("/inbox", serverUrl()).toString());
 };
 
 // Whether the taskbar or panel the tray sits in is dark. On Windows it has its own setting,
@@ -152,8 +145,7 @@ const createWindow = () => {
   });
 
   window.webContents.on("will-navigate", (event, url) => {
-    const base = serverUrl();
-    if (base && !isSameOrigin(url, base) && !url.startsWith("file://")) {
+    if (!isSameOrigin(url, serverUrl()) && !url.startsWith("file://")) {
       event.preventDefault();
       shell.openExternal(url);
     }

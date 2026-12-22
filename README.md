@@ -47,7 +47,7 @@ Every push to `main` deploys the `prod` stage through Cloudflare Workers Builds,
 cd packages/infra && NODE_ENV=production npx alchemy deploy --stage prod --yes
 ```
 
-`REBOTS_ENCRYPTION_KEY` (32+ characters, `openssl rand -base64 32`) encrypts the reply secrets stored in D1. Keep it stable: rotating it makes saved webhook secrets unreadable. `BETTER_AUTH_SECRET` only signs sessions, so rotating it just logs everyone out. For private self-hosted deployments, set `ALLOWED_EMAILS` to a comma-separated list of emails allowed to sign in. Set `DOWNLOADS_URL` to where the desktop builds are published, such as `https://github.com/<owner>/<repo>/releases/latest/download`: the landing page’s download buttons link to `/download/<platform>` (`macos-arm64`, `macos-x64`, `windows`, `linux`), which redirects to that build’s file under it. `pnpm --filter @rebots/desktop dist` writes the files with the names it expects. Until it is set, those paths lead back to the landing page. `REBOTS_GITHUB_TOKEN` (optional, a fine-grained token with read access to the repo) lets the landing header read the repo’s star count; without it the count uses GitHub’s anonymous limit, and a private repo shows the GitHub link without a count.
+`REBOTS_ENCRYPTION_KEY` (32+ characters, `openssl rand -base64 32`) encrypts the reply secrets stored in D1. Keep it stable: rotating it makes saved webhook secrets unreadable. `BETTER_AUTH_SECRET` only signs sessions, so rotating it just logs everyone out. For private self-hosted deployments, set `ALLOWED_EMAILS` to a comma-separated list of emails allowed to sign in. `DOWNLOADS_URL` is where the desktop builds are published; `prod` defaults to `https://downloads.rebots.app` (see [Desktop](#desktop)). `/download/<os>/latest` (`macos`, `windows` or `linux`, with `?arch=x64` for an Intel Mac) redirects to the build’s file under it, or to `/download` while it is unset. `REBOTS_GITHUB_TOKEN` (optional, a fine-grained token with read access to the repo) lets the landing header read the repo’s star count; without it the count uses GitHub’s anonymous limit, and a private repo shows the GitHub link without a count.
 
 ## Sign-in
 
@@ -56,8 +56,18 @@ There are no passwords. People enter their email, get a 6-digit code (valid 10 m
 ## Desktop
 
 ```sh
-pnpm --filter @rebots/desktop start   # asks for the server URL on first launch
-pnpm --filter @rebots/desktop dist    # builds a .dmg
+pnpm --filter @rebots/desktop start   # opens https://rebots.app
+pnpm --filter @rebots/desktop dist    # packages the app for the system you are on
 ```
 
-`REBOTS_URL=http://localhost:3001` skips the prompt during development.
+"Change server…", in the menu and the tray, points the app at a self-hosted deployment.
+
+To publish a version, set it in `apps/desktop/package.json`, merge, then push the matching tag:
+
+```sh
+git tag desktop-v0.1.0 && git push origin desktop-v0.1.0
+```
+
+`.github/workflows/desktop.yml` builds on macOS, Windows and Linux, checks that each packaged app starts, uploads the files to the `rebots-downloads` R2 bucket (served at `downloads.rebots.app`) and keeps a copy in the repo’s releases. The upload needs the `CLOUDFLARE_R2_TOKEN` repo secret, an API token with Object Read & Write on that bucket. The builds are not signed with an Apple or Windows certificate, so both systems warn on the first launch; the install steps on `/download/<os>` say how to go on.
+
+`REBOTS_URL=http://localhost:3001` opens a local server during development.
