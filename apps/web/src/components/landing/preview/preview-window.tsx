@@ -142,7 +142,6 @@ const Panes = ({
                 triage={triage}
                 replyRef={replyRef}
                 titleAs="h3"
-                className="pb-5"
               />
             </div>
           </>

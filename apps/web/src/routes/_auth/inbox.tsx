@@ -28,7 +28,7 @@ import { useInboxHotkeys } from "@/components/inbox/use-inbox-hotkeys";
 import { useTriage } from "@/components/inbox/use-triage";
 import { ViewTabs } from "@/components/inbox/view-tabs";
 import { MobileMenu } from "@/components/mobile-menu";
-import { GUTTERS, PaneScroller } from "@/components/pane";
+import { PaneScroller } from "@/components/pane";
 import { ShowSidebar } from "@/components/show-sidebar";
 import { openConnect } from "@/components/sources/connect-dialog";
 import { SourceTile } from "@/components/sources/source-tile";
@@ -153,7 +153,11 @@ const ItemBarSkeleton = ({ leading }: { leading: ReactNode }) => (
   </div>
 );
 
-/** The open item under its bar. Both keep the same gutters, so they share one column. */
+/**
+ * The open item under its bar, with its answers docked at the bottom. Both are as wide as the
+ * pane: a visible scrollbar lies on the item's padding, and the rule above the answers runs
+ * from edge to edge.
+ */
 const ItemPane = ({
   itemId,
   bar,
@@ -170,7 +174,6 @@ const ItemPane = ({
         <div
           className={cn(
             "window-bar flex-none overflow-hidden [--bar-inset:0px]",
-            GUTTERS,
             sidebarOpen ? "md:ps-0" : "lg:ps-0"
           )}
         >
@@ -178,7 +181,10 @@ const ItemPane = ({
         </div>
       ) : null}
       {/* Keyed, so each item opens at its top. */}
-      <PaneScroller key={itemId} className={GUTTERS}>
+      <PaneScroller
+        key={itemId}
+        className="docked-actions scroll-pb-0 overflow-x-hidden *:w-[100cqi] has-data-[slot=item-answer]:[--scroll-fade-b-size:0px]"
+      >
         {children}
       </PaneScroller>
     </>
@@ -286,7 +292,7 @@ const InboxPanes = ({
         minSize="20rem"
         render={<section aria-label="Item" />}
         data-has-selection={selected || undefined}
-        className="hidden flex-col data-has-selection:flex max-lg:flex-1! lg:flex"
+        className="@container hidden flex-col data-has-selection:flex max-lg:flex-1! lg:flex"
       >
         {children}
       </ResizablePanel>

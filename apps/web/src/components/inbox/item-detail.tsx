@@ -1,7 +1,6 @@
 import { Button } from "@rebots/ui/components/button";
 import { Kbd } from "@rebots/ui/components/kbd";
 import { Skeleton } from "@rebots/ui/components/skeleton";
-import { cn } from "@rebots/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
 import type { Ref } from "react";
 
@@ -151,9 +150,7 @@ export const ItemDetail = ({
   triage,
   replyRef,
   titleAs: Title = "h1",
-  className,
 }: {
-  className?: string;
   item: ItemDetailData;
   triage: Triage;
   replyRef: Ref<HTMLTextAreaElement>;
@@ -165,7 +162,7 @@ export const ItemDetail = ({
   return (
     <article
       aria-labelledby="item-title"
-      className={cn("flex flex-col gap-5 px-6 pt-3 pb-12", className)}
+      className="flex flex-col gap-5 px-6 pt-3 pb-12"
     >
       <div className="flex flex-col gap-2">
         <header className="flex flex-col gap-2">

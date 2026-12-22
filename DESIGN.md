@@ -282,7 +282,7 @@ Tell facts about an item apart by position, size and tone. A row of texts joined
 
 ### Item Detail
 
-In order: the item's bar, the question, the context, attached blocks, then the answers. Attached blocks sit straight on the surface, without a card around them.
+In order: the item's bar, the question, the context, attached blocks, then the answers. Attached blocks sit straight on the surface, without a card around them. The answers are docked at the bottom of the pane at every size (`docked-actions`): a short question leaves the room above them, and a long one scrolls under them. The outcome of an answered item follows its content.
 
 The bar (`ItemBar`) stays above the scrolling item: who asks (tile, bot and time), then a `Toolbar` with what can be done besides answering. Its tools are icons, with their names and keys in tooltips. "Open", which leads to the page the bot gave, keeps its word while there is room. Snooze is a Zz (`SnoozeIcon`).
 

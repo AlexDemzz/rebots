@@ -471,21 +471,38 @@
   }
 }
 
-/* For a detail pane in a window too short for it, such as the landing's sample inbox: the
-   answers ride the bottom edge while the ask scrolls under them, and settle in their place
-   at its end. */
+/* Docks the answers of the item inside to the bottom of its scroller: a short ask leaves the
+   room above them, and a long one scrolls under them. */
 @utility docked-actions {
+  /* In a low window, such as a phone on its side, many answers scroll in the bar: taller
+     than the pane, it would hide the ask for good. */
+  --docked-actions-max: 60svh;
+
+  /* The bar brings its own padding, so nothing is left under it. */
+  & :has(> [data-slot="item-answer"]) {
+    min-block-size: 100%;
+    padding-block-end: 0;
+
+    /* What takes the focus by keyboard stops above the bar. */
+    & > :not([data-slot="item-answer"]) :is(a, button, summary) {
+      scroll-margin-block-end: var(--docked-actions-max);
+    }
+  }
+
   /* The bar spans the pane, so what scrolls under it is cut by a rule, not mid-cell. The
      inline margins undo the detail's padding (px-6). */
   & [data-slot="item-answer"] {
     position: sticky;
     inset-block-end: 0;
     z-index: 1;
-    margin-block: -0.75rem;
+    margin-block-start: auto;
     margin-inline: -1.5rem;
     padding: 0.75rem 1.5rem;
     border-block-start: 1px solid var(--border);
     background-color: var(--card);
+    max-block-size: var(--docked-actions-max);
+    overflow-y: auto;
+    scrollbar-width: thin;
   }
 }
 
