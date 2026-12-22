@@ -47,13 +47,11 @@ Four shapes:
 
 ## The API key
 
-The script reads `OPENAI_API_KEY` from the environment and never prints it. The owner keeps a key in the Railway project `kwern`, service `api`. From a directory linked to it (`railway link -p kwern -e production`):
+The script reads `OPENAI_API_KEY` from the environment and never prints it. The Re:bots key sits on omarchy in `~/.config/rebots/openai-api-key` (mode 600):
 
 ```sh
-export OPENAI_API_KEY="$(railway variables -s api -e production --json | python3 -c 'import json,sys; print(json.load(sys.stdin)["OPENAI_API_KEY"])')"
+export OPENAI_API_KEY="$(cat ~/.config/rebots/openai-api-key)"
 ```
-
-On omarchy a copy sits in `~/.config/rebots/openai-api-key` (mode 600): pass it inline as `OPENAI_API_KEY="$(cat ~/.config/rebots/openai-api-key)" python3 -I …`.
 
 ## Changing the style
 
