@@ -183,6 +183,7 @@ App:
 
 - **Rhythm:** a section opens with `pt-(--section-space)`. Only the last one before a full-width band or the end of the page also gets bottom padding, otherwise the gaps double.
 - **Two columns:** text on the left, drawing on the right. Only consecutive rows inside one section, such as the steps of "How it works", alternate sides. Stacked, the text comes first.
+- **One drawing, one block:** in a section with a single drawing, the headline sits in the text column with its paragraph, and the drawing is centered on both and about as tall. A full-width headline above leaves a short paragraph alone beside the drawing.
 - Check phone width first.
 
 A component that appears in both registers, such as the inbox preview, responds to its container instead of the viewport.

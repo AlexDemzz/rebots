@@ -25,7 +25,6 @@ import {
 } from "../apps/web/src/components/brand/wordmark-path.ts";
 import { ACCENT_BOT_LOOP } from "../apps/web/src/components/landing/accent-bot-motion.ts";
 import { HERO_LINES } from "../apps/web/src/components/landing/hero-lines.ts";
-import { LOST_TICKET_LOOP } from "../apps/web/src/components/landing/lost-ticket-motion.ts";
 import { ONE_KEY_LOOP } from "../apps/web/src/components/landing/one-key-motion.ts";
 import { PLUG_IN_LOOP } from "../apps/web/src/components/landing/plug-in-motion.ts";
 
@@ -457,82 +456,6 @@ const SCENES = {
       "big-3": ride(9, { robot: "wave-out", ticket: "back-down" }),
       "back-3": ride(10, { antenna: RIGHT }),
       "in-3": ride(11, { robot: "wave-in" }),
-    },
-  },
-  "lost-ticket": {
-    quality: 36,
-    loop: LOST_TICKET_LOOP,
-    zones: {
-      // The open sky, where the loose ticket flies, above the pegs and the antenna.
-      sky: [
-        [0, 0],
-        [1024, 0],
-        [1024, 232],
-        [745, 232],
-        [745, 285],
-        [0, 285],
-      ],
-      // The clothesline and its two tickets, where a jumping robot reaches.
-      line: [
-        [150, 285],
-        [745, 285],
-        [745, 520],
-        [150, 520],
-      ],
-      // The roof between the chimney and the antenna, where the robot crouches and lands.
-      ground: [
-        [300, 520],
-        [745, 520],
-        [745, 690],
-        [690, 690],
-        [575, 905],
-        [300, 905],
-      ],
-      chimney: [
-        [0, 285],
-        [150, 285],
-        [150, 520],
-        [300, 520],
-        [300, 905],
-        [0, 905],
-      ],
-      antenna: [
-        [745, 232],
-        [1024, 232],
-        [1024, 905],
-        [575, 905],
-        [690, 690],
-        [745, 690],
-      ],
-      roof: [
-        [0, 905],
-        [1024, 905],
-        [1024, 1024],
-        [0, 1024],
-      ],
-    },
-    // The robot comes from one drawing and the loose ticket, in the sky, often from
-    // another, so the ticket travels on its own path.
-    frames: {
-      reach: {},
-      "heels-down": { line: "sulk", ground: "sulk", sky: "sway-left" },
-      crouch: { line: "crouch", ground: "crouch", sky: "jump-2" },
-      hop: { line: "jump-1", ground: "jump-1", sky: "jump-1" },
-      near: { line: "near-1", ground: "near-1", sky: "near-1" },
-      drop: { line: "fall-big", ground: "fall-big", sky: "fall-big" },
-      land: { line: "land", ground: "land", sky: "sway-right" },
-      "crouch-low": { line: "crouch", ground: "crouch-big", sky: "crouch" },
-      leap: { line: "leap-big-1", ground: "leap-big-1", sky: "leap-big-1" },
-      "leap-top": {
-        line: "leap-big-2",
-        ground: "leap-big-2",
-        sky: "leap-big-2",
-      },
-      grasp: { line: "swoop", ground: "swoop", sky: "sulk" },
-      fall: { line: "fall", ground: "fall", sky: "swoop" },
-      "land-again": { line: "land", ground: "land", sky: "fall" },
-      sulk: { line: "sulk", ground: "sulk", sky: "land" },
-      "hop-again": { line: "jump-2", ground: "jump-2", sky: "jump-2" },
     },
   },
 };
