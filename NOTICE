@@ -1,9 +1,8 @@
 Re:bots
-Copyright (C) 2026 Alexandre Joly
+Copyright (c) 2026 Alexandre Joly
 
-Re:bots is licensed under the GNU Affero General Public License v3.0 (see
-LICENSE). This repository also contains the third-party work below, which keeps
-its own license.
+Re:bots is licensed under the MIT License (see LICENSE). This repository also
+contains the third-party work below, which keeps its own license.
 
 
 shadcn/ui (https://github.com/shadcn-ui/ui), MIT License

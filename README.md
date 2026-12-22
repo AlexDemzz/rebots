@@ -77,8 +77,6 @@ git tag desktop-v0.1.0 && git push origin desktop-v0.1.0
 
 ## License
 
-Copyright (C) 2026 Alexandre Joly.
-
-Re:bots is open source under the [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0-only`). You can use it, change it, host it and sell it. If you distribute a modified version, or let people use one over a network, you have to offer them its source code under the same license.
+Re:bots is free and open source under the [MIT License](LICENSE).
 
 The license covers the code, not the brand. The Re:bots name, logo, wordmark, app icons, social images and illustrations (`apps/web/illustrations`, `apps/web/public/illustrations` and the brand images in `apps/web/public` and `apps/desktop`) are all rights reserved: a fork needs its own name and artwork. The logos in `apps/web/public/logos` belong to their owners, and third-party code, such as the shadcn components in `packages/ui` and the installed skills in `.agents/skills`, keeps its own license (see [NOTICE](NOTICE)).
