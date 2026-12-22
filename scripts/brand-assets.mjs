@@ -1,9 +1,9 @@
-// Renders the Re:bots raster assets from the mark and the riso artwork: icons, tray images,
+// Renders the Re:bots raster assets from the mark and the riso artwork: icons, tray images, the macOS installer,
 // the Open Graph images, the smaller widths of the illustrations served with `srcset` and the
 // frame sheets of the stop-motion loops.
 //
 //   node scripts/brand-assets.mjs                 every asset
-//   node scripts/brand-assets.mjs og sizes        only the ones named: icons, desktop, tray, og, sizes, motion
+//   node scripts/brand-assets.mjs og sizes        only the ones named: icons, desktop, installer, tray, og, sizes, motion
 //   node scripts/brand-assets.mjs motion:plug-in  one stop-motion loop
 //   node scripts/brand-assets.mjs og:og-download  one Open Graph image
 //
@@ -695,9 +695,44 @@ const motion = (slug) => {
   }
 };
 
+// The window of the .dmg. Finder draws the app and the Applications folder over it, where `dmg.contents`
+// in apps/desktop/package.json puts them: the rope starts under the app, and the robot walks to the folder.
+const INSTALLER = { width: 720, height: 460 };
+
+const INSTALLER_LINES = ["Drag it in."];
+
+const installerBackground = () => {
+  const { width, height } = INSTALLER;
+  const require = createRequire(path.join(root, "apps/web/package.json"));
+  const londrina = dataUri(
+    require.resolve("@fontsource/londrina-solid/files/londrina-solid-latin-900-normal.woff2"),
+    "font/woff2"
+  );
+  const scene = dataUri(path.join(illustrations, "installer.png"), "image/png");
+  const sheet = path.join(work, "installer@2x.png");
+  screenshot(
+    `<style>
+@font-face { font-family: "Londrina Solid"; font-weight: 900; src: url(${londrina}) format("woff2"); }
+body { zoom: 2; }
+main { position: relative; width: ${width}px; height: ${height}px; overflow: hidden; background: ${PAPER}; color: ${INK}; }
+h1 { position: absolute; inset: 28px auto auto 40px; margin: 0; font: 900 76px/0.92 "Londrina Solid"; text-transform: uppercase; }
+h1 span { display: block; white-space: nowrap; }
+h1 i { display: inline-block; font-style: normal; }
+img { position: absolute; left: 150px; top: 142px; width: 380px; }
+</style><main><h1>${funkyHtml(INSTALLER_LINES)}</h1><img src="${scene}"></main>`,
+    width * 2,
+    height * 2,
+    sheet
+  );
+  const resources = path.join(desktop, "resources");
+  resize(sheet, `${width * 2}x`, path.join(resources, "installer@2x.png"));
+  resize(sheet, `${width}x`, path.join(resources, "installer.png"));
+};
+
 const TASKS = {
   icons: webIcons,
   desktop: desktopIcon,
+  installer: installerBackground,
   tray: trayImages,
   og: openGraph,
   sizes: illustrationSizes,

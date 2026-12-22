@@ -59,6 +59,24 @@
         }
       ]
     },
+    "dmg": {
+      "title": "Rebots",
+      "background": "resources/installer.png",
+      "iconSize": 112,
+      "iconTextSize": 13,
+      "contents": [
+        {
+          "x": 130,
+          "y": 264
+        },
+        {
+          "x": 604,
+          "y": 264,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
     "win": {
       "icon": "resources/icon.png",
       "target": [
