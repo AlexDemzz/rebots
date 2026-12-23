@@ -73,7 +73,9 @@ pnpm --filter @rebots/desktop start   # opens https://rebots.app
 pnpm --filter @rebots/desktop dist    # packages the app for the system you are on
 ```
 
-"Change server…", in the menu and the tray, points the app at a self-hosted deployment.
+Packaging on a Mac needs Xcode 26 or later, which compiles the app's icon with its dark, tinted and clear versions (`resources/icon.icon`).
+
+"Change server…", in the menu and the tray, points the app at a self-hosted deployment. The window shows that server and nothing else: links and redirects to other sites open in the browser, and addresses that are not web pages open nothing.
 
 The app looks for a new version when it starts and every 4 hours, and downloads it in the background. "Restart to update" then appears at the foot of the sidebar and in the tray; quitting installs it too. Versions before 0.3.0 have to be updated by hand.
 

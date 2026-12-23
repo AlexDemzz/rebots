@@ -19,15 +19,15 @@ Any bot on any platform plugs in through this contract: **MCP in, webhook out**.
 4. Access tokens are bound to the `/mcp` resource and carry that source. They refresh with `offline_access`.
 5. The source's page lists its agents. Disconnecting one takes effect on its next call, which gets a `401`, and leaves what it filed.
 
-The server's `instructions` carry the rules every bot follows, and the tool schemas come from the same validation the inbox runs, so they never drift from this page. The one thing a bot still needs in its own instructions: never ask the owner in chat, file with `file_items`.
+The server's `instructions` carry the rules every bot follows, and the tool schemas come from the same validation the inbox runs, so they never drift from this page. The one thing a bot still needs in its own instructions is the habit: file each ask with `file_items`, ask the same question in chat, and call `withdraw_item` when the owner answers there. The inbox doesn't keep an answer given in chat.
 
 | Tool | Does |
 | --- | --- |
 | `file_items` | Files one ask (`item`) or up to 25 asks (`items`). Returns each with its `outcome`. |
 | `list_items` | This source's items, oldest first. Filter by `status`, `bot`, `limit`. |
 | `list_answers` | Items answered or expired since a cursor, oldest first, with `next_cursor`. An expired one has `status: "expired"` and no answer. The pull route for platforms without a webhook. |
-| `resolve_item` | The bot acted on the answer. The item moves to Done. |
-| `withdraw_item` | The ask no longer matters. A pending answer delivery is cancelled. |
+| `resolve_item` | The bot acted on an answer given in the inbox. The item moves to Done. |
+| `withdraw_item` | The owner answered in chat, or the ask no longer matters. A pending answer delivery is cancelled. Returns the item, with its `answer` if the owner also answered in the inbox. |
 
 Each tool carries MCP annotations, so a client knows when to ask before a call. Only `list_items` is read-only: `list_answers` also marks the answers as picked up. `file_items`, `resolve_item` and `withdraw_item` are marked destructive, because they replace or close an ask that waits on the owner.
 
