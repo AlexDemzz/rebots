@@ -43,13 +43,42 @@
   size-adjust: 68%;
 }
 
+/* Arial scaled to Geist's advance widths and line height, so text wraps the same while the
+   webfont loads. Only for the characters of Geist's latin file. */
+@font-face {
+  font-family: "Geist Fallback";
+  font-weight: 100 500;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  size-adjust: 102.5%;
+  ascent-override: 98.05%;
+  descent-override: 28.78%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: "Geist Fallback";
+  font-weight: 600 900;
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 101%;
+  ascent-override: 99.5%;
+  descent-override: 29.21%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
 @theme inline {
-  --font-heading: "Geist Variable", system-ui, sans-serif;
+  --font-heading: "Geist Variable", "Geist Fallback", system-ui, sans-serif;
   /* Marketing display headlines only. Everything else is Geist. */
   --font-funky:
     "Londrina Solid", "Londrina Solid Fallback", "Londrina Solid Fallback Wide",
     sans-serif;
-  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-sans: "Geist Variable", "Geist Fallback", system-ui, sans-serif;
   /* Two letters inside an 18px tile. Never for words. */
   --text-2xs: 0.5625rem;
   --color-ink: var(--ink);

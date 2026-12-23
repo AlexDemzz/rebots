@@ -10,31 +10,34 @@ import { TryTheInbox } from "@/components/landing/try-the-inbox";
 import { marketingHead } from "@/lib/marketing-head";
 import { repoStarsQuery } from "@/lib/repo-stars-query";
 import { requestOrigin } from "@/lib/request-origin";
+import { requestPlatform } from "@/lib/request-platform";
 
 const LandingPage = () => {
-  const { origin, now, stars } = Route.useLoaderData();
+  const { origin, now, stars, platform } = Route.useLoaderData();
 
   return (
     <LandingShell stars={stars} footerTone="brand">
-      <Hero />
+      <Hero platform={platform} />
       <TryTheInbox now={now} />
       <OriginStory />
       <HowItWorks origin={origin} />
       <Dependable />
-      <DownloadBand />
+      <DownloadBand platform={platform} />
     </LandingShell>
   );
 };
 
 export const Route = createFileRoute("/")({
-  // No session lookup here: the page is the same for everyone, so it can be cached.
+  // No session lookup here, so the visitor's browser can cache the page.
   // The star count is read from KV, never from GitHub, so it doesn't slow the page down.
   loader: async ({ context: { queryClient } }) => ({
     origin: requestOrigin(),
     now: Date.now(),
+    platform: requestPlatform(),
     stars: await queryClient.query(repoStarsQuery),
   }),
-  headers: () => ({ "Cache-Control": "public, max-age=300" }),
+  // Private: the download button is written for the visitor's system.
+  headers: () => ({ "Cache-Control": "private, max-age=300" }),
   staticData: { scheme: "light" },
   head: () =>
     marketingHead({

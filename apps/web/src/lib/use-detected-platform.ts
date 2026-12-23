@@ -46,8 +46,9 @@ const getSnapshot = () => {
 };
 
 /**
- * The build for the visitor's system, or null while it isn't known: on the server, which
- * renders one cached page for everyone, and on a phone or an unknown system.
+ * The build for the visitor's system, or null on a phone or an unknown system. The server
+ * and the hydration render `requested`, what requestPlatform read, so the button doesn't
+ * change once the page runs.
  */
-export const useDetectedPlatform = () =>
-  useSyncExternalStore(subscribe, getSnapshot, () => null);
+export const useDetectedPlatform = (requested: DesktopPlatform | null = null) =>
+  useSyncExternalStore(subscribe, getSnapshot, () => requested);

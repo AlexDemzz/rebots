@@ -1,3 +1,4 @@
+import sansFont from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import funkyFont from "@fontsource/londrina-solid/files/londrina-solid-latin-900-normal.woff2?url";
 
 import { requestOrigin } from "./request-origin";
@@ -58,13 +59,14 @@ export const marketingHead = ({
     ],
     links: [
       { rel: "canonical", href: canonical },
-      {
+      // Both, or the text wraps again and moves the page when they arrive.
+      ...[sansFont, funkyFont].map((href) => ({
         rel: "preload",
-        href: funkyFont,
+        href,
         as: "font",
         type: "font/woff2",
         crossOrigin: "anonymous" as const,
-      },
+      })),
     ],
   };
 };

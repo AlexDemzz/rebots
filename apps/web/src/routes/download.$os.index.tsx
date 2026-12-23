@@ -30,7 +30,7 @@ const OsDownloadPage = () => {
           className="text-9xl"
           lines={["Re:bots for", { text: `${OS_NAMES[os]}.`, scale: 1.5 }]}
         />
-        <p className="max-w-[46ch] text-lg/relaxed">{guide.description}</p>
+        <p className="max-w-[30.5em] text-lg/relaxed">{guide.description}</p>
         <BuildLinks os={os} />
       </section>
       <div className="grid gap-x-16 gap-y-12 pt-(--section-space) pb-(--section-space) md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">

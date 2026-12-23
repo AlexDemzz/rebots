@@ -75,7 +75,10 @@ export const BuildLink = ({
   </Button>
 );
 
-/** One button that downloads the build for the visitor's system, once it is known. */
+/**
+ * One button that downloads the build for the visitor's system. For what only shows after
+ * hydration: it isn't told what the server knows, so in the server's page it would change.
+ */
 export const PrimaryAction = ({ size }: Pick<Look, "size">) => {
   const platform = useDetectedPlatform();
   if (!platform) {
@@ -95,33 +98,40 @@ const LOGO_KNOCKOUT: Record<MainVariant, string> = {
 };
 
 /**
- * The download for the visitor's system, with every other build one click away. While the
- * system isn't known (on the server, on a phone, on an unknown system) it is `fallback`,
- * by default a button to the page with every build.
+ * The download for the visitor's system, with every other build one click away. On a phone
+ * or an unknown system it is `fallback`, by default a button to the page with every build.
  */
 export const DownloadButton = ({
+  platform: requested,
   variant = "brand",
   fallback,
 }: {
+  /** What requestPlatform read for this page. */
+  platform: DesktopPlatform | null;
   variant?: MainVariant;
   fallback?: ReactNode;
 }) => {
-  const detected = useDetectedPlatform();
+  const detected = useDetectedPlatform(requested);
   // The menu hangs from the whole group, not from the chevron that opens it.
   const [group, setGroup] = useState<HTMLDivElement | null>(null);
 
+  const otherwise =
+    fallback === undefined ? <DownloadPageLink variant={variant} /> : fallback;
   if (!detected) {
-    return fallback === undefined ? (
-      <DownloadPageLink variant={variant} />
-    ) : (
-      fallback
-    );
+    return otherwise;
   }
   const { os } = DESKTOP_BUILDS[detected];
+  // An iPad's request reads like a Mac's. Its touch screen gives it away in CSS, so it gets
+  // the fallback from the first paint.
+  const maybeIpad = os === "macos";
 
-  return (
+  const pill = (
     <DropdownMenu>
-      <ButtonGroup ref={setGroup} variant={variant}>
+      <ButtonGroup
+        ref={setGroup}
+        variant={variant}
+        className={maybeIpad ? "pointer-coarse:hidden" : undefined}
+      >
         <Button
           variant="brand-segment"
           size="2xl"
@@ -185,6 +195,15 @@ export const DownloadButton = ({
       </DropdownMenuContent>
     </DropdownMenu>
   );
+
+  return maybeIpad ? (
+    <>
+      {pill}
+      <div className="hidden pointer-coarse:contents">{otherwise}</div>
+    </>
+  ) : (
+    pill
+  );
 };
 
 /** The way in without installing anything. */
@@ -220,14 +239,17 @@ const OpenSourceLink = () => (
 
 /** The desktop download, with the link to the code under it. */
 export const GetStartedActions = ({
+  platform,
   variant,
   className,
 }: {
+  /** What requestPlatform read for this page. */
+  platform: DesktopPlatform | null;
   variant?: MainVariant;
   className?: string;
 }) => (
   <div className={cn("flex flex-col items-start gap-2", className)}>
-    <DownloadButton variant={variant} />
+    <DownloadButton platform={platform} variant={variant} />
     <OpenSourceLink />
   </div>
 );

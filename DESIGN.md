@@ -160,7 +160,7 @@ Marketing:
 
 - **Display:** `text-8xl` for section headlines and legal openers, `text-9xl` for download pages and the closing yellow band; the hero has its own size. That is the size of a line at `scale: 1`, and each line multiplies it (0.62 to 2 today). `FunkyHeadline` then shrinks the block until its widest line fits the nearest `@container`, so wrap it in one.
 - **Headline:** step and card titles in Geist. 1.25rem for smaller blocks.
-- **Lead:** opening paragraphs, 40 to 48ch wide.
+- **Lead:** opening paragraphs, 40 to 48ch wide. Above a button, write that width in `em` (46ch of Geist is 30.5em): `ch` follows the font that is loaded, so the text wraps again when Geist arrives and moves the button.
 - **Prose:** other paragraphs, and legal text up to 65ch.
 - **Caption:** 0.875rem in `muted-foreground`, for a short note beside a title or a list. All other marketing text is ink.
 
