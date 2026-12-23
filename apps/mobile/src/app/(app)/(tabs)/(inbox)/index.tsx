@@ -54,7 +54,6 @@ const CardsInbox = ({ sourceId }: { sourceId: string | undefined }) => {
 };
 
 const InboxScreen = () => {
-  useAskConsent();
   useOfferNotifications();
   const trpc = useTRPC();
   const place = useInboxPlace();
@@ -62,7 +61,12 @@ const InboxScreen = () => {
   const isPile = isCards && place.view === "needs";
   const { isWide } = usePanes();
   const { width } = useWindowDimensions();
-  const { data: sources = [] } = useQuery(trpc.sources.list.queryOptions());
+  const {
+    data: sources = [],
+    isSuccess,
+    isFetchedAfterMount,
+  } = useQuery(trpc.sources.list.queryOptions());
+  useAskConsent(isSuccess && isFetchedAfterMount);
   const paper = String(useCSSVariable("--color-background"));
   const source = sources.find(({ id }) => id === place.sourceId);
   return (

@@ -39,13 +39,15 @@ export const GroupSwitch = ({
             </Text>
           ) : null}
         </View>
-        <Switch
-          className="self-center"
-          value={isOn}
-          onValueChange={onChange}
-          trackColor={{ true: on, false: isAndroid ? off : undefined }}
-          thumbColor={isAndroid ? thumb : undefined}
-        />
+        {/* In a view of its own: on iOS a switch stays at the top of its row. */}
+        <View>
+          <Switch
+            value={isOn}
+            onValueChange={onChange}
+            trackColor={{ true: on, false: isAndroid ? off : undefined }}
+            thumbColor={isAndroid ? thumb : undefined}
+          />
+        </View>
       </Pressable>
     </GroupItem>
   );
