@@ -10,7 +10,6 @@ import {
 import { itemInputSchema } from "./item-input";
 import { answerItem, snoozeItem } from "./items";
 import { runScheduledWork } from "./jobs";
-import { saveUserSettings } from "./notify";
 import { UNDO_WINDOW_MS } from "./retry";
 import { sourceApi } from "./source-api";
 import { createSource, updateSourceReply } from "./sources";
@@ -23,7 +22,6 @@ const IPHONE = "ExponentPushToken[iphone]";
 const PIXEL = "ExponentPushToken[pixel]";
 const SEND = "https://exp.host/--/api/v2/push/send";
 const RECEIPTS = "https://exp.host/--/api/v2/push/getReceipts";
-const NTFY = "https://ntfy.sh";
 const WEBHOOK = "https://hooks.example.test/answers";
 
 const GONE = { status: "error", details: { error: "DeviceNotRegistered" } };
@@ -56,20 +54,14 @@ const expo =
       : new Response(null, { status: 200 });
   };
 
-const setup = async ({ ntfy = false }: { ntfy?: boolean } = {}) => {
+const setup = async () => {
   const harness = await createTestRuntime();
   const { runtime, requests, settle } = harness;
-  const { db, baseUrl } = runtime;
+  const { db } = runtime;
   harness.respondWith(expo());
   await db
     .insert(user)
     .values({ id: "usr_2", name: "Other", email: "other@example.test" });
-  if (ntfy) {
-    await saveUserSettings(db, baseUrl, "usr_1", {
-      ntfyServer: NTFY,
-      ntfyTopic: "topic",
-    });
-  }
   const source = await createSource(db, "usr_1", "OpenBot");
   const file = async (...inputs: object[]) => {
     const filed = await sourceApi(runtime, source).fileItems(
@@ -96,26 +88,18 @@ const setup = async ({ ntfy = false }: { ntfy?: boolean } = {}) => {
       db
         .select({ token: pushDevice.token, userId: pushDevice.userId })
         .from(pushDevice),
-    /** The messages of each request to Expo since the last call, and the titles ntfy got. */
-    sent: () => {
-      const taken = requests.splice(0);
-      const bodiesTo = (url: string) =>
-        taken
-          .filter((request) => request.url === url)
-          .map((request) => JSON.parse(request.body));
-      const expoRequests: ExpoMessage[][] = bodiesTo(SEND);
-      const ntfyMessages: { title: string }[] = bodiesTo(NTFY);
-      return {
-        expo: expoRequests,
-        ntfy: ntfyMessages.map(({ title }) => title),
-      };
-    },
+    /** The messages of each request to Expo since the last call. */
+    sent: (): ExpoMessage[][] =>
+      requests
+        .splice(0)
+        .filter((request) => request.url === SEND)
+        .map((request) => JSON.parse(request.body)),
   };
 };
 
 describe("reaching the owner", () => {
-  it("sends a new item to ntfy and to each device, with what the app needs", async () => {
-    const { source, file, register, sent } = await setup({ ntfy: true });
+  it("sends a new item to each device, with what the app needs", async () => {
+    const { source, file, register, sent } = await setup();
     await register(IPHONE, "ios");
     await register(PIXEL, "android");
 
@@ -132,15 +116,12 @@ describe("reaching the owner", () => {
       data: { itemId },
     };
 
-    expect(sent()).toStrictEqual({
-      ntfy: ["seo · OpenBot"],
-      expo: [
-        [
-          { to: IPHONE, ...common, collapseId: itemId },
-          { to: PIXEL, ...common, tag: itemId },
-        ],
+    expect(sent()).toStrictEqual([
+      [
+        { to: IPHONE, ...common, collapseId: itemId },
+        { to: PIXEL, ...common, tag: itemId },
       ],
-    });
+    ]);
   });
 
   it("sends one notification for a filing of several, small enough for Apple and Google", async () => {
@@ -153,7 +134,7 @@ describe("reaching the owner", () => {
       }))
     );
 
-    const [messages] = sent().expo;
+    const [messages] = sent();
 
     expect(messages).toMatchObject([
       { title: "25 new items from OpenBot", badge: 25, data: {} },
@@ -163,8 +144,8 @@ describe("reaching the owner", () => {
     ).toBeLessThan(4096);
   });
 
-  it("tells both channels about wakes, defaults, expiries and failed deliveries", async () => {
-    const harness = await setup({ ntfy: true });
+  it("tells about wakes, defaults, expiries and failed deliveries", async () => {
+    const harness = await setup();
     const { runtime, db, source, file, register, sent, advance } = harness;
     await register(IPHONE, "ios");
     const deadline = new Date(Date.now() + HOUR).toISOString();
@@ -216,9 +197,10 @@ describe("reaching the owner", () => {
     advance(HOUR + UNDO_WINDOW_MS);
     await runScheduledWork(runtime);
 
-    const { ntfy, expo: pushes } = sent();
     const byItem = Object.fromEntries(
-      pushes.flat().map(({ data, title }) => [data.itemId, title])
+      sent()
+        .flat()
+        .map(({ data, title }) => [data.itemId, title])
     );
 
     expect(byItem).toStrictEqual({
@@ -227,30 +209,16 @@ describe("reaching the owner", () => {
       [expired ?? ""]: "Expired with no answer · seo",
       [answered ?? ""]: "Not delivered to seo",
     });
-    expect(ntfy.toSorted()).toStrictEqual(Object.values(byItem).toSorted());
   });
 
-  it.each([
-    ["ntfy", NTFY],
-    ["Expo", SEND],
-  ])("still uses the other channel when %s is down", async (_, down) => {
-    const { file, register, requests, respondWith } = await setup({
-      ntfy: true,
-    });
+  it("files the ask even when Expo can't be reached", async () => {
+    const { file, register, respondWith } = await setup();
     await register(IPHONE, "ios");
-    respondWith((request) => {
-      if (request.url === down) {
-        throw new Error("Unreachable");
-      }
-      return expo()(request);
+    respondWith(() => {
+      throw new Error("Unreachable");
     });
 
     await expect(file({})).resolves.toHaveLength(1);
-
-    expect(requests.map(({ url }) => url).toSorted()).toStrictEqual([
-      SEND,
-      NTFY,
-    ]);
   });
 });
 
@@ -265,7 +233,7 @@ describe("devices", () => {
     await expect(owners()).resolves.toStrictEqual([
       { token: IPHONE, userId: "usr_2" },
     ]);
-    expect(sent().expo).toStrictEqual([]);
+    expect(sent()).toStrictEqual([]);
   });
 
   it("unregisters only one's own phone", async () => {

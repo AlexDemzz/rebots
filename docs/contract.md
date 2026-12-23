@@ -52,7 +52,7 @@ Errors come back as tool errors the bot can act on: a schema error names the fie
 | --- | --- | --- |
 | `bot` | string, required | Who asks. |
 | `dedupe_key` | string, required | Stable id of the ask. Unique per source. |
-| `kind` | `question` \| `decision` \| `approval` \| `todo` | Defaults to `question`. A label: it also sets the priority of the notification, highest for `approval` and lowest for `todo`. |
+| `kind` | `question` \| `decision` \| `approval` \| `todo` | Defaults to `question`. A label: a `todo` also notifies the owner with a lower priority. |
 | `title` | string ≤ 140, required | The ask itself. Two `?` in it is a 422. |
 | `body` | string ≤ 2000 | Context, plain text. Required with `blocks`. A list of several questions is a 422. |
 | `blocks` | `Block[]` ≤ 8 | Evidence for the ask: text, numbers, a chart, a table. See [Blocks](#blocks). |

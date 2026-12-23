@@ -9,7 +9,6 @@ const SettingsLayout = () => (
   <Stack screenOptions={useGroupedOptions()}>
     <Stack.Screen name="index" options={{ ...TAB_ROOT, title: "Settings" }} />
     <Stack.Screen name="layout" options={{ title: "Inbox layout" }} />
-    <Stack.Screen name="ntfy" options={{ title: "ntfy" }} />
   </Stack>
 );
 

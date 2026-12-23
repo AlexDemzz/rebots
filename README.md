@@ -60,7 +60,7 @@ App directories (ChatGPT, Claude) review the MCP server with an account that has
 
 ## Phone notifications
 
-New items, wakes, applied defaults, expiries and failed deliveries reach the owner through [ntfy](https://ntfy.sh), if they set a topic in Settings, and through the [Expo push service](https://docs.expo.dev/push-notifications/sending-notifications/) on every phone the mobile app registered with `devices.register`. The per-minute job reads Expo's receipts and forgets phones that are gone. There is nothing to configure: sending through Expo needs no access token unless "enhanced push security" is turned on for the Expo project, which this server does not support yet.
+New items, wakes, applied defaults, expiries and failed deliveries reach the owner through the [Expo push service](https://docs.expo.dev/push-notifications/sending-notifications/) on every phone the mobile app registered with `devices.register`. The desktop app raises the system's own notifications from the inbox it polls, for as long as it runs. The per-minute job reads Expo's receipts and forgets phones that are gone. There is nothing to configure: sending through Expo needs no access token unless "enhanced push security" is turned on for the Expo project, which this server does not support yet.
 
 The app signs in with its URL scheme as its origin: `rebots://` is trusted everywhere, `rebots-dev://` (the development build) only by a server on `localhost`.
 

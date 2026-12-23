@@ -4,8 +4,8 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { Alert } from "react-native";
 
+import { confirm } from "@/components/ui/confirm";
 import { Group, GroupRow } from "@/components/ui/group";
 import { SocialLogo } from "@/components/ui/social-logo";
 import { authClient } from "@/lib/auth-client";
@@ -74,18 +74,14 @@ export const SignInGroup = ({ email }: { email: string }) => {
       change.mutate(method);
       return;
     }
-    Alert.alert(
-      `Disconnect ${SOCIAL_NAME[method.provider]}?`,
-      `You can still sign in with a code sent to ${email}.`,
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Disconnect",
-          style: "destructive",
-          onPress: () => change.mutate(method),
-        },
-      ]
-    );
+    confirm({
+      title: `Disconnect ${SOCIAL_NAME[method.provider]}?`,
+      message: `You can still sign in with a code sent to ${email}.`,
+      cancel: "Cancel",
+      action: "Disconnect",
+      isDestructive: true,
+      onConfirm: () => change.mutate(method),
+    });
   };
 
   if (!accounts) {

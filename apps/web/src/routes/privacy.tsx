@@ -65,8 +65,7 @@ const PrivacyPage = () => {
             secrets are encrypted before they are stored.
           </li>
           <li>
-            <strong>Your notification settings:</strong> the ntfy server and
-            topic, if you set them, and a push token for each phone where you
+            <strong>Your phones:</strong> a push token for each one where you
             allow notifications in the mobile app.
           </li>
         </LegalList>
@@ -119,17 +118,11 @@ const PrivacyPage = () => {
             own policies apply from there.
           </li>
           <li>
-            <strong>Your ntfy server</strong>, only if you turn notifications
-            on, receives the title of each ask, its kind, the name of the bot
-            and the platform, a link to the ask, and the default answer when a
-            deadline applies it. Anyone who knows a public ntfy topic can read
-            all of this.
-          </li>
-          <li>
             <strong>Expo, and Apple or Google</strong>, only if you allow
             notifications in the mobile app, deliver them to your phone. They
-            receive the same details, with an identifier of the ask instead of
-            the link, and how many asks are waiting.
+            receive the title of each ask, the name of the bot and the platform,
+            an identifier of the ask, the default answer when a deadline applies
+            it, and how many asks are waiting.
           </li>
         </LegalList>
         <p>

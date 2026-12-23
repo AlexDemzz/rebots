@@ -131,15 +131,6 @@ export const delivery = sqliteTable(
   ]
 );
 
-export const userSettings = sqliteTable("user_settings", {
-  userId: text("user_id")
-    .primaryKey()
-    .references(() => user.id, { onDelete: "cascade" }),
-  ntfyServer: text("ntfy_server").default("https://ntfy.sh").notNull(),
-  ntfyTopic: text("ntfy_topic"),
-  updatedAt: updatedAt(),
-});
-
 export const pushDevice = sqliteTable(
   "push_device",
   {

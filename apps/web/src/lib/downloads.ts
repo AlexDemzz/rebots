@@ -60,6 +60,12 @@ export const MOBILE_OS_NAMES: Record<MobileOs, string> = {
   android: "Android",
 };
 
+/** The page of each phone app in its store. Null until it is published: it then reads "Coming soon". */
+export const MOBILE_STORES: Record<MobileOs, string | null> = {
+  ios: null,
+  android: null,
+};
+
 export const isDesktopOs = (value: string): value is DesktopOs =>
   Object.hasOwn(OS_NAMES, value);
 

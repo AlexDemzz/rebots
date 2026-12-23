@@ -114,7 +114,7 @@ const toExpoMessage = (
   sound: "default",
   badge,
   channelId: ANDROID_CHANNEL,
-  priority: message.priority > 2 ? "high" : "default",
+  priority: message.priority,
   threadId: message.sourceId,
   data: message.itemId ? { itemId: message.itemId } : {},
   ...(message.itemId ? replaceKey(device.platform, message.itemId) : {}),

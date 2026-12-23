@@ -165,8 +165,7 @@ const markUnsent = async (
       body: updated.title,
       itemId: updated.id,
       sourceId: updated.sourceId,
-      priority: 4,
-      tags: ["warning"],
+      priority: "high",
     });
   }
 };

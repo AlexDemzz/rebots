@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
-import { Alert } from "react-native";
 
+import { confirm } from "@/components/ui/confirm";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "@/lib/toast";
 
@@ -34,17 +34,14 @@ export const useDeleteAccount = () => {
   return {
     isDeleting: remove.isPending,
     ask: () =>
-      Alert.alert(
-        "Delete your account?",
-        "Your sources, items and answers go too, and your agents lose access to the inbox. This can't be undone.",
-        [
-          { text: "Keep it", style: "cancel" },
-          {
-            text: "Delete account",
-            style: "destructive",
-            onPress: () => remove.mutate(),
-          },
-        ]
-      ),
+      confirm({
+        title: "Delete your account?",
+        message:
+          "Your sources, items and answers go too, and your agents lose access to the inbox. This can't be undone.",
+        cancel: "Keep it",
+        action: "Delete account",
+        isDestructive: true,
+        onConfirm: () => remove.mutate(),
+      }),
   };
 };

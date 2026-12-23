@@ -1,17 +1,16 @@
 import { personName } from "@rebots/client/format";
-import { useQuery } from "@tanstack/react-query";
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
-import { Alert, Text } from "react-native";
+import { Text } from "react-native";
 
+import { confirm } from "@/components/ui/confirm";
 import { Group, GroupRow } from "@/components/ui/group";
 import { GroupedScreen } from "@/components/ui/grouped-screen";
 import { LAYOUT_NAME, useInboxLayout } from "@/inbox/layout";
 import { authClient } from "@/lib/auth-client";
 import { API_URL } from "@/lib/env";
-import { useTRPC } from "@/lib/trpc";
 import { askForPush, openPushSettings, usePushAccess } from "@/push/access";
 import type { PushAccess } from "@/push/access";
 import { useDeleteAccount } from "@/settings/delete-account";
@@ -50,10 +49,7 @@ const LayoutGroup = () => {
 };
 
 const NotificationsGroup = () => {
-  const trpc = useTRPC();
-  const router = useRouter();
   const access = usePushAccess() ?? "off";
-  const ntfy = useQuery(trpc.settings.get.queryOptions());
   const { value, footer } = PUSH_COPY[access];
   return (
     <Group title="Notifications" footer={footer}>
@@ -72,12 +68,6 @@ const NotificationsGroup = () => {
             openPushSettings();
           }
         }}
-      />
-      <GroupRow
-        title="ntfy"
-        value={ntfy.data && (ntfy.data.ntfyTopic ? "On" : "Off")}
-        accessory="chevron"
-        onPress={() => router.navigate("/settings/ntfy")}
       />
     </Group>
   );
@@ -103,14 +93,15 @@ const SessionGroup = () => {
           title={isLeaving ? "Signing out…" : "Sign out"}
           isDisabled={isLeaving}
           onPress={() =>
-            Alert.alert(
-              "Sign out of Re:bots?",
-              "This phone stops getting notifications until you sign in again.",
-              [
-                { text: "Cancel", style: "cancel" },
-                { text: "Sign out", style: "destructive", onPress: leave },
-              ]
-            )
+            confirm({
+              title: "Sign out of Re:bots?",
+              message:
+                "This phone stops getting notifications until you sign in again.",
+              cancel: "Cancel",
+              action: "Sign out",
+              isDestructive: true,
+              onConfirm: leave,
+            })
           }
         />
       </Group>
