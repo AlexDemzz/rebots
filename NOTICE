@@ -44,3 +44,10 @@ ones printed above.
 ui-sdk (https://github.com/vercel-labs/ui), Apache License 2.0
 
 Used in: .agents/skills/ui-sdk. The license is in LICENSES/Apache-2.0.txt.
+
+
+“Fork and Spoon” by Kevin MacLeod (https://incompetech.com), Creative Commons
+Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/)
+
+Used in: scripts/store-images/preview/fork-and-spoon.m4a, its first 31 seconds,
+and in the App Store preview cut from it, whose last card gives the credit.

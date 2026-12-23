@@ -8,3 +8,6 @@ uniwind-types.d.ts
 # fastlane
 /fastlane/report.xml
 /fastlane/Preview.html
+
+# What the simulators film for the store preview (scripts/store-images)
+/store-screens/**/*.mp4

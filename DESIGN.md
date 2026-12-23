@@ -326,6 +326,12 @@ The app's rules, with the system's own parts: tab bar, header and its title, men
 - **The liquid release** is the brand's one signature motion: when the last ask is answered, the two drops of the colon stretch and let go, once. It plays today only in the landing's sample inbox (`apps/web/src/components/landing/preview/liquid-release.tsx`).
 - **Reduced motion:** a loop becomes its still image, and movement becomes a fade or nothing. Put CSS motion behind `motion-safe:`.
 
+### Store Images
+
+The images of the App Store and Google Play are posters: a headline in Londrina, **centered** and alone, over a real screen in a drawn device, on yellow or on paper in turn. No illustration on them. The pile of cards is shown on phones only: a tablet shows the inbox, with the list beside the open question. `scripts/store-images` draws them.
+
+The App Store's preview is the app itself, full frame and never in a drawn device, because Apple takes only footage of the app. Around it: headlines stamped on letter by letter, the squeegee into the app, halftone out of it, the glove on every gesture, and the robot landing on the name. No price and no date in the asks. It holds without sound, since it plays muted.
+
 ### Copy
 
 Marketing copy is in the present tense and covers macOS, Windows and Linux alike. It says what the visitor gets, in one or two short sentences: "bot" and "question", never "ask", "item" or a word of the protocol, which belong to `/connect` and the docs. A title states the good outcome, and a point made once on the page is not made again. In prose, write both shortcuts (⌘⇧O or Ctrl+Shift+O); in the app, take the modifier from `useModKey`.
