@@ -345,41 +345,43 @@ const SignInScreen = () => {
   return (
     <KeyboardAwareScrollView
       className="bg-background"
-      contentContainerClassName="w-full max-w-md self-center gap-8 px-6 pb-8"
+      contentContainerClassName="px-safe"
       contentContainerStyle={{ paddingTop: insets.top + 56 }}
       bottomOffset={24}
       keyboardShouldPersistTaps="handled"
     >
-      <Wordmark height={26} />
-      {sentTo ? (
-        <CodeStep {...sentTo} onBack={() => setSentTo(null)} />
-      ) : (
-        <>
-          <View className="gap-5">
-            <SocialButtons />
-            <EmailStep onSent={setSentTo} />
-          </View>
-          <Text className="text-muted text-sm leading-5 font-normal">
-            By signing in, you accept the{" "}
-            <Text
-              accessibilityRole="link"
-              className="underline"
-              onPress={() => openPage("terms")}
-            >
-              terms
+      <View className="w-full max-w-md gap-8 self-center px-6 pb-8">
+        <Wordmark height={26} />
+        {sentTo ? (
+          <CodeStep {...sentTo} onBack={() => setSentTo(null)} />
+        ) : (
+          <>
+            <View className="gap-5">
+              <SocialButtons />
+              <EmailStep onSent={setSentTo} />
+            </View>
+            <Text className="text-muted text-sm leading-5 font-normal">
+              By signing in, you accept the{" "}
+              <Text
+                accessibilityRole="link"
+                className="underline"
+                onPress={() => openPage("terms")}
+              >
+                terms
+              </Text>
+              . The{" "}
+              <Text
+                accessibilityRole="link"
+                className="underline"
+                onPress={() => openPage("privacy")}
+              >
+                privacy page
+              </Text>{" "}
+              says what is stored.
             </Text>
-            . The{" "}
-            <Text
-              accessibilityRole="link"
-              className="underline"
-              onPress={() => openPage("privacy")}
-            >
-              privacy page
-            </Text>{" "}
-            says what is stored.
-          </Text>
-        </>
-      )}
+          </>
+        )}
+      </View>
     </KeyboardAwareScrollView>
   );
 };

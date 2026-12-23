@@ -53,6 +53,7 @@ const config: ExpoConfig = {
     "expo-router",
     "expo-apple-authentication",
     "./plugins/with-plain-text-fields.mjs",
+    "./plugins/with-upright-phones.mjs",
     [
       "@react-native-google-signin/google-signin",
       { iosUrlScheme: `com.googleusercontent.apps.${GOOGLE_IOS_CLIENT}` },

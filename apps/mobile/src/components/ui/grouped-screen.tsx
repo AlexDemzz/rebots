@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import type { ScrollViewProps } from "react-native";
-import { ScrollView } from "react-native";
+import { ScrollView, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
+/** An iPhone Duo keeps its clock and its bars in a column at the side: the content stays clear of it. */
+const PAGE = "px-safe";
 const CONTENT = "w-full max-w-2xl gap-6 self-center px-4 pt-2 pb-10";
 
 /**
@@ -19,10 +21,10 @@ export const GroupedScreen = ({
 }) => (
   <ScrollView
     contentInsetAdjustmentBehavior="automatic"
-    contentContainerClassName={CONTENT}
+    contentContainerClassName={PAGE}
     refreshControl={refreshControl}
   >
-    {children}
+    <View className={CONTENT}>{children}</View>
   </ScrollView>
 );
 
@@ -30,11 +32,11 @@ export const GroupedScreen = ({
 export const GroupedForm = ({ children }: { children: ReactNode }) => (
   <KeyboardAwareScrollView
     contentInsetAdjustmentBehavior="automatic"
-    contentContainerClassName={CONTENT}
+    contentContainerClassName={PAGE}
     keyboardShouldPersistTaps="handled"
     keyboardDismissMode="interactive"
     bottomOffset={24}
   >
-    {children}
+    <View className={CONTENT}>{children}</View>
   </KeyboardAwareScrollView>
 );

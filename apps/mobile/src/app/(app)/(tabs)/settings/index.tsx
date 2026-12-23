@@ -20,11 +20,11 @@ import { signOut } from "@/settings/sign-out";
 const PUSH_COPY: Record<PushAccess, { value: string; footer: string }> = {
   on: {
     value: "On",
-    footer: "Each new ask sends a notification to this phone.",
+    footer: "Each new ask sends a notification to this device.",
   },
   off: {
     value: "Turn on",
-    footer: "Get a notification on this phone for each new ask.",
+    footer: "Get a notification on this device for each new ask.",
   },
   blocked: {
     value: "Off",

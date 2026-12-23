@@ -12,7 +12,7 @@ const ChooseLayoutScreen = () => {
   const [layout, setLayout] = useState<InboxLayout>("list");
   useEffect(hideSplash, []);
   return (
-    <View className="bg-background pt-safe-offset-10 pb-safe-offset-3 flex-1">
+    <View className="bg-background px-safe pt-safe-offset-10 pb-safe-offset-3 flex-1">
       <ScrollView
         className="flex-1"
         contentContainerClassName="w-full max-w-lg grow gap-8 self-center px-5 pb-8"

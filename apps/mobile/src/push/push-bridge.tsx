@@ -6,6 +6,8 @@ import { useEffect, useEffectEvent } from "react";
 import { hasLeaving } from "@/inbox/leaving";
 import { goToPlace } from "@/inbox/place";
 import { useTRPC } from "@/lib/trpc";
+import { getSelected } from "@/panes/selected";
+import { useOpenItem } from "@/panes/use-open-item";
 
 import { createChannel } from "./access";
 import { registerDevice } from "./device";
@@ -15,7 +17,9 @@ let shownPath = "";
 let openedKey: string | undefined;
 
 const isOnScreen = (itemId: string | undefined) =>
-  itemId !== undefined && shownPath === `/item/${itemId}`;
+  itemId !== undefined &&
+  (shownPath === `/item/${itemId}` ||
+    (shownPath === "/" && getSelected() === itemId));
 
 Notifications.setNotificationHandler({
   handleNotification: (notification) => {
@@ -82,6 +86,7 @@ const useBadge = () => {
 const useIncoming = () => {
   const trpc = useTRPC();
   const router = useRouter();
+  const openItem = useOpenItem();
   const queryClient = useQueryClient();
 
   const refresh = () => {
@@ -113,7 +118,7 @@ const useIncoming = () => {
       goToPlace({ view: "needs", sourceId: undefined });
       router.dismissTo("/");
       if (itemId) {
-        router.push({ pathname: "/item/[id]", params: { id: itemId } });
+        openItem(itemId);
       }
     }
   );

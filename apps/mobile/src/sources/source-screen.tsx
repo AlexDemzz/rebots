@@ -22,13 +22,13 @@ export const SourceScreen = ({
   }
   if (!error) {
     return (
-      <View className="flex-1 items-center justify-center">
+      <View className="px-safe flex-1 items-center justify-center">
         <Spinner />
       </View>
     );
   }
   return (
-    <View className="flex-1 items-center justify-center gap-4 p-6">
+    <View className="px-safe-offset-6 flex-1 items-center justify-center gap-4 py-6">
       <Text className="text-foreground text-center text-base font-normal">
         {isGone
           ? "This source is no longer connected."

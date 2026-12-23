@@ -6,7 +6,7 @@ import { HeroUINativeProvider } from "heroui-native/provider";
 import type { HeroUINativeConfig } from "heroui-native/provider";
 import { useToast } from "heroui-native/toast";
 import { useEffect, useState } from "react";
-import { StatusBar } from "react-native";
+import { StatusBar, useWindowDimensions } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -27,16 +27,24 @@ void SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ fade: false, duration: 0 });
 
 const isAndroid = process.env.EXPO_OS === "android";
+const NOTICE_WIDTH = 440;
 
 const useHeroConfig = (): HeroUINativeConfig => {
-  const { top } = useSafeAreaInsets();
+  const { top, right } = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  // A wide screen has buttons to keep clear on both sides, and an iPhone Duo a column at its end.
+  const side = Math.max(12, (width - NOTICE_WIDTH) / 2);
   return {
     devInfo: { stylingPrinciples: false },
     toast: {
       // At the top: at the bottom a notice would lie on the answers of the next item.
       defaultProps: { placement: "top" },
       // Android's header is lower than HeroUI counts on, and the notice would lie on the tabs.
-      insets: isAndroid ? { top: top + 4 } : undefined,
+      insets: {
+        left: side,
+        right: Math.max(side, right),
+        ...(isAndroid && { top: top + 4 }),
+      },
     },
   };
 };

@@ -83,11 +83,17 @@ const isIos = process.env.EXPO_OS === "ios";
 
 const Row = ({
   row,
+  isSelected,
+  onOpen,
   onSnooze,
   onDismiss,
   onMore,
 }: {
   row: RowData;
+  /** Open beside the list. */
+  isSelected: boolean;
+  /** Opens it beside the list. Without it, the row leads to the page of its ask. */
+  onOpen: ((id: string) => void) | undefined;
   onSnooze: (id: string) => void;
   onDismiss: (id: string) => void;
   onMore: (row: RowData) => void;
@@ -96,7 +102,11 @@ const Row = ({
     <Pressable
       accessibilityLabel={labelOf(row)}
       accessibilityRole="button"
-      className="active:bg-pressed min-h-16 flex-row gap-3 px-4 py-2.5"
+      accessibilityState={{ selected: isSelected }}
+      className={cn(
+        "active:bg-pressed min-h-16 flex-row gap-3 px-4 py-2.5",
+        isSelected && "bg-default"
+      )}
       onLongPress={isIos || !row.isOpen ? undefined : () => onMore(row)}
     >
       <RowContent row={row} />
@@ -106,15 +116,21 @@ const Row = ({
     pathname: "/item/[id]",
     params: { id: row.id },
   } as const;
+  const open = onOpen
+    ? (event: { preventDefault: () => void }) => {
+        event.preventDefault();
+        onOpen(row.id);
+      }
+    : undefined;
   if (!isIos || !row.isOpen) {
     return (
-      <Link href={href} asChild>
+      <Link href={href} onPress={open} asChild>
         {press}
       </Link>
     );
   }
   return (
-    <Link href={href} asChild>
+    <Link href={href} onPress={open} asChild>
       <Link.Trigger>{press}</Link.Trigger>
       <Link.Menu>
         <Link.MenuAction icon="moon.zzz" onPress={() => onSnooze(row.id)}>
@@ -133,6 +149,8 @@ export const InboxRow = memo(
   Row,
   (previous, next) =>
     isSameRow(previous.row, next.row) &&
+    previous.isSelected === next.isSelected &&
+    previous.onOpen === next.onOpen &&
     previous.onSnooze === next.onSnooze &&
     previous.onDismiss === next.onDismiss &&
     previous.onMore === next.onMore

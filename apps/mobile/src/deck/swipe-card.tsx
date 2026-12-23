@@ -19,6 +19,8 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import { haptics } from "@/lib/haptics";
 
+/** The widest a card gets, on a tablet: max-w-160 on the inbox's screen. */
+const WIDEST = 640;
 /** Part of the width a card must cross, counting where its speed would take it. */
 const COMMIT_AT = 0.36;
 /** How long a flick keeps going, in seconds of its own speed. */
@@ -134,7 +136,8 @@ export const usePile = () => {
 export type Pile = ReturnType<typeof usePile>;
 
 /** How far a card must go to count. */
-export const useCommitDistance = () => useWindowDimensions().width * COMMIT_AT;
+export const useCommitDistance = () =>
+  Math.min(useWindowDimensions().width, WIDEST) * COMMIT_AT;
 
 /**
  * The pile's gesture. While the finger is down the card is the finger; when it lifts, a spring goes

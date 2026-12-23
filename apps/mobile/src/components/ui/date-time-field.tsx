@@ -20,15 +20,17 @@ export const DateTimeField = ({
 }) => (
   <View>
     <Text className="text-foreground text-base">{label}</Text>
-    <DateTimePicker
-      mode="datetime"
-      display="spinner"
-      // Like every other time the app writes.
-      locale="en_US"
-      value={value}
-      minimumDate={min}
-      maximumDate={max}
-      onValueChange={(_event, next) => onChange(next)}
-    />
+    <View className="w-full max-w-80 self-center">
+      <DateTimePicker
+        mode="datetime"
+        display="spinner"
+        // Like every other time the app writes.
+        locale="en_US"
+        value={value}
+        minimumDate={min}
+        maximumDate={max}
+        onValueChange={(_event, next) => onChange(next)}
+      />
+    </View>
   </View>
 );

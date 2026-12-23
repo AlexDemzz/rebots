@@ -14,6 +14,7 @@ import { useInboxList } from "@/inbox/use-inbox-list";
 import { ViewSwitch } from "@/inbox/view-switch";
 import { hideSplash } from "@/lib/splash";
 import { useTRPC } from "@/lib/trpc";
+import { usePanes } from "@/panes/use-panes";
 import { useOfferNotifications } from "@/push/offer";
 import { CARDS_HEADER, TAB_ROOT } from "@/theme/screen-options";
 
@@ -31,12 +32,15 @@ const CardsInbox = ({ sourceId }: { sourceId: string | undefined }) => {
     }
   }, [isReady]);
   return (
-    <View className="android:px-safe bg-background flex-1">
-      <ViewSwitch />
-      {/* The one that counts the tab bar, which lies over the page on iOS. */}
-      <SafeAreaView edges={BOTTOM} style={FILL}>
-        {list.data ? <Deck sourceId={sourceId} /> : null}
-      </SafeAreaView>
+    <View className="bg-background px-safe flex-1">
+      {/* A tablet is wider than a card is good to throw. */}
+      <View className="w-full max-w-160 flex-1 self-center">
+        <ViewSwitch />
+        {/* The one that counts the tab bar, which lies over the page on iOS. */}
+        <SafeAreaView edges={BOTTOM} style={FILL}>
+          {list.data ? <Deck sourceId={sourceId} /> : null}
+        </SafeAreaView>
+      </View>
     </View>
   );
 };
@@ -46,6 +50,7 @@ const InboxScreen = () => {
   const trpc = useTRPC();
   const place = useInboxPlace();
   const isCards = useInboxLayout() === "cards";
+  const { isWide } = usePanes();
   const { data: sources = [] } = useQuery(trpc.sources.list.queryOptions());
   const paper = String(useCSSVariable("--color-background"));
   const source = sources.find(({ id }) => id === place.sourceId);
@@ -58,7 +63,7 @@ const InboxScreen = () => {
       )}
       <Stack.Screen
         options={{
-          ...(isCards ? CARDS_HEADER : TAB_ROOT),
+          ...(isCards || isWide ? CARDS_HEADER : TAB_ROOT),
           headerStyle:
             isCards && place.view === "needs"
               ? { backgroundColor: paper }

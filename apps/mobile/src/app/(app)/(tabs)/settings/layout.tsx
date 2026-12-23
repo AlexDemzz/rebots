@@ -1,4 +1,4 @@
-import { ScrollView } from "react-native";
+import { ScrollView, View } from "react-native";
 
 import { setInboxLayout, useInboxLayout } from "@/inbox/layout";
 import { LayoutPicker } from "@/inbox/layout-picker";
@@ -9,9 +9,11 @@ const LayoutSettingsScreen = () => {
     <ScrollView
       className="bg-background"
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerClassName="w-full max-w-lg self-center px-5 py-4"
+      contentContainerClassName="px-safe"
     >
-      <LayoutPicker selected={layout} onSelect={setInboxLayout} />
+      <View className="w-full max-w-lg self-center px-5 py-4">
+        <LayoutPicker selected={layout} onSelect={setInboxLayout} />
+      </View>
     </ScrollView>
   );
 };

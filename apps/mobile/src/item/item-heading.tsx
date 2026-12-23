@@ -19,8 +19,8 @@ export const ItemHeading = ({
   source: SourceIdentity;
   bot: string;
   createdAt: Date;
-  /** How many buttons stand on the other side of the bar. */
-  tools: number;
+  /** How many buttons stand on the other side of the system's bar. Left out in a bar that shares its room. */
+  tools?: number;
 }) => {
   const { width } = useWindowDimensions();
   return (
@@ -28,9 +28,13 @@ export const ItemHeading = ({
       accessible
       accessibilityRole="header"
       accessibilityLabel={`${bot} via ${source.name}, ${shortTime(createdAt)}`}
-      className="flex-row items-center gap-2.5"
-      // The bar centers its title without cutting it: a long name would lie under the buttons.
-      style={{ maxWidth: width - BACK_BUTTON - 40 - tools * TOOL }}
+      className="shrink flex-row items-center gap-2.5"
+      // The system centers a title without cutting it: a long name would lie under the buttons.
+      style={
+        tools === undefined
+          ? undefined
+          : { maxWidth: width - BACK_BUTTON - 40 - tools * TOOL }
+      }
     >
       <SourceTile source={source} size="sm" />
       <View className="shrink">

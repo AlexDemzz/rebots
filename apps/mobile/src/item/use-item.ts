@@ -2,7 +2,7 @@ import type { InboxListItem } from "@rebots/client/types";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
-import { useInboxPlace } from "@/inbox/place";
+import { listInput, useInboxPlace } from "@/inbox/place";
 import { useTRPC } from "@/lib/trpc";
 
 const NO_ITEMS: InboxListItem[] = [];
@@ -10,10 +10,10 @@ const NO_ITEMS: InboxListItem[] = [];
 /** One item, and where it stands in the list the inbox shows. The list already knows its question. */
 export const useItem = (id: string) => {
   const trpc = useTRPC();
-  const { view, sourceId } = useInboxPlace();
+  const place = useInboxPlace();
   // The inbox under this screen keeps the list fresh: this only reads it.
   const { data: items = NO_ITEMS } = useQuery(
-    trpc.inbox.list.queryOptions({ view, sourceId })
+    trpc.inbox.list.queryOptions(listInput(place))
   );
   const detail = useQuery(trpc.inbox.get.queryOptions({ id }));
   const index = items.findIndex((entry) => entry.id === id);

@@ -14,6 +14,9 @@ import { hideSplash } from "@/lib/splash";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/lib/trpc";
 import { useNow } from "@/lib/use-now";
+import { selectItem, useSelectedItem } from "@/panes/selected";
+import { useOpenItem } from "@/panes/use-open-item";
+import { usePanes } from "@/panes/use-panes";
 
 import { InboxRow } from "./inbox-row";
 import { useInboxPlace } from "./place";
@@ -39,8 +42,9 @@ export const InboxList = ({ header }: { header: ReactElement }) => {
   const now = useNow(60_000);
   const menu = useRef<BottomSheetRef>(null);
   const [asked, setAsked] = useState<RowData>();
-  const openItem = (id: string) =>
-    router.push({ pathname: "/item/[id]", params: { id } });
+  const { isWide } = usePanes();
+  const selectedId = useSelectedItem();
+  const openItem = useOpenItem();
   const triage = useTriage({ reopen: openItem });
   const rows = useMemo(() => toRows(list.items, now), [list.items, now]);
 
@@ -76,15 +80,16 @@ export const InboxList = ({ header }: { header: ReactElement }) => {
     <>
       <LegendList
         data={rows}
+        // All that a row reads besides its own data: the list draws it again for nothing else.
+        extraData={`${isWide} ${selectedId}`}
         keyExtractor={keyOf}
         estimatedItemSize={72}
         recycleItems
-        // Clear of the camera when the phone is on its side. iOS insets the content itself.
-        contentContainerStyle={
-          isAndroid
-            ? { paddingLeft: insets.left, paddingRight: insets.right }
-            : undefined
-        }
+        // Clear of the camera, and of the column where an iPhone Duo keeps its clock and its bars.
+        contentContainerStyle={{
+          paddingLeft: insets.left,
+          paddingRight: isWide ? 0 : insets.right,
+        }}
         contentInsetAdjustmentBehavior="automatic"
         onLoad={hideSplash}
         refreshControl={<PullToRefresh onPull={() => list.refetch()} />}
@@ -104,6 +109,8 @@ export const InboxList = ({ header }: { header: ReactElement }) => {
         renderItem={({ item }: { item: RowData }) => (
           <InboxRow
             row={item}
+            isSelected={item.id === selectedId}
+            onOpen={isWide ? selectItem : undefined}
             onSnooze={snooze}
             onDismiss={dismiss}
             onMore={more}
