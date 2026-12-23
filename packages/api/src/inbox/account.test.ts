@@ -203,9 +203,12 @@ describe("sign-in records", () => {
     await expect(db.select().from(session)).resolves.toMatchObject([
       { id: live.id },
     ]);
-    await expect(db.select().from(verification)).resolves.toMatchObject([
-      { id: "new" },
-    ]);
+
+    const codes = await db.select({ id: verification.id }).from(verification);
+
+    expect(
+      codes.filter(({ id }) => id === "old" || id === "new")
+    ).toStrictEqual([{ id: "new" }]);
 
     const counters = await db.select({ id: rateLimit.id }).from(rateLimit);
 

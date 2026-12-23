@@ -1,5 +1,9 @@
 import { createAuth } from "@rebots/auth";
-import { DESKTOP_CLIENT_ID } from "@rebots/auth/desktop";
+import {
+  DESKTOP_CLIENT_ID,
+  DESKTOP_CONFIRMATION_HEADER,
+} from "@rebots/auth/desktop";
+import { confirmationCode } from "@rebots/auth/desktop-confirmation";
 import { deviceCode, session } from "@rebots/db/schema/auth";
 import { describe, expect, it } from "vitest";
 
@@ -24,7 +28,11 @@ const setUp = async () => {
   );
   const client = () => {
     let cookie = "";
-    return async (path: string, body?: object) => {
+    return async (
+      path: string,
+      body?: object,
+      headers?: Record<string, string>
+    ) => {
       const response = await auth.handler(
         new Request(`${baseUrl}/api/auth${path}`, {
           method: body ? "POST" : "GET",
@@ -32,6 +40,7 @@ const setUp = async () => {
             "content-type": "application/json",
             origin: baseUrl,
             cookie,
+            ...headers,
           },
           body: body && JSON.stringify(body),
         })
@@ -59,24 +68,33 @@ const setUp = async () => {
     });
     return json as { device_code: string; user_code: string };
   };
-  const collect = (device_code: string) =>
-    app("/device/token", {
-      grant_type: "urn:ietf:params:oauth:grant-type:device_code",
-      client_id: DESKTOP_CLIENT_ID,
-      device_code,
-    });
-  return { db, app, browser, signInBrowser, ask, collect };
+  /** Allows the request in the browser, which then shows the code to type in the app. */
+  const allow = async (userCode: string) => {
+    await signInBrowser();
+    await browser(`/device?user_code=${userCode}`);
+    const { json } = await browser("/device/approve", { userCode });
+    return (json as { confirmation: string }).confirmation;
+  };
+  const collect = (device_code: string, confirmation?: string) =>
+    app(
+      "/device/token",
+      {
+        grant_type: "urn:ietf:params:oauth:grant-type:device_code",
+        client_id: DESKTOP_CLIENT_ID,
+        device_code,
+      },
+      confirmation ? { [DESKTOP_CONFIRMATION_HEADER]: confirmation } : undefined
+    );
+  return { db, app, browser, signInBrowser, ask, allow, collect };
 };
 
 describe("desktop sign-in", () => {
-  it("signs the app in once the browser allows it, and shows it no token", async () => {
-    const { app, browser, signInBrowser, ask, collect } = await setUp();
+  it("signs the app in with the code the browser shows, and shows it no token", async () => {
+    const { app, ask, allow, collect } = await setUp();
     const request = await ask();
-    await signInBrowser();
-    await browser(`/device?user_code=${request.user_code}`);
-    await browser("/device/approve", { userCode: request.user_code });
+    const confirmation = await allow(request.user_code);
 
-    const collected = await collect(request.device_code);
+    const collected = await collect(request.device_code, confirmation);
 
     expect(collected).toStrictEqual({ status: 200, json: { success: true } });
     await expect(app("/get-session")).resolves.toMatchObject({
@@ -84,17 +102,58 @@ describe("desktop sign-in", () => {
     });
   });
 
-  it("gives the session only once", async () => {
-    const { db, browser, signInBrowser, ask, collect } = await setUp();
+  it("doesn't sign in whoever sent the link around, even once it is allowed", async () => {
+    const { db, ask, allow, collect } = await setUp();
     const request = await ask();
-    await signInBrowser();
-    await browser(`/device?user_code=${request.user_code}`);
-    await browser("/device/approve", { userCode: request.user_code });
-    await collect(request.device_code);
+    await allow(request.user_code);
 
     await expect(collect(request.device_code)).resolves.toMatchObject({
       status: 400,
+      json: { error: "authorization_pending" },
     });
+    await expect(
+      collect(request.device_code, request.user_code)
+    ).resolves.toMatchObject({
+      status: 400,
+      json: { error: "wrong_confirmation" },
+    });
+    // The browser's own.
+    await expect(db.select().from(session)).resolves.toHaveLength(1);
+  });
+
+  it("shows the right code when the link was retyped", async () => {
+    const { ask, allow, collect } = await setUp();
+    const request = await ask();
+    const confirmation = await allow(request.user_code);
+
+    await expect(
+      confirmationCode("s".repeat(32), request.user_code.toLowerCase())
+    ).resolves.toBe(confirmation);
+    await expect(
+      collect(request.device_code, confirmation)
+    ).resolves.toMatchObject({ status: 200 });
+  });
+
+  it("still takes the right code after a wrong one", async () => {
+    const { ask, allow, collect } = await setUp();
+    const request = await ask();
+    const confirmation = await allow(request.user_code);
+    await collect(request.device_code, "AAAAAAAA");
+
+    await expect(
+      collect(request.device_code, confirmation)
+    ).resolves.toMatchObject({ status: 200 });
+  });
+
+  it("gives the session only once", async () => {
+    const { db, ask, allow, collect } = await setUp();
+    const request = await ask();
+    const confirmation = await allow(request.user_code);
+    await collect(request.device_code, confirmation);
+
+    await expect(
+      collect(request.device_code, confirmation)
+    ).resolves.toMatchObject({ status: 400 });
     await expect(db.select().from(session)).resolves.toHaveLength(2);
   });
 

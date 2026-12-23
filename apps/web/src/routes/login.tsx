@@ -1,3 +1,4 @@
+import { TOO_MANY_CODES } from "@rebots/auth/sign-in-error";
 import { Button } from "@rebots/ui/components/button";
 import {
   Field,
@@ -52,7 +53,13 @@ const useNow = () => {
   return now;
 };
 
-const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
+/** Where a code is on its way to, or why none was sent this time. */
+interface SentTo {
+  email: string;
+  notice: string | null;
+}
+
+const EmailStep = ({ onSent }: { onSent: (to: SentTo) => void }) => {
   const [error, setError] = useState<string | null>(null);
   const form = useForm({
     defaultValues: { email: "" },
@@ -64,11 +71,16 @@ const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
         email,
         type: "sign-in",
       });
+      // An earlier code still works, so the way to type it stays open.
+      if (result.error?.code === TOO_MANY_CODES) {
+        onSent({ email, notice: result.error.message ?? null });
+        return;
+      }
       if (result.error) {
         setError(result.error.message ?? "Unable to send the code. Try again.");
         return;
       }
-      onSent(email);
+      onSent({ email, notice: null });
     },
   });
 
@@ -116,10 +128,17 @@ const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
   );
 };
 
-const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
+const CodeStep = ({
+  to: { email, notice },
+  onBack,
+}: {
+  to: SentTo;
+  onBack: () => void;
+}) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(notice);
+  const [wasSent, setWasSent] = useState(notice === null);
   const [sentAt, setSentAt] = useState(() => Date.now());
   const now = useNow();
   const resendIn = Math.max(
@@ -166,6 +185,7 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
       setError(result.error.message ?? "Unable to send the code. Try again.");
       return;
     }
+    setWasSent(true);
     setSentAt(Date.now());
   };
 
@@ -211,11 +231,11 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
               </InputOTPGroup>
             </InputOTP>
             <FieldDescription>
-              Sent to{" "}
+              {wasSent ? "Sent to" : "Look for the latest email to"}{" "}
               <strong className="text-foreground font-medium wrap-anywhere">
                 {email}
               </strong>
-              . It expires in 10 minutes.{" "}
+              .{wasSent ? " It expires in 10 minutes." : null}{" "}
               <Button type="button" variant="link" onClick={onBack}>
                 Change email
               </Button>
@@ -252,7 +272,7 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
 
 const LoginPage = () => {
   const { providers, isDesktop } = Route.useLoaderData();
-  const [email, setEmail] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<SentTo | null>(null);
   const browser = useMutation({ mutationFn: askBrowser });
 
   const step = () => {
@@ -269,8 +289,8 @@ const LoginPage = () => {
         <h1>
           <Wordmark className="text-3xl" />
         </h1>
-        {email ? (
-          <CodeStep email={email} onBack={() => setEmail(null)} />
+        {sentTo ? (
+          <CodeStep to={sentTo} onBack={() => setSentTo(null)} />
         ) : (
           <>
             {providers.length > 0 && (
@@ -288,7 +308,7 @@ const LoginPage = () => {
                 <FieldSeparator>or</FieldSeparator>
               </>
             )}
-            <EmailStep onSent={setEmail} />
+            <EmailStep onSent={setSentTo} />
             <p className="text-muted-foreground text-sm">
               By signing in, you accept the{" "}
               <Link to="/terms" className="underline underline-offset-4">

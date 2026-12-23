@@ -157,7 +157,9 @@ const PrivacyPage = () => {
       <LegalSection id="cookies" title="Cookies">
         <p>
           The cookies that sign you in and keep you signed in are strictly
-          necessary, so they are not up for a choice.
+          necessary, so they are not up for a choice. One of them stays for 180
+          days after a sign-in: it tells your browser from a stranger’s when
+          someone asks for too many codes for your address.
         </p>
         <p>
           Everything else is for one purpose, counting visits with PostHog.
