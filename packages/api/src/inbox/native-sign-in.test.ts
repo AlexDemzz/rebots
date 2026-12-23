@@ -94,4 +94,46 @@ describe("the mobile app", () => {
 
     expect(response.status).toBe(status);
   });
+
+  // A session sent to its scheme could be read by another app that claims it too.
+  it.each([
+    ["/sign-in/social", { callbackURL: "rebots:///inbox" }],
+    ["/sign-in/social", { errorCallbackURL: "rebots://" }],
+    ["/sign-in/social", { newUserCallbackURL: "rebots://" }],
+    ["/sign-in/social", { callbackURL: "https://elsewhere.test/inbox" }],
+    ["/sign-in/social", { callbackURL: "//elsewhere.test/inbox" }],
+    ["/link-social", { callbackURL: "rebots:///inbox" }],
+  ])("can't have %s come back to %j", async (path, landing) => {
+    const app = await openApp();
+    await app.signIn();
+
+    const response = await app.call(path, { provider: "google", ...landing });
+
+    expect(response.status).toBe(403);
+  });
+
+  it.each(["/inbox", "https://inbox.example.test/inbox"])(
+    "may ask to come back to %s",
+    async (landing) => {
+      const app = await openApp();
+
+      const response = await app.call("/sign-in/social", {
+        provider: "google",
+        callbackURL: landing,
+      });
+
+      // Past the check: no provider is set up here.
+      expect(response.status).toBe(404);
+    }
+  );
+
+  it("can't start the browser sign-in that would end in its scheme", async () => {
+    const app = await openApp();
+
+    const response = await app.call(
+      "/expo-authorization-proxy?authorizationURL=https%3A%2F%2Faccounts.google.com%2F%3Fstate%3Da"
+    );
+
+    expect(response.status).toBe(404);
+  });
 });

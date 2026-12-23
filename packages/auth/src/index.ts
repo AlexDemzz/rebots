@@ -205,12 +205,41 @@ const assertMayGetCode = async (
   }
 };
 
+const CALLBACK_FIELDS = new Set([
+  "callbackURL",
+  "errorCallbackURL",
+  "newUserCallbackURL",
+]);
+
+// Better Auth lets a trusted origin be a callback, and its Expo plugin puts the session cookie in
+// the URL when that is an app's scheme. Any app on a phone can claim `rebots://` and read it there.
+const assertWebCallbacks = (baseUrl: string, input: unknown) => {
+  const { origin } = new URL(baseUrl);
+  for (const [field, value] of Object.entries(input ?? {})) {
+    if (!CALLBACK_FIELDS.has(field) || value === undefined) {
+      continue;
+    }
+    const target =
+      typeof value === "string" && URL.canParse(value, origin)
+        ? new URL(value, origin)
+        : null;
+    if (target?.origin !== origin) {
+      throw new APIError("FORBIDDEN", {
+        message: `${field} must stay on this site.`,
+      });
+    }
+  }
+};
+
 const beforeHook = (
   database: InboxDatabase,
   secret: string,
-  allowedEmails: Set<string> | null
+  allowedEmails: Set<string> | null,
+  baseUrl: string
 ) =>
   createAuthMiddleware(async (ctx) => {
+    assertWebCallbacks(baseUrl, ctx.body);
+    assertWebCallbacks(baseUrl, ctx.query);
     if (RESTRICTED_EMAIL_PATHS.has(ctx.path)) {
       assertAllowedEmail(allowedEmails, ctx.body?.email);
       if (ctx.path === SEND_CODE_PATH) {
@@ -302,9 +331,16 @@ export const createAuth = (
       ...socialOrigins(env),
     ],
     hooks: {
-      before: beforeHook(database, env.BETTER_AUTH_SECRET, allowedEmails),
+      before: beforeHook(
+        database,
+        env.BETTER_AUTH_SECRET,
+        allowedEmails,
+        env.BETTER_AUTH_URL
+      ),
       after: afterHook(env.BETTER_AUTH_SECRET),
     },
+    // The browser sign-in of the Expo plugin, which the app doesn't use.
+    disabledPaths: ["/expo-authorization-proxy"],
     emailAndPassword: { enabled: false },
     socialProviders: socialProviders(env),
     account: {
