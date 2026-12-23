@@ -15,6 +15,8 @@ import { AppState } from "react-native";
 import { parse, stringify } from "superjson";
 
 import { authClient } from "./auth-client";
+import { saveChanges } from "./save-changes";
+import { shareData } from "./share-data";
 import { toast } from "./toast";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -56,6 +58,7 @@ export const queryClient: QueryClient = new QueryClient({
       // As long as the persisted copy: a shorter gcTime drops restored queries at once.
       gcTime: 7 * DAY,
       staleTime: 15_000,
+      structuralSharing: shareData,
       retry: (failures, error) => failures < 2 && !isRefusal(error),
     },
     // An answer that waits for the network could leave after its deadline: it fails now instead.
@@ -63,14 +66,16 @@ export const queryClient: QueryClient = new QueryClient({
   },
 });
 
-const persister = createAsyncStoragePersister({
-  storage: Storage,
-  key: CACHE_KEY,
-  throttleTime: 2000,
-  // JSON would bring every Date back as a string.
-  serialize: stringify,
-  deserialize: parse,
-});
+const persister = saveChanges(
+  createAsyncStoragePersister({
+    storage: Storage,
+    key: CACHE_KEY,
+    throttleTime: 2000,
+    // JSON would bring every Date back as a string.
+    serialize: stringify,
+    deserialize: parse,
+  })
+);
 
 export const persistOptions = {
   persister,

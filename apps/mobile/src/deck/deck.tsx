@@ -116,6 +116,8 @@ export const Deck = ({ sourceId }: { sourceId: string | undefined }) => {
     router.push({ pathname: "/item/[id]", params: { id, reply: "1" } });
   const openItem = (id: string) =>
     router.push({ pathname: "/item/[id]", params: { id } });
+  const pickTime = (id: string) =>
+    router.push({ pathname: "/snooze/[id]", params: { id } });
 
   // Answered, but their bot never got it. They need the owner too, and no swipe settles them.
   const [undelivered, ...others] = items.filter((item) => !isAnswerable(item));
@@ -125,7 +127,7 @@ export const Deck = ({ sourceId }: { sourceId: string | undefined }) => {
       {undelivered ? (
         <Pressable
           accessibilityRole="button"
-          className="active:bg-pressed min-h-11 flex-row items-center gap-2 px-5"
+          className="active:bg-pressed min-h-11 flex-row items-center gap-2 px-4"
           onPress={() => openItem(undelivered.id)}
         >
           <Icon name="warning" size={15} color="danger" />
@@ -173,14 +175,9 @@ export const Deck = ({ sourceId }: { sourceId: string | undefined }) => {
                       item={item}
                       detail={details[depth]?.data}
                       now={now}
-                      onOpen={() => openItem(item.id)}
-                      onReply={() => writeReply(item.id)}
-                      onSnooze={() =>
-                        router.push({
-                          pathname: "/snooze/[id]",
-                          params: { id: item.id },
-                        })
-                      }
+                      onOpen={openItem}
+                      onReply={writeReply}
+                      onSnooze={pickTime}
                     />
                   </SwipeCard>
                 );

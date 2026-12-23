@@ -38,9 +38,9 @@ export const DeckCard = ({
   detail: InboxItemDetail | undefined;
   now: number;
   /** Opens the ask in full: a card has no room for a wide table. */
-  onOpen: () => void;
-  onReply: () => void;
-  onSnooze: () => void;
+  onOpen: (id: string) => void;
+  onReply: (id: string) => void;
+  onSnooze: (id: string) => void;
 }) => {
   const settled = item.actions.find(({ id }) => id === item.defaultAction);
   return (
@@ -78,7 +78,7 @@ export const DeckCard = ({
               isIconOnly
               variant="ghost-muted"
               accessibilityLabel="Reply in your own words"
-              onPress={onReply}
+              onPress={() => onReply(item.id)}
             >
               <Icon name="write" size={18} color="muted" />
             </Button>
@@ -87,7 +87,7 @@ export const DeckCard = ({
             isIconOnly
             variant="ghost-muted"
             accessibilityLabel="Snooze"
-            onPress={onSnooze}
+            onPress={() => onSnooze(item.id)}
           >
             <Icon name="snooze" size={19} color="muted" />
           </Button>
@@ -113,7 +113,7 @@ export const DeckCard = ({
               body: detail?.body,
               blocks: detail?.blocks,
             }}
-            onOpen={onOpen}
+            onOpen={() => onOpen(item.id)}
           />
         </ScrollView>
         {/* Says that the text goes on. */}

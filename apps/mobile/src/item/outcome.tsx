@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 
 import { Button } from "@/components/ui/button";
-import { useNow } from "@/lib/use-now";
+import { useIsAhead } from "@/lib/use-now";
 import { TONE_CLASS } from "@/theme/tones";
 
 const SourceLink = ({
@@ -82,12 +82,9 @@ export const Outcome = ({
   onClose: () => void;
   onRetry: (deliveryId: string) => void;
 }) => {
-  const now = useNow(1000);
+  const canStillUndo = useIsAhead(item.undoUntil);
   const line = outcomeLine({ ...item, sourceName: item.source.name });
-  const canUndo =
-    item.status === "answered" &&
-    item.undoUntil !== null &&
-    item.undoUntil.getTime() > now;
+  const canUndo = item.status === "answered" && canStillUndo;
   const canClose = item.status === "answered" || item.status === "delivered";
 
   return (

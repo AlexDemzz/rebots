@@ -11,7 +11,6 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { BackHandler, Keyboard, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { SocialLogo } from "@/components/ui/social-logo";
@@ -46,15 +45,20 @@ const CODE_INPUT = {
 /** HeroUI's own drops what is typed faster than it renders, because it takes it for a broken paste. */
 const digitsOf = (text: string) => text.replaceAll(/\D/gu, "");
 
-const emailSchema = z.object({
-  email: z.email("Enter the email you want codes sent to"),
-});
+/** zod's own rule, which the server applies. zod itself would be a tenth of the app's code. */
+const EMAIL =
+  /^(?:[\w'+-]+\.)*[\w'+-]*[\w+-]@(?:[a-z\d][a-z\d-]*\.)+[a-z]{2,}$/iu;
+const CODE = /^\d{6}$/u;
 
-const codeSchema = z.object({
-  code: z
-    .string()
-    .regex(/^\d{6}$/u, `Enter the ${CODE_LENGTH} digits from the email`),
-});
+const checkEmail = ({ value }: { value: { email: string } }) =>
+  EMAIL.test(value.email.trim())
+    ? undefined
+    : { fields: { email: "Enter the email you want codes sent to" } };
+
+const checkCode = ({ value }: { value: { code: string } }) =>
+  CODE.test(value.code)
+    ? undefined
+    : { fields: { code: `Enter the ${CODE_LENGTH} digits from the email` } };
 
 const sendCode = async (email: string) => {
   const { error } = await authClient.emailOtp.sendVerificationOtp({
@@ -80,7 +84,7 @@ const EmailStep = ({ onSent }: { onSent: (to: SentTo) => void }) => {
   const [refusal, setRefusal] = useState<string | null>(null);
   const form = useForm({
     defaultValues: { email: "" },
-    validators: { onSubmit: emailSchema },
+    validators: { onSubmit: checkEmail },
     onSubmit: async ({ value }) => {
       const email = value.email.trim().toLowerCase();
       const sent = await sendCode(email);
@@ -96,7 +100,7 @@ const EmailStep = ({ onSent }: { onSent: (to: SentTo) => void }) => {
     <View className="gap-4">
       <form.Field name="email">
         {(field) => {
-          const error = refusal ?? field.state.meta.errors[0]?.message;
+          const error = refusal ?? field.state.meta.errors[0];
           return (
             <TextField isInvalid={Boolean(error)}>
               <Label>Email</Label>
@@ -182,7 +186,7 @@ const CodeStep = ({
   }, []);
   const form = useForm({
     defaultValues: { code: "" },
-    validators: { onSubmit: codeSchema },
+    validators: { onSubmit: checkCode },
     onSubmit: async ({ value }) => {
       // A session that expired on this phone may have been someone else's.
       await clearQueryCache();
@@ -209,7 +213,7 @@ const CodeStep = ({
     <View className="gap-4">
       <form.Field name="code">
         {(field) => {
-          const error = refusal ?? field.state.meta.errors[0]?.message;
+          const error = refusal ?? field.state.meta.errors[0];
           return (
             <TextField isInvalid={Boolean(error)}>
               <Label>Code</Label>

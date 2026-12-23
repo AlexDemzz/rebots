@@ -2,11 +2,11 @@ import { TOOLS } from "@rebots/api/inbox/tools";
 import { countOf } from "@rebots/client/format";
 import type { SourceDetail } from "@rebots/client/types";
 import { REPLY_AUTH_FORMATS } from "@rebots/db/inbox-types";
+import type { ReplyAuthFormat } from "@rebots/db/inbox-types";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Keyboard, Text, View } from "react-native";
-import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Group, GroupRow } from "@/components/ui/group";
@@ -19,38 +19,35 @@ import { AUTH_HELP } from "./instructions";
 
 type Mode = "webhook" | "pull";
 
-// The rules of the web's form, in apps/web/src/components/sources/reply-webhook-form.tsx.
-const schema = z
-  .object({
-    mode: z.enum(["webhook", "pull"]),
-    replyUrl: z.string().trim(),
-    replyAuth: z.enum(REPLY_AUTH_FORMATS),
-    replySecret: z.string().trim(),
-    keepSecret: z.boolean(),
-  })
-  .superRefine((value, ctx) => {
-    if (value.mode === "pull") {
-      return;
-    }
-    if (!z.url({ protocol: /^https?$/u }).safeParse(value.replyUrl).success) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["replyUrl"],
-        message: "Paste the full https:// URL of the webhook",
-      });
-    }
-    if (
-      value.replyAuth !== "none" &&
-      !value.keepSecret &&
-      value.replySecret.length === 0
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["replySecret"],
-        message: "This auth format needs a secret",
-      });
-    }
-  });
+interface Values {
+  mode: Mode;
+  replyUrl: string;
+  replyAuth: ReplyAuthFormat;
+  replySecret: string;
+  keepSecret: boolean;
+}
+
+const isWebUrl = (text: string) =>
+  /^https?:\/\//iu.test(text) && URL.canParse(text);
+
+/** The rules of the web's form, in apps/web/src/components/sources/reply-webhook-form.tsx. */
+const check = ({ value }: { value: Values }) => {
+  if (value.mode === "pull") {
+    return;
+  }
+  const fields: { replyUrl?: string; replySecret?: string } = {};
+  if (!isWebUrl(value.replyUrl.trim())) {
+    fields.replyUrl = "Paste the full https:// URL of the webhook";
+  }
+  if (
+    value.replyAuth !== "none" &&
+    !value.keepSecret &&
+    !value.replySecret.trim()
+  ) {
+    fields.replySecret = "This auth format needs a secret";
+  }
+  return Object.keys(fields).length > 0 ? { fields } : undefined;
+};
 
 const savedMessage = (webhook: boolean, requeued: number) => {
   if (requeued > 0) {
@@ -60,7 +57,7 @@ const savedMessage = (webhook: boolean, requeued: number) => {
 };
 
 /** Nothing for a format without a secret, and `undefined` to keep the stored one. */
-const secretToSend = (value: z.infer<typeof schema>) => {
+const secretToSend = (value: Values) => {
   if (value.mode === "pull" || value.replyAuth === "none") {
     return null;
   }
@@ -98,7 +95,7 @@ const TestWebhook = ({
         {test.isPending ? "Sending…" : "Send a test event"}
       </Button>
       {test.data ? (
-        <View accessibilityLiveRegion="polite" className="gap-1 px-4">
+        <View accessibilityLiveRegion="polite" className="gap-1">
           <Text
             className={
               test.data.ok
@@ -140,7 +137,7 @@ export const WebhookForm = ({ source }: { source: SourceDetail }) => {
       keepSecret: source.hasReplySecret,
     },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: schema },
+    validators: { onDynamic: check },
     onSubmitInvalid: () => haptics.fail(),
     onSubmit: async ({ value }) => {
       Keyboard.dismiss();
@@ -208,7 +205,7 @@ export const WebhookForm = ({ source }: { source: SourceDetail }) => {
                   <GroupedField
                     label="Webhook URL"
                     help="Create a routine on the platform that wakes on a webhook (call it “inbox answers”) and paste its URL."
-                    error={field.state.meta.errors[0]?.message}
+                    error={field.state.meta.errors[0]}
                     defaultValue={field.state.value}
                     autoCapitalize="none"
                     autoCorrect={false}
@@ -249,7 +246,7 @@ export const WebhookForm = ({ source }: { source: SourceDetail }) => {
                       key={saves}
                       label={AUTH_HELP[replyAuth].secretLabel}
                       help="Stored encrypted. The inbox never shows it again."
-                      error={field.state.meta.errors[0]?.message}
+                      error={field.state.meta.errors[0]}
                       defaultValue={field.state.value}
                       secureTextEntry
                       autoCapitalize="none"

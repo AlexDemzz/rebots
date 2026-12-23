@@ -102,7 +102,9 @@ export const useTriage = ({
     }
   };
 
-  const undoMutation = useMutation(
+  // Only their functions: a mutation's result is a new object on each render, and the rows of the
+  // list would get new handlers with it.
+  const { mutate: sendUndo } = useMutation(
     trpc.inbox.undo.mutationOptions({
       onSuccess: async (row) => {
         await refresh();
@@ -111,10 +113,16 @@ export const useTriage = ({
       onError: (error) => toast.error({ title: error.message }),
     })
   );
-  const answerMutation = useMutation(trpc.inbox.answer.mutationOptions());
-  const snoozeMutation = useMutation(trpc.inbox.snooze.mutationOptions());
-  const closeMutation = useMutation(trpc.inbox.close.mutationOptions());
-  const retryMutation = useMutation(
+  const { mutateAsync: sendAnswer } = useMutation(
+    trpc.inbox.answer.mutationOptions()
+  );
+  const { mutateAsync: sendSnooze } = useMutation(
+    trpc.inbox.snooze.mutationOptions()
+  );
+  const { mutateAsync: sendClose } = useMutation(
+    trpc.inbox.close.mutationOptions()
+  );
+  const { mutate: sendRetry } = useMutation(
     trpc.inbox.retryDelivery.mutationOptions({
       onSuccess: async (result) => {
         const say = result.ok ? toast.info : toast.error;
@@ -124,14 +132,16 @@ export const useTriage = ({
       onError: (error) => toast.error({ title: error.message }),
     })
   );
-  const seenMutation = useMutation(trpc.inbox.markSeen.mutationOptions());
+  const { mutate: sendSeen } = useMutation(
+    trpc.inbox.markSeen.mutationOptions()
+  );
 
   /** Takes an answer back. What was written with it is in the field again. */
   const undo = (id: string, text: string | null | undefined) => {
     if (text) {
       unsentReplies.set(id, text);
     }
-    undoMutation.mutate({ id });
+    sendUndo({ id });
   };
 
   const answer = (
@@ -147,7 +157,7 @@ export const useTriage = ({
     return settle(
       target.id,
       () =>
-        answerMutation.mutateAsync({
+        sendAnswer({
           id: target.id,
           action,
           text,
@@ -196,7 +206,7 @@ export const useTriage = ({
     haptics.commit();
     return settle(
       target.id,
-      () => snoozeMutation.mutateAsync({ id: target.id, until }),
+      () => sendSnooze({ id: target.id, until }),
       (row) => {
         if (!row.snoozedUntil) {
           toast.info({ title: "Back in Needs you" });
@@ -208,7 +218,7 @@ export const useTriage = ({
             label: "Undo",
             onPress: async () => {
               try {
-                await snoozeMutation.mutateAsync({
+                await sendSnooze({
                   id: target.id,
                   until: before,
                 });
@@ -237,10 +247,10 @@ export const useTriage = ({
     close: (target: TriageTarget) =>
       settle(
         target.id,
-        () => closeMutation.mutateAsync({ id: target.id }),
+        () => sendClose({ id: target.id }),
         () => toast.info({ title: `Closed · ${target.bot}` })
       ),
-    retry: (deliveryId: string) => retryMutation.mutate({ id: deliveryId }),
+    retry: (deliveryId: string) => sendRetry({ id: deliveryId }),
     undo,
     markSeen: (target: Pick<InboxListItem, "id" | "seenAt">) => {
       if (target.seenAt) {
@@ -251,7 +261,7 @@ export const useTriage = ({
           row.id === target.id ? { ...row, seenAt: new Date() } : row
         )
       );
-      seenMutation.mutate({ id: target.id });
+      sendSeen({ id: target.id });
     },
   };
 };

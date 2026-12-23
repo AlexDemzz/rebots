@@ -68,8 +68,7 @@
     "tailwind-merge": "^3.7.3",
     "tailwind-variants": "^4.1.0",
     "tailwindcss": "catalog:",
-    "uniwind": "1.14.1",
-    "zod": "catalog:"
+    "uniwind": "1.14.1"
   },
   "devDependencies": {
     "@expo/metro-config": "~58.0.29",
