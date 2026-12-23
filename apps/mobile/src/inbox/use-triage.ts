@@ -1,0 +1,232 @@
+import { wakeLabel } from "@rebots/client/format";
+import { markAdvanced, routeLine, unsentReplies } from "@rebots/client/triage";
+import type { TriageTarget } from "@rebots/client/triage";
+import type { InboxListItem } from "@rebots/client/types";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+import { haptics } from "@/lib/haptics";
+import { toast } from "@/lib/toast";
+import { useTRPC } from "@/lib/trpc";
+
+import { hasLeaving, startLeaving, stopLeaving } from "./leaving";
+
+/**
+ * What the owner does with an item. It leaves the lists at once, and comes back if the server
+ * refuses. `reopen` shows an item again: after an undo, or when its answer did not go through.
+ */
+export const useTriage = ({
+  reopen,
+}: { reopen?: (id: string) => void } = {}) => {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const lists = { queryKey: trpc.inbox.list.pathKey() };
+  const countsKey = trpc.inbox.counts.queryKey();
+
+  const refresh = async () => {
+    // A list fetched now would still hold an item whose own answer is on its way.
+    if (hasLeaving()) {
+      return;
+    }
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: trpc.inbox.pathKey() }),
+      queryClient.invalidateQueries({ queryKey: trpc.sources.list.queryKey() }),
+    ]);
+  };
+
+  /** Takes the item out of every list, and returns what puts it back where it was. */
+  const leave = (id: string) => {
+    startLeaving(id);
+    void queryClient.cancelQueries(lists);
+    const places = queryClient
+      .getQueriesData<InboxListItem[]>(lists)
+      .flatMap(([queryKey, rows]) => {
+        const index = rows?.findIndex((row) => row.id === id) ?? -1;
+        const row = rows?.[index];
+        return row ? [{ queryKey, index, row }] : [];
+      });
+    for (const { queryKey } of places) {
+      queryClient.setQueryData<InboxListItem[]>(queryKey, (rows) =>
+        rows?.filter((row) => row.id !== id)
+      );
+    }
+    const counts = queryClient.getQueryData(countsKey);
+    const row = places[0]?.row;
+    if (counts && row?.status === "open") {
+      queryClient.setQueryData(countsKey, {
+        ...counts,
+        needs: Math.max(0, counts.needs - 1),
+      });
+    }
+    return () => {
+      for (const { queryKey, index, row: entry } of places) {
+        queryClient.setQueryData<InboxListItem[]>(queryKey, (rows) =>
+          rows && !rows.some((other) => other.id === id)
+            ? rows.toSpliced(index, 0, entry)
+            : rows
+        );
+      }
+      if (counts) {
+        queryClient.setQueryData(countsKey, counts);
+      }
+    };
+  };
+
+  /** Runs one change of an item that leaves the screen before the server has answered. */
+  const settle = async <Result>(
+    id: string,
+    run: () => Promise<Result>,
+    onDone: (result: Result) => void
+  ) => {
+    const restore = leave(id);
+    markAdvanced();
+    try {
+      const result = await run();
+      stopLeaving(id);
+      onDone(result);
+      await refresh();
+      return true;
+    } catch (error) {
+      stopLeaving(id);
+      restore();
+      haptics.fail();
+      toast.error({
+        title: error instanceof Error ? error.message : "That didn't work",
+        action: reopen
+          ? { label: "Open", onPress: () => reopen(id) }
+          : undefined,
+        duration: 8000,
+      });
+      // Refused because the ask changed or was settled meanwhile: show it as it is now.
+      await refresh();
+      return false;
+    }
+  };
+
+  const undoMutation = useMutation(
+    trpc.inbox.undo.mutationOptions({
+      onSuccess: async (row) => {
+        await refresh();
+        reopen?.(row.id);
+      },
+      onError: (error) => toast.error({ title: error.message }),
+    })
+  );
+  const answerMutation = useMutation(trpc.inbox.answer.mutationOptions());
+  const snoozeMutation = useMutation(trpc.inbox.snooze.mutationOptions());
+  const closeMutation = useMutation(trpc.inbox.close.mutationOptions());
+  const retryMutation = useMutation(
+    trpc.inbox.retryDelivery.mutationOptions({
+      onSuccess: async (result) => {
+        const say = result.ok ? toast.success : toast.error;
+        say({ title: result.message });
+        await refresh();
+      },
+      onError: (error) => toast.error({ title: error.message }),
+    })
+  );
+  const seenMutation = useMutation(trpc.inbox.markSeen.mutationOptions());
+
+  const answer = (
+    target: TriageTarget,
+    action: string | null,
+    text: string | null
+  ) => {
+    haptics.commit();
+    if (text) {
+      // Kept until the server has it: the field that held it is gone by the time it refuses.
+      unsentReplies.set(target.id, text);
+    }
+    return settle(
+      target.id,
+      () =>
+        answerMutation.mutateAsync({
+          id: target.id,
+          action,
+          text,
+          version: target.version,
+        }),
+      ({ item, undoUntil }) => {
+        unsentReplies.delete(target.id);
+        const label = item.answer?.actionLabel ?? (text ? "Reply" : "Answer");
+        toast.success({
+          title: `${label} · ${target.bot}`,
+          description:
+            routeLine(item.deliveryState, target.sourceName) ?? undefined,
+          duration: Math.max(1000, undoUntil.getTime() - Date.now()),
+          action: {
+            label: "Undo",
+            onPress: () => {
+              if (Date.now() >= undoUntil.getTime()) {
+                toast.error({
+                  title: "Too late to undo: the answer has left",
+                });
+                return;
+              }
+              undoMutation.mutate({ id: target.id });
+            },
+          },
+        });
+      }
+    );
+  };
+
+  const snooze = (
+    target: Pick<TriageTarget, "id">,
+    until: Date | null,
+    /** When it was already snoozed: the time an undo goes back to. */
+    before: Date | null = null
+  ) => {
+    haptics.commit();
+    return settle(
+      target.id,
+      () => snoozeMutation.mutateAsync({ id: target.id, until }),
+      (row) => {
+        if (!row.snoozedUntil) {
+          toast.info({ title: "Back in Needs you" });
+          return;
+        }
+        toast.info({
+          title: `Snoozed until ${wakeLabel(row.snoozedUntil)}`,
+          action: {
+            label: "Undo",
+            onPress: async () => {
+              await snoozeMutation
+                .mutateAsync({ id: target.id, until: before })
+                .then(() => reopen?.(target.id))
+                .catch((error: Error) => toast.error({ title: error.message }));
+              await refresh();
+            },
+          },
+        });
+      }
+    );
+  };
+
+  return {
+    answer,
+    dismiss: (target: TriageTarget) => answer(target, "dismissed", null),
+    markDone: (target: TriageTarget) => answer(target, "done", null),
+    snooze,
+    close: (target: TriageTarget) =>
+      settle(
+        target.id,
+        () => closeMutation.mutateAsync({ id: target.id }),
+        () => toast.info({ title: `Closed · ${target.bot}` })
+      ),
+    retry: (deliveryId: string) => retryMutation.mutate({ id: deliveryId }),
+    undo: (id: string) => undoMutation.mutate({ id }),
+    markSeen: (target: Pick<InboxListItem, "id" | "seenAt">) => {
+      if (target.seenAt) {
+        return;
+      }
+      queryClient.setQueriesData<InboxListItem[]>(lists, (rows) =>
+        rows?.map((row) =>
+          row.id === target.id ? { ...row, seenAt: new Date() } : row
+        )
+      );
+      seenMutation.mutate({ id: target.id });
+    },
+  };
+};
+
+export type Triage = ReturnType<typeof useTriage>;

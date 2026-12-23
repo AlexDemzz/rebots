@@ -1,3 +1,4 @@
+import { personName } from "@rebots/client/format";
 import {
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -8,7 +9,6 @@ import { useRouteContext } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import { authClient } from "@/lib/auth-client";
-import { personName } from "@/lib/format";
 
 export const useAccount = () => {
   const { name, email } = useRouteContext({

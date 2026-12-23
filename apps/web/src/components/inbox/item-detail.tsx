@@ -1,18 +1,18 @@
+import { relativeTime, shortTime, wakeLabel } from "@rebots/client/format";
+import { TONE_CLASS, outcomeLine } from "@rebots/client/outcome";
+import { targetOf } from "@rebots/client/triage";
+import type { Triage } from "@rebots/client/triage";
+import type { ItemDetailData } from "@rebots/client/types";
 import { Button } from "@rebots/ui/components/button";
 import { Kbd } from "@rebots/ui/components/kbd";
 import { Skeleton } from "@rebots/ui/components/skeleton";
 import { Link } from "@tanstack/react-router";
 import type { Ref } from "react";
 
-import { relativeTime, shortTime, wakeLabel } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 
 import { Answers } from "./answers";
 import { ItemBlocks } from "./blocks/item-blocks";
-import { TONE_CLASS, outcomeLine } from "./outcome";
-import { targetOf } from "./triage";
-import type { Triage } from "./triage";
-import type { ItemDetailData } from "./types";
 
 export const ItemDetailSkeleton = () => (
   <div className="flex flex-col gap-3 px-6 pt-3">

@@ -1,0 +1,6 @@
+{
+  "extends": "@rebots/config/tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true
+  }
+}

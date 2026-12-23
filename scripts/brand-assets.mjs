@@ -3,7 +3,7 @@
 // frame sheets of the stop-motion loops.
 //
 //   node scripts/brand-assets.mjs                 every asset
-//   node scripts/brand-assets.mjs og sizes        only the ones named: icons, desktop, installer, tray, og, sizes, motion
+//   node scripts/brand-assets.mjs og sizes        only the ones named: icons, desktop, mobile, installer, tray, og, sizes, motion
 //   node scripts/brand-assets.mjs motion:plug-in  one stop-motion loop
 //   node scripts/brand-assets.mjs og:og-download  one Open Graph image
 //
@@ -11,19 +11,20 @@
 // The illustrations themselves come from the rebots-illustration skill.
 
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { funkyLayout } from "../apps/web/src/components/brand/funky-letters.ts";
-import { MARK_PATH } from "../apps/web/src/components/brand/mark-path.ts";
-import {
-  WORDMARK_LETTERS,
-  WORDMARK_MARK,
-  WORDMARK_VIEW_BOX,
-} from "../apps/web/src/components/brand/wordmark-path.ts";
 import { ACCENT_BOT_LOOP } from "../apps/web/src/components/landing/accent-bot-motion.ts";
 import { HERO_LINES } from "../apps/web/src/components/landing/hero-lines.ts";
 import { ONE_KEY_LOOP } from "../apps/web/src/components/landing/one-key-motion.ts";
@@ -32,6 +33,12 @@ import {
   DOWNLOAD_LINES,
 } from "../apps/web/src/components/landing/page-lines.ts";
 import { PLUG_IN_LOOP } from "../apps/web/src/components/landing/plug-in-motion.ts";
+import { MARK_PATH } from "../packages/client/src/mark-path.ts";
+import {
+  WORDMARK_LETTERS,
+  WORDMARK_MARK,
+  WORDMARK_VIEW_BOX,
+} from "../packages/client/src/wordmark-path.ts";
 
 const CHROME =
   process.env.CHROME_PATH ??
@@ -138,6 +145,58 @@ const desktopIcon = () => {
   const out = path.join(work, "desktop.png");
   screenshot(html, 1024, 1024, out);
   resize(out, "1024x1024", path.join(desktop, "resources/icon.png"));
+};
+
+/** The mark alone, on nothing. */
+const markOnly = (size, ratio, fill) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">${markIn(size, ratio, fill)}</svg>`;
+
+const mobileImages = () => {
+  const images = path.join(root, "apps/mobile/assets/images");
+  mkdirSync(images, { recursive: true });
+  const icon = path.join(work, "mobile-icon.png");
+  screenshot(tile({ size: 1024, corner: 0, mark: 0.58 }), 1024, 1024, icon);
+  // The App Store refuses an icon with an alpha channel.
+  run("magick", [
+    icon,
+    "-alpha",
+    "off",
+    "-strip",
+    path.join(images, "icon.png"),
+  ]);
+
+  const layers = {
+    // Android shows the middle two thirds of an adaptive icon, whatever its shape.
+    "adaptive-icon": [1024, 0.4, INK],
+    "adaptive-icon-monochrome": [1024, 0.4, INK],
+    "splash-icon": [512, 0.9, INK],
+    "splash-icon-dark": [512, 0.9, PAPER],
+    // Android reads only the alpha of a notification icon.
+    "notification-icon": [96, 0.88, "#ffffff"],
+  };
+  for (const [name, [size, ratio, fill]] of Object.entries(layers)) {
+    const out = path.join(work, `${name}.png`);
+    screenshot(markOnly(size, ratio, fill), size, size, out);
+    resize(out, `${size}x${size}`, path.join(images, `${name}.png`));
+  }
+
+  // The platforms' logos as bitmaps the app tints: a phone draws a list of these for less than
+  // it would a list of SVGs. Only their alpha counts.
+  const logos = path.join(images, "logos");
+  mkdirSync(logos, { recursive: true });
+  const webLogos = path.join(webPublic, "logos");
+  for (const file of readdirSync(webLogos)) {
+    const name = path.basename(file, ".svg");
+    const logo = dataUri(path.join(webLogos, file), "image/svg+xml");
+    const out = path.join(work, `logo-${name}.png`);
+    screenshot(
+      `<img src="${logo}" style="width:384px;height:384px;object-fit:contain">`,
+      384,
+      384,
+      out
+    );
+    resize(out, "108x108", path.join(logos, `${name}.png`));
+  }
 };
 
 // The released colon of the brand motion: the bridge is gone and each drop sits 3.3 units further out.
@@ -732,6 +791,7 @@ img { position: absolute; left: 150px; top: 142px; width: 380px; }
 const TASKS = {
   icons: webIcons,
   desktop: desktopIcon,
+  mobile: mobileImages,
   installer: installerBackground,
   tray: trayImages,
   og: openGraph,

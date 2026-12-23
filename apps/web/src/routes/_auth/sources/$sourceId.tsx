@@ -1,3 +1,5 @@
+import { countOf, relativeTime, shortTime } from "@rebots/client/format";
+import type { SourceDetail } from "@rebots/client/types";
 import {
   Alert,
   AlertDescription,
@@ -34,20 +36,17 @@ import {
   HeadingDescription,
   HeadingTitle,
 } from "@/components/heading";
-import type { SourceDetail } from "@/components/inbox/types";
 import { PageHeader } from "@/components/page-header";
 import { GUTTERS, PaneScroller } from "@/components/pane";
 import { DisconnectDialog } from "@/components/sources/disconnect-dialog";
 import { IdentityForm } from "@/components/sources/identity-form";
 import { ANSWERS_ROUTINE_RULES } from "@/components/sources/instructions";
 import { AgentLine, McpServerUrl } from "@/components/sources/mcp-setup";
-import { countOf } from "@/components/sources/plural";
 import {
   ReplyWebhookForm,
   TestWebhookButton,
 } from "@/components/sources/reply-webhook-form";
 import { SourceTile } from "@/components/sources/source-tile";
-import { relativeTime, shortTime } from "@/lib/format";
 import { redirectTarget } from "@/lib/redirect-target";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";

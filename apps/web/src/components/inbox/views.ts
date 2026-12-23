@@ -1,7 +1,7 @@
+import type { InboxView } from "@rebots/client/types";
 import { CheckCheckIcon, HourglassIcon, InboxIcon } from "lucide-react";
 
 import { SnoozeIcon } from "./snooze-icon";
-import type { InboxView } from "./types";
 
 /** The inbox's views, in the order of their tabs. */
 export const VIEWS = [

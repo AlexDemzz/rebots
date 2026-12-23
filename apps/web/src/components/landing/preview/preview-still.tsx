@@ -1,5 +1,6 @@
+import type { Triage } from "@rebots/client/triage";
+
 import { ChartRenderer } from "@/components/inbox/blocks/chart-renderer";
-import type { Triage } from "@/components/inbox/triage";
 
 import { ChartPoster } from "./chart-poster";
 import { PreviewWindow } from "./preview-window";

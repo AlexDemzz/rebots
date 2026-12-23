@@ -2,17 +2,14 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-const RELATIVE = new Intl.RelativeTimeFormat("en", {
-  numeric: "auto",
-  style: "short",
-});
-const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
-  ["year", 365 * DAY],
-  ["month", 30 * DAY],
-  ["week", 7 * DAY],
-  ["day", DAY],
-  ["hour", HOUR],
-  ["minute", MINUTE],
+/** The words of Intl.RelativeTimeFormat("en", { numeric: "auto", style: "short" }), which phones don't have. */
+const UNITS: { ms: number; short: string; last: string; next: string }[] = [
+  { ms: 365 * DAY, short: "yr.", last: "last yr.", next: "next yr." },
+  { ms: 30 * DAY, short: "mo.", last: "last mo.", next: "next mo." },
+  { ms: 7 * DAY, short: "wk.", last: "last wk.", next: "next wk." },
+  { ms: DAY, short: "days", last: "yesterday", next: "tomorrow" },
+  { ms: HOUR, short: "hr.", last: "1 hr. ago", next: "in 1 hr." },
+  { ms: MINUTE, short: "min.", last: "1 min. ago", next: "in 1 min." },
 ];
 
 export const relativeTime = (
@@ -23,9 +20,13 @@ export const relativeTime = (
     return "";
   }
   const diff = date.getTime() - now;
-  for (const [unit, ms] of UNITS) {
+  for (const { ms, short, last, next } of UNITS) {
     if (Math.abs(diff) >= ms) {
-      return RELATIVE.format(Math.round(diff / ms), unit);
+      const count = Math.round(Math.abs(diff) / ms);
+      if (count === 1) {
+        return diff < 0 ? last : next;
+      }
+      return diff < 0 ? `${count} ${short} ago` : `in ${count} ${short}`;
     }
   }
   return "just now";
@@ -172,5 +173,5 @@ export const nextMonday = (now = new Date()): Date => {
   return next;
 };
 
-export const plural = (count: number, one: string, other: string) =>
-  `${count} ${new Intl.PluralRules("en").select(count) === "one" ? one : other}`;
+export const countOf = (count: number, one: string, other: string): string =>
+  `${count} ${count === 1 ? one : other}`;

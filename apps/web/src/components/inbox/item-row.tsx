@@ -1,12 +1,11 @@
+import { compactAge, dueLabel, dueUrgency } from "@rebots/client/format";
+import { TONE_CLASS, outcomeLine } from "@rebots/client/outcome";
+import type { InboxListItem } from "@rebots/client/types";
 import { cn } from "@rebots/ui/lib/utils";
 import { renderElement } from "@ui-sdk/react/primitive";
 import type { RenderProp } from "@ui-sdk/react/primitive";
 
 import { SourceTile } from "@/components/sources/source-tile";
-import { compactAge, dueLabel, dueUrgency } from "@/lib/format";
-
-import { TONE_CLASS, outcomeLine } from "./outcome";
-import type { InboxListItem } from "./types";
 
 export type ItemRowData = Pick<
   InboxListItem,

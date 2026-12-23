@@ -1,5 +1,4 @@
-import { wakeLabel } from "@/lib/format";
-
+import { wakeLabel } from "./format";
 import type { InboxListItem } from "./types";
 
 export type Tone = "muted" | "warning" | "danger";

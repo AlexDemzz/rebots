@@ -1,0 +1,334 @@
+/* Re:bots on a phone: the app register of DESIGN.md ("The Ticket Counter"), on HeroUI Native and
+   Uniwind. The values come from packages/ui/src/styles/globals.css, the source of truth. The names
+   are HeroUI's, and two of them mean something else than on the web:
+
+     web                      here
+     accent (hover fill)      surface-secondary
+     muted (quiet fill)       default, surface-tertiary
+     muted-foreground (text)  muted
+     primary                  accent
+     card / popover           surface / overlay
+     destructive              danger */
+
+@import "tailwindcss";
+@import "uniwind";
+@import "heroui-native/styles";
+
+/* ---------------------------------------------------------------- Tokens */
+
+@layer theme {
+  :root {
+    @variant light {
+      /* Printing inks: the same in light and dark. */
+      --ink: oklch(0 0 0);
+      --paper: oklch(0.975 0.012 95);
+      --brand: oklch(0.9 0.185 98);
+      --brand-foreground: oklch(0 0 0);
+      --brand-muted-foreground: oklch(0.4 0 0);
+      --waiting: oklch(0.72 0.19 50);
+      --waiting-foreground: oklch(0 0 0);
+      --riso-blue: oklch(0.416 0.227 266);
+
+      --background: oklch(0.975 0.012 95);
+      --foreground: oklch(0 0 0);
+
+      --surface: oklch(1 0 0);
+      --surface-foreground: oklch(0 0 0);
+      --surface-secondary: oklch(0.94 0.012 95);
+      --surface-secondary-foreground: oklch(0 0 0);
+      --surface-tertiary: oklch(0.925 0.014 95);
+      --surface-tertiary-foreground: oklch(0 0 0);
+
+      --overlay: oklch(1 0 0);
+      --overlay-foreground: oklch(0 0 0);
+      --backdrop: oklch(0 0 0 / 30%);
+
+      --muted: oklch(0.45 0 0);
+      --default: oklch(0.925 0.014 95);
+      --default-foreground: oklch(0 0 0);
+      --fill: oklch(0 0 0 / 6%);
+      --fill-hover: oklch(0 0 0 / 10%);
+
+      /* What a control shows when it is on. The yellow is for the main button alone. */
+      --accent: oklch(0 0 0);
+      --accent-foreground: oklch(0.975 0.012 95);
+
+      --field-background: oklch(0 0 0 / 6%);
+      --field-foreground: oklch(0 0 0);
+      --field-placeholder: oklch(0.45 0 0);
+      --field-border: oklch(0 0 0 / 12%);
+
+      --success: oklch(0.5 0.13 155);
+      --success-foreground: oklch(1 0 0);
+      --warning: oklch(0.5 0.11 90);
+      --warning-foreground: oklch(1 0 0);
+      --danger: oklch(0.52 0.2 25);
+      --danger-foreground: oklch(1 0 0);
+
+      --segment: oklch(1 0 0);
+      --segment-foreground: oklch(0 0 0);
+
+      --border: oklch(0 0 0 / 12%);
+      --separator: oklch(0 0 0 / 5%);
+      --focus: oklch(0 0 0);
+      --link: oklch(0 0 0);
+
+      /* Panes and fields are flat. Only what floats has a shadow. */
+      --surface-shadow: 0 0 #0000;
+      --field-shadow: 0 0 #0000;
+      --overlay-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.1),
+        0 10px 15px -3px rgba(0, 0, 0, 0.1);
+
+      /* Re:bots only. */
+      --hairline: oklch(0 0 0 / 5%);
+      --waiting-text: oklch(0.52 0.138 50);
+      --edge: oklch(0.84 0.012 95);
+      --brand-edge: oklch(0 0 0);
+      --danger-edge: oklch(0.52 0.2 25 / 45%);
+      --danger-fill: oklch(0.52 0.2 25 / 10%);
+      --raised: oklch(1 0 0);
+      --key: oklch(0 0 0 / 8%);
+      --pressed: oklch(0 0 0 / 10%);
+    }
+
+    @variant dark {
+      --ink: oklch(0 0 0);
+      --paper: oklch(0.975 0.012 95);
+      --brand: oklch(0.9 0.185 98);
+      --brand-foreground: oklch(0 0 0);
+      --brand-muted-foreground: oklch(0.4 0 0);
+      --waiting: oklch(0.72 0.19 50);
+      --waiting-foreground: oklch(0 0 0);
+      --riso-blue: oklch(0.416 0.227 266);
+
+      --background: oklch(0.17 0 0);
+      --foreground: oklch(0.975 0.012 95);
+
+      --surface: oklch(0.215 0 0);
+      --surface-foreground: oklch(0.975 0.012 95);
+      --surface-secondary: oklch(0.27 0 0);
+      --surface-secondary-foreground: oklch(0.975 0.012 95);
+      --surface-tertiary: oklch(0.3 0 0);
+      --surface-tertiary-foreground: oklch(0.975 0.012 95);
+
+      --overlay: oklch(0.215 0 0);
+      --overlay-foreground: oklch(0.975 0.012 95);
+      --backdrop: oklch(0 0 0 / 30%);
+
+      --muted: oklch(0.76 0 0);
+      --default: oklch(0.3 0 0);
+      --default-foreground: oklch(0.975 0.012 95);
+      --fill: oklch(1 0 0 / 8%);
+      --fill-hover: oklch(1 0 0 / 12%);
+
+      --accent: oklch(0.9 0.185 98);
+      --accent-foreground: oklch(0 0 0);
+
+      --field-background: oklch(1 0 0 / 8%);
+      --field-foreground: oklch(0.975 0.012 95);
+      --field-placeholder: oklch(0.76 0 0);
+      --field-border: oklch(1 0 0 / 14%);
+
+      --success: oklch(0.72 0.15 155);
+      --success-foreground: oklch(0 0 0);
+      --warning: oklch(0.85 0.15 95);
+      --warning-foreground: oklch(0 0 0);
+      --danger: oklch(0.72 0.16 25);
+      --danger-foreground: oklch(0 0 0);
+
+      --segment: oklch(0.27 0 0);
+      --segment-foreground: oklch(0.975 0.012 95);
+
+      --border: oklch(1 0 0 / 14%);
+      --separator: oklch(1 0 0 / 4%);
+      --focus: oklch(0.9 0.185 98);
+      --link: oklch(0.975 0.012 95);
+
+      --surface-shadow: 0 0 #0000;
+      --field-shadow: 0 0 #0000;
+      --overlay-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1),
+        0 10px 15px -3px rgba(0, 0, 0, 0.1);
+
+      --hairline: oklch(1 0 0 / 4%);
+      --waiting-text: oklch(0.8 0.133 55);
+      --edge: oklch(0.4 0 0);
+      /* color-mix(in oklch, brand, ink 45%) on the web. Uniwind mixes in RGB, so it is written out. */
+      --brand-edge: oklch(0.495 0.10175 98);
+      --danger-edge: oklch(0.72 0.16 25 / 45%);
+      --danger-fill: oklch(0.72 0.16 25 / 20%);
+      --raised: oklch(0.27 0 0);
+      --key: oklch(0.975 0.012 95 / 8%);
+      --pressed: oklch(0.975 0.012 95 / 10%);
+    }
+  }
+}
+
+@theme inline static {
+  /* HeroUI's own, named again so the linter knows them too. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-surface-tertiary: var(--surface-tertiary);
+  --color-overlay: var(--overlay);
+  --color-overlay-foreground: var(--overlay-foreground);
+  --color-muted: var(--muted);
+  --color-default: var(--default);
+  --color-default-foreground: var(--default-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-border: var(--border);
+  --color-separator: var(--separator);
+  --color-link: var(--link);
+
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-muted-foreground: var(--brand-muted-foreground);
+  --color-brand-edge: var(--brand-edge);
+  --color-waiting: var(--waiting);
+  --color-waiting-foreground: var(--waiting-foreground);
+  --color-waiting-text: var(--waiting-text);
+  --color-riso-blue: var(--riso-blue);
+  --color-hairline: var(--hairline);
+  --color-edge: var(--edge);
+  --color-danger-edge: var(--danger-edge);
+  --color-danger-fill: var(--danger-fill);
+  --color-raised: var(--raised);
+  --color-key: var(--key);
+  --color-pressed: var(--pressed);
+
+  /* The scale of DESIGN.md, not HeroUI's multiples of --radius. */
+  --radius-xs: 0.125rem;
+  --radius-sm: 0.1875rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.3125rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.625rem;
+  --radius-4xl: 0.75rem;
+  --radius-field: 0.5rem;
+}
+
+@theme {
+  --radius: 0.5rem;
+  --field-radius: 0.5rem;
+  --field-border-width: 1px;
+
+  /* One static face per weight, named after the font's PostScript name on both platforms. HeroUI
+     needs all four: a weight without a face would fall back to the system font. */
+  --font-sans: "Geist-Regular";
+  --font-normal: "Geist-Regular";
+  --font-medium: "Geist-Medium";
+  --font-semibold: "Geist-SemiBold";
+  --font-bold: "Geist-Bold";
+
+  /* Two letters inside an 18px tile. Never for words. */
+  --text-2xs: 0.5625rem;
+}
+
+/* ------------------------------------------------ HeroUI, in our shapes */
+
+/* The same layer as HeroUI's own classes and after them, so these win over the library and still
+   lose to a utility passed as className. */
+@layer components {
+  .button__root--size-sm {
+    height: calc(var(--spacing) * 9);
+    padding-inline: calc(var(--spacing) * 3);
+    border-radius: var(--radius-2xl);
+  }
+  .button__root--size-md {
+    height: calc(var(--spacing) * 11);
+    padding-inline: calc(var(--spacing) * 4);
+    border-radius: var(--radius-2xl);
+  }
+  .button__root--size-lg {
+    height: calc(var(--spacing) * 12);
+    padding-inline: calc(var(--spacing) * 5);
+    border-radius: var(--radius-2xl);
+  }
+  .button__root--variant-primary {
+    background-color: var(--color-brand);
+    border-width: 1px;
+    border-color: var(--color-brand-edge);
+    box-shadow: 0 2px 0 var(--brand-edge);
+  }
+  .button__root--variant-secondary {
+    background-color: var(--color-raised);
+    border-width: 1px;
+    border-color: var(--color-edge);
+    box-shadow: 0 2px 0 var(--edge);
+  }
+  .button__root--variant-danger {
+    background-color: var(--color-danger-fill);
+    border-width: 1px;
+    border-color: var(--color-danger-edge);
+    box-shadow: 0 2px 0 var(--danger-edge);
+  }
+  /* Pressed, a raised button lies flat. The 2px it goes down are in components/button.tsx: HeroUI
+     animates `transform` on this node and would win over a class. */
+  .button__root--variant-primary:active,
+  .button__root--variant-secondary:active,
+  .button__root--variant-danger:active,
+  .button__root--variant-primary:disabled,
+  .button__root--variant-secondary:disabled,
+  .button__root--variant-danger:disabled {
+    box-shadow: 0 0 #0000;
+  }
+  .button__label--variant-primary {
+    color: var(--color-brand-foreground);
+  }
+  .button__label--variant-secondary {
+    color: var(--color-foreground);
+  }
+  .button__label--variant-danger {
+    color: var(--color-danger);
+  }
+  .button__label--size-lg {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  .surface__root,
+  .surface__background,
+  .dialog__content,
+  .dialog__content-background {
+    border-radius: var(--radius-4xl);
+  }
+  .popover__content,
+  .popover__content-background,
+  .menu__content,
+  .menu__content-background,
+  .select__content,
+  .select__content-background,
+  .toast__root,
+  .toast__background {
+    border-radius: var(--radius-2xl);
+  }
+  .menu__item {
+    border-radius: var(--radius-xl);
+  }
+  .tabs__list--variant-primary,
+  .tabs__list-background,
+  .tabs__indicator--variant-primary {
+    border-radius: 9999px;
+  }
+}
+
+/* ------------------------------------------------------ Re:bots' pieces */
+
+/* The waiting orange never shows without its ink ring. */
+@utility waiting-marker {
+  border-width: 1.5px;
+  border-color: var(--color-ink);
+  background-color: var(--color-waiting);
+  border-radius: 9999px;
+}

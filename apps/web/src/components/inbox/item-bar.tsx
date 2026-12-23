@@ -1,5 +1,15 @@
 import { latestSnooze } from "@rebots/api/inbox/snooze";
 import {
+  inOneHour,
+  nextMonday,
+  shortTime,
+  tomorrowMorning,
+  wakeLabel,
+} from "@rebots/client/format";
+import { targetOf } from "@rebots/client/triage";
+import type { Triage } from "@rebots/client/triage";
+import type { ItemDetailData } from "@rebots/client/types";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
@@ -22,19 +32,9 @@ import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
 import { SourceTile } from "@/components/sources/source-tile";
-import {
-  inOneHour,
-  nextMonday,
-  shortTime,
-  tomorrowMorning,
-  wakeLabel,
-} from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 
 import { SnoozeIcon } from "./snooze-icon";
-import { targetOf } from "./triage";
-import type { Triage } from "./triage";
-import type { ItemDetailData } from "./types";
 
 const SNOOZE_PRESETS = [
   { label: "In an hour", at: inOneHour },

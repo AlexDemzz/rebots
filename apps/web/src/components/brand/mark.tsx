@@ -1,6 +1,5 @@
+import { MARK_PATH, MARK_VIEW_BOX } from "@rebots/client/mark-path";
 import type { ComponentProps } from "react";
-
-import { MARK_PATH, MARK_VIEW_BOX } from "./mark-path";
 
 export const Mark = ({
   label,
