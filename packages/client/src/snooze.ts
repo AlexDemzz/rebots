@@ -2,7 +2,7 @@ import { latestSnooze } from "@rebots/api/inbox/snooze";
 
 import { inOneHour, nextMonday, tomorrowMorning } from "./format";
 
-export { latestSnooze };
+export { latestSnooze } from "@rebots/api/inbox/snooze";
 
 const PRESETS = [
   { label: "In an hour", at: inOneHour },

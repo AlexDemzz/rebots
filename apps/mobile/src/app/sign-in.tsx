@@ -30,6 +30,8 @@ import { useNow } from "@/lib/use-now";
 const CODE_LENGTH = 6;
 const SLOTS = Array.from({ length: CODE_LENGTH }, (_, index) => index);
 const RESEND_AFTER_SECONDS = 30;
+/** The server's code for an address that was sent too many codes, by anyone. */
+const TOO_MANY_CODES = "TOO_MANY_CODES";
 
 const CODE_INPUT = {
   // The field keeps its own text: one sent back late would erase the digits typed since.
@@ -59,23 +61,34 @@ const sendCode = async (email: string) => {
     email,
     type: "sign-in",
   });
-  return error
-    ? (error.message ?? "Unable to send the code. Try again.")
-    : null;
+  return {
+    refusal: error
+      ? (error.message ?? "Unable to send the code. Try again.")
+      : null,
+    // An earlier code still works, so the way to type it stays open.
+    hasCode: !error || error.code === TOO_MANY_CODES,
+  };
 };
 
-const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
+/** Where a code is on its way to, or why none was sent this time. */
+interface SentTo {
+  email: string;
+  notice: string | null;
+}
+
+const EmailStep = ({ onSent }: { onSent: (to: SentTo) => void }) => {
   const [refusal, setRefusal] = useState<string | null>(null);
   const form = useForm({
     defaultValues: { email: "" },
     validators: { onSubmit: emailSchema },
     onSubmit: async ({ value }) => {
       const email = value.email.trim().toLowerCase();
-      const error = await sendCode(email);
-      setRefusal(error);
-      if (!error) {
-        onSent(email);
+      const sent = await sendCode(email);
+      if (sent.hasCode) {
+        onSent({ email, notice: sent.refusal });
+        return;
       }
+      setRefusal(sent.refusal);
     },
   });
 
@@ -151,8 +164,12 @@ const ResendButton = ({ onResend }: { onResend: () => Promise<boolean> }) => {
   );
 };
 
-const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
-  const [refusal, setRefusal] = useState<string | null>(null);
+const CodeStep = ({
+  email,
+  notice,
+  onBack,
+}: SentTo & { onBack: () => void }) => {
+  const [refusal, setRefusal] = useState(notice);
   const input = useRef<InputOTPRef>(null);
   // Android's Back would leave the app: this step is not a screen of its own.
   const goBack = useEffectEvent(onBack);
@@ -244,9 +261,9 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
       <View className="flex-row gap-3">
         <ResendButton
           onResend={async () => {
-            const error = await sendCode(email);
-            setRefusal(error);
-            return !error;
+            const sent = await sendCode(email);
+            setRefusal(sent.refusal);
+            return !sent.refusal;
           }}
         />
         <form.Subscribe selector={(state) => state.isSubmitting}>
@@ -319,7 +336,7 @@ const openPage = (page: "terms" | "privacy") => {
 };
 
 const SignInScreen = () => {
-  const [email, setEmail] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<SentTo | null>(null);
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAwareScrollView
@@ -330,13 +347,13 @@ const SignInScreen = () => {
       keyboardShouldPersistTaps="handled"
     >
       <Wordmark height={26} />
-      {email ? (
-        <CodeStep email={email} onBack={() => setEmail(null)} />
+      {sentTo ? (
+        <CodeStep {...sentTo} onBack={() => setSentTo(null)} />
       ) : (
         <>
           <View className="gap-5">
             <SocialButtons />
-            <EmailStep onSent={setEmail} />
+            <EmailStep onSent={setSentTo} />
           </View>
           <Text className="text-muted text-sm leading-5 font-normal">
             By signing in, you accept the{" "}
