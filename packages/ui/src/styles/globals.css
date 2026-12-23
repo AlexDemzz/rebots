@@ -110,8 +110,8 @@
   --shadow-raised-lifted: 0 3px 0 var(--edge);
   --shadow-hard: 4px 4px 0 var(--ink);
   --drop-shadow-hard: 4px 4px 0 var(--ink);
-  /* The breath of the robot asleep in the landing footer, in held steps like the
-     stop-motion scenes. */
+  /* The breath of the robots asleep on the landing, in the hammock and in the footer, in
+     held steps like the stop-motion scenes. */
   --animate-nap: nap 3.2s step-end infinite;
   @keyframes nap {
     0% {

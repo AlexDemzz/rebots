@@ -6,6 +6,19 @@ import { LAUNCH } from "./asks";
 const ROW =
   "border-ink/30 mx-7 flex items-center justify-between gap-3 border-t-2 border-dashed py-2";
 
+/** One layer of away.png. The layers share its frame, so they stack in register. */
+const Layer = ({ name, className }: { name: string; className?: string }) => (
+  <img
+    src={`/illustrations/away-${name}.webp`}
+    alt=""
+    width={1200}
+    height={800}
+    loading="lazy"
+    decoding="async"
+    className={cn("h-auto w-full", className)}
+  />
+);
+
 /**
  * Step 4: nobody answers, so the clock runs out and the ticket gets its default stamped on.
  * Where motion is reduced it is already stamped. The ink of the stamp is defined in TornAsks.
@@ -45,14 +58,13 @@ export const DefaultApplies = () => (
         The 21st
       </span>
     </div>
-    <img
-      src="/illustrations/away.webp"
-      alt=""
-      width={1200}
-      height={800}
-      loading="lazy"
-      decoding="async"
-      className="relative -mt-[27%] h-auto w-full"
-    />
+    <div className="relative -mt-[27%] grid *:col-1 *:row-1">
+      {/* Behind the hammock, whose edge hides where the robot is cut. It breathes from there. */}
+      <Layer
+        name="robot"
+        className="motion-safe:animate-nap origin-[36%_78.5%]"
+      />
+      <Layer name="scene" />
+    </div>
   </figure>
 );

@@ -41,7 +41,7 @@ Four shapes:
 | `apps/web/illustrations/<slug>.png` | Master at full resolution, not served. Source for OG images and print. |
 | `apps/web/public/illustrations/<slug>.webp` | Served copy: 1200px wide for a scene; for an icon, cropped to its ink and fit in 320px, so render it in a fixed box with `object-contain` (see `dependable.tsx`). |
 | `apps/web/illustrations/<slug>-parts/<moment>.png` | The edits a stop-motion loop is composed from, not served. Keep them: the strip is rebuilt from them. |
-| `apps/web/illustrations/<slug>-parts/<layer>.png` | For a drawing CSS animates (`refused-bundle`), its cut-out layers, on the master's frame, not served. Each is served on its own as a WebP. After redrawing the master, cut them again. |
+| `apps/web/illustrations/<slug>-parts/<layer>.png` | For a drawing CSS animates (`refused-bundle`, `away`), its cut-out layers, on the master's frame, not served. Each is served on its own as a WebP. After redrawing the master, cut them again. |
 | `apps/web/public/illustrations/<slug>-motion.webp` | A stop-motion loop's strip, one row of frames, built by `node scripts/brand-assets.mjs motion`. |
 | `apps/web/public/illustrations/<slug>-<width>.webp` | Narrower copies for `srcset`, for the slugs listed in `SERVED_WIDTHS` of `scripts/brand-assets.mjs`. After regenerating one of those, run `node scripts/brand-assets.mjs sizes`, and `og` too for `hero-scene`. |
 
