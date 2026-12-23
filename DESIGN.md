@@ -237,11 +237,12 @@ Start from a shadcn component in `packages/ui`. When no variant fits, add one to
 - **`brand-outline`:** white, yellow on hover. The quieter action, or two answers of equal weight. It has dark colors, because the cookie toast shows over the app.
 - **`brand-ghost`:** bare text, for header and footer links.
 - **`brand-link`:** semibold, underlined, ending with an arrow, for a link that stands alone in a page. A link inside a sentence is a plain underline.
+- **`brand-caption`:** small and gray, for a note under the main action that is also a link, such as "Free and open source".
 - **`brand-segment`:** one part of a `ButtonGroup` with the variant `brand` or `ink`, which draws a single pill around its parts.
 
 Use size `2xl` in a page, and `xl` (44px, the smallest touch target) in a header, a card or a toast. For a link, pass it through `render`.
 
-**The download is the main action of every marketing page.** `GetStartedActions` (`apps/web/src/components/landing/get-started-actions.tsx`) pairs it with the link to the browser inbox. It is a split button: "Download for" the detected system, and a menu with every build. Until the system is known it reads "Download" and links to `/download`, as the header's button always does. In a tight spot, use `PrimaryAction`.
+**The download is the main action of every marketing page.** `GetStartedActions` (`apps/web/src/components/landing/get-started-actions.tsx`) puts "Free and open source" under it, a small link to the GitHub repo. The link to the browser inbox is on `/download`. The download is a split button: "Download for" the detected system, and a menu with every build. Until the system is known it reads "Download" and links to `/download`, as the header's button always does. In a tight spot, use `PrimaryAction`.
 
 The header holds the wordmark, GitHub stars, Sign in and Download; sections are reached by scrolling, so it has no in-page links.
 

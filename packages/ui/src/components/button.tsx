@@ -79,6 +79,12 @@ const buttonVariants = cva(
           FLAT,
           "fine-hover:bg-brand in-[.on-brand]:fine-hover:bg-paper font-semibold underline decoration-2 underline-offset-4 outline-offset-0"
         ),
+        /** A small note under a main action that is also a link. */
+        "brand-caption": cn(
+          BRAND,
+          FLAT,
+          "text-muted-foreground fine-hover:bg-brand fine-hover:text-ink in-[.on-brand]:fine-hover:bg-paper outline-offset-0"
+        ),
         /** One part of a `brand` or `ink` ButtonGroup, which draws the pill around it. */
         "brand-segment": cn(
           BRAND,
@@ -106,6 +112,7 @@ const buttonVariants = cva(
     compoundVariants: [
       { variant: "link", className: "h-auto rounded-sm px-0 align-baseline" },
       { variant: "brand-ghost", className: "px-3" },
+      { variant: "brand-caption", className: "px-3" },
       // In a list of links, body-sized and lighter.
       {
         variant: "brand-ghost",

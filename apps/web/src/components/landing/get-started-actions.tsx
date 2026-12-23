@@ -1,3 +1,4 @@
+import { SITE_REPO_URL } from "@rebots/api/repo-stars";
 import { Button } from "@rebots/ui/components/button";
 import {
   ButtonGroup,
@@ -26,6 +27,7 @@ import {
 import type { DesktopPlatform } from "@/lib/downloads";
 import { useDetectedPlatform } from "@/lib/use-detected-platform";
 
+import { GithubLogo } from "./github-logo";
 import { PlatformLogo } from "./platform-logos";
 
 type Look = Pick<ComponentProps<typeof Button>, "variant" | "size">;
@@ -198,7 +200,27 @@ export const BrowserLink = () => (
   </Button>
 );
 
-/** The desktop download, with the browser inbox next to it. */
+/** The price and the licence in one quiet line, which leads to the code. */
+const OpenSourceLink = () => (
+  <Button
+    variant="brand-caption"
+    size="xl"
+    className="-ms-3"
+    render={
+      <a
+        href={SITE_REPO_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Free and open source, on GitHub"
+      />
+    }
+  >
+    <GithubLogo />
+    Free and open source
+  </Button>
+);
+
+/** The desktop download, with the link to the code under it. */
 export const GetStartedActions = ({
   variant,
   className,
@@ -206,8 +228,8 @@ export const GetStartedActions = ({
   variant?: MainVariant;
   className?: string;
 }) => (
-  <div className={cn("flex flex-wrap items-center gap-x-5 gap-y-3", className)}>
+  <div className={cn("flex flex-col items-start gap-2", className)}>
     <DownloadButton variant={variant} />
-    <BrowserLink />
+    <OpenSourceLink />
   </div>
 );
