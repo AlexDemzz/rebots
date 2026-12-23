@@ -5,7 +5,7 @@ import { Text, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Group, GroupItem } from "@/components/ui/group";
 import { GroupedScreen } from "@/components/ui/grouped-screen";
-import { PullToRefresh } from "@/components/ui/pull-to-refresh";
+import { usePullToRefresh } from "@/components/ui/pull-to-refresh";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/lib/trpc";
 import {
@@ -80,6 +80,7 @@ const Deliveries = ({ source }: { source: SourceDetail }) => {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { refetch } = useSource();
+  const pull = usePullToRefresh(() => refetch());
   const retry = useMutation(
     trpc.inbox.retryDelivery.mutationOptions({
       onSuccess: async (result) => {
@@ -96,7 +97,7 @@ const Deliveries = ({ source }: { source: SourceDetail }) => {
     })
   );
   return (
-    <GroupedScreen refreshControl={<PullToRefresh onPull={() => refetch()} />}>
+    <GroupedScreen pull={pull}>
       {source.deliveries.length === 0 ? (
         <Text className="text-muted text-base font-normal">
           Nothing sent yet.

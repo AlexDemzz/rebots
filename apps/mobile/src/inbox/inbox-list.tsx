@@ -8,7 +8,7 @@ import type { ReactElement } from "react";
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { PullToRefresh } from "@/components/ui/pull-to-refresh";
+import { usePullToRefresh } from "@/components/ui/pull-to-refresh";
 import { haptics } from "@/lib/haptics";
 import { hideSplash } from "@/lib/splash";
 import { toast } from "@/lib/toast";
@@ -39,6 +39,7 @@ export const InboxList = ({ header }: { header: ReactElement }) => {
   const insets = useSafeAreaInsets();
   const place = useInboxPlace();
   const list = useInboxList(place);
+  const pull = usePullToRefresh(() => list.refetch());
   const now = useNow(60_000);
   const menu = useRef<BottomSheetRef>(null);
   const [asked, setAsked] = useState<RowData>();
@@ -92,7 +93,7 @@ export const InboxList = ({ header }: { header: ReactElement }) => {
         }}
         contentInsetAdjustmentBehavior="automatic"
         onLoad={hideSplash}
-        refreshControl={<PullToRefresh onPull={() => list.refetch()} />}
+        {...pull}
         ListHeaderComponent={header}
         ListEmptyComponent={
           list.isPending ? null : (

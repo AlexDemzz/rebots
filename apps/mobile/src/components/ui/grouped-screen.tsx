@@ -1,10 +1,11 @@
 import { cn } from "heroui-native/utils";
 import type { ReactNode } from "react";
-import type { ScrollViewProps } from "react-native";
 import { ScrollView, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { isTitleLeading } from "@/theme/page-width";
+
+import type { PullToRefreshProps } from "./pull-to-refresh";
 
 /** An iPhone Duo keeps its clock and its bars in a column at the side: the content stays clear of it. */
 const PAGE = "px-safe";
@@ -20,15 +21,16 @@ const CONTENT = cn(
  */
 export const GroupedScreen = ({
   children,
-  refreshControl,
+  pull,
 }: {
   children: ReactNode;
-  refreshControl?: ScrollViewProps["refreshControl"];
+  /** From `usePullToRefresh`. */
+  pull?: PullToRefreshProps;
 }) => (
   <ScrollView
     contentInsetAdjustmentBehavior="automatic"
     contentContainerClassName={PAGE}
-    refreshControl={refreshControl}
+    {...pull}
   >
     <View className={CONTENT}>{children}</View>
   </ScrollView>

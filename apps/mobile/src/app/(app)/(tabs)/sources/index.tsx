@@ -8,7 +8,7 @@ import { Text, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Group, GroupRow } from "@/components/ui/group";
 import { GroupedScreen } from "@/components/ui/grouped-screen";
-import { PullToRefresh } from "@/components/ui/pull-to-refresh";
+import { usePullToRefresh } from "@/components/ui/pull-to-refresh";
 import { SourceTile } from "@/components/ui/source-tile";
 import { useTRPC } from "@/lib/trpc";
 import { useNow } from "@/lib/use-now";
@@ -79,14 +79,13 @@ const SourcesScreen = () => {
   const trpc = useTRPC();
   const router = useRouter();
   const { data, isError, refetch } = useQuery(trpc.sources.list.queryOptions());
+  const pull = usePullToRefresh(() => refetch());
   const now = useNow(60_000);
   const connect = () => router.navigate("/sources/connect");
 
   return (
     <>
-      <GroupedScreen
-        refreshControl={<PullToRefresh onPull={() => refetch()} />}
-      >
+      <GroupedScreen pull={pull}>
         {data && data.length > 0 ? (
           <Group footer="The number is how many items need you.">
             {data.map((source) => (
