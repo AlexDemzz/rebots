@@ -1,11 +1,12 @@
 import { DESKTOP_CLIENT_ID } from "@rebots/auth/desktop";
 import { Button } from "@rebots/ui/components/button";
+import { Card } from "@rebots/ui/components/card";
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 import { Wordmark } from "@/components/brand/wordmark";
-import { MatchingCode, StepHeading } from "@/components/sign-in-step";
+import { StepHeading } from "@/components/sign-in-step";
 import { SocialSignIn } from "@/components/social-sign-in";
 import {
   SplitScreen,
@@ -17,20 +18,26 @@ import { getUser } from "@/functions/get-user";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "@/lib/toast";
 
-type Answer = "allowed" | "denied" | "expired";
+type Answer =
+  | { kind: "allowed"; confirmation: string }
+  | { kind: "denied" | "expired" };
+
+const approvalSchema = z.object({ confirmation: z.string() });
 
 const useAnswer = (userCode: string) =>
   useMutation({
     mutationFn: async (isAllowed: boolean): Promise<Answer> => {
-      const { error } = isAllowed
+      const { data, error } = isAllowed
         ? await authClient.device.approve({ userCode })
         : await authClient.device.deny({ userCode });
       if (!error) {
-        return isAllowed ? "allowed" : "denied";
+        return isAllowed
+          ? { kind: "allowed", ...approvalSchema.parse(data) }
+          : { kind: "denied" };
       }
       // Only the server's own refusal has a code. Anything else may work on a second try.
       if ("error" in error) {
-        return "expired";
+        return { kind: "expired" };
       }
       throw new Error("Unable to answer. Check your connection and try again.");
     },
@@ -72,19 +79,31 @@ const Denied = () => {
   );
 };
 
+/** Large enough to read across to the app's window, and copied without a gap. */
+const Confirmation = ({ code }: { code: string }) => (
+  <>
+    <StepHeading title="Type this code in the app">
+      It signs in the Re:bots app on this computer. Never send it to anyone: it
+      opens your inbox.
+    </StepHeading>
+    <Card size="sm" className="items-center">
+      <strong className="font-heading text-2xl font-semibold tracking-widest">
+        <span>{code.slice(0, 4)}</span>
+        <span className="ms-3">{code.slice(4)}</span>
+      </strong>
+    </Card>
+  </>
+);
+
 const Approve = ({ userCode, email }: { userCode: string; email: string }) => {
   const answer = useAnswer(userCode);
-  if (answer.data === "expired") {
+  if (answer.data?.kind === "expired") {
     return <Expired />;
   }
-  if (answer.data === "allowed") {
-    return (
-      <StepHeading title="The app is signed in">
-        Go back to Re:bots. You can close this page.
-      </StepHeading>
-    );
+  if (answer.data?.kind === "allowed") {
+    return <Confirmation code={answer.data.confirmation} />;
   }
-  if (answer.data === "denied") {
+  if (answer.data?.kind === "denied") {
     return <Denied />;
   }
   return (
@@ -94,9 +113,8 @@ const Approve = ({ userCode, email }: { userCode: string; email: string }) => {
         <strong className="text-foreground font-medium wrap-anywhere">
           {email}
         </strong>
-        . Only allow it if the app shows this code.
+        . Only allow it if you just asked for it in the Re:bots app.
       </StepHeading>
-      <MatchingCode code={userCode} />
       <div className="grid grid-cols-2 gap-3">
         <Button
           variant="secondary"
@@ -132,9 +150,8 @@ const DesktopSignInPage = () => {
     return (
       <>
         <StepHeading title="Sign in to the desktop app">
-          Check that the app shows this code, then choose how to sign in.
+          Choose how to sign in. You then get a code to type in the app.
         </StepHeading>
-        <MatchingCode code={userCode} />
         <SocialSignIn
           providers={providers}
           callbackURL={`/desktop-sign-in?user_code=${userCode}`}

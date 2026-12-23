@@ -9,4 +9,4 @@ export const PUBLISHER = {
   ape: "62.01Z (computer programming)",
 } as const;
 
-export const LEGAL_UPDATED_ON = "22 December 2026";
+export const LEGAL_UPDATED_ON = "23 December 2026";

@@ -1,4 +1,3 @@
-import { Card } from "@rebots/ui/components/card";
 import type { ReactNode } from "react";
 
 import {
@@ -6,7 +5,6 @@ import {
   HeadingDescription,
   HeadingTitle,
 } from "@/components/heading";
-import { spacedCode } from "@/lib/device-code";
 
 // The button that led here is gone, so the focus moves to what replaced it.
 const focus = (title: HTMLHeadingElement | null) => title?.focus();
@@ -25,13 +23,4 @@ export const StepHeading = ({
     </HeadingTitle>
     <HeadingDescription className="text-pretty">{children}</HeadingDescription>
   </Heading>
-);
-
-/** The code that the app and the browser both show, large enough to compare at a glance. */
-export const MatchingCode = ({ code }: { code: string }) => (
-  <Card size="sm" className="items-center">
-    <strong className="font-heading text-2xl font-semibold tracking-widest">
-      {spacedCode(code)}
-    </strong>
-  </Card>
 );

@@ -9,16 +9,33 @@ import {
   APIError,
   createAuthMiddleware,
   getSessionFromCtx,
+  isAPIError,
 } from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";
-import { generateRandomString } from "better-auth/crypto";
+import { constantTimeEqual, generateRandomString } from "better-auth/crypto";
 import { decryptOAuthToken } from "better-auth/oauth2";
 import { deviceAuthorization, emailOTP, jwt } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
+import { z } from "zod";
 
-import { DESKTOP_CLIENT_ID, DESKTOP_SIGN_IN_PATH } from "./desktop";
+import {
+  DESKTOP_CLIENT_ID,
+  DESKTOP_CONFIRMATION_HEADER,
+  DESKTOP_SIGN_IN_PATH,
+} from "./desktop";
+import { assertConfirmed, confirmationCode } from "./desktop-confirmation";
 import { CONSENT_SOURCE_HEADER, SOURCE_CLAIM, mcpResource } from "./mcp-grant";
-import { SESSION_NOT_FRESH, SIGN_IN_RESTRICTED } from "./sign-in-error";
+import {
+  KNOWN_BROWSER_COOKIE,
+  KNOWN_BROWSER_SECONDS,
+  claimCodeSend,
+  knownBrowserToken,
+} from "./sign-in-codes";
+import {
+  SESSION_NOT_FRESH,
+  SIGN_IN_RESTRICTED,
+  TOO_MANY_CODES,
+} from "./sign-in-error";
 import {
   isAppleRelayEmail,
   revokeAppleToken,
@@ -45,12 +62,24 @@ const CODE_LIFETIME_SECONDS = 600;
 
 const MCP_SCOPES = ["openid", "offline_access"];
 
-const RESTRICTED_EMAIL_PATHS = new Set([
-  "/email-otp/send-verification-otp",
-  "/sign-in/email-otp",
-]);
+const SEND_CODE_PATH = "/email-otp/send-verification-otp";
+
+const RESTRICTED_EMAIL_PATHS = new Set([SEND_CODE_PATH, "/sign-in/email-otp"]);
+
+const ACCOUNT_PATHS = new Set(["/link-social", "/unlink-account"]);
+
+const signInCodeSchema = z.object({
+  // Lowercased before it is checked, as Better Auth does: some characters, such as the Kelvin
+  // sign, only become a plain letter then.
+  email: z.string().toLowerCase().pipe(z.email()),
+  type: z.literal("sign-in"),
+});
 
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
+/** Whose mail an address is: sam+news@ and sam@ land in the same place. */
+const mailboxOf = (email: string) =>
+  normalizeEmail(email).replace(/\+[^@]*(?=@)/u, "");
 
 const parseAllowedEmails = (raw?: string): Set<string> | null => {
   const entries = (raw ?? "").split(",").map(normalizeEmail).filter(Boolean);
@@ -125,23 +154,70 @@ const assertKeepsMailbox = async (
   }
 };
 
+const assertAllowedEmail = (
+  allowedEmails: Set<string> | null,
+  email: unknown
+) => {
+  if (allowedEmails && !isAllowedEmail(allowedEmails, email)) {
+    throw new APIError("FORBIDDEN", { message: RESTRICTED_MESSAGE });
+  }
+};
+
+// An address gets a few codes at a time, whatever the number of machines that ask: each code
+// is a few more guesses at the account, and one more email to somebody who may not want it.
+const assertMayGetCode = async (
+  database: InboxDatabase,
+  secret: string,
+  { body, knownBrowser }: { body: unknown; knownBrowser: string | null }
+) => {
+  const parsed = signInCodeSchema.safeParse(body);
+  // Better Auth refuses a bad address on its own, and the other codes are never sent.
+  if (!parsed.success) {
+    return;
+  }
+  const mailbox = mailboxOf(parsed.data.email);
+  const maySend = await claimCodeSend(database, {
+    email: mailbox,
+    isKnownBrowser: constantTimeEqual(
+      knownBrowser ?? "",
+      await knownBrowserToken(secret, mailbox)
+    ),
+  });
+  if (!maySend) {
+    throw new APIError("TOO_MANY_REQUESTS", {
+      code: TOO_MANY_CODES,
+      message:
+        "Too many codes were sent to this address. Use the one in the latest email, or try again in 15 minutes.",
+    });
+  }
+};
+
 const beforeHook = (
   database: InboxDatabase,
+  secret: string,
   allowedEmails: Set<string> | null
 ) =>
   createAuthMiddleware(async (ctx) => {
-    if (allowedEmails && RESTRICTED_EMAIL_PATHS.has(ctx.path)) {
-      if (!isAllowedEmail(allowedEmails, ctx.body?.email)) {
-        throw new APIError("FORBIDDEN", { message: RESTRICTED_MESSAGE });
+    if (RESTRICTED_EMAIL_PATHS.has(ctx.path)) {
+      assertAllowedEmail(allowedEmails, ctx.body?.email);
+      if (ctx.path === SEND_CODE_PATH) {
+        const { name } = ctx.context.createAuthCookie(KNOWN_BROWSER_COOKIE);
+        await assertMayGetCode(database, secret, {
+          body: ctx.body,
+          knownBrowser: ctx.getCookie(name),
+        });
       }
       return;
     }
+    if (ctx.path === "/device/token") {
+      await assertConfirmed(database, secret, {
+        deviceCode: ctx.body?.device_code,
+        confirmation: ctx.headers?.get(DESKTOP_CONFIRMATION_HEADER),
+      });
+      return;
+    }
     const isConsent = ctx.path === "/oauth2/consent" && ctx.body?.accept;
-    if (
-      !isConsent &&
-      ctx.path !== "/link-social" &&
-      ctx.path !== "/unlink-account"
-    ) {
+    if (!isConsent && !ACCOUNT_PATHS.has(ctx.path)) {
       return;
     }
     const current = await getSessionFromCtx(ctx);
@@ -164,15 +240,31 @@ const beforeHook = (
     }
   });
 
-// Better Auth hands the desktop app a bearer token. Its window is a browser like any other:
-// it gets the session cookie, and no script ever sees the token.
-const afterHook = createAuthMiddleware(async (ctx) => {
-  const signedIn = ctx.context.newSession;
-  if (ctx.path === "/device/token" && signedIn) {
-    await setSessionCookie(ctx, signedIn);
-    return ctx.json({ success: true });
-  }
-});
+const afterHook = (secret: string) =>
+  createAuthMiddleware(async (ctx) => {
+    if (ctx.path === "/device/approve" && !isAPIError(ctx.context.returned)) {
+      return ctx.json({
+        success: true,
+        confirmation: await confirmationCode(secret, ctx.body.userCode),
+      });
+    }
+    const signedIn = ctx.context.newSession;
+    if (!signedIn) {
+      return;
+    }
+    const { name, attributes } = ctx.context.createAuthCookie(
+      KNOWN_BROWSER_COOKIE,
+      { maxAge: KNOWN_BROWSER_SECONDS }
+    );
+    const mailbox = mailboxOf(signedIn.user.email);
+    ctx.setCookie(name, await knownBrowserToken(secret, mailbox), attributes);
+    // Better Auth hands the desktop app a bearer token. Its window is a browser like any other:
+    // it gets the session cookie, and no script ever sees the token.
+    if (ctx.path === "/device/token") {
+      await setSessionCookie(ctx, signedIn);
+      return ctx.json({ success: true });
+    }
+  });
 
 // Nothing here calls Google or Apple for the person afterwards. Only the refresh token stays,
 // encrypted: Apple wants it back to cut the link.
@@ -194,8 +286,8 @@ export const createAuth = (
     }),
     trustedOrigins: [env.BETTER_AUTH_URL, ...socialOrigins(env)],
     hooks: {
-      before: beforeHook(database, allowedEmails),
-      after: afterHook,
+      before: beforeHook(database, env.BETTER_AUTH_SECRET, allowedEmails),
+      after: afterHook(env.BETTER_AUTH_SECRET),
     },
     emailAndPassword: { enabled: false },
     socialProviders: socialProviders(env),
@@ -271,6 +363,9 @@ export const createAuth = (
         otpLength: 6,
         expiresIn: CODE_LIFETIME_SECONDS,
         allowedAttempts: 5,
+        storeOTP: "encrypted",
+        // A stranger who asks for a code doesn't cancel the one its owner is typing.
+        resendStrategy: "reuse",
         // Undefined falls back to a random code.
         generateOTP: ({ email, type }) =>
           type === "sign-in" && isReview(email) ? review?.code : undefined,
