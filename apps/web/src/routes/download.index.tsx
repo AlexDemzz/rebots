@@ -11,6 +11,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowRightIcon } from "lucide-react";
 
 import { FunkyHeadline } from "@/components/brand/funky-headline";
+import { BetaLinks } from "@/components/download/beta-links";
 import { BuildLinks } from "@/components/download/build-links";
 import { OS_GUIDES } from "@/components/download/os-guides";
 import {
@@ -23,6 +24,7 @@ import { PlatformLogo } from "@/components/landing/platform-logos";
 import { appStructuredData } from "@/lib/app-structured-data";
 import {
   DESKTOP_OSES,
+  MOBILE_BETAS,
   MOBILE_OSES,
   MOBILE_OS_NAMES,
   OS_NAMES,
@@ -34,6 +36,9 @@ import { requestPlatform } from "@/lib/request-platform";
 
 const DESCRIPTION =
   "Download the Re:bots desktop app for macOS, Windows and Linux, and answer your AI agents from your menu bar or tray.";
+
+const CARD_GRID =
+  "grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-5";
 
 const OsCard = ({ os }: { os: DesktopOs }) => (
   <Card
@@ -67,24 +72,39 @@ const OsCard = ({ os }: { os: DesktopOs }) => (
   </Card>
 );
 
-/** Nothing to press in it: there is no build and no store page to lead to. */
-const MobileOsCard = ({ os }: { os: MobileOs }) => (
-  <Card
-    variant="outline"
-    className="[--logo-knockout:var(--card)]"
-    render={<li />}
-  >
-    <CardHeader>
-      <PlatformLogo os={os} className="mb-4 size-9" />
-      <CardTitle
-        render={({ children, ...props }) => <h2 {...props}>{children}</h2>}
-      >
-        {MOBILE_OS_NAMES[os]}
-      </CardTitle>
-      <CardDescription render={<p />}>Coming soon</CardDescription>
-    </CardHeader>
-  </Card>
-);
+const BETA_SUMMARIES: Record<MobileOs, string> = {
+  ios: "In beta. It installs through TestFlight, Apple’s free app for betas.",
+  android:
+    "In beta. Join the group with the Google account of your Play Store, then get the app.",
+};
+
+const MobileOsCard = ({ os }: { os: MobileOs }) => {
+  const beta = MOBILE_BETAS[os];
+  return (
+    <Card
+      variant="outline"
+      className="[--logo-knockout:var(--card)]"
+      render={<li />}
+    >
+      <CardHeader className="flex-1 content-start">
+        <PlatformLogo os={os} className="mb-4 size-9" />
+        <CardTitle
+          render={({ children, ...props }) => <h2 {...props}>{children}</h2>}
+        >
+          {MOBILE_OS_NAMES[os]}
+        </CardTitle>
+        <CardDescription render={<p />}>
+          {beta ? BETA_SUMMARIES[os] : "Coming soon"}
+        </CardDescription>
+      </CardHeader>
+      {beta ? (
+        <CardContent>
+          <BetaLinks os={os} beta={beta} />
+        </CardContent>
+      ) : null}
+    </Card>
+  );
+};
 
 /**
  * What a phone or a tablet gets in place of the download pill. The touch screen decides, in
@@ -93,8 +113,8 @@ const MobileOsCard = ({ os }: { os: MobileOs }) => (
 const MobileStart = () => (
   <div className="hidden flex-col items-start gap-5 pointer-coarse:flex">
     <p className="max-w-[30.5em] text-lg/relaxed">
-      The iOS and Android apps are coming soon. Your inbox already works here,
-      in your browser.
+      The iOS app is in beta: join below. Android is coming soon. Your inbox
+      also works here, in your browser.
     </p>
     <Button
       variant="brand"
@@ -132,22 +152,19 @@ const DownloadPage = () => {
           <DownloadButton platform={platform} fallback={<MobileStart />} />
         </div>
       </section>
-      <ul
-        aria-label="Every download"
-        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-5 pt-12"
-      >
-        {DESKTOP_OSES.map((os) => (
-          <OsCard key={os} os={os} />
-        ))}
-      </ul>
-      <ul
-        aria-label="Coming soon"
-        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-5 pt-5"
-      >
-        {MOBILE_OSES.map((os) => (
-          <MobileOsCard key={os} os={os} />
-        ))}
-      </ul>
+      {/* On a phone, its own apps come first. */}
+      <div className="flex flex-col gap-5 pt-12 pointer-coarse:flex-col-reverse">
+        <ul aria-label="Desktop apps" className={CARD_GRID}>
+          {DESKTOP_OSES.map((os) => (
+            <OsCard key={os} os={os} />
+          ))}
+        </ul>
+        <ul aria-label="Phone apps" className={CARD_GRID}>
+          {MOBILE_OSES.map((os) => (
+            <MobileOsCard key={os} os={os} />
+          ))}
+        </ul>
+      </div>
       <p className="flex flex-wrap items-center gap-x-5 pt-8 pb-(--section-space)">
         Rather not install anything?
         <BrowserLink />

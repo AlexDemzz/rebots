@@ -12,32 +12,33 @@ import {
   HeadingTitle,
 } from "@/components/heading";
 import { PlatformLogo } from "@/components/landing/platform-logos";
-import { MOBILE_OSES, MOBILE_OS_NAMES, MOBILE_STORES } from "@/lib/downloads";
+import { MOBILE_BETAS, MOBILE_OSES, MOBILE_OS_NAMES } from "@/lib/downloads";
 import type { MobileOs } from "@/lib/downloads";
 
 const PhoneApp = ({ os }: { os: MobileOs }) => {
-  const store = MOBILE_STORES[os];
+  const beta = MOBILE_BETAS[os];
   return (
     <Field orientation="horizontal" className="[--logo-knockout:var(--card)]">
       <PlatformLogo os={os} className="size-5" />
       <FieldContent>
         <FieldTitle>{MOBILE_OS_NAMES[os]}</FieldTitle>
-        {store ? null : <FieldDescription>Coming soon</FieldDescription>}
+        <FieldDescription>{beta ? "In beta" : "Coming soon"}</FieldDescription>
       </FieldContent>
-      {store ? (
+      {beta ? (
         <Button
           variant="secondary"
           size="sm"
           render={
             <a
-              href={store}
+              // The download page has the two steps of a beta with a group.
+              href={beta.group ? "/download" : beta.url}
               target="_blank"
               rel="noreferrer"
-              aria-label={`Download Re:bots for ${MOBILE_OS_NAMES[os]}`}
+              aria-label={`Join the ${MOBILE_OS_NAMES[os]} beta`}
             />
           }
         >
-          Download
+          Join the beta
         </Button>
       ) : null}
     </Field>
