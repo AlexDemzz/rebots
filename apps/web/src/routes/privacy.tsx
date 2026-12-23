@@ -39,7 +39,9 @@ const PrivacyPage = () => {
         <LegalList>
           <li>
             <strong>Your account:</strong> your email address, and your name if
-            one is set.
+            one is set. If you sign in with Google or Apple, they give us both,
+            with the identifier of your account there. With Apple you can hide
+            your address.
           </li>
           <li>
             <strong>Your sign-ins:</strong> the IP address and browser of each
@@ -100,6 +102,11 @@ const PrivacyPage = () => {
           <li>
             <strong>Cloudflare</strong> hosts the site and its database, and
             delivers the sign-in emails.
+          </li>
+          <li>
+            <strong>Google or Apple</strong>, only if you sign in with them,
+            learn that you signed in to Re:bots. They receive nothing from your
+            inbox.
           </li>
           <li>
             <strong>PostHog</strong> counts the visits, on its servers in the

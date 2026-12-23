@@ -288,6 +288,9 @@ importers:
       '@rebots/config':
         specifier: workspace:*
         version: link:../config
+      jose:
+        specifier: ^6.3.1
+        version: 6.3.1
       standardwebhooks:
         specifier: ^1.4.2
         version: 1.4.2
@@ -321,6 +324,9 @@ importers:
       drizzle-orm:
         specifier: 'catalog:'
         version: 1.0.0-rc.6(@cloudflare/workers-types@5.20261217.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(@opentelemetry/api@1.9.1)(effect@4.2.1)(zod@4.6.7)
+      jose:
+        specifier: ^6.3.1
+        version: 6.3.1
       zod:
         specifier: 'catalog:'
         version: 4.6.7

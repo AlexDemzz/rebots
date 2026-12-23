@@ -14,8 +14,11 @@ import { emailOTP, jwt } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 
 import { CONSENT_SOURCE_HEADER, SOURCE_CLAIM, mcpResource } from "./mcp-grant";
+import { SIGN_IN_RESTRICTED } from "./sign-in-error";
+import { socialOrigins, socialProviders } from "./social";
+import type { SocialConfig } from "./social";
 
-export interface AuthConfig {
+export interface AuthConfig extends SocialConfig {
   BETTER_AUTH_URL: string;
   BETTER_AUTH_SECRET: string;
   ALLOWED_EMAILS?: string;
@@ -53,13 +56,10 @@ const parseReviewAccount = ({ REVIEW_EMAIL, REVIEW_CODE }: AuthConfig) => {
   return email && /^\d{6}$/u.test(code) ? { email, code } : null;
 };
 
-const assertAllowedEmail = (allowedEmails: Set<string>, email: unknown) => {
-  if (typeof email !== "string" || !allowedEmails.has(normalizeEmail(email))) {
-    throw new APIError("FORBIDDEN", {
-      message: "Sign-in is restricted on this instance.",
-    });
-  }
-};
+const RESTRICTED_MESSAGE = "Sign-in is restricted on this instance.";
+
+const isAllowedEmail = (allowedEmails: Set<string>, email: unknown) =>
+  typeof email === "string" && allowedEmails.has(normalizeEmail(email));
 
 // Request-scoped so concurrent consent tabs in the same session never swap sources.
 const consentSource = defineRequestState<string | null>(() => null);
@@ -91,7 +91,9 @@ const beforeHook = (
 ) =>
   createAuthMiddleware(async (ctx) => {
     if (allowedEmails && RESTRICTED_EMAIL_PATHS.has(ctx.path)) {
-      assertAllowedEmail(allowedEmails, ctx.body?.email);
+      if (!isAllowedEmail(allowedEmails, ctx.body?.email)) {
+        throw new APIError("FORBIDDEN", { message: RESTRICTED_MESSAGE });
+      }
       return;
     }
     if (ctx.path !== "/oauth2/consent" || ctx.body?.accept !== true) {
@@ -120,23 +122,23 @@ export const createAuth = (
       provider: "sqlite",
       schema,
     }),
-    trustedOrigins: [env.BETTER_AUTH_URL],
+    trustedOrigins: [env.BETTER_AUTH_URL, ...socialOrigins(env)],
     hooks: { before: beforeHook(database, allowedEmails) },
-    databaseHooks: allowedEmails
-      ? {
-          user: {
-            create: {
-              before: (newUser) => {
-                assertAllowedEmail(allowedEmails, newUser.email);
-                return Promise.resolve({ data: newUser });
-              },
-            },
-          },
-        }
-      : undefined,
     emailAndPassword: { enabled: false },
-    // Only within a day of signing in: Better Auth refuses an older session.
-    user: { deleteUser: { enabled: true } },
+    socialProviders: socialProviders(env),
+    account: { encryptOAuthTokens: true },
+    onAPIError: { errorURL: `${env.BETTER_AUTH_URL}/login` },
+    user: {
+      // Only within a day of signing in: Better Auth refuses an older session.
+      deleteUser: { enabled: true },
+      validateUserInfo: ({ user }) =>
+        allowedEmails && !isAllowedEmail(allowedEmails, user.email)
+          ? {
+              error: SIGN_IN_RESTRICTED,
+              errorDescription: RESTRICTED_MESSAGE,
+            }
+          : undefined,
+    },
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
     rateLimit: {

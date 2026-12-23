@@ -17,6 +17,7 @@
     "@rebots/db": "workspace:*",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
+    "jose": "^6.3.1",
     "zod": "catalog:"
   },
   "devDependencies": {

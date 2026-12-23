@@ -1,9 +1,11 @@
+import type { SocialProvider } from "@rebots/auth/social";
 import { Button } from "@rebots/ui/components/button";
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldLabel,
+  FieldSeparator,
 } from "@rebots/ui/components/field";
 import { Input } from "@rebots/ui/components/input";
 import {
@@ -13,7 +15,12 @@ import {
 } from "@rebots/ui/components/input-otp";
 import { useForm } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Link,
+  useLocation,
+  useNavigate,
+} from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
@@ -23,7 +30,9 @@ import {
   SplitScreenContent,
   SplitScreenPicture,
 } from "@/components/split-screen";
+import { getSocialProviders } from "@/functions/get-social-providers";
 import { authClient, oauthRedirect } from "@/lib/auth-client";
+import { socialErrorMessage, socialErrorUrl } from "@/lib/social-sign-in";
 
 const CODE_LENGTH = 6;
 const RESEND_AFTER_SECONDS = 30;
@@ -45,6 +54,68 @@ const useNow = () => {
     return () => clearInterval(timer);
   }, []);
   return now;
+};
+
+// Both logos are svgl.app's files. Google only allows its own in color.
+const SOCIAL = {
+  google: {
+    label: "Continue with Google",
+    logo: "bg-[url(/logos/google.svg)] bg-contain bg-center bg-no-repeat",
+  },
+  apple: {
+    label: "Continue with Apple",
+    logo: "bg-current mask-[url(/logos/apple.svg)] mask-contain mask-center mask-no-repeat",
+  },
+} as const;
+
+const SocialSignIn = ({ providers }: { providers: SocialProvider[] }) => {
+  const returnedError = useLocation({
+    select: ({ searchStr }) => socialErrorMessage(searchStr),
+  });
+  const [error, setError] = useState(returnedError);
+  const [isLeaving, setIsLeaving] = useState(false);
+
+  const signIn = async (provider: SocialProvider) => {
+    setError(null);
+    setIsLeaving(true);
+    const result = await authClient.signIn.social({
+      provider,
+      callbackURL: "/inbox?view=needs",
+      errorCallbackURL: socialErrorUrl(window.location.href),
+    });
+    setIsLeaving(false);
+    if (result.error) {
+      setError(
+        result.error.message ?? "Unable to open that sign-in. Try again."
+      );
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-2">
+      {providers.map((provider) => {
+        const { label, logo } = SOCIAL[provider];
+        return (
+          <Button
+            key={provider}
+            type="button"
+            variant="secondary"
+            size="lg"
+            disabled={isLeaving}
+            onClick={() => signIn(provider)}
+          >
+            <span
+              aria-hidden
+              data-icon="inline-start"
+              className={`size-4 ${logo}`}
+            />
+            {label}
+          </Button>
+        );
+      })}
+      <FieldError errors={error ? [{ message: error }] : []} />
+    </div>
+  );
 };
 
 const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
@@ -242,6 +313,7 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
 };
 
 const LoginPage = () => {
+  const providers = Route.useLoaderData();
   const [email, setEmail] = useState<string | null>(null);
 
   return (
@@ -254,6 +326,12 @@ const LoginPage = () => {
           <CodeStep email={email} onBack={() => setEmail(null)} />
         ) : (
           <>
+            {providers.length > 0 && (
+              <>
+                <SocialSignIn providers={providers} />
+                <FieldSeparator>or</FieldSeparator>
+              </>
+            )}
             <EmailStep onSent={setEmail} />
             <p className="text-muted-foreground text-sm">
               By signing in, you accept the{" "}
@@ -279,5 +357,6 @@ const LoginPage = () => {
 };
 
 export const Route = createFileRoute("/login")({
+  loader: () => getSocialProviders(),
   component: LoginPage,
 });
