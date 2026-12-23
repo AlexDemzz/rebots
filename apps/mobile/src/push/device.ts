@@ -20,6 +20,8 @@ const register = async (projectId: string) => {
     }
     ({ data: token } = await Notifications.getExpoPushTokenAsync({
       projectId,
+      // A simulator can't tell, and Expo would then push through Apple's production service.
+      development: __DEV__ || undefined,
     }));
     await trpcClient.devices.register.mutate({ token, platform });
   } catch (error) {
