@@ -7,7 +7,7 @@
 // The apps are release builds of apps/mobile with APP_VARIANT=development and
 // EXPO_PUBLIC_API_URL=http://localhost:3100, given by their path on the Mac that runs the
 // simulators. SIMULATOR_HOST=user@mac names that Mac when it is another machine. Needs what
-// scripts/brand-assets.mjs needs, and ffmpeg.
+// scripts/brand-assets.mjs needs, ffmpeg, and uv for the sound of the video.
 
 import { fork } from "node:child_process";
 import { once } from "node:events";
@@ -18,8 +18,8 @@ import { parseArgs } from "node:util";
 import { work } from "../draw.mjs";
 import { DEVICES, SCENES } from "./config.mjs";
 import { captureDevice, shareApi } from "./devices.mjs";
+import { renderFilm } from "./film.mjs";
 import { drawPoster } from "./poster.mjs";
-import { cutPreview } from "./preview/index.mjs";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const screens = path.join(root, "apps/mobile/store-screens");
@@ -90,28 +90,23 @@ try {
       console.log(`drew ${name}/${scene}`);
     }
   }
-  // The clips stay out of the repo, so a redraw elsewhere keeps the last cut.
+  // The clips stay out of the repo, so a redraw elsewhere keeps the last video.
   const filmed = names.filter((name) =>
     DEVICES[name].preview?.clips.every((clip) =>
       existsSync(clipFile(name, clip.name))
     )
   );
-  await Promise.all(
-    filmed.map(async (name) => {
-      const { preview } = DEVICES[name];
-      const out = path.join(root, preview.out);
-      mkdirSync(path.dirname(out), { recursive: true });
-      await cutPreview({
-        preview,
-        clips: preview.clips.map((clip) => ({
-          ...clip,
-          file: clipFile(name, clip.name),
-        })),
-        out,
-      });
-      console.log(`cut ${name}`);
-    })
-  );
+  for (const name of filmed) {
+    const { preview } = DEVICES[name];
+    renderFilm(
+      preview.clips.map((clip) => ({
+        ...clip,
+        file: clipFile(name, clip.name),
+      })),
+      path.join(root, preview.out)
+    );
+    console.log(`rendered ${name}`);
+  }
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

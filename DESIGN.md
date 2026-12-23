@@ -330,7 +330,7 @@ The app's rules, with the system's own parts: tab bar, header and its title, men
 
 The images of the App Store and Google Play are posters: a headline in Londrina, **centered** and alone, over a real screen in a drawn device, on yellow or on paper in turn. No illustration on them. The pile of cards is shown on phones only: a tablet shows the inbox, with the list beside the open question. `scripts/store-images` draws them.
 
-The App Store's preview never leaves the app, because Apple refuses anything else: it fills every frame, never in a drawn device and never behind a full-screen title. All the rest is laid over it: headlines stamped letter by letter on a band of ink, the squeegee from one screen to the next, the glove on every gesture, and at the end the name on a band with the robot sitting on it. No price and no date in the asks. It holds without sound, since it plays muted.
+The App Store's preview is the launch film, upright: the same script, scenes and sound, in under 30 seconds, with the filmed app on an iPhone in place of the desktop inbox. Its headlines are centered. No price and no date in the asks the app shows. It reads without sound, since it plays muted.
 
 ### Copy
 

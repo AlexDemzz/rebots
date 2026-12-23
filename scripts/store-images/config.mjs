@@ -70,55 +70,12 @@ export const DEVICES = {
     corner: 0.135,
     island: true,
     preview: {
-      width: 886,
-      height: 1920,
-      font: 176,
       out: "apps/mobile/store-preview/iphone.mp4",
-      // The width of the screen in points, which the gestures are in.
-      points: 440,
-      // What each clip shows, in the order devices.mjs does it: how long the app stands still
-      // before a gesture, and at the end, in seconds. A headline is laid over the app in the
-      // wait before gesture `before`, its top at `top` of the frame.
+      // How many gestures devices.mjs makes in each clip. Where they are and when they play is
+      // in apps/web/video: mobile-phone.tsx and cues.mobile.json.
       clips: [
-        {
-          name: "pile",
-          gestures: [
-            { wait: 2.3, swipe: { from: [190, 470], to: [325, 452] } },
-            { wait: 0.6, tap: [325, 838] },
-            { wait: 0.5, swipe: { from: [190, 470], to: [325, 452] } },
-          ],
-          rest: 0.4,
-          headlines: [
-            {
-              before: 0,
-              ground: "yellow",
-              top: 0.5,
-              lines: ["Your bots", { text: "have questions.", scale: 0.7 }],
-            },
-          ],
-        },
-        {
-          name: "list",
-          gestures: [
-            { wait: 2.6, tap: [170, 568] },
-            { wait: 2.2, tap: [110, 799] },
-          ],
-          rest: 2.9,
-          headlines: [
-            {
-              before: 0,
-              ground: "blue",
-              top: 0.52,
-              lines: [{ text: "Every bot.", scale: 0.86 }, "One inbox."],
-            },
-            {
-              before: 1,
-              ground: "yellow",
-              top: 0.55,
-              lines: ["See why,", { text: "then decide.", scale: 0.86 }],
-            },
-          ],
-        },
+        { name: "pile", gestures: 3 },
+        { name: "list", gestures: 2 },
       ],
     },
   },
