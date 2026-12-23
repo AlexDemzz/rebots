@@ -1,6 +1,6 @@
 import { createAuth } from "@rebots/auth";
 import type { AuthConfig } from "@rebots/auth";
-import { account, user } from "@rebots/db/schema/auth";
+import { account, session, user } from "@rebots/db/schema/auth";
 import { eq } from "drizzle-orm";
 import {
   SignJWT,
@@ -130,7 +130,7 @@ describe("sign in with Google", () => {
     expect(accounts).toMatchObject([
       { userId: "usr_1", providerId: "google", accountId: "google-1" },
     ]);
-    expect(accounts[0]?.accessToken).not.toBe("opaque-token");
+    expect(accounts[0]).toMatchObject({ accessToken: null, idToken: null });
   });
 
   it("does not open it for an email Google has not verified", async () => {
@@ -258,5 +258,209 @@ describe("sign in with Apple", () => {
     });
 
     expect(response.status).toBe(200);
+  });
+});
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Someone signed in with an emailed code, and what they can ask for from Settings. */
+const signedIn = async (config: Partial<AuthConfig>, email = OWNER) => {
+  const { runtime } = await createTestRuntime();
+  const { baseUrl, db } = runtime;
+  await db.update(user).set({ email }).where(eq(user.id, "usr_1"));
+  let code = "";
+  const auth = createAuth(
+    { BETTER_AUTH_URL: baseUrl, BETTER_AUTH_SECRET: "s".repeat(32), ...config },
+    db,
+    (sent) => {
+      ({ code } = sent);
+      return Promise.resolve();
+    }
+  );
+  let cookie = "";
+  const post = async (path: string, body: object) => {
+    const response = await auth.handler(
+      new Request(`${baseUrl}/api/auth${path}`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          origin: baseUrl,
+          cookie,
+        },
+        body: JSON.stringify(body),
+      })
+    );
+    const added = response.headers
+      .getSetCookie()
+      .map((value) => value.split(";")[0]);
+    cookie = [cookie, ...added].filter(Boolean).join("; ");
+    return response;
+  };
+  await post("/email-otp/send-verification-otp", { email, type: "sign-in" });
+  await post("/sign-in/email-otp", { email, otp: code });
+  return {
+    db,
+    post,
+    connect: async (profile: Record<string, unknown>) => {
+      const idToken = await new SignJWT(profile)
+        .setProtectedHeader({ alg: "HS256" })
+        .sign(new Uint8Array(32));
+      vi.stubGlobal("fetch", () =>
+        Promise.resolve(
+          Response.json({ access_token: "opaque-token", id_token: idToken })
+        )
+      );
+      const started = await post("/link-social", {
+        provider: "google",
+        callbackURL: "/settings",
+        errorCallbackURL: "/settings",
+      });
+      const { url } = (await started.json()) as { url: string };
+      const state = new URL(url).searchParams.get("state") ?? "";
+      const landed = await auth.handler(
+        new Request(
+          `${baseUrl}/api/auth/callback/google?${new URLSearchParams({ code: "one-time-code", state })}`,
+          { headers: { cookie } }
+        )
+      );
+      return landed.headers.get("location");
+    },
+    connected: (providerId: string, refreshToken: string | null = null) =>
+      db.insert(account).values({
+        id: `acc_${providerId}`,
+        accountId: `${providerId}-1`,
+        providerId,
+        userId: "usr_1",
+        refreshToken,
+        updatedAt: new Date(),
+      }),
+  };
+};
+
+const revocations = () => {
+  const sent: { url: string; body: URLSearchParams }[] = [];
+  vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
+    sent.push({ url, body: new URLSearchParams(String(init?.body)) });
+    return Promise.resolve(new Response(null, { status: 200 }));
+  });
+  return sent;
+};
+
+describe("connected accounts", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("connects a Google account that has another address", async () => {
+    const { db, connect } = await signedIn(GOOGLE);
+
+    await expect(
+      connect({
+        sub: "google-1",
+        email: "work@example.test",
+        email_verified: true,
+      })
+    ).resolves.toBe("/settings");
+    await expect(db.select().from(account)).resolves.toMatchObject([
+      { userId: "usr_1", accountId: "google-1" },
+    ]);
+    await expect(db.select().from(user)).resolves.toMatchObject([
+      { email: OWNER },
+    ]);
+  });
+
+  it("does not take an account that opens someone else's inbox", async () => {
+    const { db, connect } = await signedIn(GOOGLE);
+    await db
+      .insert(user)
+      .values({ id: "usr_2", name: "Sam", email: "sam@example.test" });
+    await db.insert(account).values({
+      id: "acc_sam",
+      accountId: "google-1",
+      providerId: "google",
+      userId: "usr_2",
+      updatedAt: new Date(),
+    });
+
+    await expect(
+      connect({
+        sub: "google-1",
+        email: "sam@example.test",
+        email_verified: true,
+      })
+    ).resolves.toContain("error=account_already_linked_to_different_user");
+  });
+
+  it("asks for a recent sign-in before it connects anything", async () => {
+    const { db, post } = await signedIn(GOOGLE);
+    await db.update(session).set({ createdAt: new Date(Date.now() - DAY_MS) });
+
+    const response = await post("/link-social", { provider: "google" });
+
+    expect(response.status).toBe(403);
+    await expect(response.json()).resolves.toMatchObject({
+      code: "SESSION_NOT_FRESH",
+    });
+  });
+
+  it("disconnects the only account, since a code still opens the inbox", async () => {
+    const { db, post, connected } = await signedIn(GOOGLE);
+    await connected("google");
+
+    const response = await post("/unlink-account", { accountId: "acc_google" });
+
+    expect(response.status).toBe(200);
+    await expect(db.select().from(account)).resolves.toStrictEqual([]);
+  });
+
+  it("keeps Apple connected while it forwards the codes", async () => {
+    const { db, post, connected } = await signedIn(
+      GOOGLE,
+      "x7k2@privaterelay.appleid.com"
+    );
+    await connected("apple");
+    await connected("google");
+
+    const apple = await post("/unlink-account", { accountId: "acc_apple" });
+    const google = await post("/unlink-account", { accountId: "acc_google" });
+
+    expect([apple.status, google.status]).toStrictEqual([400, 200]);
+    await expect(db.select().from(account)).resolves.toHaveLength(1);
+  });
+
+  it.each([
+    { path: "/unlink-account", body: { accountId: "acc_apple" } },
+    { path: "/delete-user", body: {} },
+  ])("tells Apple when $path cuts the link", async ({ path, body }) => {
+    const { post, connected } = await signedIn({
+      ...APPLE,
+      APPLE_PRIVATE_KEY: await privateKeyLine(),
+    });
+    await connected("apple", "apple-refresh");
+    const sent = revocations();
+
+    const response = await post(path, body);
+
+    expect(response.status).toBe(200);
+    expect(sent.map(({ url }) => url)).toStrictEqual([
+      "https://appleid.apple.com/auth/revoke",
+    ]);
+    expect(sent[0]?.body.get("token")).toBe("apple-refresh");
+  });
+
+  it("still deletes the account when Apple does not answer", async () => {
+    vi.spyOn(console, "error").mockReturnValue();
+    const { db, post, connected } = await signedIn({
+      ...APPLE,
+      APPLE_PRIVATE_KEY: await privateKeyLine(),
+    });
+    await connected("apple", "apple-refresh");
+    vi.stubGlobal("fetch", () => Promise.reject(new Error("offline")));
+
+    const response = await post("/delete-user", {});
+
+    expect(response.status).toBe(200);
+    await expect(db.select().from(user)).resolves.toStrictEqual([]);
   });
 });

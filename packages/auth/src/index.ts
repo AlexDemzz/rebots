@@ -10,12 +10,18 @@ import {
   createAuthMiddleware,
   getSessionFromCtx,
 } from "better-auth/api";
+import { decryptOAuthToken } from "better-auth/oauth2";
 import { emailOTP, jwt } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 
 import { CONSENT_SOURCE_HEADER, SOURCE_CLAIM, mcpResource } from "./mcp-grant";
-import { SIGN_IN_RESTRICTED } from "./sign-in-error";
-import { socialOrigins, socialProviders } from "./social";
+import { SESSION_NOT_FRESH, SIGN_IN_RESTRICTED } from "./sign-in-error";
+import {
+  isAppleRelayEmail,
+  revokeAppleToken,
+  socialOrigins,
+  socialProviders,
+} from "./social";
 import type { SocialConfig } from "./social";
 
 export interface AuthConfig extends SocialConfig {
@@ -85,6 +91,37 @@ const bindConsentSource = async (
   await consentSource.set(owned.id);
 };
 
+// A connected account opens this one for good, so connecting asks for the same recent sign-in
+// that Better Auth asks for to disconnect one or to delete everything.
+const assertRecentSignIn = (createdAt: Date, freshAgeSeconds: number) => {
+  if (Date.now() - createdAt.getTime() >= freshAgeSeconds * 1000) {
+    throw new APIError("FORBIDDEN", {
+      code: SESSION_NOT_FRESH,
+      message: "Sign in again to connect an account.",
+    });
+  }
+};
+
+// The codes of an address that Apple made up go through Apple, which stops with the link.
+const assertKeepsMailbox = async (
+  database: InboxDatabase,
+  user: { id: string; email: string },
+  accountId: unknown
+) => {
+  if (!isAppleRelayEmail(user.email) || typeof accountId !== "string") {
+    return;
+  }
+  const linked = await database.query.account.findFirst({
+    where: { id: accountId, userId: user.id },
+    columns: { providerId: true },
+  });
+  if (linked?.providerId === "apple") {
+    throw new APIError("BAD_REQUEST", {
+      message: "Apple forwards your sign-in codes, so it stays connected.",
+    });
+  }
+};
+
 const beforeHook = (
   database: InboxDatabase,
   allowedEmails: Set<string> | null
@@ -96,11 +133,26 @@ const beforeHook = (
       }
       return;
     }
-    if (ctx.path !== "/oauth2/consent" || ctx.body?.accept !== true) {
+    const isConsent = ctx.path === "/oauth2/consent" && ctx.body?.accept;
+    if (
+      !isConsent &&
+      ctx.path !== "/link-social" &&
+      ctx.path !== "/unlink-account"
+    ) {
       return;
     }
     const current = await getSessionFromCtx(ctx);
-    if (current) {
+    if (!current) {
+      return;
+    }
+    if (ctx.path === "/link-social") {
+      assertRecentSignIn(
+        current.session.createdAt,
+        ctx.context.sessionConfig.freshAge
+      );
+    } else if (ctx.path === "/unlink-account") {
+      await assertKeepsMailbox(database, current.user, ctx.body?.accountId);
+    } else {
       await bindConsentSource(
         database,
         current.user.id,
@@ -108,6 +160,11 @@ const beforeHook = (
       );
     }
   });
+
+// Nothing here calls Google or Apple for the person afterwards. Only the refresh token stays,
+// encrypted: Apple wants it back to cut the link.
+const withoutUnusedTokens = () =>
+  Promise.resolve({ data: { accessToken: null, idToken: null } });
 
 export const createAuth = (
   env: AuthConfig,
@@ -126,7 +183,42 @@ export const createAuth = (
     hooks: { before: beforeHook(database, allowedEmails) },
     emailAndPassword: { enabled: false },
     socialProviders: socialProviders(env),
-    account: { encryptOAuthTokens: true },
+    account: {
+      encryptOAuthTokens: true,
+      accountLinking: {
+        // From Settings, a signed-in person may connect an account with another address, such as
+        // the one Apple makes up to hide theirs.
+        allowDifferentEmails: true,
+        // An emailed code always opens the account, even with nothing connected.
+        allowUnlinkingAll: true,
+      },
+    },
+    databaseHooks: {
+      account: {
+        create: { before: withoutUnusedTokens },
+        update: { before: withoutUnusedTokens },
+        delete: {
+          // Runs when an account is disconnected, and when the whole user is deleted.
+          after: async (removed, ctx) => {
+            if (
+              removed.providerId !== "apple" ||
+              !removed.refreshToken ||
+              !ctx
+            ) {
+              return;
+            }
+            try {
+              await revokeAppleToken(
+                env,
+                await decryptOAuthToken(removed.refreshToken, ctx.context)
+              );
+            } catch (error) {
+              console.error("Apple still lists Re:bots for this person", error);
+            }
+          },
+        },
+      },
+    },
     onAPIError: { errorURL: `${env.BETTER_AUTH_URL}/login` },
     user: {
       // Only within a day of signing in: Better Auth refuses an older session.

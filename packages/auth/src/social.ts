@@ -14,6 +14,8 @@ export interface SocialConfig {
 export type SocialProvider = "google" | "apple";
 
 const APPLE_ISSUER = "https://appleid.apple.com";
+const APPLE_RELAY_DOMAIN = "@privaterelay.appleid.com";
+const REVOKE_TIMEOUT_MS = 5000;
 const APPLE_SECRET_LIFETIME_SECONDS = 60 * 60;
 const RENEW_BEFORE_SECONDS = 5 * 60;
 
@@ -115,6 +117,34 @@ export const socialProviders = (config: SocialConfig): SocialProviders => {
       },
     }),
   };
+};
+
+/** Whether Apple forwards the mail of this address. It stops once the person's link to the app is cut. */
+export const isAppleRelayEmail = (email: string) =>
+  email.toLowerCase().endsWith(APPLE_RELAY_DOMAIN);
+
+/** Takes Re:bots off the person's Apple account. The App Store asks for it when an account is deleted. */
+export const revokeAppleToken = async (
+  config: SocialConfig,
+  refreshToken: string
+) => {
+  const apple = parseApple(config);
+  if (!apple) {
+    return;
+  }
+  const response = await fetch(`${APPLE_ISSUER}/auth/revoke`, {
+    method: "POST",
+    body: new URLSearchParams({
+      client_id: apple.clientId,
+      client_secret: await appleClientSecret(apple),
+      token: refreshToken,
+      token_type_hint: "refresh_token",
+    }),
+    signal: AbortSignal.timeout(REVOKE_TIMEOUT_MS),
+  });
+  if (!response.ok) {
+    throw new Error(`Apple answered ${response.status} to the revocation`);
+  }
 };
 
 /** Apple posts its answer from its own site. */

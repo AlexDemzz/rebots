@@ -24,6 +24,7 @@ import {
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
+import { SOCIAL_NAME, SocialLogo } from "@/components/brand/social-logo";
 import { Wordmark } from "@/components/brand/wordmark";
 import {
   SplitScreen,
@@ -56,18 +57,6 @@ const useNow = () => {
   return now;
 };
 
-// Both logos are svgl.app's files. Google only allows its own in color.
-const SOCIAL = {
-  google: {
-    label: "Continue with Google",
-    logo: "bg-[url(/logos/google.svg)] bg-contain bg-center bg-no-repeat",
-  },
-  apple: {
-    label: "Continue with Apple",
-    logo: "bg-current mask-[url(/logos/apple.svg)] mask-contain mask-center mask-no-repeat",
-  },
-} as const;
-
 const SocialSignIn = ({ providers }: { providers: SocialProvider[] }) => {
   const returnedError = useLocation({
     select: ({ searchStr }) => socialErrorMessage(searchStr),
@@ -93,26 +82,19 @@ const SocialSignIn = ({ providers }: { providers: SocialProvider[] }) => {
 
   return (
     <div className="flex flex-col gap-2">
-      {providers.map((provider) => {
-        const { label, logo } = SOCIAL[provider];
-        return (
-          <Button
-            key={provider}
-            type="button"
-            variant="secondary"
-            size="lg"
-            disabled={isLeaving}
-            onClick={() => signIn(provider)}
-          >
-            <span
-              aria-hidden
-              data-icon="inline-start"
-              className={`size-4 ${logo}`}
-            />
-            {label}
-          </Button>
-        );
-      })}
+      {providers.map((provider) => (
+        <Button
+          key={provider}
+          type="button"
+          variant="secondary"
+          size="lg"
+          disabled={isLeaving}
+          onClick={() => signIn(provider)}
+        >
+          <SocialLogo provider={provider} data-icon="inline-start" />
+          Continue with {SOCIAL_NAME[provider]}
+        </Button>
+      ))}
       <FieldError errors={error ? [{ message: error }] : []} />
     </div>
   );
