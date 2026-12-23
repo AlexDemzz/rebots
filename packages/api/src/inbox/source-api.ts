@@ -59,7 +59,7 @@ export const sourceApi = (runtime: InboxRuntime, caller: SourceRow) => ({
     );
     runtime.waitUntil(
       notifyNewItems(
-        { db: runtime.db, fetch: runtime.fetch, baseUrl: runtime.baseUrl },
+        runtime,
         caller.userId,
         caller.name,
         results

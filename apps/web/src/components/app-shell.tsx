@@ -1,3 +1,9 @@
+import { initials } from "@rebots/client/format";
+import type {
+  InboxCounts,
+  InboxView,
+  SourceListItem,
+} from "@rebots/client/types";
 import { Avatar, AvatarFallback } from "@rebots/ui/components/avatar";
 import { Button } from "@rebots/ui/components/button";
 import {
@@ -40,7 +46,6 @@ import { useEffect, useMemo, useRef } from "react";
 import type { ReactNode } from "react";
 
 import { SourceTile } from "@/components/sources/source-tile";
-import { initials } from "@/lib/format";
 import { useModalOpen } from "@/lib/modal-open";
 import { paneSize, readSidebarOpen, savePaneSize } from "@/lib/pane-layout";
 import { useTRPC } from "@/utils/trpc";
@@ -48,7 +53,6 @@ import { useTRPC } from "@/utils/trpc";
 import { AccountMenuItems, useAccount } from "./account-menu";
 import { Wordmark } from "./brand/wordmark";
 import { GoTo, openGoTo } from "./go-to";
-import type { InboxCounts, InboxView, SourceListItem } from "./inbox/types";
 import { useInboxPlace } from "./inbox/use-inbox-place";
 import { shownCount } from "./inbox/views";
 import { NavIcon } from "./nav-icon";

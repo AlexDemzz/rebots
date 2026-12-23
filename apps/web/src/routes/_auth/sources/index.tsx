@@ -1,15 +1,14 @@
+import { countOf, relativeTime } from "@rebots/client/format";
+import type { SourceListItem } from "@rebots/client/types";
 import { Button } from "@rebots/ui/components/button";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
 
-import type { SourceListItem } from "@/components/inbox/types";
 import { PageHeader, PageTitle } from "@/components/page-header";
 import { GUTTERS, PaneScroller } from "@/components/pane";
 import { openConnect } from "@/components/sources/connect-dialog";
-import { countOf } from "@/components/sources/plural";
 import { SourceTile } from "@/components/sources/source-tile";
-import { relativeTime } from "@/lib/format";
 import { useTRPC } from "@/utils/trpc";
 
 const DAY_MS = 86_400_000;

@@ -1,4 +1,5 @@
 import { TOOLS } from "@rebots/api/inbox/tools";
+import { countOf } from "@rebots/client/format";
 import { Button } from "@rebots/ui/components/button";
 import {
   Field,
@@ -22,7 +23,6 @@ import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";
 
 import { AUTH_HELP } from "./instructions";
-import { countOf } from "./plural";
 
 const AUTH_FORMATS = ["standard-webhooks", "bearer", "none"] as const;
 type AuthFormat = (typeof AUTH_FORMATS)[number];

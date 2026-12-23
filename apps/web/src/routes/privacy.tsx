@@ -65,8 +65,8 @@ const PrivacyPage = () => {
             secrets are encrypted before they are stored.
           </li>
           <li>
-            <strong>Your notification settings:</strong> the ntfy server and
-            topic, if you set them.
+            <strong>Your phones:</strong> a push token for each one where you
+            allow notifications in the mobile app.
           </li>
         </LegalList>
         <p>
@@ -118,17 +118,18 @@ const PrivacyPage = () => {
             own policies apply from there.
           </li>
           <li>
-            <strong>Your ntfy server</strong>, only if you turn notifications
-            on, receives the title of each ask, its kind, the name of the bot
-            and the platform, a link to the ask, and the default answer when a
-            deadline applies it. Anyone who knows a public ntfy topic can read
-            all of this.
+            <strong>Expo, and Apple or Google</strong>, only if you allow
+            notifications in the mobile app, deliver them to your phone. They
+            receive the title of each ask, the name of the bot and the platform,
+            an identifier of the ask, the default answer when a deadline applies
+            it, and how many asks are waiting.
           </li>
         </LegalList>
         <p>
-          Cloudflare is a US company and may process data outside the European
-          Economic Area. It relies on the EU–US Data Privacy Framework and the
-          European Commission’s standard contractual clauses.
+          Cloudflare, Expo, Apple and Google are US companies and may process
+          data outside the European Economic Area. Cloudflare relies on the
+          EU–US Data Privacy Framework and the European Commission’s standard
+          contractual clauses.
         </p>
       </LegalSection>
       <LegalSection title="How long it is kept">
@@ -152,6 +153,10 @@ const PrivacyPage = () => {
             most 25 months.
           </li>
           <li>A sign-in code works for 10 minutes.</li>
+          <li>
+            A phone’s push token is erased when you sign out of the app, when
+            the phone is reported gone, or when you delete your account.
+          </li>
         </LegalList>
       </LegalSection>
       <LegalSection id="cookies" title="Cookies">

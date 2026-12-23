@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { setTimeout as sleep } from "node:timers/promises";
 
+import type { Triage } from "@rebots/client/triage";
+import type { ItemDetailData } from "@rebots/client/types";
 import {
   act,
   cleanup,
@@ -14,8 +16,6 @@ import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Answers } from "./answers";
-import type { Triage } from "./triage";
-import type { ItemDetailData } from "./types";
 
 const ITEM: ItemDetailData = {
   id: "launch",

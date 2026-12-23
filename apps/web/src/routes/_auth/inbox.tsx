@@ -1,3 +1,4 @@
+import type { InboxListItem, InboxView } from "@rebots/client/types";
 import { Button } from "@rebots/ui/components/button";
 import { Kbd } from "@rebots/ui/components/kbd";
 import {
@@ -23,7 +24,6 @@ import { z } from "zod";
 import { ItemBar } from "@/components/inbox/item-bar";
 import { ItemDetail, ItemDetailSkeleton } from "@/components/inbox/item-detail";
 import { ItemRow } from "@/components/inbox/item-row";
-import type { InboxListItem, InboxView } from "@/components/inbox/types";
 import { useInboxHotkeys } from "@/components/inbox/use-inbox-hotkeys";
 import { useTriage } from "@/components/inbox/use-triage";
 import { ViewTabs } from "@/components/inbox/view-tabs";

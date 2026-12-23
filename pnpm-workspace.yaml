@@ -27,3 +27,6 @@ catalog:
   "@types/react": ^19.3.4
   "@types/react-dom": ^19.3.0
   drizzle-orm: 1.0.0-rc.6
+patchedDependencies:
+  # Its list of SQLite extensions, which the app doesn't use, took 0.4 s of every launch on iOS.
+  expo-sqlite@58.0.20: patches/expo-sqlite@58.0.20.patch

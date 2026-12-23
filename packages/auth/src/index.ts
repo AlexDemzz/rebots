@@ -1,6 +1,7 @@
 import { cimd } from "@better-auth/cimd";
 import { defineRequestState, hasRequestState } from "@better-auth/core/context";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
+import { expo } from "@better-auth/expo";
 import { mcp } from "@better-auth/mcp";
 import type { InboxDatabase } from "@rebots/db";
 import * as schema from "@rebots/db/schema/auth";
@@ -18,6 +19,7 @@ import { deviceAuthorization, emailOTP, jwt } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { z } from "zod";
 
+import { appleGrant } from "./apple-grant";
 import {
   DESKTOP_CLIENT_ID,
   DESKTOP_CONFIRMATION_HEADER,
@@ -93,6 +95,18 @@ const parseReviewAccount = ({ REVIEW_EMAIL, REVIEW_CODE }: AuthConfig) => {
   const code = REVIEW_CODE?.trim() ?? "";
   return email && /^\d{6}$/u.test(code) ? { email, code } : null;
 };
+
+const APP_ORIGIN = "rebots://";
+const APP_DEV_ORIGIN = "rebots-dev://";
+
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+// The mobile app has no web origin: it names its scheme instead. Its development build is
+// only let in by a server that runs on the developer's own machine.
+const trustedOrigins = (baseUrl: string) =>
+  LOOPBACK_HOSTS.has(new URL(baseUrl).hostname)
+    ? [baseUrl, APP_ORIGIN, APP_DEV_ORIGIN]
+    : [baseUrl, APP_ORIGIN];
 
 const RESTRICTED_MESSAGE = "Sign-in is restricted on this instance.";
 
@@ -192,12 +206,41 @@ const assertMayGetCode = async (
   }
 };
 
+const CALLBACK_FIELDS = new Set([
+  "callbackURL",
+  "errorCallbackURL",
+  "newUserCallbackURL",
+]);
+
+// Better Auth lets a trusted origin be a callback, and its Expo plugin puts the session cookie in
+// the URL when that is an app's scheme. Any app on a phone can claim `rebots://` and read it there.
+const assertWebCallbacks = (baseUrl: string, input: unknown) => {
+  const { origin } = new URL(baseUrl);
+  for (const [field, value] of Object.entries(input ?? {})) {
+    if (!CALLBACK_FIELDS.has(field) || value === undefined) {
+      continue;
+    }
+    const target =
+      typeof value === "string" && URL.canParse(value, origin)
+        ? new URL(value, origin)
+        : null;
+    if (target?.origin !== origin) {
+      throw new APIError("FORBIDDEN", {
+        message: `${field} must stay on this site.`,
+      });
+    }
+  }
+};
+
 const beforeHook = (
   database: InboxDatabase,
   secret: string,
-  allowedEmails: Set<string> | null
+  allowedEmails: Set<string> | null,
+  baseUrl: string
 ) =>
   createAuthMiddleware(async (ctx) => {
+    assertWebCallbacks(baseUrl, ctx.body);
+    assertWebCallbacks(baseUrl, ctx.query);
     if (RESTRICTED_EMAIL_PATHS.has(ctx.path)) {
       assertAllowedEmail(allowedEmails, ctx.body?.email);
       if (ctx.path === SEND_CODE_PATH) {
@@ -284,11 +327,21 @@ export const createAuth = (
       provider: "sqlite",
       schema,
     }),
-    trustedOrigins: [env.BETTER_AUTH_URL, ...socialOrigins(env)],
+    trustedOrigins: [
+      ...trustedOrigins(env.BETTER_AUTH_URL),
+      ...socialOrigins(env),
+    ],
     hooks: {
-      before: beforeHook(database, env.BETTER_AUTH_SECRET, allowedEmails),
+      before: beforeHook(
+        database,
+        env.BETTER_AUTH_SECRET,
+        allowedEmails,
+        env.BETTER_AUTH_URL
+      ),
       after: afterHook(env.BETTER_AUTH_SECRET),
     },
+    // The browser sign-in of the Expo plugin, which the app doesn't use.
+    disabledPaths: ["/expo-authorization-proxy"],
     emailAndPassword: { enabled: false },
     socialProviders: socialProviders(env),
     account: {
@@ -417,6 +470,9 @@ export const createAuth = (
         fetchClientMetadataResource: (input, init) => fetch(input, init),
         metadataProfile: "mcp-2026-07-28",
       }),
+      // Reads the app's expo-origin header as the Origin that native requests don't have.
+      expo(),
+      appleGrant(env),
       tanstackStartCookies(),
     ],
   });

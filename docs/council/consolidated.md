@@ -14,7 +14,7 @@ Filing is solid: one ask per item, dedupe, the 422 on bundles, keyboard triage. 
 4. The owner can close an item: **E** marks a to-do done, marks an approval done in the platform, or closes an item waiting on a bot. Dismissed and done-elsewhere answers resolve once delivered or picked up.
 5. Snooze stops at the deadline. A snooze that ends reopens the item unread, and the cron pushes it.
 6. Needs you sorts by deadline first, then oldest first.
-7. ntfy pushes when a default applies, when an item expires, and when a delivery fails for good.
+7. Phone pushes when a default applies, when an item expires, and when a delivery fails for good.
 8. The source sidebar count matches Needs you, so snoozed items are excluded.
 9. The onboarding sample never reaches the platform and resolves itself once answered.
 10. The bundle check ignores `?` inside quotes.

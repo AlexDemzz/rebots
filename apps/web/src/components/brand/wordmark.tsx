@@ -1,12 +1,11 @@
-import { cn } from "@rebots/ui/lib/utils";
-import type { ComponentProps } from "react";
-
-import { MARK_PATH } from "./mark-path";
+import { MARK_PATH } from "@rebots/client/mark-path";
 import {
   WORDMARK_LETTERS,
   WORDMARK_MARK,
   WORDMARK_VIEW_BOX,
-} from "./wordmark-path";
+} from "@rebots/client/wordmark-path";
+import { cn } from "@rebots/ui/lib/utils";
+import type { ComponentProps } from "react";
 
 /** The Re:bots logo, drawn as outlines. It scales with the font size: the letters are 1em.
  * Its box is fractional pixels tall, so clipping to it would shave the bottom of the round letters. */

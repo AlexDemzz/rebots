@@ -1,0 +1,70 @@
+# Store pages, and the step from testers to everyone. Expo builds and uploads the app (eas.json).
+
+opt_out_usage
+skip_docs
+
+# The keys stay out of this public repo.
+KEYS = File.expand_path(ENV.fetch("REBOTS_STORE_KEYS", "~/.config/rebots-store"))
+APPLE_KEY = File.join(KEYS, "app-store-connect.json")
+GOOGLE_KEY = File.join(KEYS, "google-play.json")
+# Who Apple calls, and the account it signs in with: the fields of deliver's app_review_information.
+REVIEW = File.join(KEYS, "review.json")
+
+platform :ios do
+  desc "Send the texts and screenshots to App Store Connect, without asking for a review"
+  lane :listing do
+    deliver(
+      api_key_path: APPLE_KEY,
+      skip_binary_upload: true,
+      overwrite_screenshots: true,
+      app_review_information: File.exist?(REVIEW) ? JSON.parse(File.read(REVIEW), symbolize_names: true) : nil,
+      precheck_include_in_app_purchases: false,
+      force: true
+    )
+  end
+
+  desc "Ask Apple to review the last TestFlight build, which goes live once approved"
+  lane :release do
+    build = latest_testflight_build_number(api_key_path: APPLE_KEY)
+    deliver(
+      api_key_path: APPLE_KEY,
+      app_version: lane_context[SharedValues::LATEST_TESTFLIGHT_VERSION],
+      build_number: build.to_s,
+      skip_binary_upload: true,
+      skip_metadata: true,
+      skip_screenshots: true,
+      submit_for_review: true,
+      automatic_release: true,
+      submission_information: { add_id_info_uses_idfa: false },
+      precheck_include_in_app_purchases: false,
+      force: true
+    )
+  end
+end
+
+platform :android do
+  desc "Send the texts and images to Google Play"
+  lane :listing do
+    upload_to_play_store(
+      json_key: GOOGLE_KEY,
+      track: "internal",
+      version_code: google_play_track_version_codes(json_key: GOOGLE_KEY, track: "internal").max,
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_changelogs: true
+    )
+  end
+
+  desc "Give everyone the last build of the internal track, once Google has reviewed it"
+  lane :release do
+    upload_to_play_store(
+      json_key: GOOGLE_KEY,
+      track: "internal",
+      track_promote_to: "production",
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      skip_upload_changelogs: true
+    )
+  end
+end

@@ -1,3 +1,7 @@
+import { countdown, dueUrgency, shortTime } from "@rebots/client/format";
+import { targetOf, unsentReplies } from "@rebots/client/triage";
+import type { Triage } from "@rebots/client/triage";
+import type { ItemDetailData } from "@rebots/client/types";
 import {
   Ballot,
   BallotChoice,
@@ -16,12 +20,7 @@ import { matchesKeyboardEvent } from "@tanstack/react-hotkeys";
 import type { Ref } from "react";
 import { z } from "zod";
 
-import { countdown, dueUrgency, shortTime } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
-
-import { targetOf, unsentReplies } from "./triage";
-import type { Triage } from "./triage";
-import type { ItemDetailData } from "./types";
 
 const replySchema = z.object({
   text: z

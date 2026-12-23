@@ -1,8 +1,7 @@
+import { MARK_PATH } from "@rebots/client/mark-path";
 import { cn } from "@rebots/ui/lib/utils";
 import { useEffect, useRef } from "react";
 import type { CSSProperties, ComponentProps } from "react";
-
-import { MARK_PATH } from "@/components/brand/mark-path";
 
 // The brand's one motion: the bridge between the two drops stretches, pinches and lets go.
 // Distances are in the mark's 32 grid, where the drops rest 9.3 from the centre.

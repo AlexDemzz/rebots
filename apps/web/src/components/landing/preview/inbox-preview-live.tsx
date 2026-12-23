@@ -1,12 +1,12 @@
+import { wakeLabel } from "@rebots/client/format";
+import { markAdvanced, routeLine } from "@rebots/client/triage";
+import type { Triage, TriageTarget } from "@rebots/client/triage";
 import { Button } from "@rebots/ui/components/button";
 import { RotateCcwIcon } from "lucide-react";
 import { useEffect, useReducer, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-import { markAdvanced, routeLine } from "@/components/inbox/triage";
-import type { Triage, TriageTarget } from "@/components/inbox/triage";
 import { useInboxHotkeys } from "@/components/inbox/use-inbox-hotkeys";
-import { wakeLabel } from "@/lib/format";
 import { toast } from "@/lib/toast";
 
 import { LiquidRelease } from "./liquid-release";

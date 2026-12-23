@@ -1,3 +1,4 @@
+import { countOf } from "@rebots/client/format";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,8 +14,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTrackModal } from "@/lib/modal-open";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";
-
-import { countOf } from "./plural";
 
 export const DisconnectDialog = ({
   source,

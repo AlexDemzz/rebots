@@ -20,6 +20,8 @@ TanStack Start, tRPC and TanStack Query, TanStack Form, TanStack Hotkeys, zod, D
 ```
 apps/web        TanStack Start app, MCP server at /mcp, OAuth consent page, cron entry in src/server.ts
 apps/desktop    Electron wrapper (dock badge, notifications, ⌘⇧O to show)
+apps/mobile     Expo app for iOS and Android (Expo Router, HeroUI Native)
+packages/client What the web and mobile apps share: triage, formats, snooze choices, wordmark
 packages/api    tRPC routers and the inbox domain (filing, answers, deliveries, signing)
 packages/db     Drizzle schema and migrations
 packages/ui     shadcn components (ui-sdk base)
@@ -54,9 +56,15 @@ cd packages/infra && NODE_ENV=production npx alchemy deploy --stage prod --yes
 
 There are no passwords. People continue with Google or Apple, or enter their email, get a 6-digit code (valid 10 minutes, 5 tries) and are signed in; a first sign-in creates the account. An address gets at most 5 codes in 15 minutes, whoever asks; a browser that has signed in to it before has a count of its own. Codes are sent with Cloudflare Email Sending from `codes@mail.rebots.app`; the sending subdomain is provisioned by the `prod` stage only. Under `alchemy dev`, emails are not sent: the dev log prints the subject (which contains the code) and the message lands in `packages/infra/.alchemy/local/email`.
 
-**Google and Apple** each show up on the sign-in page once their credentials are set (`apps/web/.env.schema` lists them). A sign-in whose verified email already has an account opens that account. Settings connects and disconnects them, whatever their address, within a day of signing in. Disconnecting Apple or deleting the account also revokes Apple's token. The one link that has to stay is Apple's when it forwards the account's mail. On rebots.app the public ids are in `packages/infra/alchemy.run.ts`, and `GOOGLE_CLIENT_SECRET` and `APPLE_PRIVATE_KEY` are build secrets. The Google client also accepts `http://localhost:3001`; Apple refuses localhost, so test it on a public address. Apple asks for a secret signed with the key, which the server makes itself: nothing expires. For people who hide their email, `mail.rebots.app` and `cf-bounce.mail.rebots.app`, the envelope sender whose SPF Apple checks, are registered with Apple's private relay. Google refuses to sign anyone in inside an app's window, so the desktop app opens `/desktop-sign-in` in the browser. Once the person allows it there, the browser shows a code to type in the app, which then gets the session (OAuth's device flow, `components/desktop-sign-in.tsx`). Anyone can start a request and send its link around: the code, which only the browser that allowed it shows, is what keeps them out. It needs nothing from the Electron side but opening links in the browser. Connecting an account from Settings only works in a browser.
+**Google and Apple** each show up on the sign-in page once their credentials are set (`apps/web/.env.schema` lists them). A sign-in whose verified email already has an account opens that account. Settings connects and disconnects them, whatever their address, within a day of signing in. Disconnecting Apple or deleting the account also revokes Apple's token. The iOS app signs in with Apple's own sheet, so it sends the sheet's code to `/api/auth/apple/grant` for the server to have a token to revoke; `APPLE_APP_BUNDLE_IDS` lists the apps it is taken from. The one link that has to stay is Apple's when it forwards the account's mail. On rebots.app the public ids are in `packages/infra/alchemy.run.ts`, and `GOOGLE_CLIENT_SECRET` and `APPLE_PRIVATE_KEY` are build secrets. The Google client also accepts `http://localhost:3001`; Apple refuses localhost, so test it on a public address. Apple asks for a secret signed with the key, which the server makes itself: nothing expires. For people who hide their email, `mail.rebots.app` and `cf-bounce.mail.rebots.app`, the envelope sender whose SPF Apple checks, are registered with Apple's private relay. Google refuses to sign anyone in inside an app's window, so the desktop app opens `/desktop-sign-in` in the browser. Once the person allows it there, the browser shows a code to type in the app, which then gets the session (OAuth's device flow, `components/desktop-sign-in.tsx`). Anyone can start a request and send its link around: the code, which only the browser that allowed it shows, is what keeps them out. It needs nothing from the Electron side but opening links in the browser. Connecting an account from Settings only works in a browser.
 
 App directories (ChatGPT, Claude) review the MCP server with an account that has no mailbox. Set `REVIEW_EMAIL` and `REVIEW_CODE` (6 digits) and that one address signs in with that code, without an email. Leave them unset otherwise, and keep only sample data in the account: a fixed code is weaker than an emailed one.
+
+## Phone notifications
+
+New items, wakes, applied defaults, expiries and failed deliveries reach the owner through the [Expo push service](https://docs.expo.dev/push-notifications/sending-notifications/) on every phone the mobile app registered with `devices.register`. The desktop app raises the system's own notifications from the inbox it polls, for as long as it runs. The per-minute job reads Expo's receipts and forgets phones that are gone. There is nothing to configure: sending through Expo needs no access token unless "enhanced push security" is turned on for the Expo project, which this server does not support yet.
+
+The app signs in with its URL scheme as its origin: `rebots://` is trusted everywhere, `rebots-dev://` (the development build) only by a server on `localhost`.
 
 ## Desktop
 
@@ -82,6 +90,33 @@ git tag desktop-v0.3.0 && git push origin desktop-v0.3.0
 The macOS build is signed with a Developer ID certificate and notarized: macOS refuses an update from another signer. A tag needs `MAC_CERTIFICATE` (the certificate and its key as a base64 `.p12`), `MAC_CERTIFICATE_PASSWORD`, and an App Store Connect API key in `APPLE_API_KEY` (the text of the `.p8`), `APPLE_API_KEY_ID` and `APPLE_API_ISSUER`. A manual run has none of them and builds an unsigned app.
 
 `REBOTS_URL=http://localhost:3001` opens a local server during development.
+
+## Mobile
+
+`apps/mobile` talks to the same API as the web app, and opens on the inbox as a list or as a pile of cards. The choice is made after the first sign-in and changed in Settings, where the theme is too: system, light or dark.
+
+```sh
+cd apps/mobile
+APP_VARIANT=development pnpm exec expo prebuild   # writes ios/ and android/, which git ignores
+APP_VARIANT=development pnpm exec expo run:ios    # or run:android
+pnpm --filter @rebots/mobile test
+```
+
+The development variant is an app of its own, `app.rebots.mobile.dev`, so it installs beside the released one. An Android build that has to receive notifications needs `GOOGLE_SERVICES_JSON`, the path of the Firebase file, which is not in the repo. An iPhone Duo simulator needs a runtime of its own on top of the usual one: `xcodebuild -downloadPlatform iOS -buildVersion 24B91016s` with Xcode 27.2.
+
+### Publish the mobile app
+
+From `apps/mobile`, one command per step and per store:
+
+```sh
+pnpm beta:ios         # builds on Expo's servers, then sends it to TestFlight
+pnpm listing:ios      # sends the texts and screenshots of fastlane/metadata
+pnpm release:ios      # asks Apple to review the last TestFlight build, live once approved
+```
+
+`beta:android` sends to the internal track of Google Play, and `release:android` promotes that build to production. Google opens production, and the public test link, only after a closed test with at least 12 testers for 14 days in a row. `version` in `app.config.ts` is the version people see; Expo counts the build numbers. The builds need nothing but `pnpm eas login`: Expo keeps the certificates, the store keys and `GOOGLE_SERVICES_JSON`.
+
+The other two use fastlane, because Expo's own store tool has no Google Play and no screenshots. Run `bundle install` once, with the Ruby of `.tool-versions`. The keys are read from `~/.config/rebots-store` (or `REBOTS_STORE_KEYS`): `app-store-connect.json`, `google-play.json`, and `review.json`, the contact and the review account Apple asks for. Screenshots go in `fastlane/screenshots/en-US` for Apple and `fastlane/metadata/android/en-US/images` for Google.
 
 ## License
 

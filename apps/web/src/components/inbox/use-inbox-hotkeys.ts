@@ -1,9 +1,8 @@
+import { recentlyAdvanced, targetOf } from "@rebots/client/triage";
+import type { Triage } from "@rebots/client/triage";
+import type { ItemDetailData } from "@rebots/client/types";
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import type { RefObject } from "react";
-
-import { recentlyAdvanced, targetOf } from "./triage";
-import type { Triage } from "./triage";
-import type { ItemDetailData } from "./types";
 
 const ACTION_KEYS = ["1", "2", "3", "4", "5", "6"] as const;
 

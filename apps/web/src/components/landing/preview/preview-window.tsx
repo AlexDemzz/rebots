@@ -1,3 +1,4 @@
+import type { Triage } from "@rebots/client/triage";
 import { Button } from "@rebots/ui/components/button";
 import { Card } from "@rebots/ui/components/card";
 import { Kbd } from "@rebots/ui/components/kbd";
@@ -9,7 +10,6 @@ import type { ComponentProps, ReactNode, Ref } from "react";
 import { ItemBar } from "@/components/inbox/item-bar";
 import { ItemDetail } from "@/components/inbox/item-detail";
 import { ItemRow } from "@/components/inbox/item-row";
-import type { Triage } from "@/components/inbox/triage";
 import { ViewTabs } from "@/components/inbox/view-tabs";
 
 import { PreviewSidebar, PreviewSidebarToggle } from "./preview-sidebar";

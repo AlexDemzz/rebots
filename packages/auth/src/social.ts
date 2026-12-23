@@ -1,5 +1,6 @@
 import type { SocialProviders } from "better-auth/social-providers";
-import { SignJWT, importPKCS8 } from "jose";
+import { SignJWT, decodeJwt, importPKCS8 } from "jose";
+import { z } from "zod";
 
 export interface SocialConfig {
   GOOGLE_CLIENT_ID?: string;
@@ -15,7 +16,7 @@ export type SocialProvider = "google" | "apple";
 
 const APPLE_ISSUER = "https://appleid.apple.com";
 const APPLE_RELAY_DOMAIN = "@privaterelay.appleid.com";
-const REVOKE_TIMEOUT_MS = 5000;
+const APPLE_TIMEOUT_MS = 5000;
 const APPLE_SECRET_LIFETIME_SECONDS = 60 * 60;
 const RENEW_BEFORE_SECONDS = 5 * 60;
 
@@ -62,27 +63,33 @@ export const enabledSocialProviders = (
 
 // Apple takes no fixed secret: it wants a token signed with the team's key. Better Auth asks for it
 // on every request, session reads included, so one signature serves the isolate for an hour.
-let signed: { privateKey: string; token: string; expiresAt: number } | null =
-  null;
+const signed = new Map<
+  string,
+  { privateKey: string; token: string; expiresAt: number }
+>();
 
-const appleClientSecret = async (apple: AppleConfig) => {
+const appleClientSecret = async (
+  apple: AppleConfig,
+  clientId = apple.clientId
+) => {
   const now = Math.floor(Date.now() / 1000);
+  const cached = signed.get(clientId);
   if (
-    signed?.privateKey === apple.privateKey &&
-    signed.expiresAt - RENEW_BEFORE_SECONDS > now
+    cached?.privateKey === apple.privateKey &&
+    cached.expiresAt - RENEW_BEFORE_SECONDS > now
   ) {
-    return signed.token;
+    return cached.token;
   }
   const expiresAt = now + APPLE_SECRET_LIFETIME_SECONDS;
   const token = await new SignJWT()
     .setProtectedHeader({ alg: "ES256", kid: apple.keyId })
     .setIssuer(apple.teamId)
-    .setSubject(apple.clientId)
+    .setSubject(clientId)
     .setAudience(APPLE_ISSUER)
     .setIssuedAt(now)
     .setExpirationTime(expiresAt)
     .sign(await importPKCS8(apple.privateKey, "ES256"));
-  signed = { privateKey: apple.privateKey, token, expiresAt };
+  signed.set(clientId, { privateKey: apple.privateKey, token, expiresAt });
   return token;
 };
 
@@ -123,28 +130,76 @@ export const socialProviders = (config: SocialConfig): SocialProviders => {
 export const isAppleRelayEmail = (email: string) =>
   email.toLowerCase().endsWith(APPLE_RELAY_DOMAIN);
 
+const askApple = async (
+  apple: AppleConfig,
+  path: "token" | "revoke",
+  clientId: string,
+  fields: Record<string, string>
+) => {
+  const response = await fetch(`${APPLE_ISSUER}/auth/${path}`, {
+    method: "POST",
+    body: new URLSearchParams({
+      client_id: clientId,
+      client_secret: await appleClientSecret(apple, clientId),
+      ...fields,
+    }),
+    signal: AbortSignal.timeout(APPLE_TIMEOUT_MS),
+  });
+  if (!response.ok) {
+    throw new Error(`Apple answered ${response.status} to ${path}`);
+  }
+  return response;
+};
+
+// Apple only revokes a token for the client it was made for. The app's own are kept as
+// "<bundle id> <token>"; those of the website, which Better Auth stores itself, have no prefix.
+const nativeToken = (bundleId: string, token: string) => `${bundleId} ${token}`;
+
+const grantSchema = z.object({
+  refresh_token: z.string().min(1),
+  id_token: z.string(),
+});
+
+/**
+ * Trades the code of the iOS sheet for the token that a later revocation needs. The sheet's own
+ * token signs in, but revokes nothing. Null when the app or Apple is not set up here.
+ */
+export const redeemAppleCode = async (
+  config: SocialConfig,
+  { bundleId, code }: { bundleId: string; code: string }
+): Promise<{ accountId: string; refreshToken: string } | null> => {
+  const apple = parseApple(config);
+  if (!apple?.bundleIds.includes(bundleId)) {
+    return null;
+  }
+  const response = await askApple(apple, "token", bundleId, {
+    grant_type: "authorization_code",
+    code,
+  });
+  const grant = grantSchema.parse(await response.json());
+  const { sub } = decodeJwt(grant.id_token);
+  return sub
+    ? {
+        accountId: sub,
+        refreshToken: nativeToken(bundleId, grant.refresh_token),
+      }
+    : null;
+};
+
 /** Takes Re:bots off the person's Apple account. The App Store asks for it when an account is deleted. */
 export const revokeAppleToken = async (
   config: SocialConfig,
-  refreshToken: string
+  storedToken: string
 ) => {
   const apple = parseApple(config);
   if (!apple) {
     return;
   }
-  const response = await fetch(`${APPLE_ISSUER}/auth/revoke`, {
-    method: "POST",
-    body: new URLSearchParams({
-      client_id: apple.clientId,
-      client_secret: await appleClientSecret(apple),
-      token: refreshToken,
-      token_type_hint: "refresh_token",
-    }),
-    signal: AbortSignal.timeout(REVOKE_TIMEOUT_MS),
+  const [first = "", second] = storedToken.split(" ");
+  await askApple(apple, "revoke", second ? first : apple.clientId, {
+    token: second ?? first,
+    token_type_hint: "refresh_token",
   });
-  if (!response.ok) {
-    throw new Error(`Apple answered ${response.status} to the revocation`);
-  }
 };
 
 /** Apple posts its answer from its own site. */

@@ -10,6 +10,7 @@ import {
 import {
   DELIVERY_STATES,
   DELIVERY_STATUSES,
+  DEVICE_PLATFORMS,
   ITEM_KINDS,
   ITEM_STATUSES,
   REPLY_AUTH_FORMATS,
@@ -130,11 +131,23 @@ export const delivery = sqliteTable(
   ]
 );
 
-export const userSettings = sqliteTable("user_settings", {
-  userId: text("user_id")
-    .primaryKey()
-    .references(() => user.id, { onDelete: "cascade" }),
-  ntfyServer: text("ntfy_server").default("https://ntfy.sh").notNull(),
-  ntfyTopic: text("ntfy_topic"),
-  updatedAt: updatedAt(),
-});
+export const pushDevice = sqliteTable(
+  "push_device",
+  {
+    /** The Expo push token. */
+    token: text("token").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    platform: text("platform", { enum: DEVICE_PLATFORMS }).notNull(),
+    /** One push whose outcome is still to be read, and when to read it. */
+    receiptId: text("receipt_id"),
+    receiptDueAt: timestamp("receipt_due_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    index("push_device_user_idx").on(table.userId),
+    index("push_device_receipt_idx").on(table.receiptDueAt),
+  ]
+);

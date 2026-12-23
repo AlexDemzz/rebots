@@ -1,0 +1,10 @@
+# Written by expo prebuild and expo start
+/ios
+/android
+.expo
+expo-env.d.ts
+uniwind-types.d.ts
+
+# fastlane
+/fastlane/report.xml
+/fastlane/Preview.html

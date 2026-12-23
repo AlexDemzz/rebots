@@ -1,6 +1,6 @@
+import type { InboxView } from "@rebots/client/types";
 import { useSearch } from "@tanstack/react-router";
 
-import type { InboxView } from "./types";
 import { VIEWS } from "./views";
 
 /** The view and the source in the address, from anywhere in the app. Changing one keeps the other. */

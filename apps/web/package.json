@@ -18,6 +18,7 @@
     "@libsql/client": "catalog:",
     "@rebots/api": "workspace:*",
     "@rebots/auth": "workspace:*",
+    "@rebots/client": "workspace:*",
     "@rebots/db": "workspace:*",
     "@rebots/ui": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",

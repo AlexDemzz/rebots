@@ -1,10 +1,10 @@
+import { initials } from "@rebots/client/format";
 import type { SourceIdentity } from "@rebots/db/inbox-types";
 import { Avatar, AvatarFallback } from "@rebots/ui/components/avatar";
 import { cn } from "@rebots/ui/lib/utils";
 import type { ComponentProps } from "react";
 
 import { PLATFORMS } from "@/components/brand/platforms";
-import { initials } from "@/lib/format";
 
 /** A source at a glance: its platform's logo, or two letters of its name. Always goes with the name, which screen readers read instead. */
 export const SourceTile = ({

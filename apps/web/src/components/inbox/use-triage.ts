@@ -1,13 +1,12 @@
+import { wakeLabel } from "@rebots/client/format";
+import { markAdvanced, routeLine, unsentReplies } from "@rebots/client/triage";
+import type { Triage, TriageTarget } from "@rebots/client/triage";
+import type { InboxListItem, InboxView } from "@rebots/client/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { wakeLabel } from "@/lib/format";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";
-
-import { markAdvanced, routeLine, unsentReplies } from "./triage";
-import type { Triage, TriageTarget } from "./triage";
-import type { InboxListItem, InboxView } from "./types";
 
 const fail = (rollback: () => void) => (error: { message: string }) => {
   rollback();

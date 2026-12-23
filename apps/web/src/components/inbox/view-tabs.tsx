@@ -1,3 +1,4 @@
+import type { InboxView } from "@rebots/client/types";
 import {
   NavPills,
   NavPillsCount,
@@ -5,7 +6,6 @@ import {
 } from "@rebots/ui/components/nav-pills";
 import type { RenderProp } from "@ui-sdk/react/primitive";
 
-import type { InboxView } from "./types";
 import { VIEWS, shownCount } from "./views";
 
 /** The four views of a list. `renderTab` is what opens a view: a link in the app. */

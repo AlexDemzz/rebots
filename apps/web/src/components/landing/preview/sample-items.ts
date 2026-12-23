@@ -1,3 +1,4 @@
+import type { ItemDetailData } from "@rebots/client/types";
 import type {
   ItemAction,
   ItemBlock,
@@ -7,7 +8,6 @@ import type {
 } from "@rebots/db/inbox-types";
 
 import type { ItemRowData } from "@/components/inbox/item-row";
-import type { ItemDetailData } from "@/components/inbox/types";
 
 import { LAUNCH, REFUND, TITLES } from "../asks";
 

@@ -11,7 +11,7 @@ Re:bots is one inbox for everything the owner's bots are waiting on. The owner r
 - The answer goes back to the bot that asked, as a signed webhook (Standard Webhooks, Bearer or a secret URL) retried for about 3 days, or the bot pulls it from `/api/v1/answers`.
 - Hard rule: **no platform-specific code**. A platform is a "source" configured in the UI: an ingest key, plus an optional reply webhook with a generic auth format. Onboarding is a 4-step wizard: Name it → Route answers → Teach the bots (key + rules text + curl) → Check.
 - Approvals (sends, payments, posts) are never approved by the inbox. The item points to the platform with "Open in …" and "Done there".
-- Views: Needs you, Snoozed, Waiting on bots, Done. Phone push goes through ntfy. Desktop: browser notifications and an Electron wrapper (dock badge from the title count, ⌘⇧O to show).
+- Views: Needs you, Snoozed, Waiting on bots, Done. Phone push comes from the mobile app. Desktop: browser notifications and an Electron wrapper (dock badge from the title count, ⌘⇧O to show).
 
 ## Stack
 
