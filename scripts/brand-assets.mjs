@@ -11,7 +11,13 @@
 // The illustrations themselves come from the rebots-illustration skill.
 
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -47,6 +53,7 @@ const work = mkdtempSync(path.join(tmpdir(), "rebots-assets-"));
 const YELLOW = "#ffde09";
 const INK = "#000000";
 const PAPER = "#f9f7ee";
+const CARD_DARK = "#1a1a1a";
 
 const MARK_CENTER = 16;
 const MARK_HEIGHT = 29.6;
@@ -131,7 +138,60 @@ const webIcons = () => {
   resize(touch, "180x180", path.join(webPublic, "apple-touch-icon.png"));
 };
 
+/** A color the way Icon Composer writes it, with channels from 0 to 1. */
+const iconColor = (hex) => {
+  const channels = [1, 3, 5].map((start) =>
+    (Number.parseInt(hex.slice(start, start + 2), 16) / 255).toFixed(5)
+  );
+  return { solid: `srgb:${channels.join(",")},1.00000` };
+};
+
+const lightAndDark = (light, dark) => [
+  { value: iconColor(light) },
+  { appearance: "dark", value: iconColor(dark) },
+];
+
+// The icon of the macOS app, as an Icon Composer document. A Mac set to dark icons darkens the
+// ground of a plain picture and keeps the black mark on it, so this one says what dark looks
+// like. macOS cuts the shape itself.
+const macIcon = () => {
+  const document = path.join(desktop, "resources/icon.icon");
+  mkdirSync(path.join(document, "Assets"), { recursive: true });
+  writeFileSync(
+    path.join(document, "Assets/mark.svg"),
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">${markIn(1024, 0.62)}</svg>\n`
+  );
+  const icon = {
+    "fill-specializations": lightAndDark(YELLOW, CARD_DARK),
+    groups: [
+      {
+        layers: [
+          {
+            "fill-specializations": [
+              ...lightAndDark(INK, YELLOW),
+              // Also the clear icons. They only keep how bright a layer is: ink would vanish.
+              { appearance: "tinted", value: iconColor("#ffffff") },
+            ],
+            glass: false,
+            "image-name": "mark.svg",
+            name: "mark",
+          },
+        ],
+        shadow: { kind: "none", opacity: 0.5 },
+        specular: false,
+        translucency: { enabled: false, value: 0.5 },
+      },
+    ],
+    "supported-platforms": { squares: ["macOS"] },
+  };
+  writeFileSync(
+    path.join(document, "icon.json"),
+    `${JSON.stringify(icon, null, 2)}\n`
+  );
+};
+
 const desktopIcon = () => {
+  macIcon();
   // macOS icon grid: an 824px tile centered on a 1024px canvas, with its own soft shadow.
   const size = 824;
   const html = `<div style="width:1024px;height:1024px;display:grid;place-items:center"><div style="border-radius:${size * SQUIRCLE}px;overflow:hidden;box-shadow:0 0 0 1px rgb(0 0 0 / 0.08),0 12px 24px rgb(0 0 0 / 0.24)">${tile({ size, corner: 0, mark: 0.62 })}</div></div>`;

@@ -1,6 +1,6 @@
 {
   "name": "@rebots/desktop",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Re:bots desktop app: a thin Electron window around the web inbox.",
   "license": "MIT",
@@ -30,6 +30,13 @@
     "toolsets": {
       "appimage": "1.0.3"
     },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    },
     "files": [
       "dist/**",
       "static/**"
@@ -39,7 +46,7 @@
       "url": "https://downloads.rebots.app"
     },
     "mac": {
-      "icon": "resources/icon.png",
+      "icon": "resources/icon.icon",
       "category": "public.app-category.productivity",
       "artifactName": "${productName}-mac-${arch}.${ext}",
       "target": [

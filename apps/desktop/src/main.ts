@@ -85,6 +85,13 @@ const isSameOrigin = (target: string, base: string) => {
 const isAppFrame = (url: string | undefined): boolean =>
   Boolean(url && isSameOrigin(url, serverUrl()));
 
+// The system opens any address with whatever program claims it, so only web pages go through.
+const openInBrowser = (url: string) => {
+  if (url.startsWith("https://") || url.startsWith("http://")) {
+    shell.openExternal(url);
+  }
+};
+
 const loadApp = (window: BrowserWindow) => {
   window.loadURL(new URL("/inbox", serverUrl()).toString());
 };
@@ -151,16 +158,21 @@ const createWindow = () => {
   });
 
   window.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith("https://") || url.startsWith("http://")) {
-      shell.openExternal(url);
-    }
+    openInBrowser(url);
     return { action: "deny" };
   });
 
-  window.webContents.on("will-navigate", (event, url) => {
-    if (!isSameOrigin(url, serverUrl()) && !url.startsWith("file://")) {
+  // The window only shows the server and the setup page, wherever a link or the server leads.
+  window.webContents.on("will-navigate", (event) => {
+    if (!isAppFrame(event.url) && !isSetupFrame(event.url)) {
       event.preventDefault();
-      shell.openExternal(url);
+      openInBrowser(event.url);
+    }
+  });
+  window.webContents.on("will-redirect", (event) => {
+    if (event.isMainFrame && !isAppFrame(event.url)) {
+      event.preventDefault();
+      openInBrowser(event.url);
     }
   });
 
@@ -395,7 +407,9 @@ const launch = async () => {
     } catch {
       return { ok: false, error: "That is not a valid URL" };
     }
-    if (parsed.protocol !== "https:" && parsed.hostname !== "localhost") {
+    const isLocal =
+      parsed.protocol === "http:" && parsed.hostname === "localhost";
+    if (parsed.protocol !== "https:" && !isLocal) {
       return { ok: false, error: "Use an https:// address" };
     }
     writeConfig({ ...readConfig(), url: parsed.origin });
