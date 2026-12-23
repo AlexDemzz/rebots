@@ -13,6 +13,7 @@ export const LIMITS = {
   actionLabel: 40,
   batch: 25,
   context: 8000,
+  url: 2048,
 } as const;
 
 const actionSchema = z.object({
@@ -52,7 +53,10 @@ export const itemInputSchema = z
       .describe(
         "Leave out unless an outside event makes the ask useless after this time. Past it, default_action is applied, or the ask expires. Expired is not a yes."
       ),
-    open_url: z.url({ protocol: /^https?$/u }).optional(),
+    open_url: z
+      .url({ protocol: /^https?$/u })
+      .max(LIMITS.url)
+      .optional(),
     context: z.unknown().optional(),
   })
   .superRefine((input, ctx) => {

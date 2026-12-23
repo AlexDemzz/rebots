@@ -5,6 +5,7 @@ import { InboxError } from "./errors";
 import { findBundledAsks, normalizeItem } from "./item-input";
 import type { ItemInput } from "./item-input";
 import {
+  assertRoomFor,
   fileItem,
   listAnswers,
   listSourceItems,
@@ -48,6 +49,11 @@ export const sourceApi = (runtime: InboxRuntime, caller: SourceRow) => ({
       }
     }
 
+    await assertRoomFor(
+      runtime.db,
+      caller,
+      inputs.map((input) => input.dedupe_key)
+    );
     const results = await mapSequentially(inputs, (input) =>
       fileItem(runtime.db, caller, normalizeItem(input), runtime.now())
     );

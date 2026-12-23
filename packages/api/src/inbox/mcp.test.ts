@@ -225,6 +225,13 @@ describe("MCP", () => {
     expect(JSON.stringify(result.content)).toContain("items.0.blocks.0");
   });
 
+  it("answers 429 to a source that calls too often", async () => {
+    const { call, spend } = await connect();
+    spend("mcp");
+
+    await expect(call(TOOLS.listItems, {})).rejects.toThrow("rate_limited");
+  });
+
   it("refuses a grant for another owner's source", async () => {
     await expect(
       connect((sourceId) => ({

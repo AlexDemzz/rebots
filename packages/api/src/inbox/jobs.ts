@@ -6,7 +6,7 @@ import type { OwnerMessage } from "./notify";
 import { itemUrl } from "./public";
 import type { ItemRow } from "./public";
 import type { InboxRuntime } from "./runtime";
-import { mapSequentially } from "./sequential";
+import { runInGroups } from "./sequential";
 import { purgeSignInRecords } from "./sign-in-records";
 
 const messageFor = (
@@ -36,14 +36,48 @@ const settledMessage = (
   return { userId: row.userId, message: messageFor(runtime, row, title) };
 };
 
+// A Worker holds six connections at once. A seventh push would spend its timeout in the queue.
+const PUSHES_AT_ONCE = 5;
+
+/** Runs one part of the scheduled work. If it breaks, the parts after it still run. */
+const attempt = async <T>(
+  part: string,
+  work: () => Promise<T>,
+  otherwise: T
+): Promise<T> => {
+  try {
+    return await work();
+  } catch (error) {
+    console.error(`Scheduled work: ${part} failed`, error);
+    return otherwise;
+  }
+};
+
 export const runScheduledWork = async (runtime: InboxRuntime) => {
+  const { db } = runtime;
   const now = runtime.now();
   // Settled first, so nobody is told that an ask is back when its deadline has just closed it.
-  const settled = await expireDueItems(runtime.db, runtime.baseUrl, now);
-  const woken = await wakeSnoozedItems(runtime.db, now);
-  const deliveries = await runDueDeliveries(runtime);
-  const purged = await purgeOldDeliveryPayloads(runtime.db, now);
-  const signInRecords = await purgeSignInRecords(runtime.db, now);
+  const settled = await attempt(
+    "deadlines",
+    () => expireDueItems(db, runtime.baseUrl, now),
+    []
+  );
+  const woken = await attempt("snoozes", () => wakeSnoozedItems(db, now), []);
+  const deliveries = await attempt(
+    "deliveries",
+    () => runDueDeliveries(runtime),
+    { attempted: 0, errors: 1 }
+  );
+  const purged = await attempt(
+    "old payloads",
+    () => purgeOldDeliveryPayloads(db, now),
+    0
+  );
+  const signInRecords = await attempt(
+    "sign-in records",
+    () => purgeSignInRecords(db, now),
+    0
+  );
 
   const pushes = [
     ...woken.map((row) => ({
@@ -52,7 +86,7 @@ export const runScheduledWork = async (runtime: InboxRuntime) => {
     })),
     ...settled.flatMap((outcome) => settledMessage(runtime, outcome) ?? []),
   ];
-  await mapSequentially(pushes, (push) =>
+  await runInGroups(pushes, PUSHES_AT_ONCE, (push) =>
     pushToOwner(runtime, push.userId, push.message)
   );
 

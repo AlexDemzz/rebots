@@ -5,7 +5,9 @@ export type InboxErrorCode =
   | "bundled_asks"
   | "conflict"
   | "not_answerable"
-  | "content_changed";
+  | "content_changed"
+  | "quota_exceeded"
+  | "rate_limited";
 
 const STATUS_BY_CODE: Record<InboxErrorCode, number> = {
   unauthorized: 401,
@@ -15,6 +17,8 @@ const STATUS_BY_CODE: Record<InboxErrorCode, number> = {
   conflict: 409,
   not_answerable: 409,
   content_changed: 409,
+  quota_exceeded: 409,
+  rate_limited: 429,
 };
 
 export class InboxError extends Error {

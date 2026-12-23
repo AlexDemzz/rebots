@@ -8,7 +8,7 @@ import { user } from "@rebots/db/schema/auth";
 import { drizzle } from "drizzle-orm/libsql";
 import { migrate } from "drizzle-orm/libsql/migrator";
 
-import type { InboxRuntime } from "./runtime";
+import type { InboxRuntime, RateLimit } from "./runtime";
 
 const migrationsFolder = path.join(
   import.meta.dirname,
@@ -55,6 +55,7 @@ export const createTestRuntime = async () => {
   const pending: Promise<unknown>[] = [];
   const requests: RecordedRequest[] = [];
   let respond = acceptEverything;
+  const spent = new Set<RateLimit>();
 
   const fakeFetch: typeof fetch = (input, init) => {
     const recorded: RecordedRequest = {
@@ -75,6 +76,7 @@ export const createTestRuntime = async () => {
     waitUntil: (promise) => {
       pending.push(promise);
     },
+    allow: (limit) => Promise.resolve(!spent.has(limit)),
   };
 
   return {
@@ -86,6 +88,10 @@ export const createTestRuntime = async () => {
     /** Runs this just before the next UPDATE reaches the database, as a request that got there first. */
     beforeNextUpdate(run: () => Promise<unknown>) {
       beforeUpdate = run;
+    },
+    /** From here on, this limit is reached. */
+    spend(limit: RateLimit) {
+      spent.add(limit);
     },
     advance(ms: number) {
       clock = new Date(clock.getTime() + ms);

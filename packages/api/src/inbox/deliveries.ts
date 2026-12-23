@@ -1,12 +1,14 @@
 import type { InboxDatabase } from "@rebots/db";
 import { delivery, item, source } from "@rebots/db/schema/inbox";
-import { and, asc, eq, isNotNull, lte, ne } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, lte, ne } from "drizzle-orm";
 
 import { decryptSecret, newId } from "./crypto";
+import { inTurn } from "./in-turn";
 import { statusAfterArrival } from "./items";
 import { pushToOwner } from "./notify";
 import { itemUrl, testEvent } from "./public";
 import { classifyResponse, describeStatus, nextAttemptAt } from "./retry";
+import type { ResponseOutcome } from "./retry";
 import type { InboxRuntime } from "./runtime";
 import { buildReplyHeaders } from "./signing";
 
@@ -29,7 +31,24 @@ export interface SendResult {
   status: number | null;
   message: string;
   responseSnippet: string | null;
+  outcome: ResponseOutcome;
 }
+
+const replyHeaders = async (
+  deps: DeliveryDeps,
+  target: SourceRow,
+  id: string,
+  body: string
+) =>
+  buildReplyHeaders({
+    auth: target.replyAuth,
+    secret: target.replySecret
+      ? await decryptSecret(target.replySecret, deps.masterSecret)
+      : null,
+    id,
+    timestamp: Math.floor(deps.now().getTime() / 1000),
+    body,
+  });
 
 const post = async (
   deps: DeliveryDeps,
@@ -43,18 +62,20 @@ const post = async (
       status: null,
       message: "This source has no reply webhook",
       responseSnippet: null,
+      outcome: "failed",
     };
   }
-  const secret = target.replySecret
-    ? await decryptSecret(target.replySecret, deps.masterSecret)
-    : null;
-  const headers = await buildReplyHeaders({
-    auth: target.replyAuth,
-    secret,
-    id,
-    timestamp: Math.floor(deps.now().getTime() / 1000),
-    body,
-  });
+  const headers = await replyHeaders(deps, target, id, body).catch(() => null);
+  // Trying again would change nothing: only the owner can enter the secret again.
+  if (!headers) {
+    return {
+      ok: false,
+      status: null,
+      message: "The saved secret can't be used. Enter it again.",
+      responseSnippet: null,
+      outcome: "failed",
+    };
+  }
   try {
     const response = await deps.fetch(target.replyUrl, {
       method: "POST",
@@ -71,6 +92,7 @@ const post = async (
         ? `Accepted (HTTP ${response.status})`
         : describeStatus(response.status),
       responseSnippet: text.slice(0, 300) || null,
+      outcome: classifyResponse(response.status),
     };
   } catch (error) {
     const timedOut = error instanceof Error && error.name === "TimeoutError";
@@ -82,11 +104,12 @@ const post = async (
         : "Could not reach the endpoint",
       responseSnippet:
         error instanceof Error ? error.message.slice(0, 300) : null,
+      outcome: "retry",
     };
   }
 };
 
-const failureStatus = (outcome: string, retryAt: Date | null) => {
+const failureStatus = (outcome: ResponseOutcome, retryAt: Date | null) => {
   if (retryAt) {
     return "pending";
   }
@@ -198,8 +221,7 @@ export const attemptDelivery = async (
 
   const result = await post(deps, target, claimed.id, claimed.payload);
   const attempts = claimed.attempts + 1;
-  const outcome =
-    result.status === null ? "retry" : classifyResponse(result.status);
+  const { outcome } = result;
   const finishedAt = deps.now();
 
   if (outcome === "delivered") {
@@ -243,8 +265,12 @@ export const attemptDelivery = async (
 };
 
 export const runDueDeliveries = async (deps: DeliveryDeps, limit = 50) => {
-  const due = await deps.db
-    .select({ id: delivery.id })
+  const waiting = deps.db
+    .select({
+      id: delivery.id,
+      nextAttemptAt: delivery.nextAttemptAt,
+      turn: inTurn(delivery.userId, delivery.nextAttemptAt),
+    })
     .from(delivery)
     .where(
       and(
@@ -253,7 +279,11 @@ export const runDueDeliveries = async (deps: DeliveryDeps, limit = 50) => {
         lte(delivery.nextAttemptAt, deps.now())
       )
     )
-    .orderBy(asc(delivery.nextAttemptAt))
+    .as("waiting");
+  const due = await deps.db
+    .select({ id: waiting.id })
+    .from(waiting)
+    .orderBy(asc(waiting.turn), asc(waiting.nextAttemptAt))
     .limit(limit);
 
   const results = await Promise.allSettled(
@@ -294,7 +324,14 @@ export const retryDeliveryNow = async (
   const [row] = await deps.db
     .update(delivery)
     .set({ status: "pending", nextAttemptAt: now })
-    .where(and(eq(delivery.id, deliveryId), eq(delivery.userId, userId)))
+    .where(
+      and(
+        eq(delivery.id, deliveryId),
+        eq(delivery.userId, userId),
+        // Not a cancelled one: its owner took that answer back.
+        inArray(delivery.status, ["failed", "abandoned"])
+      )
+    )
     .returning();
   if (!row) {
     return null;

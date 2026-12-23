@@ -165,7 +165,7 @@ export const ItemBar = ({
           <Toolbar aria-label="Item">
             {item.openUrl ? (
               <ToolbarButton
-                label={`Open in ${item.source.name}`}
+                label={`Open ${new URL(item.openUrl).host}`}
                 shortcut="O"
                 size="sm"
                 render={
@@ -173,7 +173,7 @@ export const ItemBar = ({
                     href={item.openUrl}
                     target="_blank"
                     rel="noreferrer"
-                    aria-label={`Open in ${item.source.name}`}
+                    aria-label={`Open ${new URL(item.openUrl).host}`}
                   />
                 }
               >

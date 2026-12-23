@@ -38,7 +38,13 @@ Outcomes of `file_items`:
 - `reopened`: the item had expired or been withdrawn. It is open again.
 - `already_answered`: the owner answered. The item comes back **with its answer**, so asking again never duplicates.
 
-Errors come back as tool errors the bot can act on: a schema error names the field (`items.0.blocks.0: Unrecognized key: "curve"`), and `bundled_asks` says how to split.
+Errors come back as tool errors the bot can act on: a schema error names the field (`items.0.blocks.0: Unrecognized key: "curve"`), `bundled_asks` says how to split, and `quota_exceeded` that the inbox is full.
+
+## Limits
+
+- 120 calls a minute per source. Over it, `/mcp` answers `429` with `Retry-After`.
+- 1,000 open asks per owner. A `file_items` call that would pass it files nothing.
+- 50 sources per owner.
 
 ## Items
 
@@ -54,7 +60,7 @@ Errors come back as tool errors the bot can act on: a schema error names the fie
 | `allow_text` | boolean, default `true` | Free-text reply allowed. |
 | `default_action` | action id | Applied when `expires_at` passes without an answer, with no time to undo. Pick only one that leaves things as they are. Does nothing without `expires_at`. |
 | `expires_at` | ISO 8601 | Deadline, for an ask an outside event makes useless after that time. It holds even if the owner snoozed the item, which comes back about 15 minutes before. Without `default_action`, the item expires and the bot is told: by webhook, or in `list_answers`. Expired is not a yes. |
-| `open_url` | URL | The page or chat the ask is about. The item's toolbar shows it as "Open". |
+| `open_url` | URL ≤ 2048 | The page or chat the ask is about. The item's toolbar shows it as "Open", with its host. |
 | `context` | any JSON ≤ 8 KB | Echoed back with the answer. |
 
 A title with two `?`, or a body or markdown block that lists several questions, is a `bundled_asks` error: file one item per ask.
@@ -127,12 +133,14 @@ Auth is chosen per source, from a closed list of formats, not platforms:
 - `bearer`: `Authorization: Bearer <token>`.
 - `none`: the secret lives in the URL.
 
+A saved secret is only ever sent to the address, and in the format, it was entered for. Changing either asks for it again.
+
 Every request also carries `webhook-id` and `Idempotency-Key`, which stay the same across retries, so receivers that dedupe by delivery id see each answer once.
 
 Delivery:
 
 - An owner's answer leaves about 8 seconds later. Until then it can be undone.
-- `2xx` is delivered. `408`, `425`, `429` and `5xx` are retried after 1 min, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 24 h and 24 h (about three days, ±10% jitter). Other `4xx` codes fail at once and show in the UI with a Retry button.
+- `2xx` is delivered. `408`, `425`, `429` and `5xx` are retried after 1 min, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 24 h and 24 h (about three days, ±10% jitter). Other `4xx` codes, and a saved secret that can't be used, fail at once and show in the UI with a Retry button.
 - `410` pauses replies for the source until the owner saves the webhook again.
 - After the retries run out, the answer stays readable through `list_answers`.
 

@@ -1,12 +1,13 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
+import { LIMITS } from "../inbox/item-input";
 import {
   getUserSettings,
   publishToNtfy,
   saveUserSettings,
 } from "../inbox/notify";
-import { protectedProcedure, router } from "../index";
+import { outboundProcedure, protectedProcedure, router } from "../index";
 import { toTrpcError } from "./inbox";
 
 export const settingsRouter = router({
@@ -18,7 +19,7 @@ export const settingsRouter = router({
   update: protectedProcedure
     .input(
       z.object({
-        ntfyServer: z.url({ protocol: /^https?$/u }),
+        ntfyServer: z.url({ protocol: /^https?$/u }).max(LIMITS.url),
         ntfyTopic: z
           .string()
           .trim()
@@ -36,7 +37,7 @@ export const settingsRouter = router({
       return input;
     }),
 
-  testNotification: protectedProcedure.mutation(async ({ ctx }) => {
+  testNotification: outboundProcedure.mutation(async ({ ctx }) => {
     const settings = await getUserSettings(ctx.inbox.db, ctx.session.user.id);
     if (!settings.ntfyTopic) {
       throw new TRPCError({
