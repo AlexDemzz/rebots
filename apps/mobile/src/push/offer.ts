@@ -9,8 +9,9 @@ import { usePushAccess } from "./access";
 const OFFERED_KEY = "rebots-notifications-offered";
 
 /**
- * Opens the sheet that offers notifications, once per phone, over the first inbox it shows: right
- * after the layout is chosen, and the questions of `useAskConsent`. The system asks only once, so its own question waits for a yes there.
+ * Opens the sheet that offers notifications, once per phone, over the first inbox it shows: after the
+ * layout is chosen and the questions of `useAskConsent` are answered. The system asks only once, so
+ * its own question waits for a yes there.
  */
 export const useOfferNotifications = () => {
   const router = useRouter();

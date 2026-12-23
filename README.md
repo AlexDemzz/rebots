@@ -113,6 +113,8 @@ A build reports only with these variables, set for the builds on Expo's servers:
 - `EXPO_PUBLIC_POSTHOG_KEY`, the public token of the PostHog project. Without it the app asks nothing and sends nothing. A build for another server than rebots.app ignores it, unless `EXPO_PUBLIC_POSTHOG_HOST` names a stand-in to test with.
 - `HOG_PERSONAL_API_KEY`, a secret with the scope `error_tracking:write`, with `HOG_PROJECT_ID` and `HOG_HOST=https://eu.posthog.com`. The build then sends its source maps to PostHog, so that a crash report names a file and a line.
 
+PostHog keeps a fatal error in memory only, so `holdFatalErrors` keeps the app open until its report has left, for two seconds at most.
+
 ### Publish the mobile app
 
 From `apps/mobile`, one command per step and per store:
