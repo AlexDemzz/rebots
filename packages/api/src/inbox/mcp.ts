@@ -125,8 +125,7 @@ const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
     TOOLS.resolveItem,
     {
       title: "Mark an item done",
-      description:
-        "Moves an item to Done. Call once you have acted on the owner's answer.",
+      description: `Moves an item to Done. Call once you have acted on an answer given in the inbox. If the owner answered in chat, call ${TOOLS.withdrawItem} instead.`,
       inputSchema: itemIdSchema,
       annotations: {
         readOnlyHint: false,
@@ -143,7 +142,7 @@ const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
     {
       title: "Withdraw an ask",
       description:
-        "Takes an ask out of the owner's inbox. Call when it no longer matters. A pending answer delivery is cancelled.",
+        "Takes an ask out of the owner's inbox. Call when the owner answered it in chat, or when it no longer matters. A pending answer delivery is cancelled. Returns the item. If its answer is not null, the owner also answered in the inbox: wait for this result before you act, and if the two answers differ, ask which one stands.",
       inputSchema: itemIdSchema,
       annotations: {
         readOnlyHint: false,

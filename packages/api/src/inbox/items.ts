@@ -344,7 +344,7 @@ export const answerItem = async (
   if (!isOpen(row.status)) {
     throw new InboxError(
       "not_answerable",
-      "This item already has an answer, maybe from its deadline"
+      "This ask is already closed, maybe by its deadline or by your answer in chat"
     );
   }
 
@@ -385,7 +385,7 @@ export const answerItem = async (
     }
     throw new InboxError(
       "not_answerable",
-      "This item already has an answer, maybe from its deadline"
+      "This ask is already closed, maybe by its deadline or by your answer in chat"
     );
   }
   if (!canSendReplies(owner)) {
@@ -467,7 +467,7 @@ export const closeItem = async (
 const notAnswerable = () =>
   new InboxError(
     "not_answerable",
-    "This item already has an answer, maybe from its deadline"
+    "This ask is already closed, maybe by its deadline or by your answer in chat"
   );
 
 /** Puts an ask off until a time, or brings it back with null. It always returns in time to be answered. */

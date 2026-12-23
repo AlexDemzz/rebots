@@ -37,11 +37,11 @@ const TOOL_NOTES = [
   },
   {
     name: TOOLS.resolveItem,
-    does: "moves an ask to Done once the agent has acted on your answer.",
+    does: "moves an ask to Done once the agent has acted on your answer from the inbox.",
   },
   {
     name: TOOLS.withdrawItem,
-    does: "takes back an ask that no longer matters.",
+    does: "takes back an ask you answered in chat, or one that no longer matters.",
   },
 ] as const;
 
@@ -123,9 +123,10 @@ const ConnectPage = () => {
           </LegalSection>
           <LegalSection title="Make it a habit">
             <p>
-              Connecting the server does not stop an agent from asking you in
-              chat. This line does, once you add it to the agent’s own
-              instructions:
+              Connecting the server does not make an agent use it. This line
+              does, once you add it to the agent’s own instructions. The agent
+              still asks you in chat, and what you don’t answer there waits in
+              your inbox:
             </p>
             <CopyLine value={AGENT_LINE} copyLabel="Copy the instruction" />
           </LegalSection>
