@@ -8,6 +8,7 @@ import { TRPCError } from "@trpc/server";
 import { and, count, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 
+import { disconnectAgent, lastSourceOf, listAgents } from "../inbox/agents";
 import { sendTestEvent } from "../inbox/deliveries";
 import { requeueUnsent } from "../inbox/items";
 import {
@@ -94,7 +95,7 @@ export const sourcesRouter = router({
 
   get: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
     const row = await loadOwned(ctx, ctx.session.user.id, input.id);
-    const [deliveries, bots] = await Promise.all([
+    const [deliveries, bots, agents] = await Promise.all([
       ctx.inbox.db
         .select()
         .from(delivery)
@@ -106,14 +107,40 @@ export const sourcesRouter = router({
         .from(item)
         .where(eq(item.sourceId, row.id))
         .groupBy(item.bot),
+      listAgents(ctx.inbox.db, {
+        userId: ctx.session.user.id,
+        sourceId: row.id,
+      }),
     ]);
     return {
       ...publicSource(row),
+      agents,
       itemCount: bots.reduce((sum, entry) => sum + entry.value, 0),
       bots: bots.map((entry) => ({ name: entry.bot, items: entry.value })),
       deliveries: deliveries.map(({ payload: _payload, ...rest }) => rest),
     };
   }),
+
+  /** The source to suggest to an agent that asks to connect: the one it had, or none for a stranger. */
+  lastOfAgent: protectedProcedure
+    .input(z.object({ clientId: z.string() }))
+    .query(({ ctx, input }) =>
+      lastSourceOf(ctx.inbox.db, {
+        userId: ctx.session.user.id,
+        clientId: input.clientId,
+      })
+    ),
+
+  disconnectAgent: protectedProcedure
+    .input(idInput.extend({ clientId: z.string().min(1) }))
+    .mutation(async ({ ctx, input }) => {
+      await disconnectAgent(ctx.inbox.db, {
+        userId: ctx.session.user.id,
+        sourceId: input.id,
+        clientId: input.clientId,
+      }).catch(toTrpcError);
+      return { ok: true };
+    }),
 
   updateIdentity: protectedProcedure
     .input(idInput.extend(identityInput.shape))

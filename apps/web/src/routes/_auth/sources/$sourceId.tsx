@@ -48,6 +48,7 @@ import {
 } from "@/components/sources/reply-webhook-form";
 import { SourceTile } from "@/components/sources/source-tile";
 import { relativeTime, shortTime } from "@/lib/format";
+import { redirectTarget } from "@/lib/redirect-target";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";
 import { trpcErrorCode } from "@/utils/trpc-error";
@@ -175,7 +176,79 @@ const Deliveries = ({ source }: { source: SourceDetail }) => {
   );
 };
 
+type Agent = SourceDetail["agents"][number];
+
+const UNNAMED_AGENT = "Unnamed agent";
+
 const NAMES = new Intl.ListFormat("en");
+
+/** Where the access of an agent went, and when. */
+const agentMeta = ({ redirectUris, connectedAt }: Agent) => {
+  const targets = new Set(
+    redirectUris.flatMap((uri) => redirectTarget(uri) ?? [])
+  );
+  return [
+    targets.size > 0 ? NAMES.format(targets) : null,
+    connectedAt ? `connected ${relativeTime(connectedAt)}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+};
+
+/** Who may file and read here. Each one can be cut without losing what it filed. */
+const Agents = ({ source }: { source: SourceDetail }) => {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const disconnect = useMutation(
+    trpc.sources.disconnectAgent.mutationOptions({
+      onError: (error) => {
+        toast.error(error.message);
+      },
+      onSettled: () =>
+        queryClient.invalidateQueries({
+          queryKey: trpc.sources.get.queryKey({ id: source.id }),
+        }),
+    })
+  );
+  return (
+    <ul className="grid grid-cols-[minmax(0,1fr)_auto] divide-y border-y text-sm">
+      {source.agents.map((agent) => {
+        const name = agent.name ?? UNNAMED_AGENT;
+        return (
+          <li
+            key={agent.clientId}
+            className="col-span-2 grid grid-cols-subgrid items-center gap-x-4 py-2"
+          >
+            <div className="flex min-w-0 flex-col">
+              <p className="font-medium [overflow-wrap:anywhere]">{name}</p>
+              <p className="text-muted-foreground [overflow-wrap:anywhere]">
+                {agentMeta(agent)}
+              </p>
+            </div>
+            <Button
+              size="sm"
+              variant="secondary"
+              aria-label={`Disconnect the agent ${name}`}
+              disabled={disconnect.isPending}
+              onClick={() =>
+                disconnect.mutate(
+                  { id: source.id, clientId: agent.clientId },
+                  {
+                    onSuccess: () => {
+                      toast.success(`${name} disconnected`);
+                    },
+                  }
+                )
+              }
+            >
+              Disconnect
+            </Button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+};
 
 /** What came from this source, and when it last called. */
 const activity = (source: SourceDetail) => {
@@ -296,6 +369,15 @@ const SourcePage = () => {
             <McpServerUrl />
             <AgentLine />
           </Section>
+
+          {data.agents.length > 0 ? (
+            <Section
+              title="Connected agents"
+              description="Disconnect one and it is out at once. What it filed stays here."
+            >
+              <Agents source={data} />
+            </Section>
+          ) : null}
 
           <Section
             title="Answers"

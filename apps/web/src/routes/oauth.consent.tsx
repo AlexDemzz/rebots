@@ -5,6 +5,7 @@ import { Button } from "@rebots/ui/components/button";
 import {
   Field,
   FieldContent,
+  FieldDescription,
   FieldLabel,
   FieldLegend,
   FieldSet,
@@ -31,6 +32,7 @@ import {
 } from "@/components/split-screen";
 import { getUser } from "@/functions/get-user";
 import { authClient, oauthRedirect } from "@/lib/auth-client";
+import { redirectTarget } from "@/lib/redirect-target";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";
 
@@ -46,7 +48,7 @@ const useClientName = (clientId: string) =>
       const { data } = await authClient.$fetch("/oauth2/public-client", {
         query: { client_id: clientId },
       });
-      return publicClientSchema.parse(data ?? {}).client_name ?? UNNAMED_CLIENT;
+      return publicClientSchema.parse(data ?? {}).client_name ?? "";
     },
   });
 
@@ -65,19 +67,56 @@ const answerConsent = async (accept: boolean, sourceId?: string) => {
   window.location.assign(next);
 };
 
+/** The source an agent goes under: the one it had, or whichever the owner picks. */
+const useSourceChoice = (clientId: string) => {
+  const trpc = useTRPC();
+  const [choice, setChoice] = useState<string | null>(null);
+  const list = useQuery(trpc.sources.list.queryOptions());
+  const last = useQuery(trpc.sources.lastOfAgent.queryOptions({ clientId }));
+  const isLoading = list.isPending || last.isPending;
+  const sources = isLoading ? [] : (list.data ?? []);
+  // Nothing is picked for an agent that was never let in: one click must not hand it the asks
+  // and answers of a source that is already there.
+  const suggested = sources.length > 0 ? last.data : NEW_SOURCE;
+  const picked = choice ?? suggested ?? null;
+  return {
+    sources,
+    isLoading,
+    picked,
+    setChoice,
+    /** A source whose earlier asks would open to an agent that has never seen them. */
+    readsToo: sources.find(({ id }) => id === picked && id !== last.data),
+  };
+};
+
+/** Where the access goes: the one thing on this page the agent can't make up. */
+const Destination = ({ target }: { target: string | null }) => (
+  <p className="text-sm text-pretty">
+    {target ? (
+      <>
+        Access goes to{" "}
+        <strong className="font-medium wrap-anywhere">{target}</strong>. Allow
+        it only if that is where you started: an agent can give itself any name.
+      </>
+    ) : (
+      "This request doesn't say where access goes. Start again from your agent."
+    )}
+  </p>
+);
+
 const ConsentPage = () => {
-  const { client_id: clientId } = Route.useSearch();
+  const { client_id: clientId, redirect_uri: redirectUri } = Route.useSearch();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const clientName = useClientName(clientId).data ?? UNNAMED_CLIENT;
-  const sources = useQuery(trpc.sources.list.queryOptions());
-  const [choice, setChoice] = useState<string | null>(null);
+  const givenName = useClientName(clientId).data?.trim();
+  const clientName = (givenName || UNNAMED_CLIENT).slice(0, SOURCE_NAME_MAX);
+  const target = redirectTarget(redirectUri);
+  const { sources, picked, setChoice, isLoading, readsToo } =
+    useSourceChoice(clientId);
   const [identity, setIdentity] = useState<SourceIdentity>({
     name: "",
     logo: null,
   });
-  const picked = choice ?? sources.data?.[0]?.id ?? NEW_SOURCE;
-  const fallbackName = clientName.trim().slice(0, SOURCE_NAME_MAX);
 
   const createSource = useMutation(trpc.sources.create.mutationOptions());
   const answer = useMutation({
@@ -86,12 +125,12 @@ const ConsentPage = () => {
         await answerConsent(false);
         return;
       }
-      if (picked !== NEW_SOURCE) {
+      if (picked && picked !== NEW_SOURCE) {
         await answerConsent(true, picked);
         return;
       }
       const created = await createSource.mutateAsync({
-        name: identity.name.trim() || fallbackName,
+        name: identity.name.trim() || clientName,
         logo: identity.logo,
       });
       try {
@@ -125,17 +164,19 @@ const ConsentPage = () => {
         >
           <Wordmark className="self-start text-3xl" />
           <Heading>
-            <HeadingTitle as="h1">Connect {clientName} to Re:bots</HeadingTitle>
+            <HeadingTitle as="h1" className="wrap-anywhere">
+              Connect “{clientName}” to Re:bots
+            </HeadingTitle>
             <HeadingDescription>
-              It will file asks to your inbox and read your answers. Its items
-              show under the platform you pick.
+              It will file asks to your inbox and read your answers.
             </HeadingDescription>
           </Heading>
-          {sources.data?.length ? (
+          <Destination target={target} />
+          {sources.length > 0 ? (
             <FieldSet>
               <FieldLegend variant="label">File its asks under</FieldLegend>
               <RadioGroup value={picked} onValueChange={setChoice}>
-                {sources.data.map((source) => (
+                {sources.map((source) => (
                   <FieldLabel key={source.id} htmlFor={`source-${source.id}`}>
                     <Field orientation="horizontal">
                       <RadioGroupItem
@@ -160,13 +201,19 @@ const ConsentPage = () => {
                   </Field>
                 </FieldLabel>
               </RadioGroup>
+              {readsToo ? (
+                <FieldDescription>
+                  It will also read every ask and answer already in{" "}
+                  {readsToo.name}.
+                </FieldDescription>
+              ) : null}
             </FieldSet>
           ) : null}
-          {picked === NEW_SOURCE && !sources.isPending ? (
+          {picked === NEW_SOURCE && !isLoading ? (
             <IdentityFields
               value={identity}
               onChange={setIdentity}
-              fallbackName={fallbackName}
+              fallbackName={clientName}
             />
           ) : null}
           <div className="grid grid-cols-2 gap-3">
@@ -182,7 +229,7 @@ const ConsentPage = () => {
             <Button
               type="submit"
               size="lg"
-              disabled={answered || sources.isPending}
+              disabled={answered || isLoading || !picked || !target}
             >
               {answer.isPending ? "Connecting…" : "Allow"}
             </Button>
@@ -200,7 +247,12 @@ const ConsentPage = () => {
 
 export const Route = createFileRoute("/oauth/consent")({
   ssr: false,
-  validateSearch: z.object({ client_id: z.string().catch("") }).loose(),
+  validateSearch: z
+    .object({
+      client_id: z.string().catch(""),
+      redirect_uri: z.string().catch(""),
+    })
+    .loose(),
   beforeLoad: async () => {
     if (!(await getUser())) {
       throw redirect({ to: "/login" });

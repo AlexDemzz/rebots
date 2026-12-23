@@ -155,9 +155,9 @@ const ConnectPage = () => {
                 are still there.
               </li>
               <li>
-                <strong>You want to disconnect:</strong> remove the server from
-                your client. To erase what was filed too, open the platform in
-                Re:bots and choose Disconnect.
+                <strong>You want to disconnect:</strong> open the platform in
+                Re:bots. Disconnect beside an agent cuts it off and keeps what
+                it filed. Disconnecting the whole platform erases that too.
               </li>
             </LegalList>
             <p>

@@ -199,7 +199,11 @@ export const handleMcp = (
     serveSource(runtime, request, () =>
       authenticateGrant(
         runtime.db,
-        { userId: claims.sub, sourceId: claims[SOURCE_CLAIM] },
+        {
+          userId: claims.sub,
+          sourceId: claims[SOURCE_CLAIM],
+          clientId: claims.azp,
+        },
         runtime.now()
       )
     )
