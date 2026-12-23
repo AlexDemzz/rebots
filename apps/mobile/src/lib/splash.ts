@@ -8,7 +8,10 @@ let hidden = false;
 export const hideSplash = () => {
   if (!hidden) {
     hidden = true;
-    SplashScreen.hide();
+    // React is done before the system has drawn the page. The second frame comes after it.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => SplashScreen.hide());
+    });
   }
 };
 

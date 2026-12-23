@@ -2,6 +2,7 @@ import "../global.css";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
+import { setBackgroundColorAsync } from "expo-system-ui";
 import { HeroUINativeProvider } from "heroui-native/provider";
 import type { HeroUINativeConfig } from "heroui-native/provider";
 import { useToast } from "heroui-native/toast";
@@ -10,6 +11,7 @@ import { StatusBar, useWindowDimensions } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useCSSVariable } from "uniwind";
 
 import { ConfirmHost } from "@/components/ui/confirm";
 import { authClient } from "@/lib/auth-client";
@@ -89,7 +91,12 @@ const Navigation = () => {
 const RootLayout = () => {
   const theme = useNavigationTheme();
   const heroConfig = useHeroConfig();
+  const paper = String(useCSSVariable("--color-background"));
   useEffect(connectQueryClient, []);
+  // What is behind every page is white or black until told otherwise.
+  useEffect(() => {
+    void setBackgroundColorAsync(paper);
+  }, [paper]);
   return (
     <GestureHandlerRootView className="flex-1">
       {/* Preloading the keyboard holds the launch on iOS. */}
