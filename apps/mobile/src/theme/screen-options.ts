@@ -1,5 +1,7 @@
 import type { NativeStackNavigationOptions } from "expo-router";
 
+import { isTitleLeading } from "./page-width";
+
 const isIos = process.env.EXPO_OS === "ios";
 
 /** A short choice over the current screen, as tall as its content. Never for a text field: Android sheets don't follow the keyboard. */
@@ -19,9 +21,10 @@ export const TAB_ROOT = {
   headerShadowVisible: false,
 } satisfies NativeStackNavigationOptions;
 
-/** Over the cards: they don't scroll, so nothing goes behind it, and they need the height. */
+/** Over the cards: they don't scroll, so nothing goes behind it. The title is as large as on the other tabs. */
 export const CARDS_HEADER = {
-  headerLargeTitleEnabled: false,
+  headerLargeTitleEnabled: isTitleLeading,
+  headerLargeTitleShadowVisible: false,
   headerShadowVisible: false,
   headerTransparent: false,
 } satisfies NativeStackNavigationOptions;
