@@ -116,7 +116,17 @@ pnpm release:ios      # asks Apple to review the last TestFlight build, live onc
 
 `beta:android` sends to the internal track of Google Play, and `release:android` promotes that build to production. Google opens production, and the public test link, only after a closed test with at least 12 testers for 14 days in a row. `version` in `app.config.ts` is the version people see; Expo counts the build numbers. The builds need nothing but `pnpm eas login`: Expo keeps the certificates, the store keys and `GOOGLE_SERVICES_JSON`.
 
-The other two use fastlane, because Expo's own store tool has no Google Play and no screenshots. Run `bundle install` once, with the Ruby of `.tool-versions`. The keys are read from `~/.config/rebots-store` (or `REBOTS_STORE_KEYS`): `app-store-connect.json`, `google-play.json`, and `review.json`, the contact and the review account Apple asks for. Screenshots go in `fastlane/screenshots/en-US` for Apple and `fastlane/metadata/android/en-US/images` for Google.
+The other two use fastlane, because Expo's own store tool has no Google Play and no screenshots. Run `bundle install` once, with the Ruby of `.tool-versions`. The keys are read from `~/.config/rebots-store` (or `REBOTS_STORE_KEYS`): `app-store-connect.json`, `google-play.json`, and `review.json`, the contact and the review account Apple asks for.
+
+The images of both store pages, and the video of the App Store, come from one command at the root:
+
+```sh
+pnpm store:images --ios Rebots.app --android rebots.apk   # captures every screen, then draws
+pnpm store:images                                         # draws again from the last screens
+SIMULATOR_HOST=user@mac pnpm store:images …               # when the simulators are on another machine
+```
+
+It starts a throwaway server with invented asks, visits the app in the simulators and the emulator, and puts each screen in its device under its headline. `scripts/store-images/config.mjs` holds the devices, the screens and the headlines. It also films the iPhone app and renders the App Store's preview: the upright cut of the launch film (`apps/web/video`), with the filmed app on an iPhone. The two apps are release builds with `APP_VARIANT=development` and `EXPO_PUBLIC_API_URL=http://localhost:3100`. fastlane sends the images of `fastlane/`; `store-preview/iphone.mp4` goes up by hand in App Store Connect. If Apple refuses it for showing more than the app (guideline 2.3.4), `iphone-app-only.mp4`, beside it, keeps the app full screen throughout. `node scripts/brand-assets.mjs play` draws the icon and the banner of Google Play.
 
 ## License
 

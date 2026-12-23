@@ -20,6 +20,7 @@
     "env:generate": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
     "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
     "brand:assets": "node scripts/brand-assets.mjs",
+    "store:images": "node scripts/store-images/index.mjs",
     "check": "ultracite check",
     "fix": "ultracite fix"
   },

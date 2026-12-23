@@ -14,13 +14,19 @@ export default defineConfig({
   extends: [core, react, tanstack, vitest, drizzle, shadcn],
   ignorePatterns: core.ignorePatterns,
   jsPlugins: shadcn.jsPlugins,
-  plugins: [
-    "typescript",
-    "unicorn",
-    "oxc"
-  ],
+  plugins: ["typescript", "unicorn", "oxc"],
   categories: {
-    "correctness": "error"
+    correctness: "error",
   },
   rules: {},
+  overrides: [
+    {
+      // Every frame of the films is computed from the time, straight into the styles.
+      files: ["apps/web/video/**"],
+      rules: {
+        "shadcn/no-inline-styles": "off",
+        "shadcn/no-unknown-classes": "off",
+      },
+    },
+  ],
 });

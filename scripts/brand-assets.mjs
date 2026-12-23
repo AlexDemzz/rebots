@@ -3,28 +3,16 @@
 // frame sheets of the stop-motion loops.
 //
 //   node scripts/brand-assets.mjs                 every asset
-//   node scripts/brand-assets.mjs og sizes        only the ones named: icons, desktop, mobile, installer, tray, og, sizes, motion
+//   node scripts/brand-assets.mjs og sizes        only the ones named: icons, desktop, mobile, play, installer, tray, og, sizes, motion
 //   node scripts/brand-assets.mjs motion:plug-in  one stop-motion loop
 //   node scripts/brand-assets.mjs og:og-download  one Open Graph image
 //
 // Needs Google Chrome (CHROME_PATH overrides the macOS default) and ImageMagick's `magick`.
 // The illustrations themselves come from the rebots-illustration skill.
 
-import { execFileSync } from "node:child_process";
-import {
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 
-import { funkyLayout } from "../apps/web/src/components/brand/funky-letters.ts";
 import { ACCENT_BOT_LOOP } from "../apps/web/src/components/landing/accent-bot-motion.ts";
 import { HERO_LINES } from "../apps/web/src/components/landing/hero-lines.ts";
 import { ONE_KEY_LOOP } from "../apps/web/src/components/landing/one-key-motion.ts";
@@ -39,48 +27,26 @@ import {
   WORDMARK_MARK,
   WORDMARK_VIEW_BOX,
 } from "../packages/client/src/wordmark-path.ts";
-
-const CHROME =
-  process.env.CHROME_PATH ??
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+import {
+  CARD_DARK,
+  dataUri,
+  funkyCss,
+  funkyHtml,
+  INK,
+  PAPER,
+  run,
+  screenshot,
+  work,
+  YELLOW,
+} from "./draw.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const webPublic = path.join(root, "apps/web/public");
 const illustrations = path.join(root, "apps/web/illustrations");
 const desktop = path.join(root, "apps/desktop");
-const work = mkdtempSync(path.join(tmpdir(), "rebots-assets-"));
-
-// sRGB values of the brand tokens in packages/ui/src/styles/globals.css.
-const YELLOW = "#ffde09";
-const INK = "#000000";
-const PAPER = "#f9f7ee";
-const CARD_DARK = "#1a1a1a";
 
 const MARK_CENTER = 16;
 const MARK_HEIGHT = 29.6;
-
-const run = (command, args) => execFileSync(command, args, { stdio: "pipe" });
-
-const dataUri = (file, type) =>
-  `data:${type};base64,${readFileSync(file).toString("base64")}`;
-
-const screenshot = (html, width, height, out) => {
-  const page = path.join(work, `${path.basename(out)}.html`);
-  writeFileSync(
-    page,
-    `<!doctype html><meta charset="utf-8"><style>html,body{margin:0}svg,img{display:block}</style>${html}`
-  );
-  run(CHROME, [
-    "--headless=new",
-    "--hide-scrollbars",
-    "--force-device-scale-factor=1",
-    "--default-background-color=00000000",
-    `--user-data-dir=${path.join(work, "profile")}`,
-    `--window-size=${width},${height}`,
-    `--screenshot=${out}`,
-    pathToFileURL(page).href,
-  ]);
-};
 
 const resize = (source, size, out) =>
   run("magick", [source, "-resize", size, "-strip", out]);
@@ -253,6 +219,52 @@ const mobileImages = () => {
   }
 };
 
+// The two images Google Play asks for besides the screens, which scripts/store-images captures.
+const playStoreImages = () => {
+  const images = path.join(
+    root,
+    "apps/mobile/fastlane/metadata/android/en-US/images"
+  );
+  mkdirSync(images, { recursive: true });
+  const flat = (source, name, depth) =>
+    run("magick", [
+      source,
+      "-background",
+      YELLOW,
+      "-alpha",
+      "remove",
+      "-alpha",
+      "off",
+      "-strip",
+      // Google asks for 32 bits for the icon and 24 for the banner.
+      `${depth}:${path.join(images, name)}`,
+    ]);
+  const icon = path.join(work, "play-icon.png");
+  screenshot(tile({ size: 512, corner: 0, mark: 0.58 }), 512, 512, icon);
+  flat(icon, "icon.png", "PNG32");
+
+  const scene = path.join(work, "play-scene.png");
+  resize(path.join(illustrations, "hero-scene.png"), "1160x", scene);
+  const feature = path.join(work, "play-feature.png");
+  screenshot(
+    `<style>${funkyCss()}
+main { position: relative; width: 1024px; height: 500px; overflow: hidden; background: ${YELLOW}; color: ${INK}; }
+h1 { position: absolute; inset: 52px auto auto 48px; font-size: 74px; }
+img { position: absolute; right: 12px; bottom: 10px; width: 560px; }
+svg { position: absolute; left: 50px; bottom: 48px; height: 44px; width: auto; }
+</style>
+<main>
+  <h1>${funkyHtml(HERO_LINES)}</h1>
+  <img src="${dataUri(scene, "image/png")}" alt="">
+  <svg viewBox="${WORDMARK_VIEW_BOX}"><path d="${WORDMARK_LETTERS}"/><path transform="${WORDMARK_MARK}" d="${MARK_PATH}"/></svg>
+</main>`,
+    1024,
+    500,
+    feature
+  );
+  flat(feature, "featureGraphic.png", "PNG24");
+};
+
 // The released colon of the brand motion: the bridge is gone and each drop sits 3.3 units further out.
 const RELEASED_DROPS =
   '<circle cx="16" cy="3.4" r="5.5"/><circle cx="16" cy="28.6" r="5.5"/>';
@@ -281,21 +293,6 @@ const trayImages = () => {
   }
 };
 
-// Drawn with the same rule as the FunkyHeadline component.
-const funkyHtml = (lines) =>
-  funkyLayout(lines)
-    .lines.map((line) => {
-      const letters = line.letters
-        .map((letter) =>
-          letter.char === " "
-            ? " "
-            : `<i style="rotate:${letter.rotate}deg;translate:0 ${letter.shift}em">${letter.char}</i>`
-        )
-        .join("");
-      return `<span style="font-size:${line.scale}em;margin-left:${line.inset}em">${letters}</span>`;
-    })
-    .join("");
-
 // One image per page that has its own, served as <name>.png. `font` is the size of a headline
 // line at scale 1, and `width`, `right` and `bottom` place the scene, all in pixels.
 const OPEN_GRAPH = {
@@ -318,11 +315,6 @@ const OPEN_GRAPH = {
 
 const drawOpenGraph = (name) => {
   const { lines, font, scene: art } = OPEN_GRAPH[name];
-  const require = createRequire(path.join(root, "packages/ui/package.json"));
-  const londrina = dataUri(
-    require.resolve("@fontsource/londrina-solid/files/londrina-solid-latin-900-normal.woff2"),
-    "font/woff2"
-  );
   const sceneFile = path.join(work, `${name}-scene.png`);
   resize(
     path.join(illustrations, `${art.slug}.png`),
@@ -331,12 +323,10 @@ const drawOpenGraph = (name) => {
   );
   const scene = dataUri(sceneFile, "image/png");
   const html = `<style>
-@font-face { font-family: "Londrina Solid"; font-weight: 900; src: url(${londrina}) format("woff2"); }
+${funkyCss()}
 body { width: 1200px; height: 630px; overflow: hidden; background: ${PAPER}; color: ${INK}; }
 main { position: relative; width: 1200px; height: 630px; }
-h1 { position: absolute; inset: 40px auto auto 56px; margin: 0; font-family: "Londrina Solid"; font-weight: 900; font-size: ${font}px; text-transform: uppercase; }
-h1 span { display: block; line-height: 0.92; white-space: nowrap; }
-h1 i { display: inline-block; font-style: normal; }
+h1 { position: absolute; inset: 40px auto auto 56px; font-size: ${font}px; }
 img { position: absolute; inset: auto ${art.right}px ${art.bottom}px auto; width: ${art.width}px; }
 svg { position: absolute; inset: auto auto 50px 60px; height: 46px; width: auto; }
 </style>
@@ -816,21 +806,14 @@ const INSTALLER_LINES = ["Drag it in."];
 
 const installerBackground = () => {
   const { width, height } = INSTALLER;
-  const require = createRequire(path.join(root, "apps/web/package.json"));
-  const londrina = dataUri(
-    require.resolve("@fontsource/londrina-solid/files/londrina-solid-latin-900-normal.woff2"),
-    "font/woff2"
-  );
   const scene = dataUri(path.join(illustrations, "installer.png"), "image/png");
   const sheet = path.join(work, "installer@2x.png");
   screenshot(
     `<style>
-@font-face { font-family: "Londrina Solid"; font-weight: 900; src: url(${londrina}) format("woff2"); }
+${funkyCss()}
 body { zoom: 2; }
 main { position: relative; width: ${width}px; height: ${height}px; overflow: hidden; background: ${PAPER}; color: ${INK}; }
-h1 { position: absolute; inset: 28px auto auto 40px; margin: 0; font: 900 76px/0.92 "Londrina Solid"; text-transform: uppercase; }
-h1 span { display: block; white-space: nowrap; }
-h1 i { display: inline-block; font-style: normal; }
+h1 { position: absolute; inset: 28px auto auto 40px; font-size: 76px; }
 img { position: absolute; left: 150px; top: 142px; width: 380px; }
 </style><main><h1>${funkyHtml(INSTALLER_LINES)}</h1><img src="${scene}"></main>`,
     width * 2,
@@ -846,6 +829,7 @@ const TASKS = {
   icons: webIcons,
   desktop: desktopIcon,
   mobile: mobileImages,
+  play: playStoreImages,
   installer: installerBackground,
   tray: trayImages,
   og: openGraph,
