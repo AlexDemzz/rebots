@@ -1,5 +1,10 @@
 import type { InboxDatabase } from "@rebots/db";
-import { rateLimit, session, verification } from "@rebots/db/schema/auth";
+import {
+  deviceCode,
+  rateLimit,
+  session,
+  verification,
+} from "@rebots/db/schema/auth";
 import { lte } from "drizzle-orm";
 
 // Far past the longest rate-limit window, a minute.
@@ -19,9 +24,13 @@ export const purgeSignInRecords = async (db: InboxDatabase, now: Date) => {
     .delete(verification)
     .where(lte(verification.expiresAt, now))
     .returning({ id: verification.id });
+  const requests = await db
+    .delete(deviceCode)
+    .where(lte(deviceCode.expiresAt, now))
+    .returning({ id: deviceCode.id });
   const counters = await db
     .delete(rateLimit)
     .where(lte(rateLimit.lastRequest, now.getTime() - COUNTER_RETENTION_MS))
     .returning({ id: rateLimit.id });
-  return sessions.length + codes.length + counters.length;
+  return sessions.length + codes.length + requests.length + counters.length;
 };

@@ -1,4 +1,3 @@
-import type { SocialProvider } from "@rebots/auth/social";
 import { Button } from "@rebots/ui/components/button";
 import {
   Field,
@@ -15,17 +14,13 @@ import {
 } from "@rebots/ui/components/input-otp";
 import { useForm } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  createFileRoute,
-  Link,
-  useLocation,
-  useNavigate,
-} from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
-import { SOCIAL_NAME, SocialLogo } from "@/components/brand/social-logo";
 import { Wordmark } from "@/components/brand/wordmark";
+import { DesktopSignIn } from "@/components/desktop-sign-in";
+import { SocialSignIn } from "@/components/social-sign-in";
 import {
   SplitScreen,
   SplitScreenContent,
@@ -33,8 +28,8 @@ import {
 } from "@/components/split-screen";
 import { getSocialProviders } from "@/functions/get-social-providers";
 import { authClient, oauthRedirect } from "@/lib/auth-client";
-import { socialErrorMessage, socialErrorUrl } from "@/lib/social-sign-in";
 
+const INBOX_URL = "/inbox?view=needs";
 const CODE_LENGTH = 6;
 const RESEND_AFTER_SECONDS = 30;
 
@@ -55,49 +50,6 @@ const useNow = () => {
     return () => clearInterval(timer);
   }, []);
   return now;
-};
-
-const SocialSignIn = ({ providers }: { providers: SocialProvider[] }) => {
-  const returnedError = useLocation({
-    select: ({ searchStr }) => socialErrorMessage(searchStr),
-  });
-  const [error, setError] = useState(returnedError);
-  const [isLeaving, setIsLeaving] = useState(false);
-
-  const signIn = async (provider: SocialProvider) => {
-    setError(null);
-    setIsLeaving(true);
-    const result = await authClient.signIn.social({
-      provider,
-      callbackURL: "/inbox?view=needs",
-      errorCallbackURL: socialErrorUrl(window.location.href),
-    });
-    setIsLeaving(false);
-    if (result.error) {
-      setError(
-        result.error.message ?? "Unable to open that sign-in. Try again."
-      );
-    }
-  };
-
-  return (
-    <div className="flex flex-col gap-2">
-      {providers.map((provider) => (
-        <Button
-          key={provider}
-          type="button"
-          variant="secondary"
-          size="lg"
-          disabled={isLeaving}
-          onClick={() => signIn(provider)}
-        >
-          <SocialLogo provider={provider} data-icon="inline-start" />
-          Continue with {SOCIAL_NAME[provider]}
-        </Button>
-      ))}
-      <FieldError errors={error ? [{ message: error }] : []} />
-    </div>
-  );
 };
 
 const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
@@ -295,7 +247,7 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
 };
 
 const LoginPage = () => {
-  const providers = Route.useLoaderData();
+  const { providers, isDesktop } = Route.useLoaderData();
   const [email, setEmail] = useState<string | null>(null);
 
   return (
@@ -310,7 +262,11 @@ const LoginPage = () => {
           <>
             {providers.length > 0 && (
               <>
-                <SocialSignIn providers={providers} />
+                {isDesktop ? (
+                  <DesktopSignIn providers={providers} />
+                ) : (
+                  <SocialSignIn providers={providers} callbackURL={INBOX_URL} />
+                )}
                 <FieldSeparator>or</FieldSeparator>
               </>
             )}

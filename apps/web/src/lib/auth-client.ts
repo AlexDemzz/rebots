@@ -1,9 +1,16 @@
 import { oauthProviderClient } from "@better-auth/oauth-provider/client";
-import { emailOTPClient } from "better-auth/client/plugins";
+import {
+  deviceAuthorizationClient,
+  emailOTPClient,
+} from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 
 export const authClient = createAuthClient({
-  plugins: [emailOTPClient(), oauthProviderClient()],
+  plugins: [
+    emailOTPClient(),
+    oauthProviderClient(),
+    deviceAuthorizationClient(),
+  ],
 });
 
 // After sign-in or consent inside an OAuth flow, Better Auth answers with the

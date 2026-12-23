@@ -10,10 +10,13 @@ import {
   createAuthMiddleware,
   getSessionFromCtx,
 } from "better-auth/api";
+import { setSessionCookie } from "better-auth/cookies";
+import { generateRandomString } from "better-auth/crypto";
 import { decryptOAuthToken } from "better-auth/oauth2";
-import { emailOTP, jwt } from "better-auth/plugins";
+import { deviceAuthorization, emailOTP, jwt } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 
+import { DESKTOP_CLIENT_ID, DESKTOP_SIGN_IN_PATH } from "./desktop";
 import { CONSENT_SOURCE_HEADER, SOURCE_CLAIM, mcpResource } from "./mcp-grant";
 import { SESSION_NOT_FRESH, SIGN_IN_RESTRICTED } from "./sign-in-error";
 import {
@@ -161,6 +164,16 @@ const beforeHook = (
     }
   });
 
+// Better Auth hands the desktop app a bearer token. Its window is a browser like any other:
+// it gets the session cookie, and no script ever sees the token.
+const afterHook = createAuthMiddleware(async (ctx) => {
+  const signedIn = ctx.context.newSession;
+  if (ctx.path === "/device/token" && signedIn) {
+    await setSessionCookie(ctx, signedIn);
+    return ctx.json({ success: true });
+  }
+});
+
 // Nothing here calls Google or Apple for the person afterwards. Only the refresh token stays,
 // encrypted: Apple wants it back to cut the link.
 const withoutUnusedTokens = () =>
@@ -180,7 +193,10 @@ export const createAuth = (
       schema,
     }),
     trustedOrigins: [env.BETTER_AUTH_URL, ...socialOrigins(env)],
-    hooks: { before: beforeHook(database, allowedEmails) },
+    hooks: {
+      before: beforeHook(database, allowedEmails),
+      after: afterHook,
+    },
     emailAndPassword: { enabled: false },
     socialProviders: socialProviders(env),
     account: {
@@ -242,6 +258,7 @@ export const createAuth = (
         "/email-otp/send-verification-otp": { window: 60, max: 3 },
         "/sign-in/email-otp": { window: 60, max: 5 },
         "/oauth2/register": { window: 60, max: 10 },
+        "/device/code": { window: 60, max: 10 },
       },
     },
     advanced: {
@@ -267,6 +284,16 @@ export const createAuth = (
             expiresInMinutes: CODE_LIFETIME_SECONDS / 60,
           });
         },
+      }),
+      // Google refuses to sign anyone in inside an app's window, so the desktop app asks the
+      // browser to do it and waits.
+      deviceAuthorization({
+        expiresIn: "10m",
+        interval: "3s",
+        // Letters only: a router reads a code such as 23E45678 in an address as a number.
+        generateUserCode: () => generateRandomString(8, "A-Z"),
+        verificationUri: `${env.BETTER_AUTH_URL}${DESKTOP_SIGN_IN_PATH}`,
+        validateClient: (clientId) => clientId === DESKTOP_CLIENT_ID,
       }),
       // Nothing reads the set-auth-jwt header, and it costs a signature on every session read.
       jwt({ disableSettingJwtHeader: true }),

@@ -115,7 +115,7 @@ Every ask is a ticket: one question on its own slip, handed over a counter and s
 | Illustrations | none, except on split screens | riso cutouts |
 | Motion | instant or about 100ms | drawings loop in stop motion, controls take 100 to 150ms |
 
-Three pieces cross over. The cookie toast is drawn in the marketing register and can appear over the app. The pages outside the inbox (sign-in, consent, not found) are a `SplitScreen`: the content on the left follows the app column, and the right half is one full-bleed riso picture, the same in light and dark and hidden on a phone. Each page has its own picture. The landing's sample inbox is real app UI inside a marketing frame, so its contents follow the app column.
+Three pieces cross over. The cookie toast is drawn in the marketing register and can appear over the app. The pages outside the inbox (sign-in, consent, not found) are a `SplitScreen`: the content on the left follows the app column, and the right half is one full-bleed riso picture, the same in light and dark and hidden on a phone. Each page has its own picture, except the page that signs the desktop app in, which continues sign-in and keeps its picture. The landing's sample inbox is real app UI inside a marketing frame, so its contents follow the app column.
 
 ## Colors
 
