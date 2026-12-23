@@ -56,7 +56,7 @@ const OsCard = ({ os }: { os: DesktopOs }) => (
       <Button
         variant="brand-link"
         size="xl"
-        className="-mx-3 -mb-2"
+        className="-mb-2"
         render={<Link to="/download/$os" params={{ os }} />}
       >
         Install on {OS_NAMES[os]}

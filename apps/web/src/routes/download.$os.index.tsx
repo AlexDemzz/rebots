@@ -80,7 +80,7 @@ const OsDownloadPage = () => {
           <Button
             variant="brand-link"
             size="xl"
-            className="-mx-3 self-start"
+            className="self-start"
             render={<Link to="/download" />}
           >
             All downloads

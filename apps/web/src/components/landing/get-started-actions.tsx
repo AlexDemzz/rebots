@@ -192,7 +192,6 @@ export const BrowserLink = () => (
   <Button
     variant="brand-link"
     size="xl"
-    className="-ms-3"
     render={<Link to="/inbox" search={{ view: "needs" }} />}
   >
     Open in your browser
@@ -205,7 +204,6 @@ const OpenSourceLink = () => (
   <Button
     variant="brand-caption"
     size="xl"
-    className="-ms-3"
     render={
       <a
         href={SITE_REPO_URL}

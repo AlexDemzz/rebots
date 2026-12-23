@@ -88,7 +88,7 @@ export const HowItWorks = ({ origin }: { origin: string }) => (
         <Button
           variant="brand-link"
           size="xl"
-          className="-ms-3 self-start"
+          className="self-start"
           render={<Link to="/connect" />}
         >
           Connect yours

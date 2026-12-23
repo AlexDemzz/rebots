@@ -236,8 +236,8 @@ Start from a shadcn component in `packages/ui`. When no variant fits, add one to
 - **`ink`:** ink with yellow text. The main action on yellow.
 - **`brand-outline`:** white, yellow on hover. The quieter action, or two answers of equal weight. It has dark colors, because the cookie toast shows over the app.
 - **`brand-ghost`:** bare text, for header and footer links.
-- **`brand-link`:** semibold, underlined, ending with an arrow, for a link that stands alone in a page. A link inside a sentence is a plain underline.
-- **`brand-caption`:** small and gray, for a note under the main action that is also a link, such as "Free and open source".
+- **`brand-link`:** semibold, underlined, ending with an arrow, for a link that stands alone in a page. On hover the underline thickens; a fill would stick out of the column. A link inside a sentence is a plain underline.
+- **`brand-caption`:** small and gray, underlined on hover with no fill, for a note under the main action that is also a link, such as "Free and open source".
 - **`brand-segment`:** one part of a `ButtonGroup` with the variant `brand` or `ink`, which draws a single pill around its parts.
 
 Use size `2xl` in a page, and `xl` (44px, the smallest touch target) in a header, a card or a toast. For a link, pass it through `render`.
