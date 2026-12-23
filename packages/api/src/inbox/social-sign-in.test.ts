@@ -1,5 +1,6 @@
 import { createAuth } from "@rebots/auth";
 import type { AuthConfig } from "@rebots/auth";
+import type { InboxDatabase } from "@rebots/db";
 import { account, session, user } from "@rebots/db/schema/auth";
 import { eq } from "drizzle-orm";
 import {
@@ -58,9 +59,11 @@ const setUp = async (config: Partial<AuthConfig>) => {
 const signInThrough = async (
   provider: "google" | "apple",
   config: Partial<AuthConfig>,
-  profile: Record<string, unknown>
+  profile: Record<string, unknown>,
+  before?: (db: InboxDatabase) => Promise<unknown>
 ) => {
   const app = await setUp(config);
+  await before?.(app.db);
   const idToken = await new SignJWT(profile)
     .setProtectedHeader({ alg: "HS256" })
     .sign(new Uint8Array(32));
@@ -210,6 +213,29 @@ describe("sign in with Apple", () => {
       sub: "app.example.web",
       aud: "https://appleid.apple.com",
     });
+  });
+
+  it("finds the account again when Apple makes up a new address", async () => {
+    const { db, location } = await signInThrough(
+      "apple",
+      { ...APPLE, APPLE_PRIVATE_KEY: await privateKeyLine() },
+      {
+        sub: "apple-1",
+        email: "new@privaterelay.appleid.com",
+        email_verified: "true",
+      },
+      (database) =>
+        database.insert(account).values({
+          id: "acc_apple",
+          accountId: "apple-1",
+          providerId: "apple",
+          userId: "usr_1",
+          updatedAt: new Date(),
+        })
+    );
+
+    expect(location).toBe("/inbox?view=needs");
+    await expect(db.select().from(user)).resolves.toHaveLength(1);
   });
 
   it.each([

@@ -26,7 +26,7 @@ export const socialErrorUrl = (href: string): string => {
 export const connectErrorMessage = (search: string): string | null => {
   const error = new URLSearchParams(search).get("error");
   if (error === "account_already_linked_to_different_user") {
-    return "That account already opens another Re:bots account. Disconnect it there first.";
+    return "That account already opens another Re:bots account. Sign in with it to disconnect it or delete that account, then connect it here.";
   }
   return socialErrorMessage(search)
     ? "That account wasn't connected. Try again."
