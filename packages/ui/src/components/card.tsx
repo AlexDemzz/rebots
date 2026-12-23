@@ -17,10 +17,15 @@ const cardVariants = cva("group/card text-card-foreground", {
       ),
       /** An ink frame, for one choice among several. */
       outline: cn(PADDED, "border-ink dark:border-border rounded-3xl border-2"),
-      /** An ink frame on a hard shadow, for a window or a toast. */
+      /** An ink frame on a hard shadow, for a toast. */
       hard: cn(
         PADDED,
         "border-ink dark:border-border shadow-hard rounded-xl border-2"
+      ),
+      /** The `hard` frame around an app window, its corners concentric with the sheet inside. */
+      window: cn(
+        PADDED,
+        "border-ink dark:border-border shadow-hard rounded-window border-2"
       ),
       /** Drawn paper beside the illustrations. Set `data-torn` to `head` or `foot`. */
       torn: "ticket-paper",

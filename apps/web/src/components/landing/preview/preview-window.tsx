@@ -196,12 +196,12 @@ export const PreviewWindow = ({
       aria-label="Sample Re:bots inbox"
       tabIndex={0}
       // The padding is the hard shadow's room, so the focus ring clears it on every side.
-      className="outline-ink @container/window rounded-xl pe-1 pb-1 outline-offset-4 focus-visible:outline-2"
+      className="outline-ink rounded-window @container/window pe-1 pb-1 outline-offset-4 focus-visible:outline-2"
       {...region}
     >
       {/* One height at every width, like an app window: the panes scroll inside it, so
           opening or answering an ask never moves the page under it. PREVIEW_HEIGHT follows. */}
-      <Card variant="hard" size="flush" className="h-[35rem] overflow-clip">
+      <Card variant="window" size="flush" className="h-[35rem] overflow-clip">
         <div
           className={cn(
             "docked-actions bg-sidebar flex min-h-0 flex-1 flex-col @4xl:flex-row",

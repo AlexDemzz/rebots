@@ -105,6 +105,8 @@
   --radius-2xl: 0.5rem;
   --radius-3xl: 0.625rem;
   --radius-4xl: 0.75rem;
+  /* Concentric with the 4xl sheet inside it: the sheet's radius, its 8px gap, the 2px frame. */
+  --radius-window: calc(var(--radius-4xl) + 0.5rem + 2px);
   /* The app's calm take on the hard shadow: straight down, in the color of the edge. */
   --shadow-raised: 0 2px 0 var(--edge);
   --shadow-raised-lifted: 0 3px 0 var(--edge);

@@ -85,6 +85,7 @@ rounded:
   2xl: "0.5rem"
   3xl: "0.625rem"
   4xl: "0.75rem"
+  window: "1.375rem"
   full: "9999px"
 spacing:
   page-gutter: "clamp(1rem, 0.5rem + 2.5vw, 2rem)"
@@ -221,7 +222,7 @@ Buttons are the exception: `shadow-raised` is the calm version of the marketing 
 **The radius scale is custom.** `rounded-2xl` is 8px here, half of Tailwind's default, so read the scale above before you pick a class.
 
 - **App:** key caps `lg`, menu items and source tiles `xl` (tiles of 18px `md`), controls, menus, rows and nav items `2xl`, toolbars `3xl`, the sheet, cards and dialogs `4xl`. View tabs are pills (`full`).
-- **Marketing:** controls and their hover fills are pills (`full`). Windows, toasts and the footer ticket use `xl`; download cards and menus use `3xl`.
+- **Marketing:** controls and their hover fills are pills (`full`). Toasts and the footer ticket use `xl`; the inbox preview uses `window`, the sheet's radius plus the gap and the frame around it, so the two curves are concentric; download cards and menus use `3xl`.
 - **Tickets:** paper with notches bitten out of its edges, made with the `Card` variants `torn` (printed out of register) and `ticket` (with a perforated stub).
 
 ## Components
