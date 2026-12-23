@@ -1,6 +1,6 @@
 import { cn } from "heroui-native/utils";
 import { useState } from "react";
-import { Platform, Text, View } from "react-native";
+import { Platform, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-screens/experimental";
 
 import { ITEM_BAR_HEIGHT, ItemBar } from "@/item/item-bar";
@@ -13,7 +13,7 @@ import { selectItem, useSelectedItem } from "./selected";
 const EDGES = { top: true, bottom: process.env.EXPO_OS === "ios" };
 const FILL = { flex: 1 };
 /** An iPad's tab bar floats at the top, and counts for nothing in what the system says is safe. */
-const hasTopTabs = Platform.OS === "ios" && Platform.isPad;
+const TOP_TABS = Platform.OS === "ios" && Platform.isPad ? 52 : 0;
 
 const OpenItem = ({
   id,
@@ -41,22 +41,22 @@ const OpenItem = ({
 /** The ask that is open, beside the list. */
 export const ItemPane = () => {
   const id = useSelectedItem();
-  const [height, setHeight] = useState(0);
+  const { height } = useWindowDimensions();
   const [inside, setInside] = useState({ y: 0, height: 0 });
   return (
-    <View
-      className="bg-surface border-border pe-safe flex-1 border-s"
-      onLayout={({ nativeEvent }) => setHeight(nativeEvent.layout.height)}
-    >
-      <SafeAreaView edges={EDGES} style={FILL}>
-        <View
-          className={cn("flex-1", hasTopTabs && "mt-13")}
-          onLayout={({ nativeEvent }) => setInside(nativeEvent.layout)}
-        >
+    <View className="bg-surface border-border pe-safe flex-1 border-s">
+      {/* Measured itself: its margins, which are the safe area, are not in the place of what it holds. */}
+      <SafeAreaView
+        edges={EDGES}
+        style={FILL}
+        onLayout={({ nativeEvent }) => setInside(nativeEvent.layout)}
+      >
+        <View className={cn("flex-1", TOP_TABS > 0 && "pt-13")}>
           {id ? (
             <OpenItem
               id={id}
-              top={inside.y}
+              top={inside.y + TOP_TABS}
+              // Down to the end of the window: the keyboard covers Android's tab bar too.
               bottom={Math.max(0, height - inside.y - inside.height)}
             />
           ) : (

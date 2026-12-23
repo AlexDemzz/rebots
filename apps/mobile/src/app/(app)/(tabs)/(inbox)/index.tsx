@@ -75,7 +75,7 @@ const InboxScreen = () => {
           ...(isPile ? CARDS_HEADER : TAB_ROOT),
           // The tab bar of an iPad lies over the narrow list, and has the title in it.
           ...(isWide && !isTitleLeading && { headerLargeTitleEnabled: false }),
-          ...(isCards && centeredTitle(width)),
+          ...centeredTitle(width, isCards),
           headerStyle: isPile ? { backgroundColor: paper } : undefined,
           headerLargeStyle: isPile ? { backgroundColor: paper } : undefined,
           // On an iPhone Duo the header starts below the top, and this shows above it.

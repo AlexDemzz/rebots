@@ -133,7 +133,7 @@ export const ItemView = ({
         // Each item opens at its top.
         key={id}
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerClassName="w-full max-w-160 gap-5 self-center px-4 pt-3"
+        contentContainerClassName="w-full max-w-168 gap-5 self-center px-4 pt-3"
         offset={dockOverlap}
         keyboardLiftBehavior="whenAtEnd"
         keyboardDismissMode="interactive"

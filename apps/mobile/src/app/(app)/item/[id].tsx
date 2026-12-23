@@ -7,7 +7,7 @@ import {
 import type { NativeStackNavigationProp } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { useEffect } from "react";
-import { View } from "react-native";
+import { View, useWindowDimensions } from "react-native";
 
 import { useInboxLayout } from "@/inbox/layout";
 import { useInboxPlace } from "@/inbox/place";
@@ -17,6 +17,7 @@ import { ItemView } from "@/item/item-view";
 import { useItemTools } from "@/item/use-item-tools";
 import { selectItem } from "@/panes/selected";
 import { usePanes } from "@/panes/use-panes";
+import { centeredTitle } from "@/theme/page-width";
 
 const ItemPage = () => {
   const { id, reply } = useLocalSearchParams<{ id: string; reply?: string }>();
@@ -25,11 +26,13 @@ const ItemPage = () => {
       NativeStackNavigationProp<{ item: { id: string; reply?: string } }>
     >();
   const headerHeight = useHeaderHeight();
+  const { width } = useWindowDimensions();
   const { view } = useInboxPlace();
   const isFromCards = useInboxLayout() === "cards" && view === "needs";
   const tools = useItemTools(id);
   return (
     <>
+      <Stack.Screen options={centeredTitle(width)} />
       <ItemView
         id={id}
         isWriting={reply !== undefined}
