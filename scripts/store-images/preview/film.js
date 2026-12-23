@@ -1,10 +1,8 @@
 // The App Store's preview, drawn by the page that index.mjs writes. Like the launch film, all of
 // it is a function of the time: window.seek(time) draws any moment alone. `window.film` holds the
-// sizes, the times and the pictures.
+// sizes, the times and the pictures. The app is on screen in every frame: all else is laid over it.
 
-const { width, height, font, art, clips, cues, robot } = window.film;
-const YELLOW = "var(--yellow)";
-const BLUE = "var(--blue)";
+const { width, height, art, clips, cues, robot } = window.film;
 
 const clamp = (value, low = 0, high = 1) =>
   Math.min(high, Math.max(low, value));
@@ -27,54 +25,7 @@ const show = (node, shown) => {
   node.style.visibility = shown ? "" : "hidden";
 };
 
-/** Halftone dots that grow toward the bottom of the frame. */
-const drawDots = (canvas) => {
-  const context = canvas.getContext("2d");
-  context.fillStyle = canvas.dataset.color;
-  const gap = 22;
-  for (let row = 0; row * gap * 0.5 <= height + gap; row += 1) {
-    for (let column = 0; column * gap <= width + gap; column += 1) {
-      const x = column * gap + (row % 2 ? gap / 2 : 0);
-      const y = row * gap * 0.5;
-      const away = Math.hypot((x / width - 0.5) * 0.6, y / height - 1.2);
-      const radius = clamp(1 - away / 0.95) * gap * 0.42;
-      if (radius > 0.6) {
-        context.beginPath();
-        context.arc(x, y, radius, 0, Math.PI * 2);
-        context.fill();
-      }
-    }
-  }
-};
-
-/** Dots that swell from the left until they are the next scene's color. */
-const WIPE = 0.36;
-const wipes = element("#wipes");
-const drawWipe = (time) => {
-  const context = wipes.getContext("2d");
-  context.clearRect(0, 0, width, height);
-  const wipe = cues.wipes.find(({ at }) => time >= at - WIPE && time < at);
-  if (!wipe) {
-    return;
-  }
-  const amount = progress(time, wipe.at - WIPE, wipe.at);
-  const gap = 60;
-  context.fillStyle = wipe.color;
-  for (let row = -1; row * gap * 0.5 <= height + gap; row += 1) {
-    for (let column = -1; column * gap <= width + gap; column += 1) {
-      const x = column * gap + (row % 2 ? gap / 2 : 0);
-      const y = row * gap * 0.5;
-      const late = (x / width) * 0.4 + (y / height) * 0.32;
-      const radius = clamp((amount * 1.02 - late) / 0.28) * gap * 0.54;
-      if (radius > 0) {
-        context.beginPath();
-        context.arc(x, y, radius, 0, Math.PI * 2);
-        context.fill();
-      }
-    }
-  }
-};
-
+const LINE_EVERY = 0.3;
 const LETTER_EVERY = 1 / 30;
 const SHADOWS = [
   "0.07em 0.05em 0 var(--misprint)",
@@ -90,7 +41,7 @@ const stampTitle = (title, time, start) => {
     const row = [...title.querySelectorAll("span")].indexOf(node.parentElement);
     letter = row === line ? letter + 1 : 0;
     line = row;
-    const at = start + row * cues.lineEvery + letter * LETTER_EVERY;
+    const at = start + row * LINE_EVERY + letter * LETTER_EVERY;
     node.style.opacity = time >= at ? 1 : 0;
     node.style.scale = pose(time, at, [1.45, 0.92, 1.04, 1]);
     node.style.textShadow = pose(time, at, SHADOWS);
@@ -107,21 +58,22 @@ const LATE = Array.from({ length: STREAKS }, (_, index) => {
   const grain = Math.abs(Math.sin(index * 12.9898) * 43_758.5453) % 1;
   return 0.12 + 0.88 * grain ** 1.4;
 });
-/** What the blade has gone over, from its edge at `x` to the right of the frame. */
-const inked = (x, reach) => {
-  const tall = height / STREAKS;
-  const edge = LATE.flatMap((late, index) => {
-    const at = x + late * reach;
-    const top = index * tall;
+/** The rough edge a dry brush leaves along `x`, from the top of a box to its bottom. */
+const roughEdge = (x, reach, tall, streaks = STREAKS) =>
+  Array.from({ length: streaks }, (_, index) => {
+    const at = x + LATE[index] * reach;
+    const step = tall / streaks;
+    const top = index * step;
     return [
       `${at}px ${top}px`,
-      `${at + reach * 0.05}px ${top + tall * 0.35}px`,
-      `${at - reach * 0.03}px ${top + tall * 0.4}px`,
-      `${at}px ${top + tall}px`,
+      `${at + reach * 0.05}px ${top + step * 0.35}px`,
+      `${at - reach * 0.03}px ${top + step * 0.4}px`,
+      `${at}px ${top + step}px`,
     ];
-  });
-  return `polygon(${width}px 0, ${edge.join(", ")}, ${width}px ${height}px)`;
-};
+  }).flat();
+/** What the blade has gone over, from its edge at `x` to the right of the frame. */
+const inked = (x, reach) =>
+  `polygon(${width}px 0, ${roughEdge(x, reach, height).join(", ")}, ${width}px ${height}px)`;
 
 const kicks = [...document.querySelectorAll(".squeegee")];
 const blue = element("#wet");
@@ -203,16 +155,30 @@ const moveHand = (time, touches) => {
 };
 
 const app = element("#app");
+const under = element("#under");
 const frames = {};
-const playClip = ({ name, start, touches }, time) => {
+const layFrame = (layer, { name, start }, time) => {
   const list = clips[name];
   const index = clamp(
     Math.floor((time - start) * window.film.rate + 1e-6),
     0,
     list.length - 1
   );
-  app.querySelector("img").replaceWith(frames[list[index]]);
-  moveHand(time, touches);
+  layer.querySelector("img").replaceWith(frames[list[index]].cloneNode());
+};
+
+/** A band of ink rolled across the app, with a headline or the name on it, then rolled off. */
+const ROLL = 0.26;
+const BAND_STREAKS = 9;
+const rollBand = (band, time, { from, to }) => {
+  show(band, time >= from && time < to + ROLL);
+  const wide = band.offsetWidth;
+  const tall = band.offsetHeight;
+  const on = mix(-160, wide + 40, easeInOut(progress(time, from, from + ROLL)));
+  const off = mix(-200, wide + 40, easeInOut(progress(time, to, to + ROLL)));
+  const right = roughEdge(on, 120, tall, BAND_STREAKS);
+  const left = roughEdge(off, 120, tall, BAND_STREAKS).toReversed();
+  band.style.clipPath = `polygon(${[...right, ...left].join(", ")})`;
 };
 
 const logo = element("#logo");
@@ -253,7 +219,7 @@ const ride = (time, { word }) => {
   const row = Math.floor(frame / robot.columns);
   rider.style.backgroundPosition = `${(column / Math.max(1, robot.columns - 1)) * 100}% ${(row / Math.max(1, robot.rows - 1)) * 100}%`;
   rider.style.left = `${mix(width * 1.1, (width - robot.size) / 2, land)}px`;
-  rider.style.top = `${mix(-robot.size, height * 0.5 - robot.size * 1.18, land)}px`;
+  rider.style.top = `${mix(-robot.size, end.offsetTop - robot.size * 0.86, land)}px`;
   rider.style.rotate = `${mix(-14, 0, land)}deg`;
   show(rider, time >= word);
 };
@@ -264,7 +230,7 @@ const rise = (node, time, at) => {
   node.style.translate = `0 ${(1 - shown) * 28}px`;
 };
 
-const titles = [...document.querySelectorAll(".title")];
+const bands = [...document.querySelectorAll(".band")];
 const end = element("#end");
 
 window.seek = (time) => {
@@ -272,31 +238,31 @@ window.seek = (time) => {
   for (const kick of kicks) {
     show(kick, false);
   }
-  for (const [index, title] of titles.entries()) {
-    const { from, to } = cues.titles[index];
-    show(title, time >= from && time < to);
-    stampTitle(title, time, from + cues.titles[index].stamp);
+  const current = cues.clips.findLastIndex(({ from }) => time >= from);
+  const clip = cues.clips[current];
+  const before = cues.clips[current - 1];
+  show(under, Boolean(before) && time < clip.sweep.to);
+  if (before) {
+    layFrame(under, before, time);
   }
-  const clip = cues.clips.find(({ from, to }) => time >= from && time < to);
-  show(app, Boolean(clip));
-  if (clip) {
-    playClip(clip, time);
+  layFrame(app, clip, time);
+  moveHand(time, clip.touches);
+  if (clip.sweep) {
     sweepIn(app, time, clip.sweep);
   }
-  show(end, time >= cues.end.from);
+  for (const [index, cue] of cues.bands.entries()) {
+    rollBand(bands[index], time, cue);
+    stampTitle(bands[index], time, cue.from + cue.stamp);
+  }
+  rollBand(end, time, cues.end);
   openLogo(time, cues.end);
   ride(time, cues.end);
   for (const [index, line] of end.querySelectorAll("p").entries()) {
-    rise(line, time, cues.end.word + 0.45 + index * 0.2);
+    rise(line, time, cues.end.word + 0.2 + index * 0.1);
   }
-  drawWipe(time);
 };
 
 const start = async () => {
-  document.documentElement.style.setProperty("--font", `${font}px`);
-  for (const canvas of document.querySelectorAll("canvas[data-color]")) {
-    drawDots(canvas);
-  }
   hand.src = art.hand;
   for (const [index, kick] of kicks.entries()) {
     kick.src = art.squeegee[index];
@@ -319,4 +285,3 @@ const start = async () => {
   window.seek(0);
 };
 window.ready = start();
-window.film.colors = { YELLOW, BLUE };

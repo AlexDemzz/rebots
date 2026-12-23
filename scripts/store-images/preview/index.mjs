@@ -1,5 +1,6 @@
-// Cuts the App Store's preview: what the simulator filmed, between the launch film's stamped
-// headlines, squeegee, halftone and robot. A drawn glove shows each gesture.
+// Cuts the App Store's preview from what the simulator filmed. Apple refuses one that leaves the
+// app (guideline 2.3.4), so the app is on screen from the first frame to the last. The launch
+// film's stamped headlines, squeegee, glove and robot are laid over it.
 
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -42,8 +43,6 @@ const SHORTEST = 15;
 const LONGEST = 30;
 
 const RISO_BLUE = "#152fc4";
-const AMBER = "#f6c800";
-const DEEP_BLUE = "#0f239a";
 
 /** A frame moves when it differs from the one before by more than the video's own noise. */
 const MOVES = 0.03;
@@ -89,7 +88,7 @@ const SWIPE = [0, 0.26, 0.52];
 
 /**
  * Keeps what moves at its own speed and gives every wait the length it is worth. Returns the
- * frames to play, and where the glove is when.
+ * frames to play, where the glove is when, and the waits.
  */
 const retime = ({ name, file, gestures, rest }, scale) => {
   const moves = movements(file);
@@ -100,7 +99,11 @@ const retime = ({ name, file, gestures, rest }, scale) => {
   }
   const order = [];
   const touches = [];
+  // When the app stands still: before each gesture, and at the end.
+  const waits = [];
   const hold = (frame, seconds) => {
+    const from = order.length / RATE;
+    waits.push({ from, to: from + seconds });
     order.push(
       ...Array.from({ length: Math.round(seconds * RATE) }, () => frame)
     );
@@ -126,7 +129,7 @@ const retime = ({ name, file, gestures, rest }, scale) => {
     }
   }
   hold(moves.at(-1)[1], rest);
-  return { order, touches };
+  return { order, touches, waits };
 };
 
 const extractFrames = (name, file, { width, height }) => {
@@ -149,26 +152,29 @@ const extractFrames = (name, file, { width, height }) => {
 
 const onBeat = (time) => Math.ceil(time / BEAT) * BEAT;
 
-const TITLE = 1.5;
 const SWEEP = 0.95;
-const END = 3;
+/** The glove needs the end of a wait to come in. */
+const GLOVE = 0.55;
 
-/** Every time of the film. Each clip comes after its headline and leaves in halftone. */
+const GROUNDS = {
+  yellow: { paper: YELLOW, ink: INK, misprint: RISO_BLUE },
+  blue: { paper: RISO_BLUE, ink: YELLOW, misprint: INK },
+};
+
+/** Every time of the film. The squeegee pulls each clip over the one before. */
 const planCues = (clips) => {
-  const titles = [];
   const scenes = [];
-  const wipes = [];
+  const bands = [];
   let now = 0;
-  for (const [index, { name, order, touches }] of clips.entries()) {
-    const sweep = { from: now + TITLE, to: now + TITLE + SWEEP };
-    // The first frame stands for the film where it does not play: its words are already there.
-    titles.push({ from: now, to: sweep.to, stamp: index === 0 ? -0.5 : 0 });
-    const start = sweep.from + 0.3;
-    const to = onBeat(start + order.length / RATE);
+  for (const [
+    index,
+    { name, order, touches, waits, ...clip },
+  ] of clips.entries()) {
+    const sweep = index > 0 ? { from: now, to: now + SWEEP } : null;
+    const start = sweep ? sweep.from + 0.3 : 0;
     scenes.push({
       name,
-      from: sweep.from,
-      to,
+      from: now,
       start,
       sweep,
       touches: touches.map((touch) => ({
@@ -177,30 +183,31 @@ const planCues = (clips) => {
         until: touch.until + start,
       })),
     });
-    wipes.push({
-      at: to,
-      color: index === clips.length - 1 ? YELLOW : RISO_BLUE,
-    });
-    now = to;
+    for (const { before } of clip.headlines) {
+      const wait = waits[before];
+      const first = index === 0 && before === 0;
+      bands.push({
+        // The first frame stands for the film where it does not play: its words are there.
+        from: first
+          ? -0.5
+          : start + wait.from + (sweep && before === 0 ? 0.6 : 0.1),
+        to: start + wait.to - GLOVE,
+        stamp: first ? 0 : 0.12,
+      });
+    }
+    now = onBeat(start + order.length / RATE);
   }
+  const last = clips.at(-1);
+  const from = scenes.at(-1).start + last.waits.at(-1).from + 0.4;
   return {
-    lineEvery: 0.3,
-    titles,
     clips: scenes,
-    wipes,
-    end: { from: now, join: now + 0.3, word: now + 0.5 },
-    length: now + END,
+    bands,
+    end: { from, to: now + 1, join: from + 0.25, word: from + 0.4 },
+    length: now,
   };
 };
 
-const GROUNDS = [
-  { paper: YELLOW, ink: INK, dots: AMBER, misprint: RISO_BLUE },
-  { paper: RISO_BLUE, ink: YELLOW, dots: DEEP_BLUE, misprint: INK },
-];
-
-const writePage = ({ width, height, font }, titles, film) => {
-  const canvas = (color) =>
-    `<canvas data-color="${color}" width="${width}" height="${height}"></canvas>`;
+const writePage = ({ width, height, font }, headlines, film) => {
   const script = readFileSync(
     path.join(import.meta.dirname, "film.js"),
     "utf-8"
@@ -212,38 +219,38 @@ const writePage = ({ width, height, font }, titles, film) => {
 @font-face { font-family: Geist; font-weight: 600; src: url(${dataUri(geist, "font/ttf")}); }
 html, body { margin: 0; background: ${PAPER}; }
 main { position: relative; width: ${width}px; height: ${height}px; overflow: hidden; }
-section, canvas, #app img, #wet { position: absolute; inset: 0; width: ${width}px; height: ${height}px; overflow: hidden; }
-section { display: grid; place-content: center; text-align: center; }
-h1 { position: relative; font-size: ${font}px; }
-h1 span { margin-left: 0 !important; }
+#app, #under, .screen img, #wet { position: absolute; inset: 0; width: ${width}px; height: ${height}px; overflow: hidden; }
 #wet { background: ${RISO_BLUE}; }
-#app #hand { inset: auto; height: auto; }
-.squeegee, #rider { position: absolute; }
-#end { background: ${YELLOW}; color: ${INK}; }
-#logo { position: absolute; left: 17%; top: 50%; width: 66%; overflow: visible; }
+#hand, .squeegee, #rider { position: absolute; }
+.band { position: absolute; left: -5%; width: 110%; box-sizing: border-box; padding: ${font * 0.34}px 5% ${font * 0.4}px; rotate: -3deg; text-align: center; }
+h1 { font-size: ${font}px; }
+h1 span { margin-left: 0 !important; }
+#end { top: 41%; rotate: none; padding-block: ${width * 0.11}px ${width * 0.035}px; background: ${YELLOW}; color: ${INK}; }
+#logo { display: block; width: 62%; margin: 0 auto; overflow: visible; }
 #letters { transform-box: fill-box; }
 #mark { transform-origin: 16px 16px; }
-#end p { position: absolute; inset-inline: 0; margin: 0; top: ${height * 0.5 + width * 0.24}px; font: 600 ${width * 0.047}px/1.4 Geist; letter-spacing: -0.02em; }
-#end p + p { top: auto; bottom: ${height * 0.03}px; font-size: ${width * 0.02}px; letter-spacing: 0; }
+#end p { margin: ${width * 0.055}px 0 0; font: 600 ${width * 0.047}px/1.4 Geist; letter-spacing: -0.02em; }
+#end p + p { font-size: ${width * 0.02}px; letter-spacing: 0; }
 #end small { font-size: inherit; opacity: 0.6; }
 </style>
 <main>
-${titles
-  .map((lines, index) => {
-    const { paper, ink, dots, misprint } = GROUNDS[index % GROUNDS.length];
-    return `<section class="title" style="background:${paper};color:${ink};--misprint:${misprint}">${canvas(dots)}<h1>${funkyHtml(lines)}</h1></section>`;
+<div id="under" class="screen"><img alt=""></div>
+<div id="wet"></div>
+<div id="app" class="screen"><img alt=""></div>
+<img id="hand" alt="">
+${headlines
+  .map(({ lines, ground, top }) => {
+    const { paper, ink, misprint } = GROUNDS[ground];
+    return `<div class="band" style="top:${top * 100}%;background:${paper};color:${ink};--misprint:${misprint}"><h1>${funkyHtml(lines)}</h1></div>`;
   })
   .join("\n")}
-<div id="wet"></div>
-<section id="app"><img alt=""><img id="hand" alt=""></section>
 <img class="squeegee" alt=""><img class="squeegee" alt="">
-<canvas id="wipes" width="${width}" height="${height}"></canvas>
-<section id="end">${canvas(AMBER)}
+<div id="end" class="band">
   <svg id="logo" viewBox="${WORDMARK_VIEW_BOX}"><g id="letters"><path d="${WORDMARK_LETTERS}"/></g><g transform="${WORDMARK_MARK}"><circle cx="16" r="5.5"/><circle cx="16" r="5.5"/><path id="mark" d="${MARK_PATH}"/></g></svg>
-  <p>Free and open source.<br>Sign in to start.</p>
+  <p>Free and open source. Sign in to start.</p>
   <p><small>Music: “Fork and Spoon” by Kevin MacLeod (incompetech.com), CC BY 4.0, edited</small></p>
-  <div id="rider"></div>
-</section>
+</div>
+<div id="rider"></div>
 </main>
 <script>window.film = ${JSON.stringify(film)};</script>
 <script>${script}</script>`
@@ -290,13 +297,13 @@ const drawPart = async ({ index, from, to, file }, url, size) => {
   await Promise.all([done, page.close()]);
 };
 
-/** `clips` are in order, each with its `file`, its `gestures` and the `lines` that announce it. */
+/** `clips` are in order, each with its `file`, its `gestures` and the `headlines` laid over it. */
 export const cutPreview = async ({ preview, clips, out, stills }) => {
   const size = { width: preview.width, height: preview.height };
   const timed = clips.map((clip) => {
-    const { order, touches } = retime(clip, preview.width / preview.points);
+    const timing = retime(clip, preview.width / preview.points);
     const frameUrl = extractFrames(clip.name, clip.file, size);
-    return { name: clip.name, order, touches, frames: order.map(frameUrl) };
+    return { ...clip, ...timing, frames: timing.order.map(frameUrl) };
   });
   const cues = planCues(timed);
   if (cues.length < SHORTEST || cues.length > LONGEST) {
@@ -307,10 +314,9 @@ export const cutPreview = async ({ preview, clips, out, stills }) => {
   const { sheet, columns, rows, holds } = ACCENT_BOT_LOOP;
   const url = writePage(
     preview,
-    clips.map(({ lines }) => lines),
+    clips.flatMap(({ headlines }) => headlines),
     {
       ...size,
-      font: preview.font,
       rate: RATE,
       cues,
       clips: Object.fromEntries(

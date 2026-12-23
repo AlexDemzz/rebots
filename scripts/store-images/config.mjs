@@ -72,39 +72,52 @@ export const DEVICES = {
     preview: {
       width: 886,
       height: 1920,
-      font: 186,
+      font: 176,
       out: "apps/mobile/store-preview/iphone.mp4",
       // The width of the screen in points, which the gestures are in.
       points: 440,
       // What each clip shows, in the order devices.mjs does it: how long the app stands still
-      // before a gesture, and at the end, in seconds.
+      // before a gesture, and at the end, in seconds. A headline is laid over the app in the
+      // wait before gesture `before`, its top at `top` of the frame.
       clips: [
         {
           name: "pile",
-          lines: [
-            { text: "Your", scale: 1.5 },
-            { text: "bots have", scale: 1.05 },
-            "questions.",
-          ],
           gestures: [
-            { wait: 1.5, swipe: { from: [190, 470], to: [325, 452] } },
-            { wait: 0.55, tap: [325, 838] },
-            { wait: 0.4, swipe: { from: [190, 470], to: [325, 452] } },
+            { wait: 2.3, swipe: { from: [190, 470], to: [325, 452] } },
+            { wait: 0.6, tap: [325, 838] },
+            { wait: 0.5, swipe: { from: [190, 470], to: [325, 452] } },
           ],
-          rest: 0.35,
+          rest: 0.4,
+          headlines: [
+            {
+              before: 0,
+              ground: "yellow",
+              top: 0.5,
+              lines: ["Your bots", { text: "have questions.", scale: 0.7 }],
+            },
+          ],
         },
         {
           name: "list",
-          lines: [
-            { text: "Every bot.", scale: 1.05 },
-            { text: "One", scale: 1.6 },
-            { text: "inbox.", scale: 1.75 },
-          ],
           gestures: [
-            { wait: 1.1, tap: [170, 568] },
-            { wait: 1.2, tap: [110, 799] },
+            { wait: 2.6, tap: [170, 568] },
+            { wait: 2.2, tap: [110, 799] },
           ],
-          rest: 0.6,
+          rest: 2.9,
+          headlines: [
+            {
+              before: 0,
+              ground: "blue",
+              top: 0.52,
+              lines: [{ text: "Every bot.", scale: 0.86 }, "One inbox."],
+            },
+            {
+              before: 1,
+              ground: "yellow",
+              top: 0.55,
+              lines: ["See why,", { text: "then decide.", scale: 0.86 }],
+            },
+          ],
         },
       ],
     },
