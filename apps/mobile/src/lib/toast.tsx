@@ -1,12 +1,12 @@
 import type { ToastManager } from "heroui-native/toast";
 
-interface Notice {
-  title: string;
-  description?: string;
+import { Notice } from "@/components/ui/notice";
+import type { NoticeContent } from "@/components/ui/notice";
+
+type ToastInput = NoticeContent & {
   /** How long it stays, in ms. */
   duration?: number;
-  action?: { label: string; onPress: () => void };
-}
+};
 
 let manager: ToastManager | undefined;
 let shownId: string | undefined;
@@ -18,11 +18,11 @@ export const connectToasts = (toasts: ToastManager) => {
 };
 
 const show = (
-  variant: "default" | "success" | "danger",
-  { title, description, duration = 4000, action }: Notice
+  isFailure: boolean,
+  { duration = 4000, ...content }: ToastInput
 ) => {
   if (!manager) {
-    return;
+    return undefined;
   }
   // One at a time: no older notice offers an undo whose window has passed.
   if (shownId) {
@@ -32,22 +32,21 @@ const show = (
   shownId = `notice-${count}`;
   manager.show({
     id: shownId,
-    variant,
-    label: title,
-    description,
     duration,
-    actionLabel: action?.label,
-    onActionPress: action
-      ? ({ hide }) => {
-          hide("all");
-          action.onPress();
-        }
-      : undefined,
+    component: (toast) => (
+      <Notice toast={toast} isFailure={isFailure} {...content} />
+    ),
   });
+  return shownId;
 };
 
 export const toast = {
-  info: (notice: Notice) => show("default", notice),
-  success: (notice: Notice) => show("success", notice),
-  error: (notice: Notice) => show("danger", notice),
+  info: (input: ToastInput) => show(false, input),
+  error: (input: ToastInput) => show(true, input),
+  /** Takes back a notice that no longer holds, unless another has replaced it. */
+  dismiss: (id: string | undefined) => {
+    if (id && id === shownId) {
+      manager?.hide(id);
+    }
+  },
 };

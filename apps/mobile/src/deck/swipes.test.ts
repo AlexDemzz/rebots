@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+
+import { orderCards, swipeAnswer, swipeSnooze } from "./swipes";
+
+const NOW = new Date(2026, 11, 23, 14);
+const inHours = (hours: number) => new Date(NOW.getTime() + hours * 3_600_000);
+
+describe(swipeAnswer, () => {
+  it("never picks an answer the bot did not suggest", () => {
+    expect(
+      swipeAnswer({
+        kind: "approval",
+        actions: [
+          { id: "delete", label: "Delete", style: "danger" },
+          { id: "keep", label: "Keep" },
+        ],
+      })
+    ).toBeNull();
+  });
+
+  it("marks a to-do without buttons as done", () => {
+    expect(swipeAnswer({ kind: "todo", actions: [] })?.action).toBe("done");
+  });
+});
+
+describe(swipeSnooze, () => {
+  it("waits until tomorrow morning", () => {
+    expect(swipeSnooze({ expiresAt: null }, NOW)?.until).toStrictEqual(
+      new Date(2026, 11, 24, 9)
+    );
+  });
+
+  it("comes back before a deadline that falls earlier", () => {
+    const until = swipeSnooze({ expiresAt: inHours(3) }, NOW)?.until;
+
+    expect(until?.getTime()).toBeLessThan(inHours(3).getTime());
+  });
+
+  it("refuses when the deadline is too close or already past", () => {
+    expect(swipeSnooze({ expiresAt: inHours(0.05) }, NOW)).toBeNull();
+    expect(swipeSnooze({ expiresAt: inHours(-1) }, NOW)).toBeNull();
+  });
+});
+
+describe(orderCards, () => {
+  const cards = [{ id: "urgent" }, { id: "in-hand" }, { id: "later" }];
+
+  it("keeps the card in hand on top when a more urgent one arrives", () => {
+    expect(orderCards(cards, "in-hand").map(({ id }) => id)).toStrictEqual([
+      "in-hand",
+      "urgent",
+      "later",
+    ]);
+  });
+
+  it("goes on with the list once that card has left", () => {
+    expect(orderCards(cards, "answered")).toStrictEqual(cards);
+  });
+});

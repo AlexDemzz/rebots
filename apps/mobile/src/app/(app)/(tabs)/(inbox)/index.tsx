@@ -6,7 +6,8 @@ import { Stack, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, RefreshControl, Text, View } from "react-native";
 
-import { FilterMenu } from "@/inbox/filter-menu";
+import { isAnswerable } from "@/deck/swipes";
+import { InboxToolbar } from "@/inbox/inbox-toolbar";
 import { InboxRow } from "@/inbox/inbox-row";
 import { goToPlace, useInboxPlace } from "@/inbox/place";
 import { toRows } from "@/inbox/row-data";
@@ -129,10 +130,15 @@ const InboxScreen = () => {
             "Inbox",
         }}
       />
-      <FilterMenu
+      <InboxToolbar
         sources={sources.data ?? []}
         selected={place.sourceId}
         onSelect={(sourceId) => goToPlace({ sourceId })}
+        onOpenDeck={
+          place.view === "needs" && list.items.some(isAnswerable)
+            ? () => router.push("/deck")
+            : undefined
+        }
       />
     </>
   );

@@ -10,10 +10,10 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@rebots/api": "workspace:*",
     "@rebots/db": "workspace:*"
   },
   "devDependencies": {
-    "@rebots/api": "workspace:*",
     "@rebots/config": "workspace:*",
     "@trpc/server": "catalog:",
     "typescript": "catalog:",

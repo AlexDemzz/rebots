@@ -536,13 +536,13 @@ importers:
 
   packages/client:
     dependencies:
+      '@rebots/api':
+        specifier: workspace:*
+        version: link:../api
       '@rebots/db':
         specifier: workspace:*
         version: link:../db
     devDependencies:
-      '@rebots/api':
-        specifier: workspace:*
-        version: link:../api
       '@rebots/config':
         specifier: workspace:*
         version: link:../config

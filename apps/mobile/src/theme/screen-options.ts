@@ -18,3 +18,9 @@ export const TAB_ROOT = {
   headerLargeTitleShadowVisible: false,
   headerShadowVisible: false,
 } satisfies NativeStackNavigationOptions;
+
+/** A screen that doesn't scroll as a whole: it starts under its header, not behind it. */
+export const PLAIN_HEADER = {
+  headerTransparent: false,
+  headerShadowVisible: false,
+} satisfies NativeStackNavigationOptions;

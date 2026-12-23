@@ -117,7 +117,7 @@ export const useTriage = ({
   const retryMutation = useMutation(
     trpc.inbox.retryDelivery.mutationOptions({
       onSuccess: async (result) => {
-        const say = result.ok ? toast.success : toast.error;
+        const say = result.ok ? toast.info : toast.error;
         say({ title: result.message });
         await refresh();
       },
@@ -148,7 +148,7 @@ export const useTriage = ({
       ({ item, undoUntil }) => {
         unsentReplies.delete(target.id);
         const label = item.answer?.actionLabel ?? (text ? "Reply" : "Answer");
-        toast.success({
+        toast.info({
           title: `${label} · ${target.bot}`,
           description:
             routeLine(item.deliveryState, target.sourceName) ?? undefined,
@@ -190,11 +190,21 @@ export const useTriage = ({
           action: {
             label: "Undo",
             onPress: async () => {
-              await snoozeMutation
-                .mutateAsync({ id: target.id, until: before })
-                .then(() => reopen?.(target.id))
-                .catch((error: Error) => toast.error({ title: error.message }));
+              try {
+                await snoozeMutation.mutateAsync({
+                  id: target.id,
+                  until: before,
+                });
+              } catch (error) {
+                toast.error({
+                  title:
+                    error instanceof Error ? error.message : "Unable to undo",
+                });
+                return;
+              }
+              // The lists first: a pile of cards can only show what they hold.
               await refresh();
+              reopen?.(target.id);
             },
           },
         });
