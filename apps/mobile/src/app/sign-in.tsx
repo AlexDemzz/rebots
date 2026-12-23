@@ -13,10 +13,17 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
+import { SocialLogo } from "@/components/ui/social-logo";
 import { Wordmark } from "@/components/ui/wordmark";
 import { authClient } from "@/lib/auth-client";
 import { API_URL } from "@/lib/env";
 import { clearQueryCache } from "@/lib/query-client";
+import {
+  SOCIAL_NAME,
+  SOCIAL_PROVIDERS,
+  signInWith,
+} from "@/lib/social-sign-in";
+import type { SocialProvider } from "@/lib/social-sign-in";
 import { useNow } from "@/lib/use-now";
 
 const CODE_LENGTH = 6;
@@ -67,7 +74,6 @@ const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
             <TextField isInvalid={Boolean(error)}>
               <Label>Email</Label>
               <Input
-                autoFocus
                 autoCapitalize="none"
                 autoComplete="email"
                 autoCorrect={false}
@@ -81,9 +87,6 @@ const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
                   form.handleSubmit();
                 }}
               />
-              <Description hideOnInvalid>
-                We email you a 6-digit code. No password to remember.
-              </Description>
               <FieldError>{error}</FieldError>
             </TextField>
           );
@@ -115,8 +118,9 @@ const ResendButton = ({ onResend }: { onResend: () => Promise<boolean> }) => {
   );
   return (
     <Button
-      variant="ghost"
-      size="sm"
+      variant="secondary"
+      size="lg"
+      className="flex-1"
       isDisabled={left > 0}
       onPress={async () => {
         if (await onResend()) {
@@ -124,7 +128,9 @@ const ResendButton = ({ onResend }: { onResend: () => Promise<boolean> }) => {
         }
       }}
     >
-      {left > 0 ? `Send again in ${left}s` : "Send a new code"}
+      <Button.Label>
+        {left > 0 ? `Resend in ${left}s` : "Resend code"}
+      </Button.Label>
     </Button>
   );
 };
@@ -144,8 +150,8 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
       if (error) {
         setRefusal(
           error.code === "TOO_MANY_ATTEMPTS"
-            ? "Too many tries. Send a new code."
-            : "That code doesn't match. Check the latest email, or send a new code."
+            ? "Too many tries. Resend the code."
+            : "That code doesn't match. Check the latest email, or resend it."
         );
         formApi.setFieldValue("code", "");
       }
@@ -187,31 +193,24 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
                   ))}
                 </InputOTP.Group>
               </InputOTP>
-              <Description hideOnInvalid>
-                Sent to {email}. It expires in 10 minutes.
+              <Description>
+                Sent to{" "}
+                <Text className="text-foreground font-medium">{email}</Text>. It
+                expires in 10 minutes.{" "}
+                <Text
+                  accessibilityRole="link"
+                  className="text-foreground underline"
+                  onPress={onBack}
+                >
+                  Change email
+                </Text>
               </Description>
               <FieldError>{error}</FieldError>
             </TextField>
           );
         }}
       </form.Field>
-      <form.Subscribe selector={(state) => state.isSubmitting}>
-        {(isSubmitting) => (
-          <Button
-            size="lg"
-            isDisabled={isSubmitting}
-            onPress={() => {
-              form.handleSubmit();
-            }}
-          >
-            {isSubmitting ? "Signing in…" : "Sign in"}
-          </Button>
-        )}
-      </form.Subscribe>
-      <View className="flex-row justify-between">
-        <Button variant="ghost" size="sm" onPress={onBack}>
-          Use another email
-        </Button>
+      <View className="flex-row gap-3">
         <ResendButton
           onResend={async () => {
             const error = await sendCode(email);
@@ -219,6 +218,61 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
             return !error;
           }}
         />
+        <form.Subscribe selector={(state) => state.isSubmitting}>
+          {(isSubmitting) => (
+            <Button
+              size="lg"
+              className="flex-1"
+              isDisabled={isSubmitting}
+              onPress={() => {
+                form.handleSubmit();
+              }}
+            >
+              {isSubmitting ? "Signing in…" : "Sign in"}
+            </Button>
+          )}
+        </form.Subscribe>
+      </View>
+    </View>
+  );
+};
+
+const SocialButtons = () => {
+  const [pending, setPending] = useState<SocialProvider | null>(null);
+  const [refusal, setRefusal] = useState<string | null>(null);
+  return (
+    <View className="gap-3">
+      {SOCIAL_PROVIDERS.map((provider) => (
+        <Button
+          key={provider}
+          size="lg"
+          variant="secondary"
+          isDisabled={pending !== null}
+          accessibilityLabel={`Continue with ${SOCIAL_NAME[provider]}`}
+          onPress={async () => {
+            setPending(provider);
+            setRefusal(null);
+            setRefusal(await signInWith(provider));
+            setPending(null);
+          }}
+        >
+          <SocialLogo provider={provider} />
+          <Button.Label>
+            {pending === provider
+              ? "Signing in…"
+              : `Continue with ${SOCIAL_NAME[provider]}`}
+          </Button.Label>
+        </Button>
+      ))}
+      {refusal ? (
+        <Text accessibilityRole="alert" className="text-danger text-sm">
+          {refusal}
+        </Text>
+      ) : null}
+      <View className="flex-row items-center gap-3 pt-1">
+        <View className="bg-border h-px flex-1" />
+        <Text className="text-muted text-sm">or with your email</Text>
+        <View className="bg-border h-px flex-1" />
       </View>
     </View>
   );
@@ -235,7 +289,7 @@ const SignInScreen = () => {
     <KeyboardAwareScrollView
       className="bg-background"
       contentContainerClassName="w-full max-w-md self-center gap-8 px-6 pb-8"
-      contentContainerStyle={{ paddingTop: insets.top + 72 }}
+      contentContainerStyle={{ paddingTop: insets.top + 56 }}
       bottomOffset={24}
       keyboardShouldPersistTaps="handled"
     >
@@ -244,7 +298,10 @@ const SignInScreen = () => {
         <CodeStep email={email} onBack={() => setEmail(null)} />
       ) : (
         <>
-          <EmailStep onSent={setEmail} />
+          <View className="gap-5">
+            <SocialButtons />
+            <EmailStep onSent={setEmail} />
+          </View>
           <Text className="text-muted text-sm leading-5">
             By signing in, you accept the{" "}
             <Text

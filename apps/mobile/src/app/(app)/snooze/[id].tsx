@@ -1,9 +1,119 @@
-import { useLocalSearchParams } from "expo-router";
-import { Text } from "react-native";
+import { tomorrowMorning, wakeLabel } from "@rebots/client/format";
+import { snoozeOptions } from "@rebots/client/snooze";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useState } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import { useCSSVariable } from "uniwind";
 
+import { Button } from "@/components/ui/button";
+import { DateTimeField } from "@/components/ui/date-time-field";
+import { useTriage } from "@/inbox/use-triage";
+import { useItem } from "@/item/use-item";
+import { useNow } from "@/lib/use-now";
+
+const MINUTE = 60_000;
+
+const Preset = ({
+  label,
+  time,
+  onPress,
+}: {
+  label: string;
+  time?: string;
+  onPress: () => void;
+}) => (
+  <Pressable
+    accessibilityRole="button"
+    onPress={onPress}
+    className="active:bg-pressed border-hairline min-h-13 flex-row flex-wrap items-center justify-between gap-x-3 border-t px-4 py-3"
+  >
+    <Text className="text-foreground text-base">{label}</Text>
+    {time ? (
+      <Text className="text-muted text-base tabular-nums">{time}</Text>
+    ) : null}
+  </Pressable>
+);
+
+/** When a snoozed ask comes back. Opened over an item, the list or the pile of cards. */
 const SnoozeScreen = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
-  return <Text className="text-foreground p-6">{id}</Text>;
+  const router = useRouter();
+  const { known } = useItem(id);
+  const now = new Date(useNow(MINUTE));
+  const [picked, setPicked] = useState<Date>();
+  const backgroundColor = String(useCSSVariable("--color-surface"));
+  const triage = useTriage({
+    reopen: (itemId) =>
+      router.push({ pathname: "/item/[id]", params: { id: itemId } }),
+  });
+  if (!known) {
+    return null;
+  }
+
+  const { presets, latest } = snoozeOptions(known.expiresAt, now);
+  const morning = tomorrowMorning(now);
+  const fallback = latest && latest < morning ? latest : morning;
+  const custom = picked ?? fallback;
+  const isSnoozed = known.status === "snoozed";
+
+  const snooze = (until: Date | null) => {
+    // First, so the screen under it can go to the next ask.
+    router.back();
+    triage.snooze({ id }, until, isSnoozed ? known.snoozedUntil : null);
+  };
+
+  return (
+    <ScrollView
+      alwaysBounceVertical={false}
+      nestedScrollEnabled
+      contentContainerClassName="android:pb-safe-offset-4 pt-7 pb-4"
+    >
+      {/* Opaque to its last pixel: the ask would show through the system's glass. */}
+      <Stack.Screen options={{ contentStyle: { backgroundColor } }} />
+      <Text
+        accessibilityRole="header"
+        className="text-foreground px-4 pb-3 text-lg font-medium"
+      >
+        Snooze until
+      </Text>
+      {presets.map(({ label, at }) => (
+        <Preset
+          key={label}
+          label={label}
+          time={wakeLabel(at, now)}
+          onPress={() => snooze(at)}
+        />
+      ))}
+      {latest ? (
+        <Preset
+          label="Before the deadline"
+          time={wakeLabel(latest, now)}
+          onPress={() => snooze(latest)}
+        />
+      ) : null}
+      {isSnoozed ? (
+        <Preset label="Unsnooze now" onPress={() => snooze(null)} />
+      ) : null}
+      {latest === null ? (
+        <Text className="text-muted border-hairline border-t px-4 py-3 text-base">
+          Too close to its deadline
+        </Text>
+      ) : (
+        <View className="border-hairline gap-4 border-t px-4 pt-3">
+          <DateTimeField
+            label="Another time"
+            value={custom}
+            min={now}
+            max={latest}
+            onChange={setPicked}
+          />
+          <Button size="lg" onPress={() => snooze(custom)}>
+            {`Snooze until ${wakeLabel(custom, now)}`}
+          </Button>
+        </View>
+      )}
+    </ScrollView>
+  );
 };
 
 export default SnoozeScreen;

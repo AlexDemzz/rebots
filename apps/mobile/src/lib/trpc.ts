@@ -5,6 +5,7 @@ import superjson from "superjson";
 
 import { authClient } from "./auth-client";
 import { API_URL } from "./env";
+import { renewSession } from "./renew-session";
 
 export const { TRPCProvider, useTRPC, useTRPCClient } =
   createTRPCContext<AppRouter>();
@@ -15,6 +16,7 @@ export const trpcClient = createTRPCClient<AppRouter>({
       url: `${API_URL}/api/trpc`,
       transformer: superjson,
       headers: async () => {
+        await renewSession();
         const cookie = await authClient.getCookie();
         return cookie ? { cookie } : {};
       },

@@ -90,6 +90,10 @@
       --raised: oklch(1 0 0);
       --key: oklch(0 0 0 / 8%);
       --pressed: oklch(0 0 0 / 10%);
+      --chart-1: oklch(0.55 0.16 255);
+      --chart-2: oklch(0.62 0.13 95);
+      --chart-3: oklch(0.55 0.11 165);
+      --chart-4: oklch(0.52 0.16 300);
     }
 
     @variant dark {
@@ -161,6 +165,10 @@
       --raised: oklch(0.27 0 0);
       --key: oklch(0.975 0.012 95 / 8%);
       --pressed: oklch(0.975 0.012 95 / 10%);
+      --chart-1: oklch(0.72 0.14 255);
+      --chart-2: oklch(0.9 0.185 98);
+      --chart-3: oklch(0.74 0.11 170);
+      --chart-4: oklch(0.72 0.13 300);
     }
   }
 }
@@ -205,6 +213,10 @@
   --color-raised: var(--raised);
   --color-key: var(--key);
   --color-pressed: var(--pressed);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
 
   /* The scale of DESIGN.md, not HeroUI's multiples of --radius. */
   --radius-xs: 0.125rem;
@@ -233,6 +245,8 @@
 
   /* Two letters inside an 18px tile. Never for words. */
   --text-2xs: 0.5625rem;
+  /* The questions in the small drawings of the layouts. */
+  --text-tiny: 0.6875rem;
 }
 
 /* ------------------------------------------------ HeroUI, in our shapes */
@@ -241,17 +255,23 @@
    lose to a utility passed as className. */
 @layer components {
   .button__root--size-sm {
-    height: calc(var(--spacing) * 9);
+    height: auto;
+    min-height: calc(var(--spacing) * 9);
+    padding-block: calc(var(--spacing) * 1.5);
     padding-inline: calc(var(--spacing) * 3);
     border-radius: var(--radius-2xl);
   }
   .button__root--size-md {
-    height: calc(var(--spacing) * 11);
+    height: auto;
+    min-height: calc(var(--spacing) * 11);
+    padding-block: calc(var(--spacing) * 2);
     padding-inline: calc(var(--spacing) * 4);
     border-radius: var(--radius-2xl);
   }
   .button__root--size-lg {
-    height: calc(var(--spacing) * 12);
+    height: auto;
+    min-height: calc(var(--spacing) * 12);
+    padding-block: calc(var(--spacing) * 2.5);
     padding-inline: calc(var(--spacing) * 5);
     border-radius: var(--radius-2xl);
   }
@@ -283,6 +303,12 @@
   .button__root--variant-danger:disabled {
     box-shadow: 0 0 #0000;
   }
+  .button__label {
+    flex-shrink: 1;
+    /* A countdown in a label must not shake it. */
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
   .button__label--variant-primary {
     color: var(--color-brand-foreground);
   }
@@ -291,6 +317,9 @@
   }
   .button__label--variant-danger {
     color: var(--color-danger);
+  }
+  .button__label--variant-tertiary {
+    color: var(--color-muted);
   }
   .button__label--size-lg {
     font-size: var(--text-base);
@@ -331,4 +360,14 @@
   border-color: var(--color-ink);
   background-color: var(--color-waiting);
   border-radius: 9999px;
+}
+
+/* Literal machine values, in the system's own monospace. */
+@utility font-machine {
+  @variant ios {
+    font-family: "Menlo";
+  }
+  @variant android {
+    font-family: "monospace";
+  }
 }

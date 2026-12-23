@@ -1,10 +1,15 @@
 import { Stack } from "expo-router";
 
 import { TAB_ROOT } from "@/theme/screen-options";
+import { useGroupedOptions } from "@/theme/use-grouped-options";
+
+export const unstable_settings = { anchor: "index" };
 
 const SettingsLayout = () => (
-  <Stack screenOptions={{ headerBackButtonDisplayMode: "minimal" }}>
+  <Stack screenOptions={useGroupedOptions()}>
     <Stack.Screen name="index" options={{ ...TAB_ROOT, title: "Settings" }} />
+    <Stack.Screen name="layout" options={{ title: "Inbox layout" }} />
+    <Stack.Screen name="ntfy" options={{ title: "ntfy" }} />
   </Stack>
 );
 

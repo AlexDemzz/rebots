@@ -1,144 +1,82 @@
-import { SegmentedControl } from "@expo/ui/community/segmented-control";
-import { LegendList } from "@legendapp/list/react-native";
-import { targetOf } from "@rebots/client/triage";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Stack, useRouter } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
-import { Alert, RefreshControl, Text, View } from "react-native";
+import { useQuery } from "@tanstack/react-query";
+import { Stack } from "expo-router";
+import { useEffect } from "react";
+import { View } from "react-native";
+import { SafeAreaView } from "react-native-screens/experimental";
+import { useCSSVariable } from "uniwind";
 
-import { isAnswerable } from "@/deck/swipes";
+import { Deck } from "@/deck/deck";
+import { InboxList } from "@/inbox/inbox-list";
 import { InboxToolbar } from "@/inbox/inbox-toolbar";
-import { InboxRow } from "@/inbox/inbox-row";
+import { useInboxLayout } from "@/inbox/layout";
 import { goToPlace, useInboxPlace } from "@/inbox/place";
-import { toRows } from "@/inbox/row-data";
-import type { RowData } from "@/inbox/row-data";
 import { useInboxList } from "@/inbox/use-inbox-list";
-import { useTriage } from "@/inbox/use-triage";
-import { EMPTY_COPY, VIEWS } from "@/inbox/views";
+import { ViewSwitch } from "@/inbox/view-switch";
 import { hideSplash } from "@/lib/splash";
-import { toast } from "@/lib/toast";
 import { useTRPC } from "@/lib/trpc";
-import { useNow } from "@/lib/use-now";
+import { NotificationsCard } from "@/push/notifications-card";
+import { CARDS_HEADER, TAB_ROOT } from "@/theme/screen-options";
 
-const VIEW_LABELS = VIEWS.map(({ label }) => label);
-const keyOf = (row: RowData) => row.id;
+const BOTTOM = { bottom: true };
+const FILL = { flex: 1 };
+
+/** What needs the owner, as a pile of cards. The other views have nothing to answer: they stay lists. */
+const CardsInbox = ({ sourceId }: { sourceId: string | undefined }) => {
+  const list = useInboxList({ view: "needs", sourceId });
+  const isReady = Boolean(list.data) || list.isError;
+  useEffect(() => {
+    if (isReady) {
+      hideSplash();
+    }
+  }, [isReady]);
+  return (
+    <View className="bg-background flex-1">
+      <ViewSwitch />
+      {/* The one that counts the tab bar, which lies over the page on iOS. */}
+      <SafeAreaView edges={BOTTOM} style={FILL}>
+        {list.data ? <Deck sourceId={sourceId} /> : null}
+      </SafeAreaView>
+    </View>
+  );
+};
 
 const InboxScreen = () => {
   const trpc = useTRPC();
-  const router = useRouter();
-  const queryClient = useQueryClient();
   const place = useInboxPlace();
-  const list = useInboxList(place);
-  const sources = useQuery(trpc.sources.list.queryOptions());
-  const now = useNow(60_000);
-  const [pulling, setPulling] = useState(false);
-  const openItem = (id: string) =>
-    router.push({ pathname: "/item/[id]", params: { id } });
-  const triage = useTriage({ reopen: openItem });
-  const rows = useMemo(() => toRows(list.items, now), [list.items, now]);
-
-  useEffect(() => {
-    if (list.data?.length === 0 || list.isError) {
-      hideSplash();
-    }
-  }, [list.data, list.isError]);
-
-  const snooze = (id: string) =>
-    router.push({ pathname: "/snooze/[id]", params: { id } });
-
-  const dismiss = async (id: string) => {
-    try {
-      // The version that comes with the item says which question is being dismissed.
-      const item = await queryClient.ensureQueryData(
-        trpc.inbox.get.queryOptions({ id })
-      );
-      await triage.dismiss(targetOf(item));
-    } catch {
-      toast.error({ title: "Couldn't reach the inbox. Try again." });
-    }
-  };
-
-  const more = (id: string) =>
-    Alert.alert("This ask", undefined, [
-      {
-        text: "Dismiss",
-        onPress: () => {
-          dismiss(id);
-        },
-      },
-      { text: "Snooze", onPress: () => snooze(id) },
-      { text: "Cancel", style: "cancel" },
-    ]);
-
-  const empty = EMPTY_COPY[place.view];
+  const isCards = useInboxLayout() === "cards";
+  const { data: sources = [] } = useQuery(trpc.sources.list.queryOptions());
+  const paper = String(useCSSVariable("--color-background"));
+  const source = sources.find(({ id }) => id === place.sourceId);
   return (
     <>
-      <LegendList
-        data={rows}
-        keyExtractor={keyOf}
-        estimatedItemSize={72}
-        recycleItems
-        contentInsetAdjustmentBehavior="automatic"
-        onLoad={hideSplash}
-        refreshControl={
-          <RefreshControl
-            refreshing={pulling}
-            onRefresh={async () => {
-              setPulling(true);
-              await list.refetch();
-              setPulling(false);
-            }}
-          />
-        }
-        ListHeaderComponent={
-          <View className="px-4 pt-1 pb-2">
-            <SegmentedControl
-              values={VIEW_LABELS}
-              selectedIndex={VIEWS.findIndex(({ view }) => view === place.view)}
-              onChange={({ nativeEvent }) => {
-                const next = VIEWS[nativeEvent.selectedSegmentIndex];
-                if (next) {
-                  goToPlace({ view: next.view });
-                }
-              }}
-            />
-          </View>
-        }
-        ListEmptyComponent={
-          list.isPending ? null : (
-            <View className="gap-1 px-4 py-6">
-              <Text className="text-foreground text-base font-medium">
-                {empty.title}
-              </Text>
-              <Text className="text-muted text-base">{empty.body}</Text>
-            </View>
-          )
-        }
-        renderItem={({ item }: { item: RowData }) => (
-          <InboxRow
-            row={item}
-            onSnooze={snooze}
-            onDismiss={dismiss}
-            onMore={more}
-          />
-        )}
-      />
+      {isCards && place.view === "needs" ? (
+        <CardsInbox sourceId={place.sourceId} />
+      ) : (
+        <InboxList
+          header={
+            <>
+              <ViewSwitch />
+              <View className="px-4 pb-2">
+                <NotificationsCard />
+              </View>
+            </>
+          }
+        />
+      )}
       <Stack.Screen
         options={{
-          title:
-            sources.data?.find(({ id }) => id === place.sourceId)?.name ??
-            "Inbox",
+          ...(isCards ? CARDS_HEADER : TAB_ROOT),
+          headerStyle:
+            isCards && place.view === "needs"
+              ? { backgroundColor: paper }
+              : undefined,
+          title: source?.name ?? "Inbox",
         }}
       />
       <InboxToolbar
-        sources={sources.data ?? []}
+        sources={sources}
         selected={place.sourceId}
         onSelect={(sourceId) => goToPlace({ sourceId })}
-        onOpenDeck={
-          place.view === "needs" && list.items.some(isAnswerable)
-            ? () => router.push("/deck")
-            : undefined
-        }
       />
     </>
   );

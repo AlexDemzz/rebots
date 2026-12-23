@@ -19,8 +19,9 @@ export const TAB_ROOT = {
   headerShadowVisible: false,
 } satisfies NativeStackNavigationOptions;
 
-/** A screen that doesn't scroll as a whole: it starts under its header, not behind it. */
-export const PLAIN_HEADER = {
-  headerTransparent: false,
+/** Over the cards: they don't scroll, so nothing goes behind it, and they need the height. */
+export const CARDS_HEADER = {
+  headerLargeTitleEnabled: false,
   headerShadowVisible: false,
+  headerTransparent: false,
 } satisfies NativeStackNavigationOptions;

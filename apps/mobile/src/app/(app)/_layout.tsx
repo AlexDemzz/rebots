@@ -1,34 +1,41 @@
 import { Stack } from "expo-router";
-import { useCSSVariable } from "uniwind";
 
-import { PLAIN_HEADER, SHEET } from "@/theme/screen-options";
+import { useInboxLayout } from "@/inbox/layout";
+import { PushBridge } from "@/push/push-bridge";
+import { SHEET } from "@/theme/screen-options";
 
 export const unstable_settings = { anchor: "(tabs)" };
 
 const AppLayout = () => {
-  const background = String(useCSSVariable("--color-background"));
+  const layout = useInboxLayout();
   return (
-    <Stack screenOptions={{ headerBackButtonDisplayMode: "minimal" }}>
-      <Stack.Screen
-        name="(tabs)"
-        options={{ headerShown: false, title: "Inbox" }}
-      />
-      <Stack.Screen name="item/[id]" options={{ title: "" }} />
-      <Stack.Screen
-        name="deck"
-        // Swiping right answers there, so it can't also mean "back".
-        options={{
-          ...PLAIN_HEADER,
-          headerStyle: { backgroundColor: background },
-          title: "",
-          gestureEnabled: false,
-        }}
-      />
-      <Stack.Screen
-        name="snooze/[id]"
-        options={{ ...SHEET, title: "Snooze until" }}
-      />
-    </Stack>
+    <>
+      <Stack screenOptions={{ headerBackButtonDisplayMode: "minimal" }}>
+        <Stack.Protected guard={layout === null}>
+          <Stack.Screen
+            name="choose-layout"
+            options={{ headerShown: false, animation: "fade" }}
+          />
+        </Stack.Protected>
+        <Stack.Protected guard={layout !== null}>
+          <Stack.Screen
+            name="(tabs)"
+            options={{ headerShown: false, title: "Inbox" }}
+          />
+          <Stack.Screen
+            name="item/[id]"
+            // One at a time: an undo or a notification changes the ask in place.
+            dangerouslySingular={() => "item"}
+            options={{ title: "" }}
+          />
+          <Stack.Screen
+            name="snooze/[id]"
+            options={{ ...SHEET, title: "Snooze until" }}
+          />
+        </Stack.Protected>
+      </Stack>
+      <PushBridge />
+    </>
   );
 };
 

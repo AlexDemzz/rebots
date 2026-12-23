@@ -22,7 +22,7 @@ const show = (
   { duration = 4000, ...content }: ToastInput
 ) => {
   if (!manager) {
-    return undefined;
+    return;
   }
   // One at a time: no older notice offers an undo whose window has passed.
   if (shownId) {

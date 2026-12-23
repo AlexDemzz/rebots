@@ -4,29 +4,32 @@ import { useCSSVariable } from "uniwind";
 
 /** One icon of the app: an SF Symbol on iOS and the Material Symbol that means the same on Android. */
 const SYMBOLS = {
+  check: { ios: "checkmark", android: "check" },
   chevron: { ios: "chevron.right", android: "chevron_right" },
   copy: { ios: "doc.on.doc", android: "content_copy" },
   dismiss: { ios: "xmark", android: "close" },
+  list: { ios: "chevron.up", android: "keyboard_arrow_up" },
   open: { ios: "arrow.up.right", android: "arrow_outward" },
   snooze: { ios: "moon.zzz", android: "snooze" },
+  write: { ios: "pencil", android: "edit" },
   warning: { ios: "exclamationmark.triangle", android: "warning" },
 } as const satisfies Record<string, { ios: SFSymbol; android: AndroidSymbol }>;
 
-type SymbolColor =
+type IconColor =
   | "foreground"
   | "muted"
   | "danger"
   | "warning"
   | "brand-foreground";
 
-export const Symbol = ({
+export const Icon = ({
   name,
   size = 18,
   color = "foreground",
 }: {
   name: keyof typeof SYMBOLS;
   size?: number;
-  color?: SymbolColor;
+  color?: IconColor;
 }) => {
   const tint = useCSSVariable(`--color-${color}`);
   return (

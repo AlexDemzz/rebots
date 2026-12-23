@@ -5,7 +5,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { HeroUINativeProvider } from "heroui-native/provider";
 import type { HeroUINativeConfig } from "heroui-native/provider";
 import { useToast } from "heroui-native/toast";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
@@ -33,6 +33,7 @@ const Navigation = () => {
   const session = authClient.useSession();
   const { toast } = useToast();
   const isSignedIn = Boolean(session.data);
+  const [isKnown, setIsKnown] = useState(false);
 
   useEffect(() => connectToasts(toast), [toast]);
   useEffect(() => {
@@ -42,7 +43,12 @@ const Navigation = () => {
     }
   }, [session.isPending, isSignedIn]);
 
-  if (session.isPending && !isSignedIn) {
+  // Signed out, Better Auth is "pending" again each time it asks, which it does on every return to
+  // the app: taking the screens away then would lose the code step, or leave nothing at all.
+  if (!isKnown && (isSignedIn || !session.isPending)) {
+    setIsKnown(true);
+  }
+  if (!isKnown) {
     return null;
   }
   return (

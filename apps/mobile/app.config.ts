@@ -4,6 +4,14 @@ import type { ExpoConfig } from "expo/config";
 // runs on the developer's own machine (packages/auth/src/index.ts).
 const isDevelopment = process.env.APP_VARIANT === "development";
 
+// Public identifiers: a token made for one of them is only good for its own app.
+const GOOGLE = "391025566675";
+const GOOGLE_WEB_CLIENT = `${GOOGLE}-c64dfsjtchqake2taml4kv94iuecl5ea`;
+const GOOGLE_IOS_CLIENT = isDevelopment
+  ? `${GOOGLE}-mg4658n4sacsa4lbd72q5necgsdnu578`
+  : `${GOOGLE}-ucf0hftkuvj4rka1casdbbrs6l76981t`;
+const GOOGLE_DOMAIN = "apps.googleusercontent.com";
+
 const PAPER = "#f9f7ee";
 const NIGHT = "#0f0f0f";
 
@@ -21,6 +29,7 @@ const config: ExpoConfig = {
     bundleIdentifier: isDevelopment
       ? "app.rebots.mobile.dev"
       : "app.rebots.mobile",
+    usesAppleSignIn: true,
     config: { usesNonExemptEncryption: false },
   },
   android: {
@@ -33,8 +42,18 @@ const config: ExpoConfig = {
     // Push on Android goes through Firebase. Leave this out until the file exists.
     googleServicesFile: process.env.GOOGLE_SERVICES_JSON,
   },
+  extra: {
+    googleWebClientId: `${GOOGLE_WEB_CLIENT}.${GOOGLE_DOMAIN}`,
+    googleIosClientId: `${GOOGLE_IOS_CLIENT}.${GOOGLE_DOMAIN}`,
+  },
   plugins: [
     "expo-router",
+    "expo-apple-authentication",
+    "./plugins/with-plain-text-fields.mjs",
+    [
+      "@react-native-google-signin/google-signin",
+      { iosUrlScheme: `com.googleusercontent.apps.${GOOGLE_IOS_CLIENT}` },
+    ],
     "expo-secure-store",
     [
       "expo-font",
@@ -68,6 +87,7 @@ const config: ExpoConfig = {
         mode: isDevelopment ? "development" : "production",
       },
     ],
+    "./plugins/with-notification-launch.mjs",
   ],
   experiments: {
     typedRoutes: true,

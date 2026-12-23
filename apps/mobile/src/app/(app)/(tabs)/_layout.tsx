@@ -43,9 +43,12 @@ const TabLayout = () => {
           md="inbox"
         />
         <NativeTabs.Trigger.Label>Inbox</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Badge hidden={waiting === 0}>
-          {waiting > 99 ? "99+" : String(waiting)}
-        </NativeTabs.Trigger.Badge>
+        {/* `hidden` does nothing on a badge that holds text. */}
+        {waiting > 0 ? (
+          <NativeTabs.Trigger.Badge>
+            {waiting > 99 ? "99+" : String(waiting)}
+          </NativeTabs.Trigger.Badge>
+        ) : null}
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="sources">
         <NativeTabs.Trigger.Icon

@@ -61,7 +61,7 @@ export const useTriage = ({
       for (const { queryKey, index, row: entry } of places) {
         queryClient.setQueryData<InboxListItem[]>(queryKey, (rows) =>
           rows && !rows.some((other) => other.id === id)
-            ? rows.toSpliced(index, 0, entry)
+            ? [...rows.slice(0, index), entry, ...rows.slice(index)]
             : rows
         );
       }
@@ -147,6 +147,11 @@ export const useTriage = ({
         }),
       ({ item, undoUntil }) => {
         unsentReplies.delete(target.id);
+        // Opened again before it is fetched, it must not ask for an answer it has.
+        queryClient.setQueryData(
+          trpc.inbox.get.queryKey({ id: target.id }),
+          (detail) => detail && { ...detail, ...item, undoUntil }
+        );
         const label = item.answer?.actionLabel ?? (text ? "Reply" : "Answer");
         toast.info({
           title: `${label} · ${target.bot}`,
