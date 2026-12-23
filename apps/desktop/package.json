@@ -39,7 +39,7 @@
       "url": "https://downloads.rebots.app"
     },
     "mac": {
-      "icon": "resources/icon.png",
+      "icon": "resources/icon.icon",
       "category": "public.app-category.productivity",
       "artifactName": "${productName}-mac-${arch}.${ext}",
       "target": [
