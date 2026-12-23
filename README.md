@@ -58,6 +58,12 @@ There are no passwords. People continue with Google or Apple, or enter their ema
 
 App directories (ChatGPT, Claude) review the MCP server with an account that has no mailbox. Set `REVIEW_EMAIL` and `REVIEW_CODE` (6 digits) and that one address signs in with that code, without an email. Leave them unset otherwise, and keep only sample data in the account: a fixed code is weaker than an emailed one.
 
+## Phone notifications
+
+New items, wakes, applied defaults, expiries and failed deliveries reach the owner through [ntfy](https://ntfy.sh), if they set a topic in Settings, and through the [Expo push service](https://docs.expo.dev/push-notifications/sending-notifications/) on every phone the mobile app registered with `devices.register`. The per-minute job reads Expo's receipts and forgets phones that are gone. There is nothing to configure: sending through Expo needs no access token unless "enhanced push security" is turned on for the Expo project, which this server does not support yet.
+
+The app signs in with its URL scheme as its origin: `rebots://` is trusted everywhere, `rebots-dev://` (the development build) only by a server on `localhost`.
+
 ## Desktop
 
 ```sh

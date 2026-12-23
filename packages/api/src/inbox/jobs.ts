@@ -1,28 +1,24 @@
 import { purgeOldDeliveryPayloads, runDueDeliveries } from "./deliveries";
+import { forgetGoneDevices } from "./devices";
 import { expireDueItems, wakeSnoozedItems } from "./items";
 import type { SettleOutcome } from "./items";
-import { pushToOwner } from "./notify";
+import { notifyOwner } from "./notify";
 import type { OwnerMessage } from "./notify";
-import { itemUrl } from "./public";
 import type { ItemRow } from "./public";
 import type { InboxRuntime } from "./runtime";
 import { runInGroups } from "./sequential";
 import { purgeSignInRecords } from "./sign-in-records";
 
-const messageFor = (
-  runtime: InboxRuntime,
-  row: ItemRow,
-  title: string
-): OwnerMessage => ({
+const messageFor = (row: ItemRow, title: string): OwnerMessage => ({
   title,
   body: row.title,
-  click: itemUrl(runtime.baseUrl, row.id),
+  itemId: row.id,
+  sourceId: row.sourceId,
   priority: 3,
   tags: [row.kind],
 });
 
 const settledMessage = (
-  runtime: InboxRuntime,
   outcome: SettleOutcome
 ): { userId: string; message: OwnerMessage } | null => {
   if (outcome.kind === "skipped") {
@@ -33,7 +29,7 @@ const settledMessage = (
     outcome.kind === "answered"
       ? `Default applied: ${row.answer?.actionLabel ?? "default"}`
       : `Expired with no answer · ${row.bot}`;
-  return { userId: row.userId, message: messageFor(runtime, row, title) };
+  return { userId: row.userId, message: messageFor(row, title) };
 };
 
 // A Worker holds six connections at once. A seventh push would spend its timeout in the queue.
@@ -82,12 +78,18 @@ export const runScheduledWork = async (runtime: InboxRuntime) => {
   const pushes = [
     ...woken.map((row) => ({
       userId: row.userId,
-      message: messageFor(runtime, row, `Back from snooze · ${row.bot}`),
+      message: messageFor(row, `Back from snooze · ${row.bot}`),
     })),
-    ...settled.flatMap((outcome) => settledMessage(runtime, outcome) ?? []),
+    ...settled.flatMap((outcome) => settledMessage(outcome) ?? []),
   ];
   await runInGroups(pushes, PUSHES_AT_ONCE, (push) =>
-    pushToOwner(runtime, push.userId, push.message)
+    notifyOwner(runtime, push.userId, push.message)
+  );
+
+  const goneDevices = await attempt(
+    "gone devices",
+    () => forgetGoneDevices(runtime, now),
+    0
   );
 
   return {
@@ -96,5 +98,6 @@ export const runScheduledWork = async (runtime: InboxRuntime) => {
     deliveries,
     purged,
     signInRecords,
+    goneDevices,
   };
 };

@@ -7,10 +7,17 @@ import {
   user,
   verification,
 } from "@rebots/db/schema/auth";
-import { delivery, item, source, userSettings } from "@rebots/db/schema/inbox";
+import {
+  delivery,
+  item,
+  pushDevice,
+  source,
+  userSettings,
+} from "@rebots/db/schema/inbox";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 
+import { registerDevice } from "./devices";
 import { itemInputSchema } from "./item-input";
 import { answerItem } from "./items";
 import { runScheduledWork } from "./jobs";
@@ -110,6 +117,11 @@ const fillInbox = async (
     ntfyServer: "https://ntfy.sh",
     ntfyTopic: "topic",
   });
+  await registerDevice(runtime.db, {
+    userId,
+    token: `ExponentPushToken[${userId}]`,
+    platform: "ios",
+  });
 };
 
 describe("deleting an account", () => {
@@ -129,7 +141,7 @@ describe("deleting an account", () => {
 
     // One row each: the other owner's.
     const left = await Promise.all(
-      [source, item, delivery, userSettings].map((table) =>
+      [source, item, delivery, userSettings, pushDevice].map((table) =>
         db.select({ userId: table.userId }).from(table)
       )
     );

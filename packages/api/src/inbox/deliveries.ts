@@ -5,8 +5,8 @@ import { and, asc, eq, inArray, isNotNull, lte, ne } from "drizzle-orm";
 import { decryptSecret, newId } from "./crypto";
 import { inTurn } from "./in-turn";
 import { statusAfterArrival } from "./items";
-import { pushToOwner } from "./notify";
-import { itemUrl, testEvent } from "./public";
+import { notifyOwner } from "./notify";
+import { testEvent } from "./public";
 import { classifyResponse, describeStatus, nextAttemptAt } from "./retry";
 import type { ResponseOutcome } from "./retry";
 import type { InboxRuntime } from "./runtime";
@@ -160,10 +160,11 @@ const markUnsent = async (
     .where(and(eq(item.id, itemId), eq(item.status, "answered")))
     .returning();
   if (updated && !retryAt) {
-    await pushToOwner(deps, updated.userId, {
+    await notifyOwner(deps, updated.userId, {
       title: `Not delivered to ${updated.bot}`,
       body: updated.title,
-      click: itemUrl(deps.baseUrl, updated.id),
+      itemId: updated.id,
+      sourceId: updated.sourceId,
       priority: 4,
       tags: ["warning"],
     });

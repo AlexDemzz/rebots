@@ -1,6 +1,7 @@
 import { cimd } from "@better-auth/cimd";
 import { defineRequestState, hasRequestState } from "@better-auth/core/context";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
+import { expo } from "@better-auth/expo";
 import { mcp } from "@better-auth/mcp";
 import type { InboxDatabase } from "@rebots/db";
 import * as schema from "@rebots/db/schema/auth";
@@ -93,6 +94,18 @@ const parseReviewAccount = ({ REVIEW_EMAIL, REVIEW_CODE }: AuthConfig) => {
   const code = REVIEW_CODE?.trim() ?? "";
   return email && /^\d{6}$/u.test(code) ? { email, code } : null;
 };
+
+const APP_ORIGIN = "rebots://";
+const APP_DEV_ORIGIN = "rebots-dev://";
+
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+// The mobile app has no web origin: it names its scheme instead. Its development build is
+// only let in by a server that runs on the developer's own machine.
+const trustedOrigins = (baseUrl: string) =>
+  LOOPBACK_HOSTS.has(new URL(baseUrl).hostname)
+    ? [baseUrl, APP_ORIGIN, APP_DEV_ORIGIN]
+    : [baseUrl, APP_ORIGIN];
 
 const RESTRICTED_MESSAGE = "Sign-in is restricted on this instance.";
 
@@ -284,7 +297,10 @@ export const createAuth = (
       provider: "sqlite",
       schema,
     }),
-    trustedOrigins: [env.BETTER_AUTH_URL, ...socialOrigins(env)],
+    trustedOrigins: [
+      ...trustedOrigins(env.BETTER_AUTH_URL),
+      ...socialOrigins(env),
+    ],
     hooks: {
       before: beforeHook(database, env.BETTER_AUTH_SECRET, allowedEmails),
       after: afterHook(env.BETTER_AUTH_SECRET),
@@ -417,6 +433,8 @@ export const createAuth = (
         fetchClientMetadataResource: (input, init) => fetch(input, init),
         metadataProfile: "mcp-2026-07-28",
       }),
+      // Reads the app's expo-origin header as the Origin that native requests don't have.
+      expo(),
       tanstackStartCookies(),
     ],
   });

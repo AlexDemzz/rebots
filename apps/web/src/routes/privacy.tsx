@@ -66,7 +66,8 @@ const PrivacyPage = () => {
           </li>
           <li>
             <strong>Your notification settings:</strong> the ntfy server and
-            topic, if you set them.
+            topic, if you set them, and a push token for each phone where you
+            allow notifications in the mobile app.
           </li>
         </LegalList>
         <p>
@@ -124,11 +125,18 @@ const PrivacyPage = () => {
             deadline applies it. Anyone who knows a public ntfy topic can read
             all of this.
           </li>
+          <li>
+            <strong>Expo, and Apple or Google</strong>, only if you allow
+            notifications in the mobile app, deliver them to your phone. They
+            receive the same details, with an identifier of the ask instead of
+            the link, and how many asks are waiting.
+          </li>
         </LegalList>
         <p>
-          Cloudflare is a US company and may process data outside the European
-          Economic Area. It relies on the EU–US Data Privacy Framework and the
-          European Commission’s standard contractual clauses.
+          Cloudflare, Expo, Apple and Google are US companies and may process
+          data outside the European Economic Area. Cloudflare relies on the
+          EU–US Data Privacy Framework and the European Commission’s standard
+          contractual clauses.
         </p>
       </LegalSection>
       <LegalSection title="How long it is kept">
@@ -152,6 +160,10 @@ const PrivacyPage = () => {
             most 25 months.
           </li>
           <li>A sign-in code works for 10 minutes.</li>
+          <li>
+            A phone’s push token is erased when you sign out of the app, when
+            the phone is reported gone, or when you delete your account.
+          </li>
         </LegalList>
       </LegalSection>
       <LegalSection id="cookies" title="Cookies">

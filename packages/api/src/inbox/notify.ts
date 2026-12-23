@@ -2,9 +2,11 @@ import type { InboxDatabase } from "@rebots/db";
 import { userSettings } from "@rebots/db/schema/inbox";
 import { eq } from "drizzle-orm";
 
+import { pushToDevices } from "./devices";
 import { assertOutboundUrl } from "./outbound-url";
 import { itemUrl } from "./public";
 import type { ItemRow } from "./public";
+import type { InboxRuntime } from "./runtime";
 
 const PRIORITY_BY_KIND: Record<ItemRow["kind"], number> = {
   approval: 4,
@@ -73,60 +75,73 @@ export const publishToNtfy = async (
 export interface OwnerMessage {
   title: string;
   body: string;
-  click: string;
+  /** Opened from the notification. Null when it is about several items. */
+  itemId: string | null;
+  sourceId: string;
+  /** From 1 to 5, as ntfy counts. */
   priority: number;
   tags: string[];
 }
 
-export const pushToOwner = async (
-  deps: { db: InboxDatabase; fetch: typeof fetch },
+export type NotifyDeps = Pick<InboxRuntime, "db" | "fetch" | "baseUrl" | "now">;
+
+const pushToNtfy = async (
+  deps: NotifyDeps,
   userId: string,
-  message: OwnerMessage
+  { itemId, title, body, priority, tags }: OwnerMessage
 ) => {
   const settings = await getUserSettings(deps.db, userId);
   if (!settings.ntfyTopic) {
-    return false;
+    return;
   }
-  return publishToNtfy(
+  await publishToNtfy(
     deps.fetch,
     { server: settings.ntfyServer, topic: settings.ntfyTopic },
-    message
-  ).catch(() => false);
+    {
+      title,
+      body,
+      click: itemId
+        ? itemUrl(deps.baseUrl, itemId)
+        : new URL("/inbox", deps.baseUrl).toString(),
+      priority,
+      tags,
+    }
+  );
+};
+
+/** Reaches the owner on every channel they set up. Never rejects: a push that fails is lost. */
+export const notifyOwner = async (
+  deps: NotifyDeps,
+  userId: string,
+  message: OwnerMessage
+): Promise<void> => {
+  await Promise.allSettled([
+    pushToNtfy(deps, userId, message),
+    pushToDevices(deps, userId, message),
+  ]);
 };
 
 export const notifyNewItems = async (
-  deps: { db: InboxDatabase; fetch: typeof fetch; baseUrl: string },
+  deps: NotifyDeps,
   userId: string,
   sourceName: string,
   items: ItemRow[]
 ) => {
-  if (items.length === 0) {
-    return;
-  }
-  const settings = await getUserSettings(deps.db, userId);
-  if (!settings.ntfyTopic) {
-    return;
-  }
   const [first] = items;
   if (!first) {
     return;
   }
   const single = items.length === 1;
-  await publishToNtfy(
-    deps.fetch,
-    { server: settings.ntfyServer, topic: settings.ntfyTopic },
-    {
-      title: single
-        ? `${first.bot} · ${sourceName}`
-        : `${items.length} new items from ${sourceName}`,
-      body: single
-        ? first.title
-        : items.map((row) => `• ${row.title}`).join("\n"),
-      click: single
-        ? itemUrl(deps.baseUrl, first.id)
-        : new URL("/inbox", deps.baseUrl).toString(),
-      priority: Math.max(...items.map((row) => PRIORITY_BY_KIND[row.kind])),
-      tags: [first.kind],
-    }
-  ).catch(() => false);
+  await notifyOwner(deps, userId, {
+    title: single
+      ? `${first.bot} · ${sourceName}`
+      : `${items.length} new items from ${sourceName}`,
+    body: single
+      ? first.title
+      : items.map((row) => `• ${row.title}`).join("\n"),
+    itemId: single ? first.id : null,
+    sourceId: first.sourceId,
+    priority: Math.max(...items.map((row) => PRIORITY_BY_KIND[row.kind])),
+    tags: [first.kind],
+  });
 };
