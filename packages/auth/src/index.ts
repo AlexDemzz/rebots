@@ -10,12 +10,21 @@ import {
   createAuthMiddleware,
   getSessionFromCtx,
 } from "better-auth/api";
+import { decryptOAuthToken } from "better-auth/oauth2";
 import { emailOTP, jwt } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 
 import { CONSENT_SOURCE_HEADER, SOURCE_CLAIM, mcpResource } from "./mcp-grant";
+import { SESSION_NOT_FRESH, SIGN_IN_RESTRICTED } from "./sign-in-error";
+import {
+  isAppleRelayEmail,
+  revokeAppleToken,
+  socialOrigins,
+  socialProviders,
+} from "./social";
+import type { SocialConfig } from "./social";
 
-export interface AuthConfig {
+export interface AuthConfig extends SocialConfig {
   BETTER_AUTH_URL: string;
   BETTER_AUTH_SECRET: string;
   ALLOWED_EMAILS?: string;
@@ -53,13 +62,10 @@ const parseReviewAccount = ({ REVIEW_EMAIL, REVIEW_CODE }: AuthConfig) => {
   return email && /^\d{6}$/u.test(code) ? { email, code } : null;
 };
 
-const assertAllowedEmail = (allowedEmails: Set<string>, email: unknown) => {
-  if (typeof email !== "string" || !allowedEmails.has(normalizeEmail(email))) {
-    throw new APIError("FORBIDDEN", {
-      message: "Sign-in is restricted on this instance.",
-    });
-  }
-};
+const RESTRICTED_MESSAGE = "Sign-in is restricted on this instance.";
+
+const isAllowedEmail = (allowedEmails: Set<string>, email: unknown) =>
+  typeof email === "string" && allowedEmails.has(normalizeEmail(email));
 
 // Request-scoped so concurrent consent tabs in the same session never swap sources.
 const consentSource = defineRequestState<string | null>(() => null);
@@ -85,20 +91,68 @@ const bindConsentSource = async (
   await consentSource.set(owned.id);
 };
 
+// A connected account opens this one for good, so connecting asks for the same recent sign-in
+// that Better Auth asks for to disconnect one or to delete everything.
+const assertRecentSignIn = (createdAt: Date, freshAgeSeconds: number) => {
+  if (Date.now() - createdAt.getTime() >= freshAgeSeconds * 1000) {
+    throw new APIError("FORBIDDEN", {
+      code: SESSION_NOT_FRESH,
+      message: "Sign in again to connect an account.",
+    });
+  }
+};
+
+// The codes of an address that Apple made up go through Apple, which stops with the link.
+const assertKeepsMailbox = async (
+  database: InboxDatabase,
+  user: { id: string; email: string },
+  accountId: unknown
+) => {
+  if (!isAppleRelayEmail(user.email) || typeof accountId !== "string") {
+    return;
+  }
+  const linked = await database.query.account.findFirst({
+    where: { id: accountId, userId: user.id },
+    columns: { providerId: true },
+  });
+  if (linked?.providerId === "apple") {
+    throw new APIError("BAD_REQUEST", {
+      message: "Apple forwards your sign-in codes, so it stays connected.",
+    });
+  }
+};
+
 const beforeHook = (
   database: InboxDatabase,
   allowedEmails: Set<string> | null
 ) =>
   createAuthMiddleware(async (ctx) => {
     if (allowedEmails && RESTRICTED_EMAIL_PATHS.has(ctx.path)) {
-      assertAllowedEmail(allowedEmails, ctx.body?.email);
+      if (!isAllowedEmail(allowedEmails, ctx.body?.email)) {
+        throw new APIError("FORBIDDEN", { message: RESTRICTED_MESSAGE });
+      }
       return;
     }
-    if (ctx.path !== "/oauth2/consent" || ctx.body?.accept !== true) {
+    const isConsent = ctx.path === "/oauth2/consent" && ctx.body?.accept;
+    if (
+      !isConsent &&
+      ctx.path !== "/link-social" &&
+      ctx.path !== "/unlink-account"
+    ) {
       return;
     }
     const current = await getSessionFromCtx(ctx);
-    if (current) {
+    if (!current) {
+      return;
+    }
+    if (ctx.path === "/link-social") {
+      assertRecentSignIn(
+        current.session.createdAt,
+        ctx.context.sessionConfig.freshAge
+      );
+    } else if (ctx.path === "/unlink-account") {
+      await assertKeepsMailbox(database, current.user, ctx.body?.accountId);
+    } else {
       await bindConsentSource(
         database,
         current.user.id,
@@ -106,6 +160,11 @@ const beforeHook = (
       );
     }
   });
+
+// Nothing here calls Google or Apple for the person afterwards. Only the refresh token stays,
+// encrypted: Apple wants it back to cut the link.
+const withoutUnusedTokens = () =>
+  Promise.resolve({ data: { accessToken: null, idToken: null } });
 
 export const createAuth = (
   env: AuthConfig,
@@ -120,23 +179,58 @@ export const createAuth = (
       provider: "sqlite",
       schema,
     }),
-    trustedOrigins: [env.BETTER_AUTH_URL],
+    trustedOrigins: [env.BETTER_AUTH_URL, ...socialOrigins(env)],
     hooks: { before: beforeHook(database, allowedEmails) },
-    databaseHooks: allowedEmails
-      ? {
-          user: {
-            create: {
-              before: (newUser) => {
-                assertAllowedEmail(allowedEmails, newUser.email);
-                return Promise.resolve({ data: newUser });
-              },
-            },
-          },
-        }
-      : undefined,
     emailAndPassword: { enabled: false },
-    // Only within a day of signing in: Better Auth refuses an older session.
-    user: { deleteUser: { enabled: true } },
+    socialProviders: socialProviders(env),
+    account: {
+      encryptOAuthTokens: true,
+      accountLinking: {
+        // From Settings, a signed-in person may connect an account with another address, such as
+        // the one Apple makes up to hide theirs.
+        allowDifferentEmails: true,
+        // An emailed code always opens the account, even with nothing connected.
+        allowUnlinkingAll: true,
+      },
+    },
+    databaseHooks: {
+      account: {
+        create: { before: withoutUnusedTokens },
+        update: { before: withoutUnusedTokens },
+        delete: {
+          // Runs when an account is disconnected, and when the whole user is deleted.
+          after: async (removed, ctx) => {
+            if (
+              removed.providerId !== "apple" ||
+              !removed.refreshToken ||
+              !ctx
+            ) {
+              return;
+            }
+            try {
+              await revokeAppleToken(
+                env,
+                await decryptOAuthToken(removed.refreshToken, ctx.context)
+              );
+            } catch (error) {
+              console.error("Apple still lists Re:bots for this person", error);
+            }
+          },
+        },
+      },
+    },
+    onAPIError: { errorURL: `${env.BETTER_AUTH_URL}/login` },
+    user: {
+      // Only within a day of signing in: Better Auth refuses an older session.
+      deleteUser: { enabled: true },
+      validateUserInfo: ({ user }) =>
+        allowedEmails && !isAllowedEmail(allowedEmails, user.email)
+          ? {
+              error: SIGN_IN_RESTRICTED,
+              errorDescription: RESTRICTED_MESSAGE,
+            }
+          : undefined,
+    },
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
     rateLimit: {

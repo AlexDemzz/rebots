@@ -21,12 +21,9 @@ import { authClient } from "@/lib/auth-client";
 import { useTrackModal } from "@/lib/modal-open";
 import { toast } from "@/lib/toast";
 
-const STALE_SIGN_IN = "SESSION_EXPIRED";
+import { signInAgain } from "./sign-in-again";
 
-const signInAgain = async () => {
-  await authClient.signOut();
-  window.location.assign("/login");
-};
+const STALE_SIGN_IN = "SESSION_EXPIRED";
 
 export const DeleteAccount = () => {
   const [open, setOpen] = useState(false);

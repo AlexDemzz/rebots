@@ -24,6 +24,7 @@
     "@libsql/client": "catalog:",
     "@modelcontextprotocol/client": "2.6.0",
     "@rebots/config": "workspace:*",
+    "jose": "^6.3.1",
     "standardwebhooks": "^1.4.2",
     "typescript": "catalog:",
     "vitest": "^5.1.2"

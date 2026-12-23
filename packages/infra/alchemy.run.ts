@@ -12,6 +12,15 @@ export const SENDING_SUBDOMAIN = `mail.${APP_DOMAIN}`;
 export const DOWNLOADS_URL = `https://downloads.${APP_DOMAIN}`;
 // The public token of the PostHog project that counts visits to rebots.app.
 const POSTHOG_KEY = "phc_zRwymYVfsLbLSCupK9dShBscV99SzwnApocStGsE59GC";
+// The public half of rebots.app's sign-in with Google and Apple. Their secrets are build variables.
+const GOOGLE_CLIENT_ID =
+  "391025566675-c64dfsjtchqake2taml4kv94iuecl5ea.apps.googleusercontent.com";
+const APPLE = {
+  clientId: "app.rebots.web",
+  teamId: "SS8RFVJQ6A",
+  keyId: "9KLT4NS87H",
+  bundleIds: "app.rebots.mobile",
+};
 export const SENDER = `codes@${SENDING_SUBDOMAIN}`;
 
 export const email = Cloudflare.Email.SendEmail("Email", {
@@ -65,6 +74,32 @@ export const web = Cloudflare.Website.Vite(
         REVIEW_EMAIL: Config.withDefault(Config.String("REVIEW_EMAIL"), ""),
         REVIEW_CODE: Config.Redacted("REVIEW_CODE").pipe(
           Config.withDefault(Redacted.make(""))
+        ),
+        GOOGLE_CLIENT_ID: Config.withDefault(
+          Config.String("GOOGLE_CLIENT_ID"),
+          stage === "prod" ? GOOGLE_CLIENT_ID : ""
+        ),
+        GOOGLE_CLIENT_SECRET: Config.Redacted("GOOGLE_CLIENT_SECRET").pipe(
+          Config.withDefault(Redacted.make(""))
+        ),
+        APPLE_CLIENT_ID: Config.withDefault(
+          Config.String("APPLE_CLIENT_ID"),
+          stage === "prod" ? APPLE.clientId : ""
+        ),
+        APPLE_TEAM_ID: Config.withDefault(
+          Config.String("APPLE_TEAM_ID"),
+          stage === "prod" ? APPLE.teamId : ""
+        ),
+        APPLE_KEY_ID: Config.withDefault(
+          Config.String("APPLE_KEY_ID"),
+          stage === "prod" ? APPLE.keyId : ""
+        ),
+        APPLE_PRIVATE_KEY: Config.Redacted("APPLE_PRIVATE_KEY").pipe(
+          Config.withDefault(Redacted.make(""))
+        ),
+        APPLE_APP_BUNDLE_IDS: Config.withDefault(
+          Config.String("APPLE_APP_BUNDLE_IDS"),
+          stage === "prod" ? APPLE.bundleIds : ""
         ),
         DOWNLOADS_URL: Config.withDefault(
           Config.String("DOWNLOADS_URL"),

@@ -15,7 +15,7 @@ The full contract is in [docs/contract.md](docs/contract.md). The product resear
 
 ## Stack
 
-TanStack Start, tRPC and TanStack Query, TanStack Form, TanStack Hotkeys, zod, Drizzle on Cloudflare D1, Better Auth (email codes only, no passwords), shadcn on ui-sdk (`ui-sdk-rhea`), Ultracite (Oxlint + Oxfmt). It deploys to Cloudflare Workers with Alchemy, and a per-minute cron runs retries and deadlines. `apps/desktop` is an Electron window around the web app.
+TanStack Start, tRPC and TanStack Query, TanStack Form, TanStack Hotkeys, zod, Drizzle on Cloudflare D1, Better Auth (Google, Apple or an email code, no passwords), shadcn on ui-sdk (`ui-sdk-rhea`), Ultracite (Oxlint + Oxfmt). It deploys to Cloudflare Workers with Alchemy, and a per-minute cron runs retries and deadlines. `apps/desktop` is an Electron window around the web app.
 
 ```
 apps/web        TanStack Start app, MCP server at /mcp, OAuth consent page, cron entry in src/server.ts
@@ -42,7 +42,7 @@ After a schema change: `pnpm db:generate`. Alchemy applies migrations on dev and
 
 ## Deploy
 
-Every push to `main` deploys the `prod` stage through Cloudflare Workers Builds, connected to the `rebots-web-prod-…` Worker. Its deploy command is `cd packages/infra && CI=true CLOUDFLARE_API_TOKEN=$REBOTS_CF_TOKEN pnpm exec alchemy deploy --stage prod --yes`, and its build variables are `NODE_ENV`, `NODE_VERSION`, `CLOUDFLARE_ACCOUNT_ID`, plus the secrets `BETTER_AUTH_SECRET`, `REBOTS_ENCRYPTION_KEY` and `REBOTS_CF_TOKEN` (the "rebots deploy" API token). To deploy by hand:
+Every push to `main` deploys the `prod` stage through Cloudflare Workers Builds, connected to the `rebots-web-prod-…` Worker. Its deploy command is `cd packages/infra && CI=true CLOUDFLARE_API_TOKEN=$REBOTS_CF_TOKEN pnpm exec alchemy deploy --stage prod --yes`, and its build variables are `NODE_ENV`, `NODE_VERSION`, `CLOUDFLARE_ACCOUNT_ID`, plus the secrets `BETTER_AUTH_SECRET`, `REBOTS_ENCRYPTION_KEY`, `GOOGLE_CLIENT_SECRET`, `APPLE_PRIVATE_KEY` and `REBOTS_CF_TOKEN` (the "rebots deploy" API token). To deploy by hand:
 
 ```sh
 cd packages/infra && NODE_ENV=production npx alchemy deploy --stage prod --yes
@@ -52,7 +52,9 @@ cd packages/infra && NODE_ENV=production npx alchemy deploy --stage prod --yes
 
 ## Sign-in
 
-There are no passwords. People enter their email, get a 6-digit code (valid 10 minutes, 5 tries) and are signed in; a first sign-in creates the account. Codes are sent with Cloudflare Email Sending from `codes@mail.rebots.app`; the sending subdomain is provisioned by the `prod` stage only. Under `alchemy dev`, emails are not sent: the dev log prints the subject (which contains the code) and the message lands in `packages/infra/.alchemy/local/email`.
+There are no passwords. People continue with Google or Apple, or enter their email, get a 6-digit code (valid 10 minutes, 5 tries) and are signed in; a first sign-in creates the account. Codes are sent with Cloudflare Email Sending from `codes@mail.rebots.app`; the sending subdomain is provisioned by the `prod` stage only. Under `alchemy dev`, emails are not sent: the dev log prints the subject (which contains the code) and the message lands in `packages/infra/.alchemy/local/email`.
+
+**Google and Apple** each show up on the sign-in page once their credentials are set (`apps/web/.env.schema` lists them). A sign-in whose verified email already has an account opens that account. Settings connects and disconnects them, whatever their address, within a day of signing in. Disconnecting Apple or deleting the account also revokes Apple's token. The one link that has to stay is Apple's when it forwards the account's mail. On rebots.app the public ids are in `packages/infra/alchemy.run.ts`, and `GOOGLE_CLIENT_SECRET` and `APPLE_PRIVATE_KEY` are build secrets. The Google client also accepts `http://localhost:3001`; Apple refuses localhost, so test it on a public address. Apple asks for a secret signed with the key, which the server makes itself: nothing expires. For people who hide their email, `mail.rebots.app` and `cf-bounce.mail.rebots.app`, the envelope sender whose SPF Apple checks, are registered with Apple's private relay. The desktop app only offers the email code: it opens other sites in the browser, where the session would land.
 
 App directories (ChatGPT, Claude) review the MCP server with an account that has no mailbox. Set `REVIEW_EMAIL` and `REVIEW_CODE` (6 digits) and that one address signs in with that code, without an email. Leave them unset otherwise, and keep only sample data in the account: a fixed code is weaker than an emailed one.
 

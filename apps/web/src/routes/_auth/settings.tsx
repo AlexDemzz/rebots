@@ -27,6 +27,8 @@ import {
 } from "@/components/heading";
 import { PageHeader, PageTitle } from "@/components/page-header";
 import { GUTTERS, PaneScroller } from "@/components/pane";
+import { SignInMethods } from "@/components/sign-in-methods";
+import { getSignInMethods } from "@/functions/get-sign-in-methods";
 import { getDesktopBridge } from "@/lib/desktop";
 import { toast } from "@/lib/toast";
 import { useDraft } from "@/lib/use-draft";
@@ -250,6 +252,7 @@ const DesktopNotifications = () => {
 const SettingsPage = () => {
   const trpc = useTRPC();
   const settings = useSuspenseQuery(trpc.settings.get.queryOptions());
+  const signInMethods = Route.useLoaderData();
 
   return (
     <>
@@ -273,6 +276,12 @@ const SettingsPage = () => {
           <Separator />
           <DesktopNotifications />
           <Separator />
+          {signInMethods.length > 0 && (
+            <>
+              <SignInMethods methods={signInMethods} />
+              <Separator />
+            </>
+          )}
           <DeleteAccount />
         </div>
       </PaneScroller>
@@ -282,10 +291,14 @@ const SettingsPage = () => {
 
 export const Route = createFileRoute("/_auth/settings")({
   loader: async ({ context: { queryClient, trpc } }) => {
-    await queryClient.query({
-      ...trpc.settings.get.queryOptions(),
-      staleTime: "static",
-    });
+    const [signInMethods] = await Promise.all([
+      getSignInMethods(),
+      queryClient.query({
+        ...trpc.settings.get.queryOptions(),
+        staleTime: "static",
+      }),
+    ]);
+    return signInMethods;
   },
   component: SettingsPage,
 });
