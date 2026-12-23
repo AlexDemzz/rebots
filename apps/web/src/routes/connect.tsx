@@ -1,4 +1,3 @@
-import { AGENT_LINE } from "@rebots/api/inbox/agent-rules";
 import { TOOLS } from "@rebots/api/inbox/tools";
 import { mcpResource } from "@rebots/auth/mcp-grant";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -118,17 +117,9 @@ const ConnectPage = () => {
                 your inbox
               </Link>
               . Answer it there, and the agent picks your answer up the next
-              time it looks.
+              time it looks. The agent asks you in chat too, so you can answer
+              in either place.
             </p>
-          </LegalSection>
-          <LegalSection title="Make it a habit">
-            <p>
-              Connecting the server does not make an agent use it. This line
-              does, once you add it to the agent’s own instructions. The agent
-              still asks you in chat, and what you don’t answer there waits in
-              your inbox:
-            </p>
-            <CopyLine value={AGENT_LINE} copyLabel="Copy the instruction" />
           </LegalSection>
           <LegalSection title="What an agent can do">
             <LegalList>

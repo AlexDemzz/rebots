@@ -1,10 +1,16 @@
 import { FunkyHeadline } from "@/components/brand/funky-headline";
+import type { DesktopPlatform } from "@/lib/downloads";
 
 import { ACCENT_BOT_LOOP } from "./accent-bot-motion";
 import { GetStartedActions } from "./get-started-actions";
 import { StopMotionScene } from "./stop-motion-scene";
 
-export const DownloadBand = () => (
+export const DownloadBand = ({
+  platform,
+}: {
+  /** What requestPlatform read for this page. */
+  platform: DesktopPlatform | null;
+}) => (
   <section
     aria-labelledby="download-title"
     className="page-grid bg-brand on-brand border-ink col-[full] border-t-2 pt-(--section-space) pb-10"
@@ -20,12 +26,12 @@ export const DownloadBand = () => (
             { text: "on read.", scale: 1.3 },
           ]}
         />
-        <p className="max-w-[40ch] text-lg/relaxed">
+        <p className="max-w-[26.5em] text-lg/relaxed">
           Re:bots runs on macOS, Windows and Linux, in your menu bar or tray.
           The same inbox opens in any browser, and the iOS and Android apps are
           in beta.
         </p>
-        <GetStartedActions variant="ink" />
+        <GetStartedActions platform={platform} variant="ink" />
       </div>
       <StopMotionScene
         className="mx-auto w-full max-w-[22rem]"

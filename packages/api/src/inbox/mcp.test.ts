@@ -7,7 +7,7 @@ import { oauthClient, oauthConsent } from "@rebots/db/schema/auth";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { AGENT_RULES } from "./agent-rules";
+import { AGENT_RULES, ASK_IN_CHAT } from "./agent-rules";
 import { answerItem } from "./items";
 import { handleMcp } from "./mcp";
 import type { VerifyOAuth } from "./mcp";
@@ -176,6 +176,32 @@ describe("MCP", () => {
     });
 
     expect([empty.isError, both.isError]).toStrictEqual([true, true]);
+  });
+
+  it("reminds the agent to ask in chat only while an ask still waits", async () => {
+    const { runtime, client } = await connect();
+    const file = async () => {
+      const { content } = await client.callTool({
+        name: TOOLS.fileItems,
+        arguments: { item: ask },
+      });
+      return content.map((block) => (block.type === "text" ? block.text : ""));
+    };
+
+    const [created = "", ...afterCreated] = await file();
+    await answerItem(runtime.db, {
+      userId: "usr_1",
+      itemId: filedItemSchema.parse(JSON.parse(created)).item.id,
+      action: "yes",
+      text: null,
+      by: "owner",
+      baseUrl: runtime.baseUrl,
+      now: runtime.now(),
+    });
+    const [, ...afterAnswered] = await file();
+
+    expect(afterCreated).toStrictEqual([ASK_IN_CHAT]);
+    expect(afterAnswered).toStrictEqual([]);
   });
 
   it("declares as read-only only the tool that changes nothing", async () => {

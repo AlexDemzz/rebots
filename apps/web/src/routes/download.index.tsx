@@ -32,6 +32,7 @@ import {
 import type { DesktopOs, MobileOs } from "@/lib/downloads";
 import { DOWNLOAD_OG_IMAGE, marketingHead } from "@/lib/marketing-head";
 import { repoStarsQuery } from "@/lib/repo-stars-query";
+import { requestPlatform } from "@/lib/request-platform";
 
 const DESCRIPTION =
   "Download the Re:bots desktop app for macOS, Windows and Linux, and answer your AI agents from your menu bar or tray.";
@@ -107,11 +108,11 @@ const MobileOsCard = ({ os }: { os: MobileOs }) => {
 
 /**
  * What a phone or a tablet gets in place of the download pill. The touch screen decides, in
- * CSS, so it is already there in the server's page, which is the same for every visitor.
+ * CSS, so it is already there in the server's page, even for an iPad that passes for a Mac.
  */
 const MobileStart = () => (
   <div className="hidden flex-col items-start gap-5 pointer-coarse:flex">
-    <p className="max-w-[46ch] text-lg/relaxed">
+    <p className="max-w-[30.5em] text-lg/relaxed">
       The iOS and Android apps are in beta: join below. Your inbox also works
       here, in your browser.
     </p>
@@ -127,7 +128,7 @@ const MobileStart = () => (
 );
 
 const DownloadPage = () => {
-  const { stars } = Route.useLoaderData();
+  const { stars, platform } = Route.useLoaderData();
 
   return (
     <LandingShell stars={stars}>
@@ -141,14 +142,14 @@ const DownloadPage = () => {
           className="text-9xl"
           lines={DOWNLOAD_LINES}
         />
-        <p className="max-w-[46ch] text-lg/relaxed">
+        <p className="max-w-[30.5em] text-lg/relaxed">
           Your inbox, in your menu bar or tray. It counts the asks that are
           waiting and notifies you when a new one lands.
         </p>
-        {/* Every build is listed below, so an unknown system needs no pill here. The pill
-            comes once the system is known, and its room is kept until then. */}
+        {/* Every build is listed below, so an unknown system needs no pill here. Its room is
+            kept, because an iPad with a trackpad has the pill until the page runs. */}
         <div className="min-h-12">
-          <DownloadButton fallback={<MobileStart />} />
+          <DownloadButton platform={platform} fallback={<MobileStart />} />
         </div>
       </section>
       {/* On a phone, its own apps come first. */}
@@ -174,9 +175,11 @@ const DownloadPage = () => {
 
 export const Route = createFileRoute("/download/")({
   loader: async ({ context: { queryClient } }) => ({
+    platform: requestPlatform(),
     stars: await queryClient.query(repoStarsQuery),
   }),
-  headers: () => ({ "Cache-Control": "public, max-age=300" }),
+  // Private: the download button is written for the visitor's system.
+  headers: () => ({ "Cache-Control": "private, max-age=300" }),
   staticData: { scheme: "light" },
   head: () => ({
     ...marketingHead({

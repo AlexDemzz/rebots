@@ -160,7 +160,7 @@ Marketing:
 
 - **Display:** `text-8xl` for section headlines and legal openers, `text-9xl` for download pages and the closing yellow band; the hero has its own size. That is the size of a line at `scale: 1`, and each line multiplies it (0.62 to 2 today). `FunkyHeadline` then shrinks the block until its widest line fits the nearest `@container`, so wrap it in one.
 - **Headline:** step and card titles in Geist. 1.25rem for smaller blocks.
-- **Lead:** opening paragraphs, 40 to 48ch wide.
+- **Lead:** opening paragraphs, 40 to 48ch wide. Above a button, write that width in `em` (46ch of Geist is 30.5em): `ch` follows the font that is loaded, so the text wraps again when Geist arrives and moves the button.
 - **Prose:** other paragraphs, and legal text up to 65ch.
 - **Caption:** 0.875rem in `muted-foreground`, for a short note beside a title or a list. All other marketing text is ink.
 
@@ -325,6 +325,12 @@ The app's rules, with the system's own parts: tab bar, header and its title, men
 - **Marketing controls:** short `ease-out` transitions. The logo row is the one continuous scroll.
 - **The liquid release** is the brand's one signature motion: when the last ask is answered, the two drops of the colon stretch and let go, once. It plays today only in the landing's sample inbox (`apps/web/src/components/landing/preview/liquid-release.tsx`).
 - **Reduced motion:** a loop becomes its still image, and movement becomes a fade or nothing. Put CSS motion behind `motion-safe:`.
+
+### Store Images
+
+The images of the App Store and Google Play are posters: a headline in Londrina, **centered** and alone, over a real screen in a drawn device, on yellow or on paper in turn. No illustration on them. The pile of cards is shown on phones only: a tablet shows the inbox, with the list beside the open question. `scripts/store-images` draws them.
+
+The App Store's preview is the launch film, upright: the same script, scenes and sound, in under 30 seconds, with the filmed app on an iPhone in place of the desktop inbox. Its headlines are centered. No price and no date in the asks the app shows. It reads without sound, since it plays muted.
 
 ### Copy
 

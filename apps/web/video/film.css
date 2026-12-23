@@ -1,0 +1,715 @@
+@import "../../../packages/ui/src/styles/globals.css";
+@source "../src/**/*.{ts,tsx}";
+
+/* The film sets every pose itself. */
+*,
+*::before,
+*::after {
+  transition: none !important;
+  animation: none !important;
+  caret-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+  scrollbar-width: none;
+}
+
+.film {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.fill,
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.wipes {
+  z-index: 50;
+}
+
+.headline {
+  position: absolute;
+  font-family: var(--font-funky);
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.headline.centred {
+  inset-inline: 0;
+  text-align: center;
+}
+
+.address {
+  display: inline-block;
+  padding: 0.24em 0.7em 0.3em;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--brand);
+  font-size: 72px;
+  line-height: 1.2;
+}
+
+.line {
+  position: absolute;
+  margin: 0;
+  font-weight: 600;
+  font-size: 46px;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.film img {
+  max-width: none;
+}
+
+.ticket {
+  position: absolute;
+  container-type: inline-size;
+  width: 340px;
+  zoom: 1.7;
+}
+
+.ticket-text {
+  padding: 16px 52px 18px 28px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.ticket-text > span:first-child {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.ticket-dot {
+  position: absolute;
+  top: 18px;
+  right: 24px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+/* The inbox */
+.window {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 996px;
+  transform-origin: 0 0;
+}
+
+.window [data-pressed] [data-slot="ballot-item"]:first-child button {
+  background: color-mix(in oklch, var(--foreground) 12%, transparent);
+}
+
+.window.unbranded svg[aria-label="Re:bots"] {
+  visibility: hidden;
+}
+
+/* The answers stay at the bottom of the pane when the question is short. To remove once
+   the inbox does it itself. */
+.window article[aria-labelledby="item-title"] {
+  min-height: 100%;
+}
+
+.window [data-slot="item-answer"] {
+  margin-block-start: auto;
+}
+
+/* The button says only "Send". To remove once the inbox does it itself. */
+.window [data-slot="ballot-reply"] button [data-slot="kbd-group"] {
+  display: none;
+}
+
+/* As far from the right edge as its ledge is from the bottom one. */
+.window [data-slot="ballot-reply"] button {
+  margin-block-end: 2px;
+  margin-inline-end: -6px;
+}
+
+.swell {
+  position: absolute;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  border-style: solid;
+  border-color: var(--ink);
+  background: var(--brand);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.breath {
+  position: absolute;
+  aspect-ratio: 3 / 2;
+  transform-origin: 40% 92%;
+}
+
+.breath img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+
+.slip {
+  position: absolute;
+  inset: -20px auto -20px -20px;
+  filter: drop-shadow(8px 0 0 var(--ink));
+}
+
+.slip > i {
+  position: absolute;
+  inset: 0;
+  background: var(--brand);
+}
+
+.deadline {
+  position: absolute;
+  container-type: inline-size;
+  width: 500px;
+  zoom: 1.72;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.deadline {
+  left: 575px;
+  top: 40px;
+  width: 470px;
+  rotate: -2deg;
+}
+
+.message-head {
+  margin: 0;
+  padding: 24px 120px 18px 28px;
+  font-weight: 700;
+}
+
+.deadline .message-head {
+  padding-right: 28px;
+}
+
+.message-head span {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.film .stamp-mark {
+  font-size: 26px;
+}
+
+.still {
+  display: block;
+  color: var(--waiting-text);
+}
+
+.away-row {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 28px;
+  padding: 10px 0;
+  border-top: 2px dashed oklch(0 0 none / 0.3);
+}
+
+.applies {
+  color: var(--warning);
+  font-size: 16px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The hero's key, cropped to its own corner of the drawing. */
+.key {
+  position: absolute;
+  width: 500px;
+  height: 440px;
+  overflow: hidden;
+  transform-origin: 50% 90%;
+}
+
+.key img {
+  position: absolute;
+  width: 1720px;
+  left: -1218px;
+  top: -655px;
+}
+
+/* An agent's name, stamped. Opaque, so it covers what it lands on. */
+.brand-stamp {
+  position: absolute;
+  display: flex;
+  gap: 0.28em;
+  align-items: center;
+  padding: 0.2em 0.42em 0.24em 0.36em;
+  translate: -50% -50%;
+  border: 0.1em solid currentColor;
+  border-radius: 0.2em;
+  background: var(--paper);
+  color: var(--riso-blue);
+  white-space: nowrap;
+  filter: url("#stamp-ink");
+}
+
+.brand-stamp.solid {
+  border-color: var(--riso-blue);
+  background: var(--riso-blue);
+  color: var(--paper);
+}
+
+.brand-stamp.yellow {
+  background: var(--brand);
+  color: var(--ink);
+}
+
+.brand-stamp i {
+  width: 0.95em;
+  height: 0.85em;
+  background: currentColor;
+  mask: var(--logo) center / contain no-repeat;
+}
+
+/* The wheel of agents. Light adds up and ink does not, so the names are drawn white on
+   black, one exposure over the other, then turned over and printed on the yellow. */
+.wheel {
+  position: absolute;
+  inset-inline: 0;
+  height: 460px;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  filter: invert(1);
+  mix-blend-mode: multiply;
+}
+
+.wheel-row {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.wheel-name {
+  display: flex;
+  gap: 50px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.wheel-name i {
+  width: 230px;
+  height: 200px;
+  rotate: -6deg;
+  background: currentColor;
+  mask: var(--logo) center / contain no-repeat;
+}
+
+/* The names fade out as the drum turns away. */
+.wheel-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#000, transparent 32% 68%, #000);
+}
+
+/* The demonstration */
+.demo-bot {
+  position: absolute;
+  aspect-ratio: 2 / 3;
+  transform-origin: 50% 96%;
+}
+
+.demo-bot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.demo-bot b {
+  position: absolute;
+  translate: -50% -50%;
+  font-family: var(--font-funky);
+  font-weight: 900;
+  line-height: 0.9;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* The iPhone app, in points. The colors are those of apps/mobile/src/global.css. */
+.phone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 60px;
+  outline: 11px solid #000;
+  box-shadow:
+    0 0 0 13px #55534e,
+    16px 18px 0 11px rgb(0 0 0 / 0.35);
+}
+
+.phone-screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--paper);
+  color: #000;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.phone-screen > :is(span, h1, div, nav) {
+  position: absolute;
+}
+
+.phone small,
+.phone dt {
+  color: oklch(0.45 0 0);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.phone h1 {
+  top: 120px;
+  left: 16px;
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 41px;
+  letter-spacing: -0.01em;
+}
+
+.phone-clock {
+  top: 21px;
+  left: 53px;
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.phone-status {
+  top: 24px;
+  right: 34px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  height: 18px;
+}
+
+.phone-status i {
+  width: 25px;
+  height: 12px;
+  border-radius: 4px;
+  background: #000;
+}
+
+.phone-island {
+  top: 14px;
+  left: 139px;
+  width: 124px;
+  height: 36px;
+  border-radius: 18px;
+  background: #000;
+}
+
+.phone-filter {
+  top: 61px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 4px 24px rgb(0 0 0 / 0.08);
+}
+
+.phone-views {
+  top: 172px;
+  left: 16px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  place-items: center;
+  width: 370px;
+  height: 32px;
+  border-radius: 16px;
+  background: rgb(118 118 128 / 0.12);
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.phone-views span:first-child {
+  justify-self: stretch;
+  margin: 2px;
+  border-radius: 14px;
+  background: #fff;
+  font-weight: 600;
+  line-height: 28px;
+  text-align: center;
+}
+
+.phone-card {
+  overflow: hidden;
+  border: 1px solid oklch(0.84 0.012 95);
+  border-radius: 12px;
+  background: #fff;
+  transform-origin: 50% 100%;
+}
+
+.phone-card header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 22px 8px 20px;
+}
+
+.phone-card header p {
+  flex: 1;
+  margin: 0;
+  line-height: 20px;
+}
+
+.phone-card header b {
+  font-weight: 500;
+}
+
+.phone-card header svg {
+  margin-left: 10px;
+  color: oklch(0.45 0 0);
+}
+
+.phone-tile {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  background: oklch(0 0 0 / 0.08);
+}
+
+.phone-tile::before {
+  width: 64%;
+  height: 64%;
+  background: currentColor;
+  content: "";
+  mask: var(--logo) center / contain no-repeat;
+}
+
+.phone-card h2 {
+  margin: 4px 20px 8px;
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.phone-body {
+  margin: 0 20px 20px;
+  opacity: 0.9;
+}
+
+.phone-card dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 20px;
+}
+
+.phone-card dl div {
+  padding: 10px 12px;
+  border: 1px solid oklch(0 0 0 / 0.12);
+  border-radius: 8px;
+}
+
+.phone-card dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 28px;
+}
+
+.phone-stamp {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  padding: 8px 16px;
+  rotate: -6deg;
+  border: 2px solid #000;
+  border-radius: 8px;
+  background: var(--brand);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.phone-answers {
+  top: 731px;
+  left: 16px;
+  display: flex;
+  gap: 10px;
+  width: 370px;
+}
+
+.phone-answers span {
+  flex: 1;
+  border: 1px solid oklch(0.84 0.012 95);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 2px 0 oklch(0.84 0.012 95);
+  font-weight: 500;
+  line-height: 46px;
+  text-align: center;
+}
+
+.phone-answers span:last-child {
+  border-color: #000;
+  background: var(--brand);
+  box-shadow: 0 2px 0 #000;
+}
+
+.phone-screen nav {
+  bottom: 20px;
+  left: 64px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 274px;
+  height: 64px;
+  padding: 4px;
+  border-radius: 32px;
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 6px 30px rgb(0 0 0 / 0.12);
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.phone-screen nav span {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  place-content: center;
+  justify-items: center;
+  border-radius: 28px;
+}
+
+.phone-screen nav span:first-child {
+  background: rgb(0 0 0 / 0.09);
+}
+
+.phone-screen nav b {
+  position: absolute;
+  top: 4px;
+  left: 52px;
+  min-width: 20px;
+  border-radius: 10px;
+  background: oklch(0.4 0 0);
+  color: #fff;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.phone-notice {
+  top: 62px;
+  left: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 378px;
+  height: 54px;
+  padding: 0 10px 0 16px;
+  border: 1px solid oklch(0.84 0.012 95);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+  font-weight: 500;
+}
+
+.phone-notice span {
+  padding: 0 12px;
+  border: 1px solid oklch(0.84 0.012 95);
+  border-radius: 8px;
+  box-shadow: 0 2px 0 oklch(0.84 0.012 95);
+  font-size: 14px;
+  line-height: 34px;
+}
+
+.phone-clear {
+  inset: 212px 32px 83px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+}
+
+.phone-clear b {
+  margin-top: 24px;
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.phone-clear p {
+  margin: 4px 0 0;
+  color: oklch(0.45 0 0);
+}
+
+.phone-word {
+  position: absolute;
+  top: 0;
+  width: 600px;
+  height: 100%;
+  color: var(--brand);
+}
+
+/* Without the shadow under its cuff: it is in the air. */
+.phone-hand {
+  position: absolute;
+  clip-path: inset(0 0 7.5%);
+}
+
+/* The upright cut: the filmed app on an iPhone, in points of its screen. */
+.mobile-phone {
+  position: absolute;
+  transform-origin: 50% 0;
+  border-radius: 62px;
+  outline: 12px solid #000;
+  box-shadow:
+    0 0 0 15px var(--paper),
+    0 0 0 18px #000,
+    16px 18px 0 18px rgb(0 0 0 / 0.9);
+}
+
+.mobile-screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--paper);
+}
+
+.mobile-island {
+  position: absolute;
+  top: 14px;
+  left: 157px;
+  width: 126px;
+  height: 37px;
+  border-radius: 19px;
+  background: #000;
+}

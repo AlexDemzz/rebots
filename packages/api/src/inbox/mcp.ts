@@ -3,7 +3,7 @@ import type { CallToolResult } from "@modelcontextprotocol/server";
 import { SOURCE_CLAIM, mcpResourceMetadata } from "@rebots/auth/mcp-grant";
 import { z } from "zod";
 
-import { AGENT_RULES } from "./agent-rules";
+import { AGENT_RULES, ASK_IN_CHAT } from "./agent-rules";
 import { InboxError, toErrorBody } from "./errors";
 import { LIMITS, itemInputSchema } from "./item-input";
 import type { SourceRow } from "./items";
@@ -21,9 +21,12 @@ const asResult = (value: unknown): CallToolResult => ({
 });
 
 // Inbox errors go back as tool results, so the agent reads the fix and retries.
-const run = async (work: () => Promise<unknown>): Promise<CallToolResult> => {
+const run = async <T>(
+  work: () => Promise<T>,
+  present: (value: T) => CallToolResult = asResult
+): Promise<CallToolResult> => {
   try {
-    return asResult(await work());
+    return present(await work());
   } catch (error) {
     if (!(error instanceof InboxError)) {
       throw error;
@@ -69,8 +72,7 @@ const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
     TOOLS.fileItems,
     {
       title: "File asks to the owner's inbox",
-      description:
-        "File one ask (item) or a batch of up to 25 asks (items) to the owner's inbox. One item per ask. Returns each item with its outcome: created, updated, reopened, or already_answered with the owner's answer.",
+      description: `File one ask (item) or a batch of up to 25 asks (items) to the owner's inbox. One item per ask. Call it before you ask the owner anything, then ask the same question directly in chat. When they answer in chat, call ${TOOLS.withdrawItem} for that item first and act only once you have its result: they may have answered differently in the inbox. Returns each item with its outcome: created, updated, reopened, or already_answered with the owner's answer.`,
       inputSchema: fileItemsInputSchema,
       // Filing a dedupe_key again overwrites the ask that waits under it.
       annotations: {
@@ -80,13 +82,20 @@ const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
       },
     },
     ({ item, items }) =>
-      run(async () => {
-        if (item) {
-          const [first] = await api.fileItems([item]);
-          return first;
+      run(
+        () => api.fileItems(item ? [item] : (items ?? [])),
+        (filed) => {
+          const { content } = asResult(item ? filed[0] : filed);
+          const waits = filed.some(
+            ({ outcome }) => outcome !== "already_answered"
+          );
+          return {
+            content: waits
+              ? [...content, { type: "text", text: ASK_IN_CHAT }]
+              : content,
+          };
         }
-        return api.fileItems(items ?? []);
-      })
+      )
   );
 
   server.registerTool(
