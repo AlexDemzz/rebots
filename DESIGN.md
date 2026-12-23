@@ -308,6 +308,16 @@ Use the `Wordmark` and `Mark` SVGs, in one color. The wordmark is outlined from 
 
 Make them with the `rebots-illustration` skill, which owns the style, the cast and the minimum sizes. For anything the size of a UI icon, use `Mark`.
 
+### Mobile App
+
+The app's rules, with the system's own parts: tab bar, header and its title, menus, sheets, date wheel. Nothing imitates them.
+
+- **Titles.** The first page of each tab has the system's large title on iPhone, the cards included. A page starts on its title's edge.
+- **One left edge.** What stands outside a card starts on the edge of the cards. Only the label and the note of a group are set in, on the text of its rows. A divider starts on the text and runs to the end of the card.
+- **Two panes.** From 640 points wide (an open iPhone Duo, a tablet), the List layout keeps the list and opens the ask beside it. The cards stay one pile. There is no sidebar at any size: the filter button and the tab bar stay.
+- **Safe area.** An iPhone Duo keeps its clock and its bars in a column at the side. Every page is inside the safe area on its four sides, sheets stay below the clock.
+- **Answers.** They stay at the bottom, on top of the keyboard, and grow upward. The reply field grows with its text, then scrolls.
+
 ### Motion
 
 - **App:** an answer takes effect at once; no keypress waits for an animation.

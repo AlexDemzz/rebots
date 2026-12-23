@@ -20,6 +20,8 @@ TanStack Start, tRPC and TanStack Query, TanStack Form, TanStack Hotkeys, zod, D
 ```
 apps/web        TanStack Start app, MCP server at /mcp, OAuth consent page, cron entry in src/server.ts
 apps/desktop    Electron wrapper (dock badge, notifications, ⌘⇧O to show)
+apps/mobile     Expo app for iOS and Android (Expo Router, HeroUI Native)
+packages/client What the web and mobile apps share: triage, formats, snooze choices, wordmark
 packages/api    tRPC routers and the inbox domain (filing, answers, deliveries, signing)
 packages/db     Drizzle schema and migrations
 packages/ui     shadcn components (ui-sdk base)
@@ -86,6 +88,19 @@ git tag desktop-v0.3.0 && git push origin desktop-v0.3.0
 The macOS build is signed with a Developer ID certificate and notarized: macOS refuses an update from another signer. A tag needs `MAC_CERTIFICATE` (the certificate and its key as a base64 `.p12`), `MAC_CERTIFICATE_PASSWORD`, and an App Store Connect API key in `APPLE_API_KEY` (the text of the `.p8`), `APPLE_API_KEY_ID` and `APPLE_API_ISSUER`. A manual run has none of them and builds an unsigned app.
 
 `REBOTS_URL=http://localhost:3001` opens a local server during development.
+
+## Mobile
+
+`apps/mobile` talks to the same API as the web app, and opens on the inbox as a list or as a pile of cards. The choice is made after the first sign-in and changed in Settings.
+
+```sh
+cd apps/mobile
+APP_VARIANT=development pnpm exec expo prebuild   # writes ios/ and android/, which git ignores
+APP_VARIANT=development pnpm exec expo run:ios    # or run:android
+pnpm --filter @rebots/mobile test
+```
+
+The development variant is an app of its own, `app.rebots.mobile.dev`, so it installs beside the released one. An Android build that has to receive notifications needs `GOOGLE_SERVICES_JSON`, the path of the Firebase file, which is not in the repo. An iPhone Duo simulator needs a runtime of its own on top of the usual one: `xcodebuild -downloadPlatform iOS -buildVersion 24B91016s` with Xcode 27.2.
 
 ## License
 
