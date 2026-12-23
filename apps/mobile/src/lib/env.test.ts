@@ -23,5 +23,9 @@ describe(postHogOf, () => {
     expect(postHogOf({ ...released, isDevelopment: true })).toBeNull();
     expect(postHogOf({ ...released, key: undefined })).toBeNull();
     expect(postHogOf({ ...released, apiUrl: local })).toBeNull();
+
+    for (const host of ["", "https://eu.i.posthog.com"]) {
+      expect(postHogOf({ ...released, apiUrl: local, host })).toBeNull();
+    }
   });
 });

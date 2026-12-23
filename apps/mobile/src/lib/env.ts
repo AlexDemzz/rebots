@@ -12,16 +12,19 @@ export const postHogOf = ({
   isDevelopment,
   apiUrl,
   key,
-  host = POSTHOG_EU,
+  host,
 }: {
   isDevelopment: boolean;
   apiUrl: string;
   key: string | undefined;
   host: string | undefined;
-}) =>
-  isDevelopment || !key || (host === POSTHOG_EU && apiUrl !== REBOTS_APP)
+}) => {
+  const target = host || POSTHOG_EU;
+  const isReal = target === POSTHOG_EU;
+  return isDevelopment || !key || (isReal && apiUrl !== REBOTS_APP)
     ? null
-    : { key, host };
+    : { key, host: target };
+};
 
 export const POSTHOG = postHogOf({
   isDevelopment: __DEV__,
