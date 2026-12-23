@@ -1,6 +1,6 @@
 import * as SplashScreen from "expo-splash-screen";
 
-const LONGEST_MS = 1500;
+const LONGEST_MS = 4000;
 
 let hidden = false;
 
@@ -12,5 +12,6 @@ export const hideSplash = () => {
   }
 };
 
-// Whatever happens to the network or the cache, the app shows itself.
+// Whatever happens to the network or the cache, the app shows itself. Earlier than this, a slow
+// launch would show a blank page.
 setTimeout(hideSplash, LONGEST_MS);

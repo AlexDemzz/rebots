@@ -81,7 +81,8 @@ const RootLayout = () => {
   useEffect(connectQueryClient, []);
   return (
     <GestureHandlerRootView className="flex-1">
-      <KeyboardProvider>
+      {/* Preloading the keyboard holds the launch on iOS. */}
+      <KeyboardProvider preload={false}>
         <PersistQueryClientProvider
           client={queryClient}
           persistOptions={persistOptions}
