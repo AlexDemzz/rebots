@@ -35,37 +35,48 @@ const savedMessage = (webhook: boolean, requeued: number) => {
   return webhook ? "Webhook saved" : "Saved. Bots pull their answers.";
 };
 
-const schema = z
-  .object({
-    mode: z.enum(["webhook", "pull"]),
-    replyUrl: z.string().trim(),
-    replyAuth: z.enum(AUTH_FORMATS),
-    replySecret: z.string().trim(),
-    keepSecret: z.boolean(),
-  })
-  .superRefine((value, ctx) => {
-    if (value.mode === "pull") {
-      return;
-    }
-    if (!z.url({ protocol: /^https?$/u }).safeParse(value.replyUrl).success) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["replyUrl"],
-        message: "Paste the full https:// URL of the webhook",
-      });
-    }
-    if (
-      value.replyAuth !== "none" &&
-      !value.keepSecret &&
-      value.replySecret.length === 0
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["replySecret"],
-        message: "This auth format needs a secret",
-      });
-    }
-  });
+/** A saved secret stays with the address and the format it was entered for. */
+const keepsSecret = (
+  source: ReplySettings,
+  value: { replyUrl: string; replyAuth: AuthFormat }
+) =>
+  source.hasReplySecret &&
+  source.replyUrl === value.replyUrl.trim() &&
+  source.replyAuth === value.replyAuth;
+
+const schemaFor = (source: ReplySettings) =>
+  z
+    .object({
+      mode: z.enum(["webhook", "pull"]),
+      replyUrl: z.string().trim(),
+      replyAuth: z.enum(AUTH_FORMATS),
+      replySecret: z.string().trim(),
+    })
+    .superRefine((value, ctx) => {
+      if (value.mode === "pull") {
+        return;
+      }
+      if (!z.url({ protocol: /^https?$/u }).safeParse(value.replyUrl).success) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["replyUrl"],
+          message: "Paste the full https:// URL of the webhook",
+        });
+      }
+      if (
+        value.replyAuth !== "none" &&
+        value.replySecret.length === 0 &&
+        !keepsSecret(source, value)
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["replySecret"],
+          message: source.hasReplySecret
+            ? "Enter the secret again: the address or the check changed"
+            : "This auth format needs a secret",
+        });
+      }
+    });
 
 const secretToSend = ({
   needsSecret,
@@ -99,7 +110,13 @@ export const ReplyWebhookForm = ({
 }) => {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const save = useMutation(trpc.sources.updateReply.mutationOptions());
+  const save = useMutation(
+    trpc.sources.updateReply.mutationOptions({
+      onError: (error) => {
+        toast.error(error.message);
+      },
+    })
+  );
 
   const form = useForm({
     defaultValues: {
@@ -107,23 +124,29 @@ export const ReplyWebhookForm = ({
       replyUrl: source.replyUrl ?? "",
       replyAuth: source.replyAuth,
       replySecret: "",
-      keepSecret: source.hasReplySecret,
     },
-    validators: { onSubmit: schema },
+    validators: { onSubmit: schemaFor(source) },
     onSubmit: async ({ value }) => {
       const webhook = value.mode === "webhook";
       const needsSecret = webhook && value.replyAuth !== "none";
-      const keepStored = value.replySecret.length === 0 && value.keepSecret;
-      const saved = await save.mutateAsync({
-        id: source.id,
-        replyUrl: webhook ? value.replyUrl : null,
-        replyAuth: value.replyAuth,
-        replySecret: secretToSend({
-          needsSecret,
-          keepStored,
-          secret: value.replySecret,
-        }),
-      });
+      const keepStored =
+        value.replySecret.length === 0 && keepsSecret(source, value);
+      const saved = await save
+        .mutateAsync({
+          id: source.id,
+          replyUrl: webhook ? value.replyUrl.trim() : null,
+          replyAuth: value.replyAuth,
+          replySecret: secretToSend({
+            needsSecret,
+            keepStored,
+            secret: value.replySecret,
+          }),
+        })
+        .catch(() => null);
+      // Refused: what was typed stays, to be fixed.
+      if (!saved) {
+        return;
+      }
       await queryClient.invalidateQueries({ queryKey: trpc.sources.pathKey() });
       form.reset();
       toast.success(savedMessage(webhook, saved.requeued));
@@ -191,10 +214,14 @@ export const ReplyWebhookForm = ({
 
         <form.Subscribe
           selector={(state) =>
-            [state.values.mode, state.values.replyAuth] as const
+            [
+              state.values.mode,
+              state.values.replyAuth,
+              keepsSecret(source, state.values),
+            ] as const
           }
         >
-          {([mode, replyAuth]) =>
+          {([mode, replyAuth, isSecretKept]) =>
             mode === "webhook" ? (
               <>
                 <form.Field name="replyUrl">
@@ -285,7 +312,7 @@ export const ReplyWebhookForm = ({
                           autoComplete="off"
                           spellCheck={false}
                           placeholder={
-                            source.hasReplySecret
+                            isSecretKept
                               ? "Saved. Paste a new one to replace it."
                               : ""
                           }

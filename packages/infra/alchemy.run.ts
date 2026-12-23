@@ -42,11 +42,21 @@ const devOnProdDb = Config.Boolean("DEV_ON_PROD_DB").pipe(
 // The repo's star count shown in the landing header, refreshed from GitHub in the background.
 export const repoStars = Cloudflare.KV.Namespace("repo-stars");
 
+// Calls a minute for each key, counted by Cloudflare near the caller: approximate, and free of
+// database writes. A namespace holds one set of counters for the whole Cloudflare account, so
+// prod keeps its own.
+const LIMIT_NAMESPACE = { prod: 7300, other: 7400 };
+
+const perMinute = (name: string, namespaceId: number, limit: number) =>
+  Cloudflare.RateLimit(name, { namespaceId, simple: { limit, period: 60 } });
+
 export const web = Cloudflare.Website.Vite(
   "web",
   Effect.gen(function* webProps() {
     const stage = yield* Alchemy.Stage;
     const onProdDb = stage !== "prod" && (yield* devOnProdDb);
+    const limits =
+      stage === "prod" ? LIMIT_NAMESPACE.prod : LIMIT_NAMESPACE.other;
     return {
       rootDir: "../../apps/web",
       main: "src/server.ts",
@@ -66,6 +76,9 @@ export const web = Cloudflare.Website.Vite(
           : db,
         EMAIL: email.pipe(Alchemy.remote(onProdDb)),
         REPO_STARS: repoStars,
+        MCP_LIMIT: perMinute("MCP_LIMIT", limits + 1, 120),
+        API_LIMIT: perMinute("API_LIMIT", limits + 2, 300),
+        OUTBOUND_LIMIT: perMinute("OUTBOUND_LIMIT", limits + 3, 10),
         EMAIL_FROM: SENDER,
         BETTER_AUTH_SECRET: Config.Redacted("BETTER_AUTH_SECRET"),
         BETTER_AUTH_URL: Cloudflare.Worker.URL,

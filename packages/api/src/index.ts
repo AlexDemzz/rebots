@@ -9,13 +9,20 @@ export const { router } = t;
 
 export const publicProcedure = t.procedure;
 
-export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
+const tooManyRequests = (message: string) =>
+  new TRPCError({ code: "TOO_MANY_REQUESTS", message });
+
+export const protectedProcedure = t.procedure.use(async ({ ctx, next }) => {
   if (!ctx.session) {
     throw new TRPCError({
       code: "UNAUTHORIZED",
       message: "Authentication required",
       cause: "No session",
     });
+  }
+  // Counted here and not by request: one request can carry many calls.
+  if (!(await ctx.inbox.allow("api", ctx.session.user.id))) {
+    throw tooManyRequests("Too many requests. Wait a minute.");
   }
   return next({
     ctx: {
@@ -24,3 +31,13 @@ export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
     },
   });
 });
+
+/** For what makes the inbox call another server on demand. */
+export const outboundProcedure = protectedProcedure.use(
+  async ({ ctx, next }) => {
+    if (!(await ctx.inbox.allow("outbound", ctx.session.user.id))) {
+      throw tooManyRequests("Too many tries in a row. Wait a minute.");
+    }
+    return next();
+  }
+);

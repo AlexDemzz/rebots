@@ -15,7 +15,7 @@ import {
 } from "../inbox/items";
 import { UNDO_WINDOW_MS } from "../inbox/retry";
 import { INBOX_VIEWS, countItems, viewCondition } from "../inbox/views";
-import { protectedProcedure, router } from "../index";
+import { outboundProcedure, protectedProcedure, router } from "../index";
 
 // What only the item itself shows stays out of the list, which is polled.
 const {
@@ -210,7 +210,7 @@ export const inboxRouter = router({
       return { ok: true };
     }),
 
-  retryDelivery: protectedProcedure
+  retryDelivery: outboundProcedure
     .input(idInput)
     .mutation(async ({ ctx, input }) => {
       const result = await retryDeliveryNow(

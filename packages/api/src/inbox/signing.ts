@@ -13,6 +13,15 @@ const standardWebhooksKey = (secret: string): Uint8Array<ArrayBuffer> => {
   return encoder.encode(secret);
 };
 
+/** Whether a secret can sign: what follows whsec_ has to be base64. */
+export const isSigningSecret = (secret: string): boolean => {
+  try {
+    return standardWebhooksKey(secret).length > 0;
+  } catch {
+    return false;
+  }
+};
+
 export const signStandardWebhook = async (input: {
   secret: string;
   id: string;

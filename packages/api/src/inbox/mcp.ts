@@ -187,6 +187,16 @@ const serveSource = async (
     }
     throw error;
   }
+  if (!(await runtime.allow("mcp", caller.id))) {
+    return Response.json(
+      toErrorBody(
+        new InboxError("rate_limited", "Too many calls from this source", {
+          hint: "Wait a minute. File several asks in one call with items.",
+        })
+      ),
+      { status: 429, headers: { "retry-after": "60" } }
+    );
+  }
   return createMcpHandler(() => createServer(runtime, caller)).fetch(request);
 };
 

@@ -10,6 +10,7 @@ import { z } from "zod";
 
 import { disconnectAgent, lastSourceOf, listAgents } from "../inbox/agents";
 import { sendTestEvent } from "../inbox/deliveries";
+import { LIMITS } from "../inbox/item-input";
 import { requeueUnsent } from "../inbox/items";
 import {
   createSource,
@@ -18,7 +19,7 @@ import {
   updateSourceReply,
 } from "../inbox/sources";
 import { viewCondition } from "../inbox/views";
-import { protectedProcedure, router } from "../index";
+import { outboundProcedure, protectedProcedure, router } from "../index";
 import { toTrpcError } from "./inbox";
 
 const idInput = z.object({ id: z.string().min(1) });
@@ -31,7 +32,10 @@ const identityInput = z.object({
 const replyInput = z
   .object({
     id: z.string().min(1),
-    replyUrl: z.url({ protocol: /^https?$/u }).nullable(),
+    replyUrl: z
+      .url({ protocol: /^https?$/u })
+      .max(LIMITS.url)
+      .nullable(),
     replyAuth: z.enum(REPLY_AUTH_FORMATS),
     replySecret: z.string().trim().min(1).max(500).nullable().optional(),
   })
@@ -175,7 +179,7 @@ export const sourcesRouter = router({
       return { ...publicSource(updated), requeued };
     }),
 
-  testReply: protectedProcedure
+  testReply: outboundProcedure
     .input(idInput)
     .mutation(async ({ ctx, input }) => {
       const row = await loadOwned(ctx, ctx.session.user.id, input.id);
@@ -191,7 +195,7 @@ export const sourcesRouter = router({
           ctx.session.user.id,
           input.name,
           input.logo
-        )
+        ).catch(toTrpcError)
       )
     ),
 

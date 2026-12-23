@@ -4,7 +4,11 @@ import { Webhook } from "standardwebhooks";
 import { describe, expect, it } from "vitest";
 
 import { decryptSecret, encryptSecret } from "./crypto";
-import { purgeOldDeliveryPayloads, runDueDeliveries } from "./deliveries";
+import {
+  purgeOldDeliveryPayloads,
+  retryDeliveryNow,
+  runDueDeliveries,
+} from "./deliveries";
 import { itemInputSchema } from "./item-input";
 import {
   answerItem,
@@ -507,6 +511,77 @@ describe("reply secrets", () => {
       decryptSecret(sealed, "master-two-master-two-master-two")
     ).rejects.toThrow("The operation failed for an operation-specific reason");
   });
+
+  it.each([
+    ["another path", { replyUrl: "https://hooks.example.test/mine" }],
+    ["another format", { replyAuth: "bearer" as const }],
+  ])("do not follow the webhook to %s", async (_change, change) => {
+    const { runtime, sourceId } = await setup();
+
+    await expect(
+      updateSourceReply(runtime.db, {
+        userId: "usr_1",
+        sourceId,
+        replyUrl: "https://hooks.example.test/answers",
+        replyAuth: "standard-webhooks",
+        masterSecret: runtime.masterSecret,
+        baseUrl: runtime.baseUrl,
+        ...change,
+      })
+    ).rejects.toMatchObject({ code: "invalid_request" });
+  });
+
+  it("are gone once the webhook is removed", async () => {
+    const { runtime, sourceId } = await setup();
+    const settings = {
+      userId: "usr_1",
+      sourceId,
+      replyAuth: "standard-webhooks" as const,
+      masterSecret: runtime.masterSecret,
+      baseUrl: runtime.baseUrl,
+    };
+    await updateSourceReply(runtime.db, { ...settings, replyUrl: null });
+
+    await expect(
+      updateSourceReply(runtime.db, {
+        ...settings,
+        replyUrl: "https://hooks.example.test/answers",
+      })
+    ).rejects.toMatchObject({ code: "invalid_request" });
+  });
+
+  it("stay when the webhook is saved again as it was", async () => {
+    const { runtime, sourceId } = await setup();
+
+    const saved = await updateSourceReply(runtime.db, {
+      userId: "usr_1",
+      sourceId,
+      replyUrl: "https://hooks.example.test/answers",
+      replyAuth: "standard-webhooks",
+      masterSecret: runtime.masterSecret,
+      baseUrl: runtime.baseUrl,
+    });
+
+    await expect(
+      decryptSecret(saved.replySecret ?? "", runtime.masterSecret)
+    ).resolves.toBe(SIGNING_SECRET);
+  });
+
+  it("are refused when they can't sign", async () => {
+    const { runtime, sourceId } = await setup();
+
+    await expect(
+      updateSourceReply(runtime.db, {
+        userId: "usr_1",
+        sourceId,
+        replyUrl: "https://hooks.example.test/answers",
+        replyAuth: "standard-webhooks",
+        replySecret: "whsec_cut-short_",
+        masterSecret: runtime.masterSecret,
+        baseUrl: runtime.baseUrl,
+      })
+    ).rejects.toMatchObject({ code: "invalid_request" });
+  });
 });
 
 const answerAs = (
@@ -549,6 +624,43 @@ describe("answers that don't arrive", () => {
 
     expect(row?.status).toBe("answered");
     expect(row?.deliveryState).toBe("failed");
+  });
+
+  it("fail at the first try when the saved secret can't be used", async () => {
+    const harness = await setup();
+    const filed = await harness.fileOne(ask);
+    await answerAs(harness, filed.item.id);
+    harness.advance(10_000);
+    await runDueDeliveries({
+      ...harness.runtime,
+      masterSecret: "rotated-master-secret-rotated-master",
+    });
+
+    await expect(
+      harness.runtime.db.select().from(delivery)
+    ).resolves.toMatchObject([
+      { status: "failed", attempts: 1, nextAttemptAt: null },
+    ]);
+    await expect(itemRow(harness, filed.item.id)).resolves.toMatchObject({
+      deliveryState: "failed",
+    });
+    expect(harness.requests).toHaveLength(0);
+  });
+
+  it("can't be sent by a retry once the owner took them back", async () => {
+    const harness = await setup();
+    const filed = await harness.fileOne(ask);
+    const { deliveryId } = await answerAs(harness, filed.item.id);
+    await undoAnswer(harness.runtime.db, {
+      userId: "usr_1",
+      itemId: filed.item.id,
+      now: harness.runtime.now(),
+    });
+
+    await expect(
+      retryDeliveryNow(harness.runtime, "usr_1", deliveryId ?? "")
+    ).resolves.toBeNull();
+    expect(harness.requests).toHaveLength(0);
   });
 
   it("re-sends stranded answers once the webhook is saved again", async () => {

@@ -4,6 +4,7 @@ import { delivery, item, source } from "@rebots/db/schema/inbox";
 import {
   and,
   asc,
+  count,
   eq,
   gt,
   inArray,
@@ -15,6 +16,7 @@ import {
 
 import { newId, toBase64 } from "./crypto";
 import { InboxError } from "./errors";
+import { inTurn } from "./in-turn";
 import type { NormalizedItem } from "./item-input";
 import { answerEvent, expiredEvent } from "./public";
 import type { InboxEvent, ItemRow } from "./public";
@@ -32,6 +34,7 @@ export type FileOutcome =
 
 const ANSWERED_STATUSES = ["answered", "delivered", "resolved"] as const;
 const OPEN_STATUSES = ["open", "snoozed"] as const;
+export const MAX_OPEN_ITEMS = 1000;
 const UNSENT_STATES: DeliveryState[] = [
   "failed",
   "not_sent",
@@ -187,6 +190,41 @@ export const fileItem = async (
     .where(eq(item.id, existing.id))
     .returning();
   return { outcome: "reopened", item: reopened ?? existing };
+};
+
+/** Refuses a call that would leave the owner with more open asks than an inbox holds. Nothing of it is filed then. */
+export const assertRoomFor = async (
+  db: InboxDatabase,
+  owner: Pick<SourceRow, "id" | "userId">,
+  dedupeKeys: string[]
+) => {
+  const [open] = await db
+    .select({ value: count() })
+    .from(item)
+    .where(
+      and(
+        eq(item.userId, owner.userId),
+        inArray(item.status, [...OPEN_STATUSES])
+      )
+    );
+  const known = await db
+    .select({ dedupeKey: item.dedupeKey })
+    .from(item)
+    .where(
+      and(
+        eq(item.sourceId, owner.id),
+        inArray(item.dedupeKey, dedupeKeys),
+        inArray(item.status, [...OPEN_STATUSES, ...ANSWERED_STATUSES])
+      )
+    );
+  const added = new Set(dedupeKeys).size - known.length;
+  if (added > 0 && (open?.value ?? 0) + added > MAX_OPEN_ITEMS) {
+    throw new InboxError(
+      "quota_exceeded",
+      `The owner's inbox holds ${MAX_OPEN_ITEMS} open asks at most`,
+      { hint: "Withdraw the asks that no longer matter, then file again." }
+    );
+  }
 };
 
 export const enqueueEvent = async (
@@ -708,8 +746,8 @@ export const expireDueItems = async (
   now: Date,
   limit = 100
 ) => {
-  const due = await db
-    .select()
+  const waiting = db
+    .select({ id: item.id, turn: inTurn(item.userId, item.expiresAt) })
     .from(item)
     .where(
       and(
@@ -718,17 +756,52 @@ export const expireDueItems = async (
         lte(item.expiresAt, now)
       )
     )
+    .as("waiting");
+  const due = await db
+    .select({ row: item })
+    .from(waiting)
+    .innerJoin(item, eq(item.id, waiting.id))
+    .orderBy(asc(waiting.turn), asc(item.expiresAt))
     .limit(limit);
 
   // A millisecond apart: list_answers pages on this time, and would skip the rest of a tie.
-  return mapSequentially(due, (row, index) =>
-    settleDueItem(db, row, baseUrl, new Date(now.getTime() - index))
+  return mapSequentially(
+    due,
+    async ({ row }, index): Promise<SettleOutcome> => {
+      try {
+        return await settleDueItem(
+          db,
+          row,
+          baseUrl,
+          new Date(now.getTime() - index)
+        );
+      } catch (error) {
+        // One ask that can't be settled must not hold back the others.
+        console.error(`Unable to settle ${row.id}`, error);
+        return { kind: "skipped" };
+      }
+    }
   );
 };
 
-export const wakeSnoozedItems = (db: InboxDatabase, now: Date) =>
-  db
+export const wakeSnoozedItems = (db: InboxDatabase, now: Date, limit = 100) => {
+  const waiting = db
+    .select({ id: item.id, turn: inTurn(item.userId, item.snoozedUntil) })
+    .from(item)
+    .where(and(eq(item.status, "snoozed"), lte(item.snoozedUntil, now)))
+    .as("waiting");
+  return db
     .update(item)
     .set({ status: "open", snoozedUntil: null, seenAt: null })
-    .where(and(eq(item.status, "snoozed"), lte(item.snoozedUntil, now)))
+    .where(
+      inArray(
+        item.id,
+        db
+          .select({ id: waiting.id })
+          .from(waiting)
+          .orderBy(asc(waiting.turn))
+          .limit(limit)
+      )
+    )
     .returning();
+};
