@@ -1,0 +1,1 @@
+agent,assistant,approval,approve,notification,mcp,automation,workflow,todo,decision,triage,coding

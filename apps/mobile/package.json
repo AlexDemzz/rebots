@@ -8,6 +8,13 @@
     "dev": "APP_VARIANT=development expo start --dev-client",
     "ios": "APP_VARIANT=development expo run:ios",
     "android": "APP_VARIANT=development expo run:android",
+    "eas": "pnpm dlx eas-cli@28.5.0",
+    "beta:ios": "pnpm eas build --platform ios --auto-submit --non-interactive",
+    "beta:android": "pnpm eas build --platform android --auto-submit --non-interactive",
+    "listing:ios": "bundle exec fastlane ios listing",
+    "listing:android": "bundle exec fastlane android listing",
+    "release:ios": "bundle exec fastlane ios release",
+    "release:android": "bundle exec fastlane android release",
     "check-types": "tsc --noEmit",
     "test": "vitest run"
   },
