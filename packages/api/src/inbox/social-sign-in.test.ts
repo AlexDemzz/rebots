@@ -490,3 +490,84 @@ describe("connected accounts", () => {
     await expect(db.select().from(user)).resolves.toStrictEqual([]);
   });
 });
+
+const BUNDLE = "app.example.mobile";
+
+/** Signed in with a connected Apple account, and Apple answering with a grant for `sub`. */
+const withSheet = async (sub: string) => {
+  const app = await signedIn({
+    ...APPLE,
+    APPLE_PRIVATE_KEY: await privateKeyLine(),
+  });
+  await app.connected("apple");
+  const idToken = await new SignJWT({ sub })
+    .setProtectedHeader({ alg: "HS256" })
+    .sign(new Uint8Array(32));
+  const sent: { url: string; body: URLSearchParams }[] = [];
+  vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
+    sent.push({ url, body: new URLSearchParams(String(init?.body)) });
+    return Promise.resolve(
+      Response.json({ refresh_token: "app-refresh", id_token: idToken })
+    );
+  });
+  return { ...app, sent };
+};
+
+describe("the iOS app's Apple sign-in", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("is revoked as the app when the account is deleted", async () => {
+    const { post, sent } = await withSheet("apple-1");
+
+    const kept = await post("/apple/grant", { bundleId: BUNDLE, code: "once" });
+    const deleted = await post("/delete-user", {});
+
+    expect([kept.status, deleted.status]).toStrictEqual([200, 200]);
+    expect(
+      sent.map(({ url, body }) => ({ url, ...Object.fromEntries(body) }))
+    ).toMatchObject([
+      {
+        url: "https://appleid.apple.com/auth/token",
+        client_id: BUNDLE,
+        code: "once",
+      },
+      {
+        url: "https://appleid.apple.com/auth/revoke",
+        client_id: BUNDLE,
+        token: "app-refresh",
+      },
+    ]);
+    expect(decodeJwt(sent[1]?.body.get("client_secret") ?? "").sub).toBe(
+      BUNDLE
+    );
+  });
+
+  it("does not keep the grant of somebody else's Apple account", async () => {
+    const { db, post } = await withSheet("apple-of-someone-else");
+
+    const response = await post("/apple/grant", {
+      bundleId: BUNDLE,
+      code: "once",
+    });
+
+    expect(response.status).toBe(400);
+    await expect(db.select().from(account)).resolves.toMatchObject([
+      { refreshToken: null },
+    ]);
+  });
+
+  it("asks Apple nothing for an app that is not ours", async () => {
+    const { post, sent } = await withSheet("apple-1");
+
+    const response = await post("/apple/grant", {
+      bundleId: "app.somebody.else",
+      code: "once",
+    });
+
+    expect(response.status).toBe(400);
+    expect(sent).toStrictEqual([]);
+  });
+});

@@ -19,6 +19,7 @@ import { deviceAuthorization, emailOTP, jwt } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { z } from "zod";
 
+import { appleGrant } from "./apple-grant";
 import {
   DESKTOP_CLIENT_ID,
   DESKTOP_CONFIRMATION_HEADER,
@@ -471,6 +472,7 @@ export const createAuth = (
       }),
       // Reads the app's expo-origin header as the Origin that native requests don't have.
       expo(),
+      appleGrant(env),
       tanstackStartCookies(),
     ],
   });
