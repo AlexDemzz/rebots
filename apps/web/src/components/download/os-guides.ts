@@ -10,7 +10,7 @@ export interface OsGuide {
 
 const SIGN_IN = {
   title: "Sign in",
-  body: "Type your email, then the 6-digit code you receive. A first sign-in creates your inbox.",
+  body: "Continue with Google or Apple, or type your email and the code you receive. A first sign-in creates your inbox.",
 } as const;
 
 // System versions are the ones Electron supports: see apps/desktop.

@@ -99,9 +99,6 @@ const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
               onBlur={field.handleBlur}
               onChange={(event) => field.handleChange(event.target.value)}
             />
-            <FieldDescription>
-              We email you a 6-digit code. No password to remember.
-            </FieldDescription>
             <FieldError
               errors={error ? [{ message: error }] : field.state.meta.errors}
             />
