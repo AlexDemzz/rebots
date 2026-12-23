@@ -6,6 +6,7 @@ import { View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-screens/experimental";
 import { useCSSVariable } from "uniwind";
 
+import { useAskConsent } from "@/analytics/ask";
 import { Deck } from "@/deck/deck";
 import { InboxList } from "@/inbox/inbox-list";
 import { InboxToolbar } from "@/inbox/inbox-toolbar";
@@ -53,6 +54,7 @@ const CardsInbox = ({ sourceId }: { sourceId: string | undefined }) => {
 };
 
 const InboxScreen = () => {
+  useAskConsent();
   useOfferNotifications();
   const trpc = useTRPC();
   const place = useInboxPlace();

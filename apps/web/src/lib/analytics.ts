@@ -1,12 +1,25 @@
 import type { BeforeSendFn, PostHog, PostHogConfig } from "posthog-js";
 import { useSyncExternalStore } from "react";
 
+import { getDesktopBridge } from "./desktop";
+
 const PUBLIC_PAGE = /^\/(?:$|download|privacy|terms|legal)/u;
 
 const withoutQuery = (value: unknown) =>
   typeof value === "string" && /^https?:/u.test(value)
     ? value.replace(/[?#].*$/u, "")
     : value;
+
+/** Tells the visits of the desktop app from the browser's. Versions up to 0.3.1 don't say which one they are. */
+const seenIn = () => {
+  const desktop = getDesktopBridge();
+  return desktop
+    ? {
+        app: "desktop",
+        ...(desktop.version && { app_version: desktop.version }),
+      }
+    : { app: "web" };
+};
 
 /**
  * What may leave the page. Before a yes, and after a no, only page views; clicks only on the
@@ -28,12 +41,15 @@ export const onlyWhatWasAgreed: BeforeSendFn = (event) => {
   }
   return {
     ...event,
-    properties: Object.fromEntries(
-      Object.entries(event.properties).map(([name, value]) => [
-        name,
-        withoutQuery(value),
-      ])
-    ),
+    properties: {
+      ...Object.fromEntries(
+        Object.entries(event.properties).map(([name, value]) => [
+          name,
+          withoutQuery(value),
+        ])
+      ),
+      ...(event.event === "$pageview" && seenIn()),
+    },
   };
 };
 

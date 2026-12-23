@@ -13,6 +13,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCSSVariable } from "uniwind";
 
+import { startAnalytics } from "@/analytics/posthog";
 import { ConfirmHost } from "@/components/ui/confirm";
 import { authClient } from "@/lib/auth-client";
 import {
@@ -93,6 +94,7 @@ const RootLayout = () => {
   const heroConfig = useHeroConfig();
   const paper = String(useCSSVariable("--color-background"));
   useEffect(connectQueryClient, []);
+  useEffect(startAnalytics, []);
   // What is behind every page is white or black until told otherwise.
   useEffect(() => {
     void setBackgroundColorAsync(paper);

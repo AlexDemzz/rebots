@@ -3,6 +3,7 @@ import Constants from "expo-constants";
 import * as Linking from "expo-linking";
 import * as Notifications from "expo-notifications";
 
+import { count } from "@/analytics/usage";
 import { queryClient } from "@/lib/query-client";
 
 import { registerDevice } from "./device";
@@ -62,6 +63,9 @@ export const askForPush = async () => {
   });
   const access = await readAccess();
   queryClient.setQueryData(accessQuery.queryKey, access);
+  count("notifications_answered", {
+    result: access === "on" ? "granted" : "denied",
+  });
   if (access === "on") {
     await registerDevice();
   }

@@ -3,6 +3,7 @@ import * as Notifications from "expo-notifications";
 import { usePathname, useRouter } from "expo-router";
 import { useEffect, useEffectEvent } from "react";
 
+import { noteNotificationTap } from "@/analytics/openings";
 import { hasLeaving } from "@/inbox/leaving";
 import { goToPlace } from "@/inbox/place";
 import { useTRPC } from "@/lib/trpc";
@@ -108,6 +109,7 @@ const useIncoming = () => {
         return;
       }
       openedKey = key;
+      noteNotificationTap();
       Notifications.clearLastNotificationResponse();
 
       const itemId = itemIdOf(notification);

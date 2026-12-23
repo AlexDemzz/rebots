@@ -2,6 +2,9 @@ import { contextBridge, ipcRenderer } from "electron";
 
 import type { NotificationPayload } from "./bridge";
 
+// Given by main.ts: a sandboxed preload can't ask Electron for it.
+const VERSION_ARGUMENT = "--rebots-version=";
+
 if (window.location.protocol === "file:") {
   contextBridge.exposeInMainWorld("rebotsSetup", {
     getServer: (): Promise<string | null> =>
@@ -14,6 +17,9 @@ if (window.location.protocol === "file:") {
   window.location.protocol === "http:"
 ) {
   contextBridge.exposeInMainWorld("rebotsDesktop", {
+    version: process.argv
+      .find((argument) => argument.startsWith(VERSION_ARGUMENT))
+      ?.slice(VERSION_ARGUMENT.length),
     notify: (payload: NotificationPayload): Promise<boolean> =>
       ipcRenderer.invoke("rebots:notify", payload),
     onOpenItem: (handler: (itemId: string) => void): (() => void) => {

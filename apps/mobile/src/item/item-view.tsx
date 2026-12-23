@@ -162,7 +162,12 @@ export const ItemView = ({
             item={item}
             isWriting={isWriting}
             onAnswer={(action, text) =>
-              triage.answer(targetOf(item), action, text)
+              triage.answer(
+                targetOf(item),
+                action,
+                text,
+                text ? "written" : "button"
+              )
             }
           />
         </AnswerDock>

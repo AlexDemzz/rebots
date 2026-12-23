@@ -84,7 +84,12 @@ export const Deck = ({ sourceId }: { sourceId: string | undefined }) => {
     }
     const action = chosen?.id ?? swipeAnswer(top)?.action;
     if (action && detail) {
-      triage.answer(targetOf(detail), action, null);
+      triage.answer(
+        targetOf(detail),
+        action,
+        null,
+        chosen ? "button" : "swipe"
+      );
     }
   };
 
