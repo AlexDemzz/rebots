@@ -11,6 +11,7 @@ import {
 } from "@rebots/db/schema/auth";
 import { source } from "@rebots/db/schema/inbox";
 import { and, eq } from "drizzle-orm";
+import { z } from "zod";
 
 import { encryptSecret, newId } from "./crypto";
 import { InboxError } from "./errors";
@@ -18,6 +19,12 @@ import type { SourceRow } from "./items";
 import { assertOutboundUrl } from "./outbound-url";
 
 const LAST_SEEN_THROTTLE_MS = 60 * 1000;
+
+const grantSchema = z.object({
+  userId: z.string(),
+  sourceId: z.string(),
+  clientId: z.string(),
+});
 
 export const createSource = async (
   db: InboxDatabase,
@@ -116,26 +123,39 @@ const recordCall = async (db: InboxDatabase, row: SourceRow, now: Date) => {
   return row;
 };
 
-// An OAuth grant names its user and the source the owner picked on consent.
+// An OAuth grant names its user, its agent and the source the owner picked on consent. The
+// consent itself is read each time: without it, a disconnected agent would stay in until its
+// access token runs out.
 export const authenticateGrant = async (
   db: InboxDatabase,
-  grant: { userId: unknown; sourceId: unknown },
+  grant: { userId: unknown; sourceId: unknown; clientId: unknown },
   now: Date
 ) => {
-  const [row] =
-    typeof grant.userId === "string" && typeof grant.sourceId === "string"
-      ? await db
-          .select()
-          .from(source)
-          .where(
-            and(eq(source.id, grant.sourceId), eq(source.userId, grant.userId))
+  const parsed = grantSchema.safeParse(grant);
+  const [row] = parsed.success
+    ? await db
+        .select({ source })
+        .from(source)
+        .innerJoin(
+          oauthConsent,
+          and(
+            eq(oauthConsent.referenceId, source.id),
+            eq(oauthConsent.userId, source.userId),
+            eq(oauthConsent.clientId, parsed.data.clientId)
           )
-          .limit(1)
-      : [];
+        )
+        .where(
+          and(
+            eq(source.id, parsed.data.sourceId),
+            eq(source.userId, parsed.data.userId)
+          )
+        )
+        .limit(1)
+    : [];
   if (!row) {
     throw new InboxError("unauthorized", "This grant has no source", {
       hint: "Connect again and pick a source on the consent page.",
     });
   }
-  return recordCall(db, row, now);
+  return recordCall(db, row.source, now);
 };

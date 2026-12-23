@@ -3,6 +3,7 @@ import {
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
 import { SOURCE_CLAIM } from "@rebots/auth/mcp-grant";
+import { oauthClient, oauthConsent } from "@rebots/db/schema/auth";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
@@ -36,11 +37,23 @@ const grantOf =
 const connect = async (
   claimsFor: (sourceId: string) => Record<string, unknown> = (sourceId) => ({
     sub: "usr_1",
+    azp: "agent",
     [SOURCE_CLAIM]: sourceId,
   })
 ) => {
   const harness = await createTestRuntime();
-  const created = await createSource(harness.runtime.db, "usr_1", "OpenBot");
+  const { db } = harness.runtime;
+  const created = await createSource(db, "usr_1", "OpenBot");
+  await db
+    .insert(oauthClient)
+    .values({ id: "cli_row", clientId: "agent", redirectUris: [] });
+  await db.insert(oauthConsent).values({
+    id: "con_row",
+    clientId: "agent",
+    userId: "usr_1",
+    referenceId: created.id,
+    scopes: ["openid"],
+  });
   const client = new Client({ name: "test-agent", version: "1.0.0" });
   await client.connect(
     new StreamableHTTPClientTransport(
@@ -214,7 +227,11 @@ describe("MCP", () => {
 
   it("refuses a grant for another owner's source", async () => {
     await expect(
-      connect((sourceId) => ({ sub: "usr_2", [SOURCE_CLAIM]: sourceId }))
+      connect((sourceId) => ({
+        sub: "usr_2",
+        azp: "agent",
+        [SOURCE_CLAIM]: sourceId,
+      }))
     ).rejects.toThrow("This grant has no source");
   });
 });

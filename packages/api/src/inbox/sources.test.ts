@@ -13,7 +13,13 @@ import {
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { createSource, deleteSource, updateSourceIdentity } from "./sources";
+import { disconnectAgent, lastSourceOf, listAgents } from "./agents";
+import {
+  authenticateGrant,
+  createSource,
+  deleteSource,
+  updateSourceIdentity,
+} from "./sources";
 import { createTestRuntime } from "./test-support";
 
 const redirectSchema = z.object({
@@ -26,6 +32,8 @@ const tokenResponseSchema = z.object({
 });
 
 const jwtPayloadSchema = z.object({
+  sub: z.string(),
+  azp: z.string(),
   [SOURCE_CLAIM]: z.string(),
 });
 
@@ -294,6 +302,89 @@ describe("OAuth consent source binding", () => {
       decodeJwtPayload(tokenA.access_token)[SOURCE_CLAIM],
       decodeJwtPayload(tokenB.access_token)[SOURCE_CLAIM],
     ]).toStrictEqual([sourceA.id, sourceB.id]);
+  });
+});
+
+/** Connects an agent for real, and gives what its access token says on each call. */
+const connectAgent = async (
+  app: Awaited<ReturnType<typeof setupOAuthTest>>,
+  name: string,
+  sourceId: string
+) => {
+  const clientId = await app.registerClient(name);
+  const verifier = `verifier-${name}-${"0".repeat(40)}`;
+  const query = await app.startAuthorize(clientId, verifier);
+  const consent = await app.approveConsent(query, sourceId);
+  const { url } = redirectSchema.parse(await consent.json());
+  const code = new URL(url).searchParams.get("code") ?? "";
+  const token = await app.exchangeCode(clientId, code, verifier);
+  const claims = decodeJwtPayload(token.access_token);
+  return {
+    userId: claims.sub,
+    sourceId: claims[SOURCE_CLAIM],
+    clientId: claims.azp,
+  };
+};
+
+describe(disconnectAgent, () => {
+  it("cuts one agent at once, though its access token is still valid", async () => {
+    const app = await setupOAuthTest();
+    const { db } = app;
+    const shared = await createSource(db, "usr_1", "OpenBot");
+    const cut = await connectAgent(app, "cut", shared.id);
+    const kept = await connectAgent(app, "kept", shared.id);
+
+    await expect(authenticateGrant(db, cut, new Date())).resolves.toMatchObject(
+      { id: shared.id }
+    );
+
+    await disconnectAgent(db, cut);
+
+    await expect(authenticateGrant(db, cut, new Date())).rejects.toMatchObject({
+      code: "unauthorized",
+    });
+    await expect(
+      authenticateGrant(db, kept, new Date())
+    ).resolves.toMatchObject({ id: shared.id });
+    await expect(listAgents(db, kept)).resolves.toMatchObject([
+      {
+        name: "kept",
+        redirectUris: ["https://agent.example.test/callback"],
+      },
+    ]);
+
+    const refreshTokens = await db.select().from(oauthRefreshToken);
+
+    expect(refreshTokens.map((row) => row.clientId)).toStrictEqual([
+      kept.clientId,
+    ]);
+  });
+
+  it("leaves another owner's agent alone", async () => {
+    const app = await setupOAuthTest();
+    const shared = await createSource(app.db, "usr_1", "OpenBot");
+    const grant = await connectAgent(app, "agent", shared.id);
+
+    await expect(
+      disconnectAgent(app.db, { ...grant, userId: "usr_2" })
+    ).rejects.toMatchObject({ code: "not_found" });
+    await expect(
+      authenticateGrant(app.db, grant, new Date())
+    ).resolves.toMatchObject({ id: shared.id });
+  });
+
+  it("remembers the source of an agent it knows, and none for a stranger", async () => {
+    const app = await setupOAuthTest();
+    const shared = await createSource(app.db, "usr_1", "OpenBot");
+    const { clientId } = await connectAgent(app, "Claude", shared.id);
+    const namesake = await app.registerClient("Claude");
+
+    await expect(
+      lastSourceOf(app.db, { userId: "usr_1", clientId })
+    ).resolves.toBe(shared.id);
+    await expect(
+      lastSourceOf(app.db, { userId: "usr_1", clientId: namesake })
+    ).resolves.toBeNull();
   });
 });
 
