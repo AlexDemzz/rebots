@@ -17,7 +17,7 @@ const NIGHT = "#0f0f0f";
 
 const config: ExpoConfig = {
   name: isDevelopment ? "Re:bots Dev" : "Re:bots",
-  owner: "alexdemzz",
+  owner: "rebots",
   slug: "rebots",
   version: "0.1.0",
   scheme: isDevelopment ? "rebots-dev" : "rebots",
