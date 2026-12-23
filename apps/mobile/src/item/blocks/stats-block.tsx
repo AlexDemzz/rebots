@@ -27,12 +27,17 @@ export const StatsBlock = ({ block }: { block: StatsBlockData }) => {
             fontScale < LARGE_TEXT ? "basis-[45%]" : "basis-full"
           )}
         >
-          <Text className="text-muted text-sm">{stat.label}</Text>
+          <Text className="text-muted text-sm font-normal">{stat.label}</Text>
           <Text className="text-foreground text-lg font-semibold tabular-nums">
             {stat.value}
           </Text>
           {stat.note ? (
-            <Text className={cn("text-sm", NOTE_TONE[stat.tone ?? "neutral"])}>
+            <Text
+              className={cn(
+                "text-sm font-normal",
+                NOTE_TONE[stat.tone ?? "neutral"]
+              )}
+            >
               {stat.note}
             </Text>
           ) : null}

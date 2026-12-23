@@ -5,7 +5,7 @@ import { Text, TextInput, View, useWindowDimensions } from "react-native";
 const LINE = 20;
 const PADDING = 8;
 /** Both the field and the text that gives it its height: they must break lines at the same places. */
-const TYPE = "text-foreground py-2 text-base leading-5";
+const TYPE = "font-normal text-foreground py-2 text-base leading-5";
 
 /**
  * A field as high as its text, up to a number of lines, and then it scrolls. It keeps its own text: a
@@ -19,6 +19,7 @@ export const GrowingField = ({
   placeholder,
   defaultText,
   maxLines = 6,
+  autoFocus = false,
   className,
   onChangeText,
 }: {
@@ -27,6 +28,7 @@ export const GrowingField = ({
   placeholder: string;
   defaultText: string;
   maxLines?: number;
+  autoFocus?: boolean;
   className?: string;
   onChangeText: (text: string) => void;
 }) => {
@@ -46,12 +48,15 @@ export const GrowingField = ({
         {`${copy || placeholder}\u200B`}
       </Text>
       <TextInput
+        autoFocus={autoFocus}
         accessibilityLabel={label}
         className={cn(TYPE, "absolute inset-0")}
         placeholderTextColorClassName="accent-muted"
         cursorColorClassName="accent-foreground"
         selectionColorClassName="accent-foreground"
         multiline
+        // On its side, Android would cover the screen with a field of its own, without "Send".
+        disableFullscreenUI
         textAlignVertical="top"
         defaultValue={defaultText}
         placeholder={placeholder}

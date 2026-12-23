@@ -29,12 +29,12 @@ export const ItemContent = ({
         {item.title}
       </Text>
       {item.status === "snoozed" && item.snoozedUntil ? (
-        <Text className="text-muted text-sm">
+        <Text className="text-muted text-sm font-normal">
           Snoozed until {wakeLabel(item.snoozedUntil)}
         </Text>
       ) : null}
       {item.body ? (
-        <Text className="text-foreground/90 text-base leading-6">
+        <Text className="text-foreground/90 text-base leading-6 font-normal">
           {item.body}
         </Text>
       ) : null}

@@ -1,4 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import Constants from "expo-constants";
 import * as Linking from "expo-linking";
 import * as Notifications from "expo-notifications";
 
@@ -67,4 +68,14 @@ export const askForPush = async () => {
   return access;
 };
 
-export const openPushSettings = () => Linking.openSettings();
+/** On Android, straight to the notifications of the app: its settings open one level higher. */
+export const openPushSettings = async () => {
+  const app = Constants.expoConfig?.android?.package;
+  if (isAndroid && app) {
+    await Linking.sendIntent("android.settings.APP_NOTIFICATION_SETTINGS", [
+      { key: "android.provider.extra.APP_PACKAGE", value: app },
+    ]);
+    return;
+  }
+  await Linking.openSettings();
+};

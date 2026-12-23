@@ -2,7 +2,8 @@ import { countdown, dueUrgency, shortTime } from "@rebots/client/format";
 import { recentlyAdvanced, unsentReplies } from "@rebots/client/triage";
 import type { ItemDetailData } from "@rebots/client/types";
 import { useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { Text, View, useWindowDimensions } from "react-native";
+import { useKeyboardState } from "react-native-keyboard-controller";
 
 import {
   Ballot,
@@ -14,6 +15,8 @@ import { choicesOf } from "@/deck/swipes";
 import { useNow } from "@/lib/use-now";
 
 const REPLY_MAX = 4000;
+/** Lower than this, Android's bars and keyboard leave two or three lines between them. */
+const SIDEWAYS_HEIGHT = 480;
 
 const CHOICE_VARIANT = {
   primary: "suggested",
@@ -60,12 +63,20 @@ const Deadline = ({
   const when = left > 0 ? `in ${countdown(left)}` : "now";
   return (
     <Text
-      className={`text-sm tabular-nums ${DUE_CLASS[dueUrgency(item.expiresAt, now)]}`}
+      className={`text-sm font-normal tabular-nums ${DUE_CLASS[dueUrgency(item.expiresAt, now)]}`}
     >
       {applies
         ? `Applies ${when}`
         : `Expires ${when}, at ${shortTime(item.expiresAt)}. ${item.bot} is told there was no answer.`}
     </Text>
+  );
+};
+
+const useHasRoomForChoices = () => {
+  const { height } = useWindowDimensions();
+  const isKeyboardOpen = useKeyboardState(({ isVisible }) => isVisible);
+  return (
+    process.env.EXPO_OS === "ios" || height > SIDEWAYS_HEIGHT || !isKeyboardOpen
   );
 };
 
@@ -75,9 +86,12 @@ const Deadline = ({
  */
 export const Answers = ({
   item,
+  isWriting = false,
   onAnswer,
 }: {
   item: AnsweredItem;
+  /** Opened to write a reply. */
+  isWriting?: boolean;
   onAnswer: (action: string | null, text: string | null) => void;
 }) => {
   // What the field starts with. Read once: it keeps its own text from there.
@@ -86,7 +100,9 @@ export const Answers = ({
     return { draft, isWritten: draft.trim().length > 0 };
   });
   const text = useRef(reply.draft);
-  const choices = choicesOf(item);
+  // While a reply is written on a phone on its side, only the reply is there.
+  const hasRoom = useHasRoomForChoices();
+  const choices = hasRoom || !item.allowText ? choicesOf(item) : [];
   const hasDefault = item.actions.some(({ id }) => id === item.defaultAction);
 
   const answer = (action: string | null, words: string | null) => {
@@ -123,7 +139,7 @@ export const Answers = ({
 
   return (
     <View accessibilityLabel="Your answer" className="shrink gap-2">
-      {hasDefault ? null : <Deadline item={item} applies={false} />}
+      {hasDefault || !hasRoom ? null : <Deadline item={item} applies={false} />}
       {choices.length > 0 || item.allowText ? (
         <Ballot className="shrink">
           <BallotChoices>
@@ -146,6 +162,7 @@ export const Answers = ({
             <BallotReply
               label={`Reply to ${item.bot}`}
               defaultText={reply.draft}
+              autoFocus={isWriting}
               error={reply.error}
               isWritten={reply.isWritten}
               onChangeText={write}

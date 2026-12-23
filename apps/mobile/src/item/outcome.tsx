@@ -38,7 +38,7 @@ const DeliveryDetail = ({
   if (item.deliveryState === "failed" && latest) {
     return (
       <View className="items-start gap-3">
-        <Text className="text-danger text-base">
+        <Text className="text-danger text-base font-normal">
           {latest.lastError ?? "The webhook refused the answer."}{" "}
           <SourceLink sourceId={item.source.id}>Check the webhook</SourceLink>
         </Text>
@@ -50,7 +50,7 @@ const DeliveryDetail = ({
   }
   if (item.deliveryState === "not_sent") {
     return (
-      <Text className="text-danger text-base">
+      <Text className="text-danger text-base font-normal">
         Answers to {item.source.name} are paused.{" "}
         <SourceLink sourceId={item.source.id}>
           Save its webhook again
@@ -61,7 +61,7 @@ const DeliveryDetail = ({
   }
   if (item.deliveryState === "retrying" && latest?.nextAttemptAt) {
     return (
-      <Text className="text-warning text-base">
+      <Text className="text-warning text-base font-normal">
         {latest.lastError ?? "No answer from the webhook."} Next try{" "}
         {relativeTime(latest.nextAttemptAt)}.
       </Text>
@@ -96,14 +96,14 @@ export const Outcome = ({
       className="border-border gap-3 border-t pt-5"
     >
       {line ? (
-        <Text className={`text-base ${TONE_CLASS[line.tone]}`}>
+        <Text className={`text-base font-normal ${TONE_CLASS[line.tone]}`}>
           <Text className="text-foreground font-medium">{line.text}</Text>
           {item.answeredAt ? ` · ${shortTime(item.answeredAt)}` : null}
         </Text>
       ) : null}
       {item.answer?.text ? (
         <View className="border-border border-s-2 ps-3">
-          <Text className="text-muted text-base leading-6">
+          <Text className="text-muted text-base leading-6 font-normal">
             {item.answer.text}
           </Text>
         </View>

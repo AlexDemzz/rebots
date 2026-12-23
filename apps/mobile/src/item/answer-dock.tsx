@@ -28,7 +28,7 @@ export const AnswerDock = ({
   height,
   children,
 }: {
-  /** What the header covers at the top. */
+  /** What the header takes at the top. */
   headerHeight: number;
   /** Told how high the dock stands, for the content to scroll clear of it. */
   height: SharedValue<number>;

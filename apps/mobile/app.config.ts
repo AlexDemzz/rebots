@@ -21,7 +21,7 @@ const config: ExpoConfig = {
   version: "0.1.0",
   scheme: isDevelopment ? "rebots-dev" : "rebots",
   platforms: ["ios", "android"],
-  orientation: "default",
+  orientation: "portrait",
   userInterfaceStyle: "automatic",
   icon: "./assets/images/icon.png",
   ios: {

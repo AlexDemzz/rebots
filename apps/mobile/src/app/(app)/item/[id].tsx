@@ -19,8 +19,8 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { isAnswerable } from "@/deck/swipes";
-import { onLeaving } from "@/inbox/leaving";
 import { useInboxLayout } from "@/inbox/layout";
+import { onLeaving } from "@/inbox/leaving";
 import { useInboxPlace } from "@/inbox/place";
 import { useTriage } from "@/inbox/use-triage";
 import { AnswerDock, useDockOverlap } from "@/item/answer-dock";
@@ -72,10 +72,12 @@ const Rest = ({
 };
 
 const ItemScreen = () => {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, reply } = useLocalSearchParams<{ id: string; reply?: string }>();
   const router = useRouter();
   const navigation =
-    useNavigation<NativeStackNavigationProp<{ item: { id: string } }>>();
+    useNavigation<
+      NativeStackNavigationProp<{ item: { id: string; reply?: string } }>
+    >();
   const isPreview = useIsPreview();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
@@ -102,7 +104,7 @@ const ItemScreen = () => {
     // Opened from the pile, it goes back to it: the next ask is the card on top.
     if (next && !isFromCards) {
       // This screen's own params: a sheet may still be over it.
-      navigation.setParams({ id: next.id });
+      navigation.setParams({ id: next.id, reply: undefined });
     } else {
       navigation.goBack();
     }
@@ -149,7 +151,7 @@ const ItemScreen = () => {
         {item && !canAnswer ? (
           <Outcome
             item={item}
-            onUndo={() => triage.undo(id)}
+            onUndo={() => triage.undo(id, item.answer?.text)}
             onClose={() => triage.close(targetOf(item))}
             onRetry={(deliveryId) => triage.retry(deliveryId)}
           />
@@ -158,10 +160,11 @@ const ItemScreen = () => {
         <Animated.View style={underDock} />
       </KeyboardChatScrollView>
       {item && canAnswer ? (
-        <AnswerDock headerHeight={isIos ? headerHeight : 0} height={dockHeight}>
+        <AnswerDock headerHeight={headerHeight} height={dockHeight}>
           <Answers
             key={id}
             item={item}
+            isWriting={reply !== undefined}
             onAnswer={(action, text) =>
               triage.answer(targetOf(item), action, text)
             }

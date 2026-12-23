@@ -1,8 +1,9 @@
 import type { SourceDetail } from "@rebots/client/types";
 import type { ReactNode } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { trpcErrorCode } from "@/lib/query-client";
 
 import { useSource } from "./use-source";
@@ -22,7 +23,7 @@ export const SourceScreen = ({
   if (!error) {
     return (
       <View className="flex-1 items-center justify-center">
-        <ActivityIndicator />
+        <Spinner />
       </View>
     );
   }

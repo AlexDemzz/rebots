@@ -40,44 +40,57 @@ export const ItemToolbar = ({
         hidden={!onOpen}
         onPress={onOpen}
       />
-      <Stack.Toolbar.Menu
-        accessibilityLabel="Snooze"
-        icon={isIos ? "moon.zzz" : Snooze}
-        hidden={!isAnswerable}
-      >
-        {presets.map(({ label, at }) => (
+      {isIos ? (
+        <Stack.Toolbar.Menu
+          accessibilityLabel="Snooze"
+          icon="moon.zzz"
+          hidden={!isAnswerable}
+        >
+          {presets.map(({ label, at }) => (
+            <Stack.Toolbar.MenuAction
+              key={label}
+              subtitle={wakeLabel(at, now)}
+              onPress={() => onSnooze(at)}
+            >
+              {label}
+            </Stack.Toolbar.MenuAction>
+          ))}
           <Stack.Toolbar.MenuAction
-            key={label}
-            subtitle={wakeLabel(at, now)}
-            onPress={() => onSnooze(at)}
+            hidden={!latest}
+            subtitle={latest ? wakeLabel(latest, now) : undefined}
+            onPress={() => {
+              if (latest) {
+                onSnooze(latest);
+              }
+            }}
           >
-            {label}
+            Before the deadline
           </Stack.Toolbar.MenuAction>
-        ))}
-        <Stack.Toolbar.MenuAction
-          hidden={!latest}
-          subtitle={latest ? wakeLabel(latest, now) : undefined}
-          onPress={() => {
-            if (latest) {
-              onSnooze(latest);
-            }
-          }}
-        >
-          Before the deadline
-        </Stack.Toolbar.MenuAction>
-        <Stack.Toolbar.MenuAction disabled hidden={latest !== null}>
-          Too close to its deadline
-        </Stack.Toolbar.MenuAction>
-        <Stack.Toolbar.MenuAction hidden={latest === null} onPress={onPickTime}>
-          Pick a time…
-        </Stack.Toolbar.MenuAction>
-        <Stack.Toolbar.MenuAction
-          hidden={item.status !== "snoozed"}
-          onPress={() => onSnooze(null)}
-        >
-          Unsnooze now
-        </Stack.Toolbar.MenuAction>
-      </Stack.Toolbar.Menu>
+          <Stack.Toolbar.MenuAction disabled hidden={latest !== null}>
+            Too close to its deadline
+          </Stack.Toolbar.MenuAction>
+          <Stack.Toolbar.MenuAction
+            hidden={latest === null}
+            onPress={onPickTime}
+          >
+            Pick a time…
+          </Stack.Toolbar.MenuAction>
+          <Stack.Toolbar.MenuAction
+            hidden={item.status !== "snoozed"}
+            onPress={() => onSnooze(null)}
+          >
+            Unsnooze now
+          </Stack.Toolbar.MenuAction>
+        </Stack.Toolbar.Menu>
+      ) : (
+        // Android's menu drops the times of its rows. The sheet shows them.
+        <Stack.Toolbar.Button
+          accessibilityLabel="Snooze"
+          icon={Snooze}
+          hidden={!isAnswerable}
+          onPress={onPickTime}
+        />
+      )}
       <Stack.Toolbar.Button
         accessibilityLabel="Dismiss"
         icon={isIos ? "xmark" : Close}

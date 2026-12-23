@@ -6,9 +6,12 @@ import { HeroUINativeProvider } from "heroui-native/provider";
 import type { HeroUINativeConfig } from "heroui-native/provider";
 import { useToast } from "heroui-native/toast";
 import { useEffect, useState } from "react";
+import { StatusBar } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ConfirmHost } from "@/components/ui/confirm";
 import { authClient } from "@/lib/auth-client";
 import {
   connectQueryClient,
@@ -23,11 +26,20 @@ import { useNavigationTheme } from "@/theme/navigation-theme";
 void SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ fade: false, duration: 0 });
 
-const HEROUI_CONFIG = {
-  devInfo: { stylingPrinciples: false },
-  // At the top: at the bottom a notice would lie on the answers of the next item.
-  toast: { defaultProps: { placement: "top" } },
-} satisfies HeroUINativeConfig;
+const isAndroid = process.env.EXPO_OS === "android";
+
+const useHeroConfig = (): HeroUINativeConfig => {
+  const { top } = useSafeAreaInsets();
+  return {
+    devInfo: { stylingPrinciples: false },
+    toast: {
+      // At the top: at the bottom a notice would lie on the answers of the next item.
+      defaultProps: { placement: "top" },
+      // Android's header is lower than HeroUI counts on, and the notice would lie on the tabs.
+      insets: isAndroid ? { top: top + 4 } : undefined,
+    },
+  };
+};
 
 const Navigation = () => {
   const session = authClient.useSession();
@@ -65,6 +77,7 @@ const Navigation = () => {
 
 const RootLayout = () => {
   const theme = useNavigationTheme();
+  const heroConfig = useHeroConfig();
   useEffect(connectQueryClient, []);
   return (
     <GestureHandlerRootView className="flex-1">
@@ -74,9 +87,16 @@ const RootLayout = () => {
           persistOptions={persistOptions}
         >
           <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
-            <HeroUINativeProvider config={HEROUI_CONFIG}>
+            <HeroUINativeProvider config={heroConfig}>
               <ThemeProvider value={theme}>
+                {/* iOS picks the color of its icons from the page. Android leaves them white. */}
+                {isAndroid ? (
+                  <StatusBar
+                    barStyle={theme.dark ? "light-content" : "dark-content"}
+                  />
+                ) : null}
                 <Navigation />
+                <ConfirmHost />
               </ThemeProvider>
             </HeroUINativeProvider>
           </TRPCProvider>

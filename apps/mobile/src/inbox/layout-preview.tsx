@@ -39,7 +39,9 @@ const Tiny = ({ children, isBot }: { children: string; isBot?: boolean }) => (
     allowFontScaling={false}
     numberOfLines={1}
     className={
-      isBot ? "text-muted text-2xs" : "text-foreground text-tiny font-medium"
+      isBot
+        ? "text-muted text-2xs font-normal"
+        : "text-foreground text-tiny font-medium"
     }
   >
     {children}
@@ -124,21 +126,31 @@ const Stamp = () => (
 );
 
 const HELD = 30;
+/** Where the card that leaves stops: past the edge of a drawing that shares the line, or has it alone. */
+const GONE = { half: 220, full: 520 };
+const MOST_TILT = 36;
 const tiltOf = (x: number) => {
   "worklet";
-  return `${x * 0.16}deg`;
+  return `${Math.min(x * 0.16, MOST_TILT)}deg`;
 };
 
 /**
  * The top card gets its answer stamped and leaves, then the next one is held halfway: at rest, the
  * drawing still says that cards are swiped.
  */
-const CardsPreview = ({ time }: { time: SharedValue<number> }) => {
+const CardsPreview = ({
+  time,
+  isWide,
+}: {
+  time: SharedValue<number>;
+  isWide: boolean;
+}) => {
+  const gone = isWide ? GONE.full : GONE.half;
   const top = useAnimatedStyle(() => {
     const x = interpolate(
       time.get(),
       [0.08, 0.3, 0.44, 0.58],
-      [0, HELD, HELD + 4, 220],
+      [0, HELD, HELD + 4, gone],
       Extrapolation.CLAMP
     );
     return { transform: [{ translateX: x }, { rotate: tiltOf(x) }] };
@@ -200,11 +212,14 @@ export const LayoutPreview = ({
   layout,
   plays,
   delay,
+  isWide,
 }: {
   layout: InboxLayout;
   /** Goes up each time it should play again. */
   plays: number;
   delay: number;
+  /** It has the whole width of the screen, and not half of it. */
+  isWide: boolean;
 }) => {
   const reducedMotion = useReducedMotion();
   // Without motion it shows its last pose.
@@ -235,7 +250,7 @@ export const LayoutPreview = ({
       {layout === "list" ? (
         <ListPreview time={time} />
       ) : (
-        <CardsPreview time={time} />
+        <CardsPreview time={time} isWide={isWide} />
       )}
     </View>
   );

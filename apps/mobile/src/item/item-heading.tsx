@@ -44,7 +44,7 @@ export const ItemHeading = ({
         <Text
           numberOfLines={1}
           maxFontSizeMultiplier={MAX_FONT_SCALE}
-          className="text-muted text-xs tabular-nums"
+          className="text-muted text-xs font-normal tabular-nums"
         >
           {shortTime(createdAt)}
         </Text>

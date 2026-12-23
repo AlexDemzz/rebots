@@ -23,6 +23,8 @@ export const GroupedField = ({
       </Label.Text>
     </Label>
     <Input
+      // The primary one casts a shadow on Android.
+      variant="secondary"
       autoComplete="off"
       returnKeyType="done"
       accessibilityLabel={label}

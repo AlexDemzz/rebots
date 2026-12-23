@@ -31,7 +31,7 @@ export const ChartBlock = ({
           <Text className="text-foreground text-base font-medium">
             {block.title}
           </Text>
-          <Text className="text-muted text-sm">
+          <Text className="text-muted text-sm font-normal">
             {block.better === "lower"
               ? `${block.unit} · lower is better`
               : block.unit}
@@ -44,7 +44,9 @@ export const ChartBlock = ({
                 <View
                   className={cn("size-2 rounded-full", SERIES_CLASS[series])}
                 />
-                <Text className="text-muted shrink text-sm">{name}</Text>
+                <Text className="text-muted shrink text-sm font-normal">
+                  {name}
+                </Text>
               </View>
             ))}
           </View>

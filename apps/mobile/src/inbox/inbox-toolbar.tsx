@@ -1,16 +1,5 @@
-import FilterList from "@expo/material-symbols/filter_list.xml";
 import type { SourceListItem } from "@rebots/client/types";
 import { Stack } from "expo-router";
-
-// Android takes an image only: an SF Symbol name there hides the whole button.
-const iconFor = (selected: string | undefined) => {
-  if (process.env.EXPO_OS !== "ios") {
-    return FilterList;
-  }
-  return selected
-    ? "line.3.horizontal.decrease.circle.fill"
-    : "line.3.horizontal.decrease";
-};
 
 /** Picks whose asks are listed. Placed after the list: the large title only folds when the list comes first. */
 export const InboxToolbar = ({
@@ -25,7 +14,11 @@ export const InboxToolbar = ({
   <Stack.Toolbar placement="right">
     <Stack.Toolbar.Menu
       accessibilityLabel="Filter by source"
-      icon={iconFor(selected)}
+      icon={
+        selected
+          ? "line.3.horizontal.decrease.circle.fill"
+          : "line.3.horizontal.decrease"
+      }
     >
       <Stack.Toolbar.MenuAction
         isOn={selected === undefined}

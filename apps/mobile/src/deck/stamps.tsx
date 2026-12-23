@@ -36,7 +36,10 @@ export const AnswerStamp = ({
 
 export const SnoozeStamp = ({ label }: { label: string }) => (
   <View className="border-edge bg-raised max-w-60 rotate-6 rounded-2xl border-2 px-4 py-2">
-    <Text maxFontSizeMultiplier={1.4} className="text-muted text-sm">
+    <Text
+      maxFontSizeMultiplier={1.4}
+      className="text-muted text-sm font-normal"
+    >
       Snooze
     </Text>
     <Text

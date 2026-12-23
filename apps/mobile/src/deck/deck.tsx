@@ -112,6 +112,8 @@ export const Deck = ({ sourceId }: { sourceId: string | undefined }) => {
     }
   }, [topId]);
 
+  const writeReply = (id: string) =>
+    router.push({ pathname: "/item/[id]", params: { id, reply: "1" } });
   const openItem = (id: string) =>
     router.push({ pathname: "/item/[id]", params: { id } });
 
@@ -127,7 +129,7 @@ export const Deck = ({ sourceId }: { sourceId: string | undefined }) => {
           onPress={() => openItem(undelivered.id)}
         >
           <Icon name="warning" size={15} color="danger" />
-          <Text className="text-danger flex-1 text-sm">
+          <Text className="text-danger flex-1 text-sm font-normal">
             {others.length > 0
               ? `${others.length + 1} answers weren't delivered`
               : "1 answer wasn't delivered"}
@@ -172,6 +174,7 @@ export const Deck = ({ sourceId }: { sourceId: string | undefined }) => {
                       detail={details[depth]?.data}
                       now={now}
                       onOpen={() => openItem(item.id)}
+                      onReply={() => writeReply(item.id)}
                       onSnooze={() =>
                         router.push({
                           pathname: "/snooze/[id]",
@@ -191,7 +194,7 @@ export const Deck = ({ sourceId }: { sourceId: string | undefined }) => {
                 choices={choicesOf(top)}
                 isDisabled={!detail || chosen !== null}
                 onChoose={choose}
-                onReply={top.allowText ? () => openItem(top.id) : undefined}
+                onReply={top.allowText ? () => writeReply(top.id) : undefined}
               />
             </View>
           </View>

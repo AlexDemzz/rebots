@@ -27,20 +27,28 @@ const RowContent = ({ row }: { row: RowData }) => (
         >
           {row.title}
         </Text>
-        <Text className="text-muted text-sm tabular-nums">{row.age}</Text>
+        <Text className="text-muted text-sm font-normal tabular-nums">
+          {row.age}
+        </Text>
       </View>
       <View className="flex-row items-baseline gap-3">
         <View className="flex-1 flex-row gap-2">
-          <Text numberOfLines={1} className="text-foreground/80 shrink text-sm">
+          <Text
+            numberOfLines={1}
+            className="text-foreground/80 shrink text-sm font-normal"
+          >
             {row.bot}
           </Text>
           {row.kind ? (
-            <Text className="text-muted text-sm">{row.kind}</Text>
+            <Text className="text-muted text-sm font-normal">{row.kind}</Text>
           ) : null}
         </View>
         {row.due ? (
           <Text
-            className={cn("text-sm tabular-nums", TONE_CLASS[row.due.tone])}
+            className={cn(
+              "text-sm font-normal tabular-nums",
+              TONE_CLASS[row.due.tone]
+            )}
           >
             {row.due.text}
           </Text>
@@ -49,7 +57,7 @@ const RowContent = ({ row }: { row: RowData }) => (
       {row.outcome ? (
         <Text
           numberOfLines={1}
-          className={cn("text-sm", TONE_CLASS[row.outcome.tone])}
+          className={cn("text-sm font-normal", TONE_CLASS[row.outcome.tone])}
         >
           {row.outcome.text}
         </Text>
@@ -82,14 +90,14 @@ const Row = ({
   row: RowData;
   onSnooze: (id: string) => void;
   onDismiss: (id: string) => void;
-  onMore: (id: string) => void;
+  onMore: (row: RowData) => void;
 }) => {
   const press = (
     <Pressable
       accessibilityLabel={labelOf(row)}
       accessibilityRole="button"
       className="active:bg-pressed min-h-16 flex-row gap-3 px-4 py-2.5"
-      onLongPress={isIos || !row.isOpen ? undefined : () => onMore(row.id)}
+      onLongPress={isIos || !row.isOpen ? undefined : () => onMore(row)}
     >
       <RowContent row={row} />
     </Pressable>

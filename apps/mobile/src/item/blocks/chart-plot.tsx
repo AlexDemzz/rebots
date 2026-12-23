@@ -178,7 +178,7 @@ const Readout = ({
     >
       <Text
         maxFontSizeMultiplier={MAX_FONT_SCALE}
-        className="text-muted text-xs"
+        className="text-muted text-xs font-normal"
       >
         {block.x[index]}
       </Text>
@@ -190,7 +190,7 @@ const Readout = ({
             <Text
               numberOfLines={1}
               maxFontSizeMultiplier={MAX_FONT_SCALE}
-              className="text-foreground shrink text-xs"
+              className="text-foreground shrink text-xs font-normal"
             >
               {name}
             </Text>
@@ -323,7 +323,7 @@ export const ChartPlot = ({
             <Text
               key={text}
               maxFontSizeMultiplier={MAX_FONT_SCALE}
-              className="text-muted absolute left-0 text-right text-xs tabular-nums"
+              className="text-muted absolute left-0 text-right text-xs font-normal tabular-nums"
               style={{ top: y - fontSize * 0.67, width: layout.left - 6 }}
             >
               {text}
@@ -334,7 +334,7 @@ export const ChartPlot = ({
               key={label.index}
               numberOfLines={1}
               maxFontSizeMultiplier={MAX_FONT_SCALE}
-              className="text-muted absolute bottom-0 text-center text-xs tabular-nums"
+              className="text-muted absolute bottom-0 text-center text-xs font-normal tabular-nums"
               style={{ left: label.left, width: label.width + 1 }}
             >
               {label.text}
@@ -344,7 +344,7 @@ export const ChartPlot = ({
             <Text
               numberOfLines={1}
               maxFontSizeMultiplier={MAX_FONT_SCALE}
-              className="text-muted absolute right-2 text-xs"
+              className="text-muted absolute right-2 text-xs font-normal"
               style={{
                 top:
                   layout.targetY - layout.top < fontSize * 1.6

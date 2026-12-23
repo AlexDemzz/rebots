@@ -36,7 +36,9 @@ export const ItemMissing = ({
       >
         {title}
       </Text>
-      <Text className="text-muted text-base leading-6">{children}</Text>
+      <Text className="text-muted text-base leading-6 font-normal">
+        {children}
+      </Text>
     </View>
     {onRetry ? (
       <Button variant="secondary" onPress={onRetry}>

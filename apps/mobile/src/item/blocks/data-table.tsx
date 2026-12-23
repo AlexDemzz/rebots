@@ -78,7 +78,7 @@ export const DataTable = ({
                   key={column}
                   style={{ width: widths[index] }}
                   className={cn(
-                    "text-foreground px-3 py-2 text-sm tabular-nums",
+                    "text-foreground px-3 py-2 text-sm font-normal tabular-nums",
                     isNumeric[index] && "text-right"
                   )}
                 >

@@ -3,12 +3,12 @@ import { countOf } from "@rebots/client/format";
 import type { SourceListItem } from "@rebots/client/types";
 import { useQuery } from "@tanstack/react-query";
 import { Stack, useRouter } from "expo-router";
-import { useState } from "react";
-import { RefreshControl, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { Button } from "@/components/ui/button";
 import { Group, GroupRow } from "@/components/ui/group";
 import { GroupedScreen } from "@/components/ui/grouped-screen";
+import { PullToRefresh } from "@/components/ui/pull-to-refresh";
 import { SourceTile } from "@/components/ui/source-tile";
 import { useTRPC } from "@/lib/trpc";
 import { useNow } from "@/lib/use-now";
@@ -80,22 +80,12 @@ const SourcesScreen = () => {
   const router = useRouter();
   const { data, isError, refetch } = useQuery(trpc.sources.list.queryOptions());
   const now = useNow(60_000);
-  const [pulling, setPulling] = useState(false);
   const connect = () => router.navigate("/sources/connect");
 
   return (
     <>
       <GroupedScreen
-        refreshControl={
-          <RefreshControl
-            refreshing={pulling}
-            onRefresh={async () => {
-              setPulling(true);
-              await refetch();
-              setPulling(false);
-            }}
-          />
-        }
+        refreshControl={<PullToRefresh onPull={() => refetch()} />}
       >
         {data && data.length > 0 ? (
           <Group footer="The number is how many items need you.">

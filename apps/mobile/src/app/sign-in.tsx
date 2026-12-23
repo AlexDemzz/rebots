@@ -4,10 +4,11 @@ import { Description } from "heroui-native/description";
 import { FieldError } from "heroui-native/field-error";
 import { Input } from "heroui-native/input";
 import { InputOTP } from "heroui-native/input-otp";
+import type { InputOTPRef } from "heroui-native/input-otp";
 import { Label } from "heroui-native/label";
 import { TextField } from "heroui-native/text-field";
-import { useState } from "react";
-import { Text, View } from "react-native";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { BackHandler, Keyboard, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { z } from "zod";
@@ -29,6 +30,19 @@ import { useNow } from "@/lib/use-now";
 const CODE_LENGTH = 6;
 const SLOTS = Array.from({ length: CODE_LENGTH }, (_, index) => index);
 const RESEND_AFTER_SECONDS = 30;
+
+const CODE_INPUT = {
+  // The field keeps its own text: one sent back late would erase the digits typed since.
+  value: undefined,
+  autoFocus: true,
+  autoComplete: "one-time-code",
+  textContentType: "oneTimeCode",
+  // Android's drop under the cursor belongs to the invisible field, not to the box that is active.
+  selectionHandleColor: "transparent",
+} as const;
+
+/** HeroUI's own drops what is typed faster than it renders, because it takes it for a broken paste. */
+const digitsOf = (text: string) => text.replaceAll(/\D/gu, "");
 
 const emailSchema = z.object({
   email: z.email("Enter the email you want codes sent to"),
@@ -74,6 +88,8 @@ const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
             <TextField isInvalid={Boolean(error)}>
               <Label>Email</Label>
               <Input
+                // The same look as the primary one, without the shadow Android shows through its fill.
+                variant="secondary"
                 autoCapitalize="none"
                 autoComplete="email"
                 autoCorrect={false}
@@ -137,10 +153,20 @@ const ResendButton = ({ onResend }: { onResend: () => Promise<boolean> }) => {
 
 const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
   const [refusal, setRefusal] = useState<string | null>(null);
+  const input = useRef<InputOTPRef>(null);
+  // Android's Back would leave the app: this step is not a screen of its own.
+  const goBack = useEffectEvent(onBack);
+  useEffect(() => {
+    const back = BackHandler.addEventListener("hardwareBackPress", () => {
+      goBack();
+      return true;
+    });
+    return () => back.remove();
+  }, []);
   const form = useForm({
     defaultValues: { code: "" },
     validators: { onSubmit: codeSchema },
-    onSubmit: async ({ value, formApi }) => {
+    onSubmit: async ({ value }) => {
       // A session that expired on this phone may have been someone else's.
       await clearQueryCache();
       const { error } = await authClient.signIn.emailOtp({
@@ -153,8 +179,12 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
             ? "Too many tries. Resend the code."
             : "That code doesn't match. Check the latest email, or resend it."
         );
-        formApi.setFieldValue("code", "");
+        input.current?.clear();
+        return;
       }
+      // The field leaves with the screen. Android's keyboard would keep listening for it, and take
+      // every press of Back from then on.
+      Keyboard.dismiss();
     },
   });
 
@@ -167,16 +197,17 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
             <TextField isInvalid={Boolean(error)}>
               <Label>Code</Label>
               <InputOTP
+                ref={input}
                 maxLength={CODE_LENGTH}
                 inputMode="numeric"
-                textInputProps={{
-                  autoFocus: true,
-                  autoComplete: "one-time-code",
-                  textContentType: "oneTimeCode",
-                }}
+                pasteTransformer={digitsOf}
+                textInputProps={CODE_INPUT}
                 value={field.state.value}
                 onChange={(value) => {
-                  setRefusal(null);
+                  // A wrong code is cleared, and the reason must outlive it.
+                  if (value) {
+                    setRefusal(null);
+                  }
                   field.handleChange(value);
                 }}
                 onComplete={() => {
@@ -265,13 +296,18 @@ const SocialButtons = () => {
         </Button>
       ))}
       {refusal ? (
-        <Text accessibilityRole="alert" className="text-danger text-sm">
+        <Text
+          accessibilityRole="alert"
+          className="text-danger text-sm font-normal"
+        >
           {refusal}
         </Text>
       ) : null}
       <View className="flex-row items-center gap-3 pt-1">
         <View className="bg-border h-px flex-1" />
-        <Text className="text-muted text-sm">or with your email</Text>
+        <Text className="text-muted text-sm font-normal">
+          or with your email
+        </Text>
         <View className="bg-border h-px flex-1" />
       </View>
     </View>
@@ -302,7 +338,7 @@ const SignInScreen = () => {
             <SocialButtons />
             <EmailStep onSent={setEmail} />
           </View>
-          <Text className="text-muted text-sm leading-5">
+          <Text className="text-muted text-sm leading-5 font-normal">
             By signing in, you accept the{" "}
             <Text
               accessibilityRole="link"

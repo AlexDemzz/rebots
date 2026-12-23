@@ -76,7 +76,7 @@ export const BallotChoice = ({
     <Text
       className={cn(
         "text-foreground shrink grow text-base",
-        variant === "suggested" && "font-medium",
+        variant === "suggested" ? "font-medium" : "font-normal",
         variant === "danger" && "text-danger"
       )}
     >
@@ -107,6 +107,7 @@ export const BallotChoice = ({
 export const BallotReply = ({
   label,
   defaultText,
+  autoFocus,
   error,
   isWritten,
   onChangeText,
@@ -115,6 +116,8 @@ export const BallotReply = ({
   /** For screen readers, such as "Reply to seo". */
   label: string;
   defaultText: string;
+  /** Opened to write: the keyboard comes up at once. */
+  autoFocus?: boolean;
   error?: string;
   /** There is something to send. */
   isWritten: boolean;
@@ -136,6 +139,7 @@ export const BallotReply = ({
           label={label}
           placeholder="Reply in your own words…"
           defaultText={defaultText}
+          autoFocus={autoFocus}
           className="flex-1 self-stretch"
           onChangeText={onChangeText}
         />
@@ -151,7 +155,7 @@ export const BallotReply = ({
       {error ? (
         <Text
           accessibilityLiveRegion="polite"
-          className="text-danger ps-7 pb-1 text-sm"
+          className="text-danger ps-7 pb-1 text-sm font-normal"
         >
           {error}
         </Text>

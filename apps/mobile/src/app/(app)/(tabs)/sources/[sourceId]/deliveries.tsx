@@ -1,11 +1,11 @@
 import type { SourceDetail } from "@rebots/client/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { RefreshControl, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { Button } from "@/components/ui/button";
 import { Group, GroupItem } from "@/components/ui/group";
 import { GroupedScreen } from "@/components/ui/grouped-screen";
+import { PullToRefresh } from "@/components/ui/pull-to-refresh";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/lib/trpc";
 import {
@@ -80,7 +80,6 @@ const Deliveries = ({ source }: { source: SourceDetail }) => {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { refetch } = useSource();
-  const [pulling, setPulling] = useState(false);
   const retry = useMutation(
     trpc.inbox.retryDelivery.mutationOptions({
       onSuccess: async (result) => {
@@ -97,18 +96,7 @@ const Deliveries = ({ source }: { source: SourceDetail }) => {
     })
   );
   return (
-    <GroupedScreen
-      refreshControl={
-        <RefreshControl
-          refreshing={pulling}
-          onRefresh={async () => {
-            setPulling(true);
-            await refetch();
-            setPulling(false);
-          }}
-        />
-      }
-    >
+    <GroupedScreen refreshControl={<PullToRefresh onPull={() => refetch()} />}>
       {source.deliveries.length === 0 ? (
         <Text className="text-muted px-4 text-base font-normal">
           Nothing sent yet.

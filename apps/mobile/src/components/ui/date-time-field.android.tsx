@@ -1,4 +1,8 @@
-import { DateTimePicker } from "@expo/ui/community/datetime-picker";
+import {
+  DatePickerDialog,
+  Host,
+  TimePickerDialog,
+} from "@expo/ui/jetpack-compose";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { useCSSVariable } from "uniwind";
@@ -22,6 +26,70 @@ const clamp = (value: Date, min: Date, max: Date | undefined) => {
   return max && value > max ? max : value;
 };
 
+/** Material counts in days of UTC. */
+const toUtcDay = (value: Date) =>
+  new Date(
+    Date.UTC(value.getFullYear(), value.getMonth(), value.getDate())
+  ).toISOString();
+
+const withDay = (value: Date, utcDay: Date) => {
+  const next = new Date(value);
+  next.setFullYear(
+    utcDay.getUTCFullYear(),
+    utcDay.getUTCMonth(),
+    utcDay.getUTCDate()
+  );
+  return next;
+};
+
+/** Every color of both dialogs: with an accent alone, the rest comes from the phone's wallpaper. */
+const usePickerColors = () => {
+  const [surface, foreground, muted, fill, accent, onAccent, border] =
+    useCSSVariable([
+      "--color-surface",
+      "--color-foreground",
+      "--color-muted",
+      "--color-default",
+      "--color-accent",
+      "--color-accent-foreground",
+      "--color-edge",
+    ]).map(String);
+  return {
+    foreground,
+    elements: {
+      containerColor: surface,
+      titleContentColor: muted,
+      headlineContentColor: foreground,
+      weekdayContentColor: muted,
+      subheadContentColor: foreground,
+      navigationContentColor: foreground,
+      yearContentColor: foreground,
+      currentYearContentColor: foreground,
+      selectedYearContainerColor: accent,
+      selectedYearContentColor: onAccent,
+      dayContentColor: foreground,
+      selectedDayContainerColor: accent,
+      selectedDayContentColor: onAccent,
+      todayContentColor: foreground,
+      todayDateBorderColor: foreground,
+      dividerColor: border,
+      clockDialColor: fill,
+      clockDialContentColor: foreground,
+      clockDialSelectedContentColor: onAccent,
+      selectorColor: accent,
+      periodSelectorBorderColor: border,
+      periodSelectorContainerColor: surface,
+      periodSelectorContentColor: muted,
+      periodSelectorSelectedContainerColor: fill,
+      periodSelectorSelectedContentColor: foreground,
+      timeSelectorContainerColor: fill,
+      timeSelectorContentColor: foreground,
+      timeSelectorSelectedContainerColor: accent,
+      timeSelectorSelectedContentColor: onAccent,
+    },
+  };
+};
+
 /** Android has a dialog for the day and another for the time. */
 export const DateTimeField = ({
   label,
@@ -37,41 +105,57 @@ export const DateTimeField = ({
   onChange: (value: Date) => void;
 }) => {
   const [open, setOpen] = useState<"date" | "time">();
-  const accent = String(useCSSVariable("--color-foreground"));
+  const colors = usePickerColors();
+  const dialog = {
+    color: colors.foreground,
+    elementColors: colors.elements,
+    onDismissRequest: () => setOpen(undefined),
+  };
+  const pick = (next: Date) => {
+    setOpen(undefined);
+    onChange(clamp(next, min, max));
+  };
   return (
     <View className="flex-row flex-wrap items-center gap-2">
-      <Text className="text-foreground grow text-base">{label}</Text>
-      <Button
-        size="sm"
-        variant="secondary"
-        accessibilityLabel={`Day, ${DAY.format(value)}`}
-        onPress={() => setOpen("date")}
-      >
-        {DAY.format(value)}
-      </Button>
-      <Button
-        size="sm"
-        variant="secondary"
-        accessibilityLabel={`Time, ${TIME.format(value)}`}
-        onPress={() => setOpen("time")}
-      >
-        {TIME.format(value)}
-      </Button>
+      <Text className="text-foreground grow text-base font-normal">
+        {label}
+      </Text>
+      <View className="flex-row gap-2">
+        <Button
+          size="sm"
+          variant="secondary"
+          accessibilityLabel={`Day, ${DAY.format(value)}`}
+          onPress={() => setOpen("date")}
+        >
+          {DAY.format(value)}
+        </Button>
+        <Button
+          size="sm"
+          variant="secondary"
+          accessibilityLabel={`Time, ${TIME.format(value)}`}
+          onPress={() => setOpen("time")}
+        >
+          {TIME.format(value)}
+        </Button>
+      </View>
       {open ? (
-        <DateTimePicker
-          key={open}
-          mode={open}
-          presentation="dialog"
-          accentColor={accent}
-          value={value}
-          minimumDate={min}
-          maximumDate={max}
-          onDismiss={() => setOpen(undefined)}
-          onValueChange={(_event, next) => {
-            setOpen(undefined);
-            onChange(clamp(next, min, max));
-          }}
-        />
+        <Host>
+          {open === "date" ? (
+            <DatePickerDialog
+              {...dialog}
+              initialDate={toUtcDay(value)}
+              selectableDates={{ start: min, end: max }}
+              onDateSelected={(day) => pick(withDay(value, day))}
+            />
+          ) : (
+            <TimePickerDialog
+              {...dialog}
+              showVariantToggle
+              initialDate={value.toISOString()}
+              onDateSelected={pick}
+            />
+          )}
+        </Host>
       ) : null}
     </View>
   );

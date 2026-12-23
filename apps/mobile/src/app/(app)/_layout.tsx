@@ -26,11 +26,19 @@ const AppLayout = () => {
             name="item/[id]"
             // One at a time: an undo or a notification changes the ask in place.
             dangerouslySingular={() => "item"}
-            options={{ title: "" }}
+            options={{
+              title: "",
+              // Android draws one all the time, and the app's panes are flat.
+              headerShadowVisible: process.env.EXPO_OS === "ios",
+            }}
           />
           <Stack.Screen
             name="snooze/[id]"
             options={{ ...SHEET, title: "Snooze until" }}
+          />
+          <Stack.Screen
+            name="allow-notifications"
+            options={{ ...SHEET, title: "Notifications" }}
           />
         </Stack.Protected>
       </Stack>

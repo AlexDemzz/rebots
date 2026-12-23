@@ -14,10 +14,11 @@ import { useInboxList } from "@/inbox/use-inbox-list";
 import { ViewSwitch } from "@/inbox/view-switch";
 import { hideSplash } from "@/lib/splash";
 import { useTRPC } from "@/lib/trpc";
-import { NotificationsCard } from "@/push/notifications-card";
+import { useOfferNotifications } from "@/push/offer";
 import { CARDS_HEADER, TAB_ROOT } from "@/theme/screen-options";
 
-const BOTTOM = { bottom: true };
+// Android's tab bar stands below the page, which must not leave its height a second time.
+const BOTTOM = { bottom: process.env.EXPO_OS === "ios" };
 const FILL = { flex: 1 };
 
 /** What needs the owner, as a pile of cards. The other views have nothing to answer: they stay lists. */
@@ -30,7 +31,7 @@ const CardsInbox = ({ sourceId }: { sourceId: string | undefined }) => {
     }
   }, [isReady]);
   return (
-    <View className="bg-background flex-1">
+    <View className="android:px-safe bg-background flex-1">
       <ViewSwitch />
       {/* The one that counts the tab bar, which lies over the page on iOS. */}
       <SafeAreaView edges={BOTTOM} style={FILL}>
@@ -41,6 +42,7 @@ const CardsInbox = ({ sourceId }: { sourceId: string | undefined }) => {
 };
 
 const InboxScreen = () => {
+  useOfferNotifications();
   const trpc = useTRPC();
   const place = useInboxPlace();
   const isCards = useInboxLayout() === "cards";
@@ -52,16 +54,7 @@ const InboxScreen = () => {
       {isCards && place.view === "needs" ? (
         <CardsInbox sourceId={place.sourceId} />
       ) : (
-        <InboxList
-          header={
-            <>
-              <ViewSwitch />
-              <View className="px-4 pb-2">
-                <NotificationsCard />
-              </View>
-            </>
-          }
-        />
+        <InboxList header={<ViewSwitch />} />
       )}
       <Stack.Screen
         options={{

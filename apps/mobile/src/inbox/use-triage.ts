@@ -126,6 +126,14 @@ export const useTriage = ({
   );
   const seenMutation = useMutation(trpc.inbox.markSeen.mutationOptions());
 
+  /** Takes an answer back. What was written with it is in the field again. */
+  const undo = (id: string, text: string | null | undefined) => {
+    if (text) {
+      unsentReplies.set(id, text);
+    }
+    undoMutation.mutate({ id });
+  };
+
   const answer = (
     target: TriageTarget,
     action: string | null,
@@ -171,7 +179,7 @@ export const useTriage = ({
                 });
                 return;
               }
-              undoMutation.mutate({ id: target.id });
+              undo(target.id, text);
             },
           },
         });
@@ -233,7 +241,7 @@ export const useTriage = ({
         () => toast.info({ title: `Closed · ${target.bot}` })
       ),
     retry: (deliveryId: string) => retryMutation.mutate({ id: deliveryId }),
-    undo: (id: string) => undoMutation.mutate({ id }),
+    undo,
     markSeen: (target: Pick<InboxListItem, "id" | "seenAt">) => {
       if (target.seenAt) {
         return;

@@ -37,16 +37,9 @@ export const Group = ({
 );
 
 /** Anything in a group that is not a `GroupRow`. */
-export const GroupItem = ({
-  lineClassName = "ms-4",
-  children,
-}: {
-  /** Where the line above it starts. */
-  lineClassName?: string;
-  children: ReactNode;
-}) => (
+export const GroupItem = ({ children }: { children: ReactNode }) => (
   <View>
-    <View className={cn("bg-border h-px", lineClassName)} />
+    <View className="bg-border ms-4 h-px" />
     {children}
   </View>
 );
@@ -96,67 +89,67 @@ export const GroupRow = ({
   const { fontScale } = useWindowDimensions();
   const isLargeText = fontScale > LARGE_TEXT;
   return (
-    // Past a source's tile, on the title.
-    <GroupItem lineClassName={prefix ? "ms-16" : undefined}>
-      <ListGroup.Item
-        accessible
-        accessibilityRole={onPress ? kind : undefined}
-        accessibilityState={{ disabled: isDisabled, checked: isSelected }}
-        // Said in full: the icon at the end would add its own name.
-        accessibilityLabel={
-          accessibilityLabel ??
-          [title, typeof description === "string" ? description : null, value]
-            .filter(Boolean)
-            .join(", ")
-        }
-        accessibilityHint={accessibilityHint}
-        disabled={isDisabled || !onPress}
-        onPress={onPress}
+    <ListGroup.Item
+      accessible
+      accessibilityRole={onPress ? kind : undefined}
+      accessibilityState={{ disabled: isDisabled, checked: isSelected }}
+      // Said in full: the icon at the end would add its own name.
+      accessibilityLabel={
+        accessibilityLabel ??
+        [title, typeof description === "string" ? description : null, value]
+          .filter(Boolean)
+          .join(", ")
+      }
+      accessibilityHint={accessibilityHint}
+      disabled={isDisabled || !onPress}
+      onPress={onPress}
+      className={cn(
+        "min-h-13.25 px-4 pt-3.25 pb-3",
+        onPress && "active:bg-pressed",
+        isDisabled && "opacity-50"
+      )}
+    >
+      {prefix ? <ListGroup.ItemPrefix>{prefix}</ListGroup.ItemPrefix> : null}
+      {/* A value that doesn't fit beside a title goes under it. Beside a description, only large text needs it to. */}
+      <View
         className={cn(
-          "min-h-13 px-4 py-3",
-          onPress && "active:bg-pressed",
-          isDisabled && "opacity-50"
+          "flex-1 flex-row content-center items-center justify-between gap-x-3 gap-y-0.5 self-stretch",
+          (!description || isLargeText) && "flex-wrap"
         )}
       >
-        {prefix ? <ListGroup.ItemPrefix>{prefix}</ListGroup.ItemPrefix> : null}
-        {/* A value that doesn't fit beside a title goes under it. Beside a description, only large text needs it to. */}
-        <View
-          className={cn(
-            "flex-1 flex-row items-center justify-between gap-x-3 gap-y-0.5",
-            (!description || isLargeText) && "flex-wrap"
+        {/* The line above the row. It hangs from the text, so it starts there whatever stands
+              before it, and runs under the accessory to the edge of the card, which cuts it. */}
+        <View className="bg-border absolute start-0 -end-24 -top-3.25 h-px" />
+        <View className="max-w-full shrink gap-0.5">
+          <Text className={cn("text-base font-normal", TONE_CLASS[tone])}>
+            {title}
+          </Text>
+          {typeof description === "string" ? (
+            <Text className="text-muted text-sm leading-5 font-normal">
+              {description}
+            </Text>
+          ) : (
+            description
           )}
-        >
-          <View className="max-w-full shrink gap-0.5">
-            <Text className={cn("text-base font-normal", TONE_CLASS[tone])}>
-              {title}
-            </Text>
-            {typeof description === "string" ? (
-              <Text className="text-muted text-sm leading-5 font-normal">
-                {description}
-              </Text>
-            ) : (
-              description
-            )}
-          </View>
-          {value ? (
-            <Text
-              className={cn(
-                "max-w-full text-base font-normal tabular-nums",
-                TONE_CLASS[valueTone]
-              )}
-            >
-              {value}
-            </Text>
-          ) : null}
         </View>
-        {accessory ? (
-          <Icon
-            name={accessory}
-            size={accessory === "check" ? 17 : 14}
-            color={accessory === "check" ? "foreground" : "muted"}
-          />
+        {value ? (
+          <Text
+            className={cn(
+              "max-w-full text-base font-normal tabular-nums",
+              TONE_CLASS[valueTone]
+            )}
+          >
+            {value}
+          </Text>
         ) : null}
-      </ListGroup.Item>
-    </GroupItem>
+      </View>
+      {accessory ? (
+        <Icon
+          name={accessory}
+          size={accessory === "check" ? 17 : 14}
+          color={accessory === "check" ? "foreground" : "muted"}
+        />
+      ) : null}
+    </ListGroup.Item>
   );
 };

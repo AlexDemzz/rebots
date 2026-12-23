@@ -24,7 +24,7 @@ export const LayoutPicker = ({
   selected: InboxLayout;
   onSelect: (layout: InboxLayout) => void;
 }) => {
-  const { fontScale } = useWindowDimensions();
+  const isStacked = useWindowDimensions().fontScale >= LARGE_TEXT;
   const [plays, setPlays] = useState<Record<InboxLayout, number>>({
     list: 0,
     cards: 0,
@@ -32,7 +32,7 @@ export const LayoutPicker = ({
   return (
     <View
       accessibilityRole="radiogroup"
-      className={cn("gap-3", fontScale < LARGE_TEXT && "flex-row")}
+      className={cn("gap-3", !isStacked && "flex-row")}
     >
       {LAYOUTS.map((layout, index) => {
         const isSelected = layout === selected;
@@ -62,6 +62,7 @@ export const LayoutPicker = ({
                 layout={layout}
                 plays={plays[layout]}
                 delay={500 + index * 1300}
+                isWide={isStacked}
               />
             </View>
             <View className="gap-1 px-1">
@@ -82,7 +83,7 @@ export const LayoutPicker = ({
                   ) : null}
                 </View>
               </View>
-              <Text className="text-muted text-sm leading-5">
+              <Text className="text-muted text-sm leading-5 font-normal">
                 {DESCRIPTION[layout]}
               </Text>
             </View>

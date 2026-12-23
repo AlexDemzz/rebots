@@ -25,7 +25,7 @@ const ChooseLayoutScreen = () => {
           >
             How do you want to answer your bots?
           </Text>
-          <Text className="text-muted text-base">
+          <Text className="text-muted text-base font-normal">
             You can change this in Settings.
           </Text>
         </View>

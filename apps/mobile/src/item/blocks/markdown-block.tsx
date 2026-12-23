@@ -37,11 +37,11 @@ export const MarkdownBlock = ({ block }: { block: MarkdownBlockData }) => (
         className={cn("flex-row", INDENT[Math.min(depth, INDENT.length - 1)])}
       >
         {depth > 0 ? (
-          <Text className="text-muted min-w-5 pe-1.5 text-base leading-6 tabular-nums">
+          <Text className="text-muted min-w-5 pe-1.5 text-base leading-6 font-normal tabular-nums">
             {marker}
           </Text>
         ) : null}
-        <Text className="text-foreground/90 flex-1 text-base leading-6">
+        <Text className="text-foreground/90 flex-1 text-base leading-6 font-normal">
           {spans.map((span, index) => (
             <Run key={index} span={span} />
           ))}

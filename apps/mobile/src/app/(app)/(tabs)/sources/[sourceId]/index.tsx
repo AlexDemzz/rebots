@@ -2,9 +2,10 @@ import { countOf } from "@rebots/client/format";
 import type { SourceDetail } from "@rebots/client/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Stack, useRouter } from "expo-router";
-import { Alert, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { Button } from "@/components/ui/button";
+import { confirm } from "@/components/ui/confirm";
 import { Group, GroupRow } from "@/components/ui/group";
 import { GroupedScreen } from "@/components/ui/grouped-screen";
 import { Icon } from "@/components/ui/icon";
@@ -68,20 +69,17 @@ const DisconnectRow = ({ source }: { source: SourceDetail }) => {
     })
   );
   const ask = () =>
-    Alert.alert(
-      `Disconnect ${source.name}?`,
-      source.itemCount === 0
-        ? "Its agents lose access to the inbox. This can't be undone."
-        : `Its ${countOf(source.itemCount, "item", "items")} and their history go too, and its agents lose access to the inbox. This can't be undone.`,
-      [
-        { text: "Keep it", style: "cancel" },
-        {
-          text: "Disconnect",
-          style: "destructive",
-          onPress: () => remove.mutate({ id: source.id }),
-        },
-      ]
-    );
+    confirm({
+      title: `Disconnect ${source.name}?`,
+      message:
+        source.itemCount === 0
+          ? "Its agents lose access to the inbox. This can't be undone."
+          : `Its ${countOf(source.itemCount, "item", "items")} and their history go too, and its agents lose access to the inbox. This can't be undone.`,
+      cancel: "Keep it",
+      action: "Disconnect",
+      isDestructive: true,
+      onConfirm: () => remove.mutate({ id: source.id }),
+    });
   return (
     <GroupRow
       tone="danger"

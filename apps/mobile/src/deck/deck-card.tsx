@@ -30,6 +30,7 @@ export const DeckCard = ({
   detail,
   now,
   onOpen,
+  onReply,
   onSnooze,
 }: {
   item: InboxListItem;
@@ -38,6 +39,7 @@ export const DeckCard = ({
   now: number;
   /** Opens the ask in full: a card has no room for a wide table. */
   onOpen: () => void;
+  onReply: () => void;
   onSnooze: () => void;
 }) => {
   const settled = item.actions.find(({ id }) => id === item.defaultAction);
@@ -53,18 +55,18 @@ export const DeckCard = ({
             >
               {item.bot}
             </Text>
-            <Text className="text-muted text-sm tabular-nums">
+            <Text className="text-muted text-sm font-normal tabular-nums">
               {compactAge(item.createdAt, now)}
             </Text>
           </View>
           {item.expiresAt ? (
             <Text
-              className={`text-sm tabular-nums ${DUE_CLASS[dueUrgency(item.expiresAt, now)]}`}
+              className={`text-sm font-normal tabular-nums ${DUE_CLASS[dueUrgency(item.expiresAt, now)]}`}
             >
               {dueLabel(item.expiresAt, now)}
             </Text>
           ) : (
-            <Text numberOfLines={1} className="text-muted text-sm">
+            <Text numberOfLines={1} className="text-muted text-sm font-normal">
               {item.sourceName}
             </Text>
           )}
@@ -76,7 +78,7 @@ export const DeckCard = ({
               isIconOnly
               variant="ghost-muted"
               accessibilityLabel="Reply in your own words"
-              onPress={onOpen}
+              onPress={onReply}
             >
               <Icon name="write" size={18} color="muted" />
             </Button>
@@ -92,7 +94,7 @@ export const DeckCard = ({
         </View>
       </View>
       {settled && item.expiresAt ? (
-        <Text className="text-muted px-5 pb-2 text-sm">
+        <Text className="text-muted px-5 pb-2 text-sm font-normal">
           Without an answer, “{settled.label}” applies{" "}
           {deadlineWords(item.expiresAt, now)}.
         </Text>
