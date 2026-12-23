@@ -60,8 +60,15 @@ export const MOBILE_OS_NAMES: Record<MobileOs, string> = {
   android: "Android",
 };
 
-/** The page of each phone app in its store. Null until it is published: it then reads "Coming soon". */
-export const MOBILE_STORES: Record<MobileOs, string | null> = {
+export interface MobileBeta {
+  /** Where a tester gets the app: TestFlight's public link, or Google Play's opt-in page. */
+  url: string;
+  /** The Google Group whose members may open Google Play's opt-in page. */
+  group?: string;
+}
+
+/** The open beta of each phone app. Null until its link works: it then reads "Coming soon". */
+export const MOBILE_BETAS: Record<MobileOs, MobileBeta | null> = {
   ios: null,
   android: null,
 };
