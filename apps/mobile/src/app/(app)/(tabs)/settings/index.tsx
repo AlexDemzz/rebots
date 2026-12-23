@@ -16,6 +16,7 @@ import type { PushAccess } from "@/push/access";
 import { useDeleteAccount } from "@/settings/delete-account";
 import { SignInGroup } from "@/settings/sign-in-group";
 import { signOut } from "@/settings/sign-out";
+import { COLOR_THEME_NAME, useColorTheme } from "@/theme/color-theme";
 
 const PUSH_COPY: Record<PushAccess, { value: string; footer: string }> = {
   on: {
@@ -33,11 +34,18 @@ const PUSH_COPY: Record<PushAccess, { value: string; footer: string }> = {
   },
 };
 
-const LayoutGroup = () => {
+const LookGroup = () => {
   const router = useRouter();
   const layout = useInboxLayout();
+  const theme = useColorTheme();
   return (
     <Group>
+      <GroupRow
+        title="Theme"
+        value={COLOR_THEME_NAME[theme]}
+        accessory="chevron"
+        onPress={() => router.navigate("/settings/theme")}
+      />
       <GroupRow
         title="Inbox layout"
         value={layout ? LAYOUT_NAME[layout] : undefined}
@@ -130,7 +138,7 @@ const SettingsScreen = () => {
           />
         </Group>
       ) : null}
-      <LayoutGroup />
+      <LookGroup />
       <NotificationsGroup />
       {data ? <SignInGroup email={data.user.email} /> : null}
       <Group title="About">

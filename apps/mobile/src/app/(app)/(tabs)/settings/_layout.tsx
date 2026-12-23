@@ -8,6 +8,7 @@ export const unstable_settings = { anchor: "index" };
 const SettingsLayout = () => (
   <Stack screenOptions={useGroupedOptions()}>
     <Stack.Screen name="index" options={{ ...TAB_ROOT, title: "Settings" }} />
+    <Stack.Screen name="theme" options={{ title: "Theme" }} />
     <Stack.Screen name="layout" options={{ title: "Inbox layout" }} />
   </Stack>
 );

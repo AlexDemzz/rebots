@@ -91,7 +91,7 @@ The macOS build is signed with a Developer ID certificate and notarized: macOS r
 
 ## Mobile
 
-`apps/mobile` talks to the same API as the web app, and opens on the inbox as a list or as a pile of cards. The choice is made after the first sign-in and changed in Settings.
+`apps/mobile` talks to the same API as the web app, and opens on the inbox as a list or as a pile of cards. The choice is made after the first sign-in and changed in Settings, where the theme is too: system, light or dark.
 
 ```sh
 cd apps/mobile

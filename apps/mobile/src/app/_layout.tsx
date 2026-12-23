@@ -21,8 +21,10 @@ import {
 import { hideSplash } from "@/lib/splash";
 import { connectToasts } from "@/lib/toast";
 import { TRPCProvider, trpcClient } from "@/lib/trpc";
+import { restoreColorTheme } from "@/theme/color-theme";
 import { useNavigationTheme } from "@/theme/navigation-theme";
 
+restoreColorTheme();
 void SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ fade: false, duration: 0 });
 
