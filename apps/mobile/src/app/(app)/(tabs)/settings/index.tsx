@@ -96,7 +96,7 @@ const SessionGroup = () => {
             confirm({
               title: "Sign out of Re:bots?",
               message:
-                "This phone stops getting notifications until you sign in again.",
+                "This device stops getting notifications until you sign in again.",
               cancel: "Cancel",
               action: "Sign out",
               isDestructive: true,

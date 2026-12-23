@@ -2,7 +2,13 @@ import { tomorrowMorning, wakeLabel } from "@rebots/client/format";
 import { snoozeOptions } from "@rebots/client/snooze";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
 
 import { Button } from "@/components/ui/button";
 import { DateTimeField } from "@/components/ui/date-time-field";
@@ -13,6 +19,8 @@ import { useNow } from "@/lib/use-now";
 
 const MINUTE = 60_000;
 const isIos = process.env.EXPO_OS === "ios";
+/** A folded iPhone Duo. With the choices and the wheel at once, the sheet would reach the clock at its side. */
+const SHORT = 700;
 
 const Preset = ({
   label,
@@ -44,6 +52,8 @@ const SnoozeScreen = () => {
   const { known } = useItem(id);
   const now = new Date(useNow(MINUTE));
   const [picked, setPicked] = useState<Date>();
+  const isShort = useWindowDimensions().height < SHORT && isIos;
+  const [isPicking, setIsPicking] = useState(false);
   const [height, setHeight] = useState({ page: 0, content: 0 });
   const triage = useTriage({
     reopen: (itemId) =>
@@ -87,29 +97,37 @@ const SnoozeScreen = () => {
       >
         Snooze until
       </Text>
-      {presets.map(({ label, at }) => (
-        <Preset
-          key={label}
-          label={label}
-          time={wakeLabel(at, now)}
-          onPress={() => snooze(at)}
-        />
-      ))}
-      {latest ? (
-        <Preset
-          label="Before the deadline"
-          time={wakeLabel(latest, now)}
-          onPress={() => snooze(latest)}
-        />
-      ) : null}
-      {isSnoozed ? (
-        <Preset label="Unsnooze now" onPress={() => snooze(null)} />
-      ) : null}
+      {isShort && isPicking ? null : (
+        <>
+          {presets.map(({ label, at }) => (
+            <Preset
+              key={label}
+              label={label}
+              time={wakeLabel(at, now)}
+              onPress={() => snooze(at)}
+            />
+          ))}
+          {latest ? (
+            <Preset
+              label="Before the deadline"
+              time={wakeLabel(latest, now)}
+              onPress={() => snooze(latest)}
+            />
+          ) : null}
+          {isSnoozed ? (
+            <Preset label="Unsnooze now" onPress={() => snooze(null)} />
+          ) : null}
+        </>
+      )}
       {latest === null ? (
         <Text className="text-muted border-hairline border-t px-4 py-3 text-base font-normal">
           Too close to its deadline
         </Text>
-      ) : (
+      ) : null}
+      {latest !== null && isShort && !isPicking ? (
+        <Preset label="Another time" onPress={() => setIsPicking(true)} />
+      ) : null}
+      {latest === null || (isShort && !isPicking) ? null : (
         <View className="border-hairline gap-4 border-t px-4 pt-3">
           <DateTimeField
             label="Another time"

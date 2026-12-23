@@ -39,11 +39,12 @@ const useHeroConfig = (): HeroUINativeConfig => {
     toast: {
       // At the top: at the bottom a notice would lie on the answers of the next item.
       defaultProps: { placement: "top" },
-      // Android's header is lower than HeroUI counts on, and the notice would lie on the tabs.
       insets: {
+        // Android's header is lower than HeroUI counts on, and the notice would lie on the tabs. An
+        // iPhone Duo has its clock at the side, so nothing keeps the notice off its top edge.
+        top: isAndroid ? top + 4 : Math.max(top, 12),
         left: side,
         right: Math.max(side, right),
-        ...(isAndroid && { top: top + 4 }),
       },
     },
   };

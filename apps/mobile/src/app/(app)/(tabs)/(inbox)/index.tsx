@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Stack } from "expo-router";
+import { cn } from "heroui-native/utils";
 import { useEffect } from "react";
-import { View } from "react-native";
+import { View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-screens/experimental";
 import { useCSSVariable } from "uniwind";
 
@@ -16,6 +17,7 @@ import { hideSplash } from "@/lib/splash";
 import { useTRPC } from "@/lib/trpc";
 import { usePanes } from "@/panes/use-panes";
 import { useOfferNotifications } from "@/push/offer";
+import { centeredTitle, isTitleLeading } from "@/theme/page-width";
 import { CARDS_HEADER, TAB_ROOT } from "@/theme/screen-options";
 
 // Android's tab bar stands below the page, which must not leave its height a second time.
@@ -34,7 +36,12 @@ const CardsInbox = ({ sourceId }: { sourceId: string | undefined }) => {
   return (
     <View className="bg-background px-safe flex-1">
       {/* A tablet is wider than a card is good to throw. */}
-      <View className="w-full max-w-160 flex-1 self-center">
+      <View
+        className={cn(
+          "w-full flex-1 self-center",
+          !isTitleLeading && "max-w-160"
+        )}
+      >
         <ViewSwitch />
         {/* The one that counts the tab bar, which lies over the page on iOS. */}
         <SafeAreaView edges={BOTTOM} style={FILL}>
@@ -50,13 +57,15 @@ const InboxScreen = () => {
   const trpc = useTRPC();
   const place = useInboxPlace();
   const isCards = useInboxLayout() === "cards";
+  const isPile = isCards && place.view === "needs";
   const { isWide } = usePanes();
+  const { width } = useWindowDimensions();
   const { data: sources = [] } = useQuery(trpc.sources.list.queryOptions());
   const paper = String(useCSSVariable("--color-background"));
   const source = sources.find(({ id }) => id === place.sourceId);
   return (
     <>
-      {isCards && place.view === "needs" ? (
+      {isPile ? (
         <CardsInbox sourceId={place.sourceId} />
       ) : (
         <InboxList header={<ViewSwitch />} />
@@ -64,10 +73,10 @@ const InboxScreen = () => {
       <Stack.Screen
         options={{
           ...(isCards || isWide ? CARDS_HEADER : TAB_ROOT),
-          headerStyle:
-            isCards && place.view === "needs"
-              ? { backgroundColor: paper }
-              : undefined,
+          ...(isCards && centeredTitle(width)),
+          headerStyle: isPile ? { backgroundColor: paper } : undefined,
+          // On an iPhone Duo the header starts below the top, and this shows above it.
+          contentStyle: isPile ? { backgroundColor: paper } : undefined,
           title: source?.name ?? "Inbox",
         }}
       />

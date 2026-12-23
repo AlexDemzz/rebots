@@ -1,11 +1,17 @@
+import { cn } from "heroui-native/utils";
 import type { ReactNode } from "react";
 import type { ScrollViewProps } from "react-native";
 import { ScrollView, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
+import { isTitleLeading } from "@/theme/page-width";
+
 /** An iPhone Duo keeps its clock and its bars in a column at the side: the content stays clear of it. */
 const PAGE = "px-safe";
-const CONTENT = "w-full max-w-2xl gap-6 self-center px-4 pt-2 pb-10";
+const CONTENT = cn(
+  "w-full gap-6 self-center px-4 pt-2 pb-10",
+  !isTitleLeading && "max-w-2xl"
+);
 
 /**
  * The scrolling content of a settings screen: groups one under the other, on paper. What stands
