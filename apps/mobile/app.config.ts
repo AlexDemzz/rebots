@@ -17,6 +17,7 @@ const NIGHT = "#0f0f0f";
 
 const config: ExpoConfig = {
   name: isDevelopment ? "Re:bots Dev" : "Re:bots",
+  owner: "alexdemzz",
   slug: "rebots",
   version: "0.1.0",
   scheme: isDevelopment ? "rebots-dev" : "rebots",
@@ -39,10 +40,12 @@ const config: ExpoConfig = {
       monochromeImage: "./assets/images/adaptive-icon-monochrome.png",
       backgroundColor: "#ffde09",
     },
-    // Push on Android goes through Firebase. Leave this out until the file exists.
+    // Push on Android goes through Firebase, project rebots-app. The file has both variants.
     googleServicesFile: process.env.GOOGLE_SERVICES_JSON,
   },
   extra: {
+    // Expo sends the pushes: it holds the Apple key and the Firebase account of this project.
+    eas: { projectId: "6e03196f-0057-42a0-adf1-9ade3ff6eb9e" },
     googleWebClientId: `${GOOGLE_WEB_CLIENT}.${GOOGLE_DOMAIN}`,
     googleIosClientId: `${GOOGLE_IOS_CLIENT}.${GOOGLE_DOMAIN}`,
   },
