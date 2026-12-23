@@ -69,7 +69,7 @@ export interface MobileBeta {
 
 /** The open beta of each phone app. Null until its link works: it then reads "Coming soon". */
 export const MOBILE_BETAS: Record<MobileOs, MobileBeta | null> = {
-  ios: null,
+  ios: { url: "https://testflight.apple.com/join/vG7N6jcc" },
   android: null,
 };
 

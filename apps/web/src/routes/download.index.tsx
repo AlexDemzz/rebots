@@ -113,8 +113,8 @@ const MobileOsCard = ({ os }: { os: MobileOs }) => {
 const MobileStart = () => (
   <div className="hidden flex-col items-start gap-5 pointer-coarse:flex">
     <p className="max-w-[30.5em] text-lg/relaxed">
-      The iOS and Android apps are in beta: join below. Your inbox also works
-      here, in your browser.
+      The iOS app is in beta: join below. Android is coming soon. Your inbox
+      also works here, in your browser.
     </p>
     <Button
       variant="brand"
