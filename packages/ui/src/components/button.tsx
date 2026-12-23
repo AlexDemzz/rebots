@@ -51,7 +51,8 @@ const buttonVariants = cva(
           RAISED,
           "bg-destructive/10 text-destructive focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [--edge:color-mix(in_oklch,var(--destructive)_45%,transparent)]"
         ),
-        link: "text-primary underline-offset-4 hover:underline",
+        /** An action inside a sentence, never on a line of its own. */
+        link: "text-foreground fine-hover:decoration-2 underline underline-offset-4",
         /** The main action on paper. */
         brand: cn(
           BRAND,
@@ -103,6 +104,7 @@ const buttonVariants = cva(
       },
     },
     compoundVariants: [
+      { variant: "link", className: "h-auto rounded-sm px-0 align-baseline" },
       { variant: "brand-ghost", className: "px-3" },
       // In a list of links, body-sized and lighter.
       {

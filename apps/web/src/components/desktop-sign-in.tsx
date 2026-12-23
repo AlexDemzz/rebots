@@ -1,11 +1,9 @@
 import { DESKTOP_CLIENT_ID } from "@rebots/auth/desktop";
-import type { SocialProvider } from "@rebots/auth/social";
 import { Button } from "@rebots/ui/components/button";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 
-import { SocialButtons } from "@/components/social-sign-in";
+import { MatchingCode, StepHeading } from "@/components/sign-in-step";
 import { authClient } from "@/lib/auth-client";
-import { spacedCode } from "@/lib/device-code";
 
 const DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";
 const INBOX_URL = "/inbox?view=needs";
@@ -23,7 +21,8 @@ type Outcome = "waiting" | "signed-in" | "refused";
 // The app's window hands every new window to the system's browser.
 const openBrowser = (url: string) => window.open(url, "_blank", "noopener");
 
-const askBrowser = async (): Promise<BrowserRequest> => {
+/** Google refuses to sign anyone in inside an app, so the browser does it and the app waits. */
+export const askBrowser = async (): Promise<BrowserRequest> => {
   const { data, error } = await authClient.device.code({
     client_id: DESKTOP_CLIENT_ID,
   });
@@ -55,12 +54,13 @@ const checkBrowser = async (deviceCode: string): Promise<Outcome> => {
   return isRefusal ? "refused" : "waiting";
 };
 
-const Waiting = ({
+/** The app's side of it: the code to compare, until the browser has answered. */
+export const BrowserWait = ({
   request,
-  onCancel,
+  onLeave,
 }: {
   request: BrowserRequest;
-  onCancel: () => void;
+  onLeave: () => void;
 }) => {
   const outcome = useQuery({
     queryKey: ["desktop-sign-in", request.deviceCode],
@@ -79,51 +79,34 @@ const Waiting = ({
 
   if (outcome.data === "refused") {
     return (
-      <div className="flex flex-col gap-3">
-        <p className="text-sm">
-          The browser didn&apos;t let the app in, or it took too long.
-        </p>
-        <Button variant="secondary" size="lg" onClick={onCancel}>
-          Try again
+      <>
+        <StepHeading key="refused" title="The app isn't signed in">
+          You denied it in the browser, or the code ran out after 10 minutes.
+        </StepHeading>
+        <Button size="lg" onClick={onLeave}>
+          Start again
         </Button>
-      </div>
+      </>
     );
   }
   return (
-    <div className="flex flex-col gap-3" aria-live="polite">
-      <p className="text-sm">
-        Finish in your browser. It shows the same code:{" "}
-        <strong className="font-medium tabular-nums">
-          {spacedCode(request.userCode)}
-        </strong>
-      </p>
-      <div className="flex items-center justify-between gap-2">
-        <Button variant="link" onClick={() => openBrowser(request.url)}>
-          Open the browser again
-        </Button>
-        <Button variant="link" onClick={onCancel}>
+    <>
+      <StepHeading title="Finish in your browser">
+        Check that it shows this code, then choose Allow.
+      </StepHeading>
+      <MatchingCode code={request.userCode} />
+      <div className="grid grid-cols-2 gap-3">
+        <Button variant="secondary" size="lg" onClick={onLeave}>
           Cancel
         </Button>
+        <Button
+          variant="secondary"
+          size="lg"
+          onClick={() => openBrowser(request.url)}
+        >
+          Reopen browser
+        </Button>
       </div>
-    </div>
-  );
-};
-
-/** Google refuses to sign anyone in inside an app, so the browser does it and the app waits. */
-export const DesktopSignIn = ({
-  providers,
-}: {
-  providers: SocialProvider[];
-}) => {
-  const ask = useMutation({ mutationFn: askBrowser });
-  return ask.data ? (
-    <Waiting request={ask.data} onCancel={() => ask.reset()} />
-  ) : (
-    <SocialButtons
-      providers={providers}
-      error={ask.error?.message ?? null}
-      disabled={ask.isPending}
-      onPick={() => ask.mutate()}
-    />
+    </>
   );
 };

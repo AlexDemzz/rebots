@@ -13,14 +13,14 @@ import {
   InputOTPSlot,
 } from "@rebots/ui/components/input-otp";
 import { useForm } from "@tanstack/react-form";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
 import { Wordmark } from "@/components/brand/wordmark";
-import { DesktopSignIn } from "@/components/desktop-sign-in";
-import { SocialSignIn } from "@/components/social-sign-in";
+import { BrowserWait, askBrowser } from "@/components/desktop-sign-in";
+import { SocialButtons, SocialSignIn } from "@/components/social-sign-in";
 import {
   SplitScreen,
   SplitScreenContent,
@@ -139,8 +139,8 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
       if (result.error) {
         setError(
           result.error.code === "TOO_MANY_ATTEMPTS"
-            ? "Too many tries. Send a new code."
-            : "That code doesn't match. Check the latest email, or send a new code."
+            ? "Too many tries. Resend the code."
+            : "That code doesn't match. Check the latest email, or resend it."
         );
         form.setFieldValue("code", "");
         return;
@@ -211,7 +211,14 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
               </InputOTPGroup>
             </InputOTP>
             <FieldDescription>
-              Sent to {email}. It expires in 10 minutes.
+              Sent to{" "}
+              <strong className="text-foreground font-medium wrap-anywhere">
+                {email}
+              </strong>
+              . It expires in 10 minutes.{" "}
+              <Button type="button" variant="link" onClick={onBack}>
+                Change email
+              </Button>
             </FieldDescription>
             <FieldError
               errors={error ? [{ message: error }] : field.state.meta.errors}
@@ -219,25 +226,25 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
           </Field>
         )}
       </form.Field>
-      <form.Subscribe selector={(state) => state.isSubmitting}>
-        {(isSubmitting) => (
-          <Button type="submit" size="lg" disabled={isSubmitting}>
-            {isSubmitting ? "Signing in…" : "Sign in"}
-          </Button>
-        )}
-      </form.Subscribe>
-      <div className="flex items-center justify-between gap-2">
-        <Button type="button" variant="link" onClick={onBack}>
-          Use another email
-        </Button>
+      <div className="grid grid-cols-2 gap-3">
         <Button
           type="button"
-          variant="link"
+          variant="secondary"
+          size="lg"
           disabled={resendIn > 0}
           onClick={resend}
         >
-          {resendIn > 0 ? `Send again in ${resendIn}s` : "Send a new code"}
+          <span className="tabular-nums">
+            {resendIn > 0 ? `Resend in ${resendIn}s` : "Resend code"}
+          </span>
         </Button>
+        <form.Subscribe selector={(state) => state.isSubmitting}>
+          {(isSubmitting) => (
+            <Button type="submit" size="lg" disabled={isSubmitting}>
+              {isSubmitting ? "Signing in…" : "Sign in"}
+            </Button>
+          )}
+        </form.Subscribe>
       </div>
     </form>
   );
@@ -246,10 +253,19 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
 const LoginPage = () => {
   const { providers, isDesktop } = Route.useLoaderData();
   const [email, setEmail] = useState<string | null>(null);
+  const browser = useMutation({ mutationFn: askBrowser });
 
-  return (
-    <SplitScreen>
-      <SplitScreenContent>
+  const step = () => {
+    if (browser.data) {
+      return (
+        <>
+          <Wordmark className="self-start text-3xl" />
+          <BrowserWait request={browser.data} onLeave={() => browser.reset()} />
+        </>
+      );
+    }
+    return (
+      <>
         <h1>
           <Wordmark className="text-3xl" />
         </h1>
@@ -260,7 +276,12 @@ const LoginPage = () => {
             {providers.length > 0 && (
               <>
                 {isDesktop ? (
-                  <DesktopSignIn providers={providers} />
+                  <SocialButtons
+                    providers={providers}
+                    error={browser.error?.message ?? null}
+                    disabled={browser.isPending}
+                    onPick={() => browser.mutate()}
+                  />
                 ) : (
                   <SocialSignIn providers={providers} callbackURL={INBOX_URL} />
                 )}
@@ -281,7 +302,13 @@ const LoginPage = () => {
             </p>
           </>
         )}
-      </SplitScreenContent>
+      </>
+    );
+  };
+
+  return (
+    <SplitScreen>
+      <SplitScreenContent>{step()}</SplitScreenContent>
       <SplitScreenPicture
         slug="night-booth"
         alt="At night, a robot leans on the counter of a lit ticket booth and hands a ticket to a smaller robot."

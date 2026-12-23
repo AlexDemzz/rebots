@@ -123,7 +123,7 @@ const ConsentPage = () => {
             answer.mutate(true);
           }}
         >
-          <Wordmark className="self-start text-2xl" />
+          <Wordmark className="self-start text-3xl" />
           <Heading>
             <HeadingTitle as="h1">Connect {clientName} to Re:bots</HeadingTitle>
             <HeadingDescription>
@@ -169,16 +169,21 @@ const ConsentPage = () => {
               fallbackName={fallbackName}
             />
           ) : null}
-          <div className="flex justify-end gap-2">
+          <div className="grid grid-cols-2 gap-3">
             <Button
               type="button"
               variant="secondary"
+              size="lg"
               disabled={answered}
               onClick={() => answer.mutate(false)}
             >
               Deny
             </Button>
-            <Button type="submit" disabled={answered || sources.isPending}>
+            <Button
+              type="submit"
+              size="lg"
+              disabled={answered || sources.isPending}
+            >
               {answer.isPending ? "Connecting…" : "Allow"}
             </Button>
           </div>

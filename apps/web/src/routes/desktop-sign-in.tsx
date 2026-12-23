@@ -2,15 +2,10 @@ import { DESKTOP_CLIENT_ID } from "@rebots/auth/desktop";
 import { Button } from "@rebots/ui/components/button";
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import type { ReactNode } from "react";
 import { z } from "zod";
 
 import { Wordmark } from "@/components/brand/wordmark";
-import {
-  Heading,
-  HeadingDescription,
-  HeadingTitle,
-} from "@/components/heading";
+import { MatchingCode, StepHeading } from "@/components/sign-in-step";
 import { SocialSignIn } from "@/components/social-sign-in";
 import {
   SplitScreen,
@@ -20,93 +15,105 @@ import {
 import { getSocialProviders } from "@/functions/get-social-providers";
 import { getUser } from "@/functions/get-user";
 import { authClient } from "@/lib/auth-client";
-import { spacedCode } from "@/lib/device-code";
 import { toast } from "@/lib/toast";
 
-const Message = ({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) => (
-  <Heading>
-    <HeadingTitle as="h1">{title}</HeadingTitle>
-    <HeadingDescription>{children}</HeadingDescription>
-  </Heading>
-);
-
-const Code = ({ code }: { code: string }) => (
-  <strong className="text-foreground font-medium tabular-nums">
-    {spacedCode(code)}
-  </strong>
-);
+type Answer = "allowed" | "denied" | "expired";
 
 const useAnswer = (userCode: string) =>
   useMutation({
-    mutationFn: async (isAllowed: boolean) => {
+    mutationFn: async (isAllowed: boolean): Promise<Answer> => {
       const { error } = isAllowed
         ? await authClient.device.approve({ userCode })
         : await authClient.device.deny({ userCode });
-      if (error) {
-        throw new Error("This request has expired. Start again in the app.");
+      if (!error) {
+        return isAllowed ? "allowed" : "denied";
       }
-      return isAllowed;
+      // Only the server's own refusal has a code. Anything else may work on a second try.
+      if ("error" in error) {
+        return "expired";
+      }
+      throw new Error("Unable to answer. Check your connection and try again.");
     },
     onError: (error) => {
       toast.error(error.message);
     },
   });
 
-const Approve = ({ userCode, email }: { userCode: string; email: string }) => {
-  const answer = useAnswer(userCode);
+const Expired = () => (
+  <StepHeading title="This request has expired">
+    Go back to the Re:bots app and start again.
+  </StepHeading>
+);
+
+const Denied = () => {
   const leave = useMutation({ mutationFn: () => authClient.signOut() });
   if (leave.isSuccess) {
-    // The request already belongs to the account that just left.
     return (
-      <Message title="You're signed out">
-        Go back to the Re:bots app and start again to use another account.
-      </Message>
-    );
-  }
-  if (answer.isSuccess) {
-    return answer.data ? (
-      <Message title="The app is signed in">
-        Go back to Re:bots. You can close this page.
-      </Message>
-    ) : (
-      <Message title="The app stays signed out">
-        You can close this page.
-      </Message>
+      <StepHeading title="You're signed out">
+        Start again in the Re:bots app to use another account.
+      </StepHeading>
     );
   }
   return (
     <>
-      <Message title="Sign in to the desktop app?">
-        It will open the inbox of {email}. Only allow it if you just asked for
-        it in the app, and if the app shows the same code:{" "}
-        <Code code={userCode} />
-      </Message>
-      <div className="flex justify-end gap-2">
+      <StepHeading title="The app stays signed out">
+        You can close this page. If it was the wrong account, sign out of this
+        browser first.
+      </StepHeading>
+      <Button
+        variant="secondary"
+        size="lg"
+        disabled={leave.isPending}
+        onClick={() => leave.mutate()}
+      >
+        Sign out of this browser
+      </Button>
+    </>
+  );
+};
+
+const Approve = ({ userCode, email }: { userCode: string; email: string }) => {
+  const answer = useAnswer(userCode);
+  if (answer.data === "expired") {
+    return <Expired />;
+  }
+  if (answer.data === "allowed") {
+    return (
+      <StepHeading title="The app is signed in">
+        Go back to Re:bots. You can close this page.
+      </StepHeading>
+    );
+  }
+  if (answer.data === "denied") {
+    return <Denied />;
+  }
+  return (
+    <>
+      <StepHeading title="Sign in to the desktop app?">
+        It will open the inbox of{" "}
+        <strong className="text-foreground font-medium wrap-anywhere">
+          {email}
+        </strong>
+        . Only allow it if the app shows this code.
+      </StepHeading>
+      <MatchingCode code={userCode} />
+      <div className="grid grid-cols-2 gap-3">
         <Button
           variant="secondary"
+          size="lg"
           disabled={answer.isPending}
           onClick={() => answer.mutate(false)}
         >
           Deny
         </Button>
-        <Button disabled={answer.isPending} onClick={() => answer.mutate(true)}>
+        <Button
+          size="lg"
+          disabled={answer.isPending}
+          onClick={() => answer.mutate(true)}
+        >
           Allow
         </Button>
       </div>
-      <Button
-        variant="link"
-        className="self-start"
-        disabled={leave.isPending}
-        onClick={() => leave.mutate()}
-      >
-        Use another account
-      </Button>
     </>
   );
 };
@@ -117,20 +124,17 @@ const DesktopSignInPage = () => {
 
   const content = () => {
     if (!isOpen) {
-      return (
-        <Message title="This request has expired">
-          Go back to the Re:bots app and start again.
-        </Message>
-      );
+      return <Expired />;
     }
     if (email) {
       return <Approve userCode={userCode} email={email} />;
     }
     return (
       <>
-        <Message title="Sign in to the desktop app">
-          The app shows the same code: <Code code={userCode} />
-        </Message>
+        <StepHeading title="Sign in to the desktop app">
+          Check that the app shows this code, then choose how to sign in.
+        </StepHeading>
+        <MatchingCode code={userCode} />
         <SocialSignIn
           providers={providers}
           callbackURL={`/desktop-sign-in?user_code=${userCode}`}
@@ -142,7 +146,7 @@ const DesktopSignInPage = () => {
   return (
     <SplitScreen>
       <SplitScreenContent>
-        <Wordmark className="self-start text-2xl" />
+        <Wordmark className="self-start text-3xl" />
         {content()}
       </SplitScreenContent>
       <SplitScreenPicture
