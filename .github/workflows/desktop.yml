@@ -32,6 +32,8 @@ jobs:
             target: --linux AppImage --x64
             smoke: xvfb-run -a ./release/linux-unpacked/rebots --no-sandbox
     runs-on: ${{ matrix.os }}
+    # Holds the secrets, and only opens to a desktop-v* tag. A manual run does without them.
+    environment: ${{ github.ref_type == 'tag' && 'desktop-release' || '' }}
     timeout-minutes: 30
     defaults:
       run:
@@ -71,7 +73,7 @@ jobs:
               echo "APPLE_API_ISSUER=$API_ISSUER"
             } >> "$GITHUB_ENV"
           elif [ "$GITHUB_REF_TYPE" = tag ]; then
-            echo "::error::The MAC_CERTIFICATE secret is not set"
+            echo "::error::The MAC_CERTIFICATE secret of the desktop-release environment is not set"
             exit 1
           else
             echo "SIGNING=-c.mac.identity=- -c.mac.hardenedRuntime=false" >> "$GITHUB_ENV"
@@ -98,6 +100,7 @@ jobs:
     if: github.ref_type == 'tag'
     needs: build
     runs-on: ubuntu-latest
+    environment: desktop-release
     timeout-minutes: 15
     permissions:
       contents: write
