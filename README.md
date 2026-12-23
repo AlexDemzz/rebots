@@ -102,6 +102,20 @@ pnpm --filter @rebots/mobile test
 
 The development variant is an app of its own, `app.rebots.mobile.dev`, so it installs beside the released one. An Android build that has to receive notifications needs `GOOGLE_SERVICES_JSON`, the path of the Firebase file, which is not in the repo. An iPhone Duo simulator needs a runtime of its own on top of the usual one: `xcodebuild -downloadPlatform iOS -buildVersion 24B91016s` with Xcode 27.2.
 
+### Publish the mobile app
+
+From `apps/mobile`, one command per step and per store:
+
+```sh
+pnpm beta:ios         # builds on Expo's servers, then sends it to TestFlight
+pnpm listing:ios      # sends the texts and screenshots of fastlane/metadata
+pnpm release:ios      # asks Apple to review the last TestFlight build, live once approved
+```
+
+`beta:android` sends to the internal track of Google Play, and `release:android` promotes that build to production. Google opens production, and the public test link, only after a closed test with at least 12 testers for 14 days in a row. `version` in `app.config.ts` is the version people see; Expo counts the build numbers. The builds need nothing but `pnpm eas login`: Expo keeps the certificates, the store keys and `GOOGLE_SERVICES_JSON`.
+
+The other two use fastlane, because Expo's own store tool has no Google Play and no screenshots. Run `bundle install` once, with the Ruby of `.tool-versions`. The keys are read from `~/.config/rebots-store` (or `REBOTS_STORE_KEYS`): `app-store-connect.json`, `google-play.json`, and `review.json`, the contact and the review account Apple asks for. Screenshots go in `fastlane/screenshots/en-US` for Apple and `fastlane/metadata/android/en-US/images` for Google.
+
 ## License
 
 Re:bots is free and open source under the [MIT License](LICENSE).

@@ -1,0 +1,16 @@
+Your AI agents have questions. Lots of them. Re:bots is the inbox where they file every question, approval and to-do. You answer with a tap or a sentence, and it goes back to the bot that asked.
+
+ONE INBOX FOR ALL YOUR AGENTS
+Connect any agent that supports MCP, or a platform of your own by webhook. Whatever they need from you lands in the same place.
+
+ANSWER IN A TAP
+Each ask comes with its own answers. Pick one, or write back. You get a few seconds to undo.
+
+A LIST OR A PILE OF CARDS
+Go through your inbox as a list, or clear it one card at a time with a swipe. On a tablet, the list stays beside the ask you have open.
+
+NOTIFIED WHEN IT MATTERS
+Get a notification when an agent is waiting. Snooze what can wait, and it comes back at the time you picked.
+
+FREE AND OPEN SOURCE
+The code is public, and you can read exactly what it does.
