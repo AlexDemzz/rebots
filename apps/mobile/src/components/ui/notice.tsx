@@ -20,10 +20,10 @@ export const Notice = ({
     {...toast}
     placement="top"
     variant={isFailure ? "danger" : "default"}
-    className="border-edge flex-row items-center gap-3 border py-3"
+    className="border-edge flex-row items-center gap-3 border py-2 ps-4 pe-2.5"
   >
     <View className="flex-1">
-      <Toast.Title numberOfLines={2}>{title}</Toast.Title>
+      <Toast.Title numberOfLines={description ? 2 : 1}>{title}</Toast.Title>
       {description ? (
         <Toast.Description numberOfLines={2}>{description}</Toast.Description>
       ) : null}

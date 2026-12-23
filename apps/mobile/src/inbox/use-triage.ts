@@ -155,8 +155,12 @@ export const useTriage = ({
         const label = item.answer?.actionLabel ?? (text ? "Reply" : "Answer");
         toast.info({
           title: `${label} · ${target.bot}`,
+          // One line, as tall as the header it covers: the next question is right under it. Where
+          // the answer goes only matters when it goes nowhere.
           description:
-            routeLine(item.deliveryState, target.sourceName) ?? undefined,
+            item.deliveryState === "not_sent"
+              ? (routeLine(item.deliveryState, target.sourceName) ?? undefined)
+              : undefined,
           duration: Math.max(1000, undoUntil.getTime() - Date.now()),
           action: {
             label: "Undo",

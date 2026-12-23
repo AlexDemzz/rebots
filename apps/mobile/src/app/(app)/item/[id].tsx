@@ -20,6 +20,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { isAnswerable } from "@/deck/swipes";
 import { onLeaving } from "@/inbox/leaving";
+import { useInboxLayout } from "@/inbox/layout";
+import { useInboxPlace } from "@/inbox/place";
 import { useTriage } from "@/inbox/use-triage";
 import { AnswerDock, useDockOverlap } from "@/item/answer-dock";
 import { Answers } from "@/item/answers";
@@ -81,6 +83,8 @@ const ItemScreen = () => {
   const dockHeight = useSharedValue(0);
   const title = useRef<HostInstance>(null);
   const { detail, known, seenAt, next, previous } = useItem(id);
+  const { view } = useInboxPlace();
+  const isFromCards = useInboxLayout() === "cards" && view === "needs";
   const triage = useTriage({
     reopen: (itemId) =>
       router.push({ pathname: "/item/[id]", params: { id: itemId } }),
@@ -95,7 +99,8 @@ const ItemScreen = () => {
       return;
     }
     Keyboard.dismiss();
-    if (next) {
+    // Opened from the pile, it goes back to it: the next ask is the card on top.
+    if (next && !isFromCards) {
       // This screen's own params: a sheet may still be over it.
       navigation.setParams({ id: next.id });
     } else {
