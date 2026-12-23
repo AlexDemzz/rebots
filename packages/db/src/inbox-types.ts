@@ -7,7 +7,7 @@ export type ReplyAuthFormat = (typeof REPLY_AUTH_FORMATS)[number];
 
 export const SOURCE_NAME_MAX = 60;
 
-/** The platforms whose logo a source can show. A picture and a suggested name: nothing else may depend on it. */
+/** The platforms whose logo a source can show. A picture and the name the source takes: nothing else may depend on it. */
 export const SOURCE_LOGOS = [
   "grok",
   "claude",

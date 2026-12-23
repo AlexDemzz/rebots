@@ -20,14 +20,11 @@ import { SourceTile } from "./source-tile";
 
 const OTHER = "other";
 
-/** The name follows the platform until the owner writes their own. */
-const nameFor = (name: string, next: string) => {
-  const untouched =
-    name.trim() === "" || PLATFORMS.some((platform) => platform.name === name);
-  return untouched ? next : name;
-};
+/** The name the owner wrote, or nothing when it only comes from a platform. */
+const ownName = (name: string) =>
+  PLATFORMS.some((platform) => platform.name === name) ? "" : name.trim();
 
-/** Which platform a source is, and what the owner calls it. `fallbackName` stands in for an empty name. */
+/** Which platform a source is. It gives the source its name; only "Other" asks for one, and `fallbackName` stands in when it is empty. */
 export const IdentityFields = ({
   value,
   onChange,
@@ -49,7 +46,7 @@ export const IdentityFields = ({
     const platform = PLATFORMS.find((entry) => entry.id === id);
     const next = {
       logo: platform?.id ?? null,
-      name: nameFor(value.name, platform?.name ?? ""),
+      name: platform?.name ?? ownName(value.name),
     };
     onChange(next);
     onCommit?.(next);
@@ -82,7 +79,7 @@ export const IdentityFields = ({
           <ToggleGroupItem value={OTHER}>
             <SourceTile
               source={{
-                name: nameFor(value.name, "") || fallbackName,
+                name: ownName(value.name) || fallbackName,
                 logo: null,
               }}
               size="sm"
@@ -91,20 +88,24 @@ export const IdentityFields = ({
           </ToggleGroupItem>
         </ToggleGroup>
       </FieldSet>
-      <Field>
-        <FieldLabel htmlFor={nameId} variant={labels}>
-          Name
-        </FieldLabel>
-        <Input
-          id={nameId}
-          autoComplete="off"
-          maxLength={SOURCE_NAME_MAX}
-          placeholder={fallbackName}
-          value={value.name}
-          onChange={(event) => onChange({ ...value, name: event.target.value })}
-          onBlur={() => onCommit?.(value)}
-        />
-      </Field>
+      {value.logo === null ? (
+        <Field>
+          <FieldLabel htmlFor={nameId} variant={labels}>
+            Name
+          </FieldLabel>
+          <Input
+            id={nameId}
+            autoComplete="off"
+            maxLength={SOURCE_NAME_MAX}
+            placeholder={fallbackName}
+            value={value.name}
+            onChange={(event) =>
+              onChange({ ...value, name: event.target.value })
+            }
+            onBlur={() => onCommit?.(value)}
+          />
+        </Field>
+      ) : null}
     </FieldGroup>
   );
 };
