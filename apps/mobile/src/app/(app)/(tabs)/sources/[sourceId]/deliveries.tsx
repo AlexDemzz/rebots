@@ -98,7 +98,7 @@ const Deliveries = ({ source }: { source: SourceDetail }) => {
   return (
     <GroupedScreen refreshControl={<PullToRefresh onPull={() => refetch()} />}>
       {source.deliveries.length === 0 ? (
-        <Text className="text-muted px-4 text-base font-normal">
+        <Text className="text-muted text-base font-normal">
           Nothing sent yet.
         </Text>
       ) : (

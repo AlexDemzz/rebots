@@ -105,7 +105,7 @@ const SourcesScreen = () => {
           </Group>
         ) : null}
         {data?.length === 0 ? (
-          <View className="items-start gap-4 px-4 py-4">
+          <View className="items-start gap-4 py-4">
             <View className="gap-1">
               <Text className="text-foreground text-base font-medium">
                 No platform connected yet
@@ -118,7 +118,7 @@ const SourcesScreen = () => {
           </View>
         ) : null}
         {!data && isError ? (
-          <Text className="text-muted px-4 py-4 text-base font-normal">
+          <Text className="text-muted py-4 text-base font-normal">
             Unable to load your sources. Check your connection, then pull to
             refresh.
           </Text>

@@ -65,7 +65,7 @@ export const LayoutPicker = ({
                 isWide={isStacked}
               />
             </View>
-            <View className="gap-1 px-1">
+            <View className="gap-1">
               <View className="flex-row items-center gap-2">
                 <Text className="text-foreground flex-1 text-base font-semibold">
                   {LAYOUT_NAME[layout]}

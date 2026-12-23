@@ -29,8 +29,9 @@ export const GroupedField = ({
       returnKeyType="done"
       accessibilityLabel={label}
       {...props}
-      // The size alone: with a line height, iOS sets the text of a field too low.
-      className="bg-surface rounded-4xl px-4 text-[1rem]"
+      // The size alone: with a line height, iOS sets the text of a field too low. The border is
+      // inside the padding, so a pixel less puts the text under its label.
+      className="bg-surface rounded-4xl px-3.75 text-[1rem]"
     />
     {help ? (
       <Description hideOnInvalid className="px-4">

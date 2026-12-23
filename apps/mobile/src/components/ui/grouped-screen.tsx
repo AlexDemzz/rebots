@@ -5,7 +5,11 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 const CONTENT = "w-full max-w-2xl gap-6 self-center px-4 pt-2 pb-10";
 
-/** The scrolling content of a settings screen: groups one under the other, on paper. */
+/**
+ * The scrolling content of a settings screen: groups one under the other, on paper. What stands
+ * outside a group starts on the edge of the cards. Only the label and the note of a group are set in,
+ * on the text of its rows.
+ */
 export const GroupedScreen = ({
   children,
   refreshControl,

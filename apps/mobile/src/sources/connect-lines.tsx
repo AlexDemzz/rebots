@@ -7,7 +7,7 @@ import { API_URL } from "@/lib/env";
 /** What an agent needs to file asks. `children` says where it goes. */
 export const ConnectLines = ({ children }: { children: string }) => (
   <>
-    <Text className="text-foreground px-4 text-base font-normal">
+    <Text className="text-foreground text-base font-normal">
       {children}
     </Text>
     <CopyBlock

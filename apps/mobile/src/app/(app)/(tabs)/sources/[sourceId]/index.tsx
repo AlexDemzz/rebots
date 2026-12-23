@@ -28,7 +28,10 @@ const PausedAlert = ({ source }: { source: SourceDetail }) => {
       accessibilityLabel={`${title}. ${reason}. ${fix}`}
       className="bg-danger-fill border-danger-edge flex-row gap-3 rounded-4xl border p-4"
     >
-      <Icon name="warning" color="danger" />
+      {/* As high as a line of the title, to stand on its middle. */}
+      <View className="h-6 justify-center">
+        <Icon name="warning" color="danger" />
+      </View>
       <View className="flex-1 gap-1">
         <Text className="text-danger text-base font-medium">{title}</Text>
         <Text className="text-foreground text-sm leading-5 font-normal">
@@ -105,7 +108,7 @@ const SourceDetailContent = ({ source }: { source: SourceDetail }) => {
     <GroupedScreen>
       {/* The page writes the name itself. This one is for the back button of the next. */}
       <Stack.Screen options={{ title: source.name, headerTitle: "" }} />
-      <View className="items-start gap-4 px-4">
+      <View className="items-start gap-4">
         <SourceTile source={source} size="lg" />
         <View className="gap-1">
           <Text

@@ -123,7 +123,7 @@ export const IdentityForm = ({ source }: { source: IdentifiedSource }) => {
       <View className="gap-1.5">
         <Text
           accessibilityRole="header"
-          className="text-muted px-4 text-sm font-medium"
+          className="text-muted text-sm font-medium"
         >
           Platform
         </Text>
