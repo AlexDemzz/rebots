@@ -8,7 +8,6 @@ import { TRPCError } from "@trpc/server";
 import { and, count, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 
-import { AGENT_LINE } from "../inbox/agent-rules";
 import { disconnectAgent, lastSourceOf, listAgents } from "../inbox/agents";
 import { sendTestEvent } from "../inbox/deliveries";
 import { LIMITS } from "../inbox/item-input";
@@ -73,8 +72,6 @@ const loadOwned = async (
 };
 
 export const sourcesRouter = router({
-  /** For the phone apps: the copy they carry is as old as their last update. */
-  agentLine: protectedProcedure.query(() => AGENT_LINE),
   list: protectedProcedure.query(async ({ ctx }) => {
     const userId = ctx.session.user.id;
     const [rows, openCounts] = await Promise.all([

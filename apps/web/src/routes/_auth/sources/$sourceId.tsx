@@ -41,7 +41,7 @@ import { GUTTERS, PaneScroller } from "@/components/pane";
 import { DisconnectDialog } from "@/components/sources/disconnect-dialog";
 import { IdentityForm } from "@/components/sources/identity-form";
 import { ANSWERS_ROUTINE_RULES } from "@/components/sources/instructions";
-import { AgentLine, McpServerUrl } from "@/components/sources/mcp-setup";
+import { McpServerUrl } from "@/components/sources/mcp-setup";
 import {
   ReplyWebhookForm,
   TestWebhookButton,
@@ -366,7 +366,6 @@ const SourcePage = () => {
             description={`Add this MCP server to any agent that files under ${data.name}, then pick ${data.name} on the consent page.`}
           >
             <McpServerUrl />
-            <AgentLine />
           </Section>
 
           {data.agents.length > 0 ? (

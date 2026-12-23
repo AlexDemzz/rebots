@@ -12,7 +12,7 @@ import {
 import { createDialogStore } from "@/lib/dialog-store";
 import { useTrackModal } from "@/lib/modal-open";
 
-import { AgentLine, McpServerUrl } from "./mcp-setup";
+import { McpServerUrl } from "./mcp-setup";
 
 const { setOpen, useOpen } = createDialogStore();
 
@@ -31,10 +31,7 @@ export const ConnectDialog = () => {
             first use it opens a page where you sign in and name the platform.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex min-w-0 flex-col gap-4">
-          <McpServerUrl />
-          <AgentLine />
-        </div>
+        <McpServerUrl />
         <DialogFooter>
           <DialogClose render={<Button />}>Done</DialogClose>
         </DialogFooter>
