@@ -101,10 +101,18 @@ const missingProblem = (origin: string) =>
     }
   );
 
+/**
+ * A browser names HTML when it opens a page. curl or a script takes anything, and a page is of no
+ * use to it.
+ */
+const wantsPage = (request: Request) =>
+  qualityOf(request.headers.get("accept") ?? "", HTML) > 0 &&
+  !prefers(request, JSON_TYPE);
+
 const missing = async (request: Request, page: Response) => {
   const { origin, pathname } = new URL(request.url);
   const isMarkdown = prefers(request, MARKDOWN);
-  if (!isMarkdown && !API_PATH.test(pathname) && !prefers(request, JSON_TYPE)) {
+  if (!isMarkdown && !API_PATH.test(pathname) && wantsPage(request)) {
     return varied(page);
   }
   // The page is still being rendered: nobody will read the rest.
