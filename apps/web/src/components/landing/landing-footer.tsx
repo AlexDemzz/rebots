@@ -74,6 +74,27 @@ export const LandingFooter = ({
                 <li>
                   <FooterLink render={<Link to="/login" />}>Sign in</FooterLink>
                 </li>
+              </FooterColumn>
+              <FooterColumn title="Download">
+                {DESKTOP_OSES.map((os) => (
+                  <li key={os}>
+                    <FooterLink
+                      render={<Link to="/download/$os" params={{ os }} />}
+                    >
+                      {OS_NAMES[os]}
+                    </FooterLink>
+                  </li>
+                ))}
+              </FooterColumn>
+              <FooterColumn title="Re:bots">
+                <li>
+                  <FooterLink render={<Link to="/about" />}>About</FooterLink>
+                </li>
+                <li>
+                  <FooterLink render={<Link to="/contact" />}>
+                    Contact
+                  </FooterLink>
+                </li>
                 {stars === null ? null : (
                   <li>
                     <FooterLink
@@ -92,17 +113,6 @@ export const LandingFooter = ({
                     </FooterLink>
                   </li>
                 )}
-              </FooterColumn>
-              <FooterColumn title="Download">
-                {DESKTOP_OSES.map((os) => (
-                  <li key={os}>
-                    <FooterLink
-                      render={<Link to="/download/$os" params={{ os }} />}
-                    >
-                      {OS_NAMES[os]}
-                    </FooterLink>
-                  </li>
-                ))}
               </FooterColumn>
             </div>
           </div>

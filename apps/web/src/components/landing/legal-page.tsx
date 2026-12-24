@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 
-import { FunkyHeadline } from "@/components/brand/funky-headline";
 import type { FunkyLine } from "@/components/brand/funky-letters";
 import { LEGAL_UPDATED_ON, PUBLISHER } from "@/lib/publisher";
 
-import { LandingShell } from "./landing-shell";
+import { ProsePage } from "./prose-page";
 
 export const ContactLink = () => (
   <a
@@ -47,20 +46,13 @@ export const LegalPage = ({
   stars: number | null;
   children: ReactNode;
 }) => (
-  <LandingShell stars={stars}>
-    <div className="flex flex-col gap-10 pt-8 pb-(--section-space)">
-      <div className="@container">
-        <FunkyHeadline as="h1" className="text-8xl" lines={lines} />
-      </div>
-      <div className="flex max-w-[65ch] flex-col gap-10 text-base/relaxed">
-        <div className="flex flex-col gap-3">
-          <p className="text-lg/relaxed">{intro}</p>
-          <p className="text-muted-foreground text-sm">
-            Last updated {LEGAL_UPDATED_ON}
-          </p>
-        </div>
-        {children}
-      </div>
+  <ProsePage lines={lines} stars={stars}>
+    <div className="flex flex-col gap-3">
+      <p className="text-lg/relaxed">{intro}</p>
+      <p className="text-muted-foreground text-sm">
+        Last updated {LEGAL_UPDATED_ON}
+      </p>
     </div>
-  </LandingShell>
+    {children}
+  </ProsePage>
 );

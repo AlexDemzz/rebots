@@ -7,10 +7,15 @@ import { HowItWorks } from "@/components/landing/how-it-works";
 import { LandingShell } from "@/components/landing/landing-shell";
 import { OriginStory } from "@/components/landing/origin-story";
 import { TryTheInbox } from "@/components/landing/try-the-inbox";
+import { appStructuredData } from "@/lib/app-structured-data";
 import { marketingHead } from "@/lib/marketing-head";
+import { organizationStructuredData } from "@/lib/organization-structured-data";
 import { repoStarsQuery } from "@/lib/repo-stars-query";
 import { requestOrigin } from "@/lib/request-origin";
 import { requestPlatform } from "@/lib/request-platform";
+
+const DESCRIPTION =
+  "Re:bots is the inbox where your AI agents file every question, approval and to-do. Answer with a button, a key or a sentence.";
 
 const LandingPage = () => {
   const { origin, now, stars, platform } = Route.useLoaderData();
@@ -39,12 +44,16 @@ export const Route = createFileRoute("/")({
   // Private: the download button is written for the visitor's system.
   headers: () => ({ "Cache-Control": "private, max-age=300" }),
   staticData: { scheme: "light" },
-  head: () =>
-    marketingHead({
+  head: () => ({
+    ...marketingHead({
       path: "/",
       title: "Re:bots: the inbox for everything your AI agents ask you",
-      description:
-        "Re:bots is the inbox where your AI agents file every question, approval and to-do. Answer with a button, a key or a sentence.",
+      description: DESCRIPTION,
     }),
+    scripts: [
+      organizationStructuredData(DESCRIPTION),
+      appStructuredData({ path: "/download", description: DESCRIPTION }),
+    ],
+  }),
   component: LandingPage,
 });

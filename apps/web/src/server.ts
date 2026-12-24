@@ -1,12 +1,11 @@
 import { runScheduledWork } from "@rebots/api/inbox/jobs";
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 
+import { API_PATH, withContentNegotiation } from "./agents/content-negotiation";
 import { ENV } from "./env.server";
 import { createInboxRuntime } from "./inbox-runtime";
 
 const WWW_PREFIX = "www.";
-// What programs call, with a token or a session.
-const API_PATH = /^\/(?:api|mcp)(?:\/|$)/u;
 
 /** Sends http:// and www. to the one address of the site. */
 const toCanonical = (request: Request): Response | null => {
@@ -58,10 +57,10 @@ const withSecurityHeaders = (response: Response) => {
 
 const entry = createServerEntry({
   async fetch(request, opts) {
-    return (
-      toCanonical(request) ??
-      withSecurityHeaders(await handler.fetch(request, opts))
+    const answer = withContentNegotiation((asked) =>
+      handler.fetch(asked, opts)
     );
+    return toCanonical(request) ?? withSecurityHeaders(await answer(request));
   },
 });
 
