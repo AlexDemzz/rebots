@@ -101,15 +101,17 @@ const missingProblem = (origin: string) =>
     }
   );
 
-const missing = (request: Request, page: Response) => {
+const missing = async (request: Request, page: Response) => {
   const { origin, pathname } = new URL(request.url);
-  if (prefers(request, MARKDOWN)) {
-    return markdown(missingMarkdown(origin), { status: NOT_FOUND });
+  const isMarkdown = prefers(request, MARKDOWN);
+  if (!isMarkdown && !API_PATH.test(pathname) && !prefers(request, JSON_TYPE)) {
+    return varied(page);
   }
-  if (API_PATH.test(pathname) || prefers(request, JSON_TYPE)) {
-    return varied(missingProblem(origin));
-  }
-  return varied(page);
+  // The page is still being rendered: nobody will read the rest.
+  await page.body?.cancel();
+  return isMarkdown
+    ? markdown(missingMarkdown(origin), { status: NOT_FOUND })
+    : varied(missingProblem(origin));
 };
 
 /** An API's own 404, such as tRPC's, already says what is missing. */

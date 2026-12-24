@@ -3,7 +3,6 @@ import { SITE_REPO_URL } from "@rebots/api/repo-stars";
 import { mcpResource } from "@rebots/auth/mcp-grant";
 
 import { API_CATALOG_PATH, CONTRACT_URL, OPENAPI_PATH } from "./paths";
-import { TOOL_NOTES } from "./tool-notes";
 
 /** The site for a client that reads text: `/llms.txt`, and `/` when it asks for Markdown. */
 export const siteMarkdown = (origin: string) => `# Re:bots
@@ -30,17 +29,22 @@ The MCP server is at ${mcpResource(origin)}. It speaks Streamable HTTP and signs
 1. Add that address to the client as a remote MCP server. In Claude Code: \`claude mcp add --transport http rebots ${mcpResource(origin)}\`
 2. The client opens a page where the person signs in and picks the platform the agent belongs to. A first sign-in creates the account.
 3. File each ask with \`${TOOLS.fileItems}\`, one question per item. Several questions in one item are refused, with an error that says how to split them.
-4. Pick up the answers with \`${TOOLS.listAnswers}\`, or let the person set a webhook that receives them.
+4. Ask the same question in chat if someone is there. When they answer in chat, call \`${TOOLS.withdrawItem}\` for that item and wait for its result before you act.
+5. Pick up the answers given in the inbox with \`${TOOLS.listAnswers}\`, or let the person set a webhook that receives them. Call \`${TOOLS.resolveItem}\` once you have acted on one.
 
-An access token works on this MCP server only, and only for the platform the person picked. An agent never sees what was filed under another one.
+An access token only reaches the asks of the platform the person picked. An agent never sees what was filed under another one.
 
 ## Tools
 
-${TOOL_NOTES.map((tool) => `- \`${tool.name}\` ${tool.does}`).join("\n")}
+- \`${TOOLS.fileItems}\` files one ask, or up to 25 at once. Filing the same ask again replaces what it said.
+- \`${TOOLS.listItems}\` reads the asks filed from your platform. It changes nothing.
+- \`${TOOLS.listAnswers}\` reads the person's answers and marks them as picked up.
+- \`${TOOLS.resolveItem}\` moves an ask to Done once you have acted on the person's answer from the inbox.
+- \`${TOOLS.withdrawItem}\` takes back an ask the person answered in chat, or one that no longer matters.
 
 ## Documentation
 
-- [Connect your agents](${origin}/connect): the steps for each client, prompts to try and what to do when something goes wrong
+- [Connect your agents](${origin}/connect): the steps for Claude, Claude Code, Poke and any other MCP client, prompts to try and what to do when something goes wrong
 - [The contract](${CONTRACT_URL}): every field, limit, error and webhook event
 - [OpenAPI description](${origin}${OPENAPI_PATH}): the MCP endpoint, its OAuth flow and its errors
 - [API catalog](${origin}${API_CATALOG_PATH}): where the descriptions of the API are

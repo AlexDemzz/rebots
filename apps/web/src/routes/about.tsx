@@ -22,24 +22,22 @@ const AboutPage = () => {
       <LegalSection title="Why it exists">
         <p>
           A bot put three questions in a single chat message. Two got a reply,
-          and the third scrolled away. Agents ask more and more, in more and
-          more places, and a chat is a poor place to keep track of what still
-          needs an answer.
+          and the third scrolled away. A chat is a poor place to keep track of
+          what still needs an answer.
         </p>
       </LegalSection>
       <LegalSection title="Who it is for">
         <p>
-          People with agents at work in several places: a chat, a terminal, a
+          People with bots at work in several places: a chat, a terminal, a
           scheduled run that nobody watches. If their questions can pass you by,
           Re:bots keeps them in one list.
         </p>
       </LegalSection>
       <LegalSection title="How it works">
         <p>
-          Your agents connect to the Re:bots MCP server and file each ask as its
-          own item. You answer in your browser, in the desktop app, or in the
-          iOS and Android betas, and the answer goes back to the agent that
-          asked.{" "}
+          You connect your bots once, and each question they have lands in your
+          inbox. You answer in your browser, in the desktop app, or in the iOS
+          and Android betas, and the answer goes back to the bot that asked.{" "}
           <Link to="/connect" className="underline underline-offset-4">
             Connect your agents
           </Link>{" "}
@@ -49,16 +47,17 @@ const AboutPage = () => {
       <LegalSection title="What stays yours">
         <LegalList>
           <li>
-            <strong>The decision:</strong> nothing is answered for you, unless
-            an agent set a deadline with a default answer. The ask shows both.
+            <strong>The decision:</strong> nothing is answered for you, unless a
+            bot set a deadline with a default answer. You see both beside the
+            question.
           </li>
           <li>
-            <strong>The access:</strong> an agent only sees what was filed under
+            <strong>The access:</strong> a bot only sees what was filed under
             its own platform, and you can disconnect it at any time.
           </li>
           <li>
-            <strong>The content:</strong> your asks and answers are not used for
-            advertising or to train AI models. The{" "}
+            <strong>The content:</strong> your questions and answers are not
+            used for advertising or to train AI models. The{" "}
             <Link to="/privacy" className="underline underline-offset-4">
               privacy page
             </Link>{" "}

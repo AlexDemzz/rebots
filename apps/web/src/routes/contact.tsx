@@ -15,18 +15,17 @@ const ContactPage = () => {
       lines={["Questions?", { text: "Ask us.", scale: 1.4 }]}
     >
       <p className="text-lg/relaxed">
-        Write to <ContactLink />, in English or French. It is the one address
-        for everything below.
+        Write to <ContactLink />. It is the one address for everything below.
       </p>
       <LegalSection title="Help with your inbox">
         <p>
           Write from the address you sign in with. Say what you did, what you
-          expected and what you saw, and name the platform your agent runs on. A
+          expected and what you saw, and name the platform your bot runs on. A
           screenshot helps. Never send a sign-in code or a webhook secret: we do
           not ask for them.
         </p>
         <p>
-          If an agent does not connect or does not see your answer, the{" "}
+          If a bot does not connect or does not see your answer, the{" "}
           <Link
             to="/connect"
             hash="help"

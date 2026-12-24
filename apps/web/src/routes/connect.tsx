@@ -1,7 +1,7 @@
+import { TOOLS } from "@rebots/api/inbox/tools";
 import { mcpResource } from "@rebots/auth/mcp-grant";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import { TOOL_NOTES } from "@/agents/tool-notes";
 import { CopyLine } from "@/components/landing/copy-line";
 import {
   ContactLink,
@@ -18,6 +18,29 @@ const PROMPTS = [
   "Go through my open pull requests and file one approval in Re:bots for each one that is ready to merge.",
   "File a decision in Re:bots: should we renew the design tool? Add the price as a number, and make “No” the default on Friday.",
   "What is still waiting for me in Re:bots? Then pick up the answers I already gave and act on them.",
+] as const;
+
+const TOOL_NOTES = [
+  {
+    name: TOOLS.fileItems,
+    does: "files one ask, or up to 25 at once. Filing the same ask again replaces what it said.",
+  },
+  {
+    name: TOOLS.listItems,
+    does: "reads the asks this platform filed. It changes nothing.",
+  },
+  {
+    name: TOOLS.listAnswers,
+    does: "reads your answers and marks them as picked up.",
+  },
+  {
+    name: TOOLS.resolveItem,
+    does: "moves an ask to Done once the agent has acted on your answer from the inbox.",
+  },
+  {
+    name: TOOLS.withdrawItem,
+    does: "takes back an ask you answered in chat, or one that no longer matters.",
+  },
 ] as const;
 
 const ConnectPage = () => {
