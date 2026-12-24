@@ -33,6 +33,8 @@ const BADGE_FROM_TITLE = /^\((?<count>\d+)\)/u;
 // stand on their middle line, in place of a title bar, and start where the logos of the sidebar and the rows of the list do.
 const TITLE_BAR_HEIGHT = 64;
 const WINDOW_BUTTONS = { x: 16, y: 25 };
+// Windows says a notification is shown, and only then that its settings refuse it.
+const REFUSAL_DELAY_MS = process.platform === "win32" ? 1000 : 0;
 const MAX_TITLE_LENGTH = 140;
 const MAX_BODY_LENGTH = 300;
 const MAX_ID_LENGTH = 128;
@@ -351,7 +353,7 @@ const parseNotificationPayload = (
   };
 };
 
-/** Whether the system took it. macOS only says so afterwards: it refuses an app without a valid signature, but can take a notification it won't show when the app's are turned off. */
+/** Whether the system took it. Both macOS and Windows only say so afterwards. macOS refuses an app without a valid signature, but can take a notification it won't show when the app's are turned off. */
 const showNativeNotification = (
   payload: NotificationPayload
 ): Promise<boolean> => {
@@ -375,7 +377,9 @@ const showNativeNotification = (
     }
   });
   const { promise, resolve } = Promise.withResolvers<boolean>();
-  notification.on("show", () => resolve(true));
+  notification.on("show", () => {
+    setTimeout(resolve, REFUSAL_DELAY_MS, true);
+  });
   notification.on("failed", (_event, error) => {
     console.error("Notification refused", error);
     cleanup();
