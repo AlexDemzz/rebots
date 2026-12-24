@@ -84,6 +84,8 @@ describe("a missing page", () => {
 
   it.each([
     ["/nope", "application/json"],
+    ["/nope", "*/*"],
+    ["/nope", undefined],
     ["/api/v1/items", "*/*"],
     ["/api/v1/items", "application/json"],
     ["/api/v1/items", BROWSER],
