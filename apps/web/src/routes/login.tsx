@@ -21,6 +21,7 @@ import { z } from "zod";
 
 import { Wordmark } from "@/components/brand/wordmark";
 import { BrowserWait, askBrowser } from "@/components/desktop-sign-in";
+import type { BrowserRequest } from "@/components/desktop-sign-in";
 import { SocialButtons, SocialSignIn } from "@/components/social-sign-in";
 import {
   SplitScreen,
@@ -273,14 +274,23 @@ const CodeStep = ({
 const LoginPage = () => {
   const { providers, isDesktop } = Route.useLoaderData();
   const [sentTo, setSentTo] = useState<SentTo | null>(null);
-  const browser = useMutation({ mutationFn: askBrowser });
+  const [request, setRequest] = useState<BrowserRequest | null>(null);
+  const browser = useMutation({
+    mutationFn: askBrowser,
+    onSuccess: setRequest,
+  });
 
   const step = () => {
-    if (browser.data) {
+    if (request) {
       return (
         <>
           <Wordmark className="self-start text-3xl" />
-          <BrowserWait request={browser.data} onLeave={() => browser.reset()} />
+          <BrowserWait
+            key={request.deviceCode}
+            request={request}
+            onReopen={setRequest}
+            onLeave={() => setRequest(null)}
+          />
         </>
       );
     }
@@ -300,7 +310,7 @@ const LoginPage = () => {
                     providers={providers}
                     error={browser.error?.message ?? null}
                     disabled={browser.isPending}
-                    onPick={() => browser.mutate()}
+                    onPick={(provider) => browser.mutate(provider)}
                   />
                 ) : (
                   <SocialSignIn providers={providers} callbackURL={INBOX_URL} />

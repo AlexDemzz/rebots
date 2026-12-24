@@ -9,7 +9,7 @@ import {
 } from "@rebots/ui/components/field";
 import { useMutation } from "@tanstack/react-query";
 import { useLocation, useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { SOCIAL_NAME, SocialLogo } from "@/components/brand/social-logo";
 import {
@@ -19,6 +19,7 @@ import {
 } from "@/components/heading";
 import type { SignInMethod } from "@/functions/get-sign-in-methods";
 import { authClient } from "@/lib/auth-client";
+import { openBrowser } from "@/lib/desktop";
 import { connectErrorMessage } from "@/lib/social-sign-in";
 import { toast } from "@/lib/toast";
 
@@ -34,24 +35,42 @@ const describe = ({ accountId, isLocked }: SignInMethod) => {
   return accountId ? "Connected" : "Not connected";
 };
 
-export const SignInMethods = ({ methods }: { methods: SignInMethod[] }) => {
+export const SignInMethods = ({
+  methods,
+  isDesktop,
+}: {
+  methods: SignInMethod[];
+  isDesktop: boolean;
+}) => {
   const { email } = useAccount();
   const router = useRouter();
   const returnedError = useLocation({
     select: ({ searchStr }) => connectErrorMessage(searchStr),
   });
   const [isStale, setIsStale] = useState(false);
+  const [hasOpenedBrowser, setHasOpenedBrowser] = useState(false);
+
+  // The browser can't tell the app what was connected there.
+  useEffect(() => {
+    if (!hasOpenedBrowser) {
+      return;
+    }
+    const refresh = () => router.invalidate();
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [hasOpenedBrowser, router]);
+
+  const settingsUrl = () =>
+    new URL(`/settings#${SECTION_ID}`, window.location.origin).href;
 
   const change = useMutation({
     mutationFn: async ({ provider, accountId }: SignInMethod) => {
-      const here = new URL(`/settings#${SECTION_ID}`, window.location.origin)
-        .href;
       const { error } = accountId
         ? await authClient.unlinkAccount({ accountId })
         : await authClient.linkSocial({
             provider,
-            callbackURL: here,
-            errorCallbackURL: here,
+            callbackURL: settingsUrl(),
+            errorCallbackURL: settingsUrl(),
           });
       return error;
     },
@@ -69,12 +88,24 @@ export const SignInMethods = ({ methods }: { methods: SignInMethod[] }) => {
     },
   });
 
+  const connectOrDisconnect = (method: SignInMethod) => {
+    if (isDesktop && !method.accountId) {
+      openBrowser(settingsUrl());
+      setHasOpenedBrowser(true);
+      return;
+    }
+    change.mutate(method);
+  };
+
   return (
     <section id={SECTION_ID} className="flex flex-col gap-4">
       <Heading>
         <HeadingTitle>Sign-in</HeadingTitle>
         <HeadingDescription>
           A code sent to {email} always works. Connect an account to skip it.
+          {isDesktop
+            ? " Connecting opens your browser: sign in to Re:bots there with this same address."
+            : null}
         </HeadingDescription>
       </Heading>
       {methods.map((method) => (
@@ -93,7 +124,7 @@ export const SignInMethods = ({ methods }: { methods: SignInMethod[] }) => {
               size="sm"
               aria-label={`${method.accountId ? "Disconnect" : "Connect"} ${SOCIAL_NAME[method.provider]}`}
               disabled={change.isPending}
-              onClick={() => change.mutate(method)}
+              onClick={() => connectOrDisconnect(method)}
             >
               {method.accountId ? "Disconnect" : "Connect"}
             </Button>

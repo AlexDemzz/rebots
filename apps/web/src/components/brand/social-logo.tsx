@@ -1,4 +1,4 @@
-import type { SocialProvider } from "@rebots/auth/social";
+import type { SocialProvider } from "@rebots/auth/social-provider";
 import { cn } from "@rebots/ui/lib/utils";
 import type { ComponentProps } from "react";
 

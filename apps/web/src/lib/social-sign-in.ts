@@ -11,7 +11,7 @@ export const socialErrorMessage = (search: string): string | null => {
   }
   return error === SIGN_IN_RESTRICTED
     ? "Sign-in is restricted on this instance."
-    : "That sign-in didn't go through. Try again, or use your email.";
+    : "That sign-in didn't go through. Try again, or sign in another way.";
 };
 
 /** This page, without the last error. An agent's OAuth request lives in its address, so a second try still answers it. */
