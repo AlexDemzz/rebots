@@ -19,6 +19,7 @@ export const appStructuredData = ({
     name: "Re:bots",
     description,
     applicationCategory: "BusinessApplication",
+    offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
     operatingSystem: oses.map((os) => OS_NAMES[os]).join(", "),
     url: requestOrigin(),
     downloadUrl: new URL(path, requestOrigin()).toString(),
