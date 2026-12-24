@@ -18,6 +18,11 @@ import {
 import type { MenuItemConstructorOptions } from "electron";
 
 import type { NotificationPayload } from "./bridge";
+import {
+  APP_ID,
+  getNotificationAccess,
+  openNotificationSettings,
+} from "./notification-access";
 import { restartToUpdate, watchForUpdates } from "./updates";
 
 // Self-hosters point the app at their own deployment with "Change server…".
@@ -28,6 +33,8 @@ const BADGE_FROM_TITLE = /^\((?<count>\d+)\)/u;
 // stand on their middle line, in place of a title bar, and start where the logos of the sidebar and the rows of the list do.
 const TITLE_BAR_HEIGHT = 64;
 const WINDOW_BUTTONS = { x: 16, y: 25 };
+// Windows says a notification is shown, and only then that its settings refuse it.
+const REFUSAL_DELAY_MS = process.platform === "win32" ? 1000 : 0;
 const MAX_TITLE_LENGTH = 140;
 const MAX_BODY_LENGTH = 300;
 const MAX_ID_LENGTH = 128;
@@ -346,7 +353,7 @@ const parseNotificationPayload = (
   };
 };
 
-/** Whether the system took it. macOS only says so afterwards: it refuses an app it has no permission or valid signature for. */
+/** Whether the system took it. Both macOS and Windows only say so afterwards. macOS refuses an app without a valid signature, but can take a notification it won't show when the app's are turned off. */
 const showNativeNotification = (
   payload: NotificationPayload
 ): Promise<boolean> => {
@@ -370,7 +377,9 @@ const showNativeNotification = (
     }
   });
   const { promise, resolve } = Promise.withResolvers<boolean>();
-  notification.on("show", () => resolve(true));
+  notification.on("show", () => {
+    setTimeout(resolve, REFUSAL_DELAY_MS, true);
+  });
   notification.on("failed", (_event, error) => {
     console.error("Notification refused", error);
     cleanup();
@@ -381,6 +390,8 @@ const showNativeNotification = (
 };
 
 const launch = async () => {
+  // Windows ties a notification to the installed app by this id. The installer puts it on the shortcut.
+  app.setAppUserModelId(APP_ID);
   await app.whenReady();
 
   session.defaultSession.setPermissionRequestHandler(
@@ -428,6 +439,14 @@ const launch = async () => {
       return false;
     }
     return showNativeNotification(payload);
+  });
+  ipcMain.handle("rebots:get-notification-access", (event) =>
+    isAppFrame(event.senderFrame?.url) ? getNotificationAccess() : null
+  );
+  ipcMain.handle("rebots:open-notification-settings", async (event) => {
+    if (isAppFrame(event.senderFrame?.url)) {
+      await openNotificationSettings();
+    }
   });
   ipcMain.handle("rebots:get-update", (event) =>
     isAppFrame(event.senderFrame?.url) ? readyUpdate : null
