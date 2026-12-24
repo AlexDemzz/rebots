@@ -4,6 +4,8 @@ import { cn } from "heroui-native/utils";
 import type { ReactNode } from "react";
 import { useReducedMotion } from "react-native-reanimated";
 
+import { Icon } from "./icon";
+
 type Variant =
   | "default"
   | "secondary"
@@ -26,12 +28,15 @@ const HERO_VARIANT = {
 const Root = ({
   variant = "default",
   size = "md",
+  isPicked,
   className,
   children,
   ...props
 }: {
   variant?: Variant;
   size?: "sm" | "md" | "lg";
+  /** One of a few answers of equal weight, and whether it is the one given. */
+  isPicked?: boolean;
   className?: string;
   children: ReactNode;
 } & Pick<
@@ -55,6 +60,7 @@ const Root = ({
       hitSlop={size === "sm" ? 4 : undefined}
       className={cn(
         raised && "overflow-visible",
+        isPicked && "border-foreground",
         raised &&
           !reducedMotion &&
           "active:translate-y-0.5 disabled:translate-y-0.5",
@@ -63,9 +69,20 @@ const Root = ({
         props.isIconOnly && "size-11 px-0 py-0",
         className
       )}
+      accessibilityState={
+        isPicked === undefined ? undefined : { selected: isPicked }
+      }
       {...props}
     >
-      {children}
+      {isPicked ? (
+        <>
+          <Icon name="check" size={15} />
+          {/* Beside an icon, plain text would not be drawn. */}
+          <HeroButton.Label>{children}</HeroButton.Label>
+        </>
+      ) : (
+        children
+      )}
     </HeroButton>
   );
 };

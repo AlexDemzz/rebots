@@ -12,6 +12,16 @@ const GOOGLE_IOS_CLIENT = isDevelopment
   : `${GOOGLE}-ucf0hftkuvj4rka1casdbbrs6l76981t`;
 const GOOGLE_DOMAIN = "apps.googleusercontent.com";
 
+// What the app reports once its owner allows it (src/analytics), for Apple's privacy report.
+const collected = (type: string, purpose: string) => ({
+  NSPrivacyCollectedDataType: `NSPrivacyCollectedDataType${type}`,
+  NSPrivacyCollectedDataTypeLinked: true,
+  NSPrivacyCollectedDataTypeTracking: false,
+  NSPrivacyCollectedDataTypePurposes: [
+    `NSPrivacyCollectedDataTypePurpose${purpose}`,
+  ],
+});
+
 const PAPER = "#f9f7ee";
 const NIGHT = "#0f0f0f";
 
@@ -32,6 +42,15 @@ const config: ExpoConfig = {
       : "app.rebots.mobile",
     usesAppleSignIn: true,
     config: { usesNonExemptEncryption: false },
+    privacyManifests: {
+      NSPrivacyTracking: false,
+      NSPrivacyCollectedDataTypes: [
+        collected("ProductInteraction", "Analytics"),
+        collected("OtherUsageData", "Analytics"),
+        collected("CrashData", "AppFunctionality"),
+        collected("OtherDiagnosticData", "AppFunctionality"),
+      ],
+    },
   },
   android: {
     package: isDevelopment ? "app.rebots.mobile.dev" : "app.rebots.mobile",
@@ -92,6 +111,9 @@ const config: ExpoConfig = {
       },
     ],
     "./plugins/with-notification-launch.mjs",
+    // Sends the source maps of a build to PostHog, so that its error reports name a file and a
+    // line. Only where the key for it is set, which is a variable of the builds on Expo's servers.
+    ...(process.env.HOG_PERSONAL_API_KEY ? ["posthog-react-native/expo"] : []),
   ],
   experiments: {
     typedRoutes: true,

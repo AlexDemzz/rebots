@@ -5,6 +5,8 @@ export interface DesktopNotificationPayload {
 }
 
 export interface RebotsDesktopBridge {
+  /** The app's own. Versions up to 0.3.1 don't have it. */
+  version?: string;
   notify: (payload: DesktopNotificationPayload) => Promise<boolean>;
   onOpenItem: (handler: (itemId: string) => void) => () => void;
   /** The version that is downloaded and waits for a restart. Versions of the app before 0.3.0 have none of these three. */

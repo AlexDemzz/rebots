@@ -151,6 +151,7 @@ const createWindow = () => {
     backgroundColor: nativeTheme.shouldUseDarkColors ? "#0f0f0f" : "#f9f7ee",
     webPreferences: {
       preload: appFile("dist", "preload.js"),
+      additionalArguments: [`--rebots-version=${app.getVersion()}`],
       contextIsolation: true,
       sandbox: true,
       backgroundThrottling: false,

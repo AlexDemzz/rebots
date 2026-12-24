@@ -53,7 +53,14 @@ const PrivacyPage = () => {
           </li>
           <li>
             <strong>Your visits:</strong> the pages you open, without the
-            content of your inbox. The section on cookies says how.
+            content of your inbox, and whether you open them in a browser or in
+            the desktop app, with the version of that app. The section on
+            cookies says how.
+          </li>
+          <li>
+            <strong>Your use of the phone apps:</strong> usage statistics and
+            crash reports, each only if you allow it. The section on the phone
+            apps says what they hold.
           </li>
           <li>
             <strong>Your inbox:</strong> what your agents file (titles, text,
@@ -91,6 +98,15 @@ const PrivacyPage = () => {
             cookie, the legal basis is our legitimate interest. With one, it is
             your consent, and you can take it back at any time.
           </li>
+          <li>
+            To know which features of the phone apps are used. The legal basis
+            is your consent, and you can take it back at any time.
+          </li>
+          <li>
+            To find and fix what fails in the phone apps. The legal basis is
+            your consent, given apart from the one above, and you can take it
+            back at any time.
+          </li>
         </LegalList>
         <p>
           Your asks and answers are not used for advertising or to train AI
@@ -109,8 +125,9 @@ const PrivacyPage = () => {
             inbox.
           </li>
           <li>
-            <strong>PostHog</strong> counts the visits, on its servers in the
-            European Union.
+            <strong>PostHog</strong> counts the visits, and receives what you
+            allow the phone apps to send. It works for us as a processor and
+            stores this data in Germany.
           </li>
           <li>
             <strong>The platforms you connect</strong> receive your answers,
@@ -126,10 +143,10 @@ const PrivacyPage = () => {
           </li>
         </LegalList>
         <p>
-          Cloudflare, Expo, Apple and Google are US companies and may process
-          data outside the European Economic Area. Cloudflare relies on the
-          EU–US Data Privacy Framework and the European Commission’s standard
-          contractual clauses.
+          Cloudflare, PostHog, Expo, Apple and Google are US companies and may
+          process data outside the European Economic Area. Cloudflare and
+          PostHog rely on the EU–US Data Privacy Framework and the European
+          Commission’s standard contractual clauses.
         </p>
       </LegalSection>
       <LegalSection title="How long it is kept">
@@ -148,9 +165,11 @@ const PrivacyPage = () => {
             IP address and browser are erased then. The counters by IP address
             are erased after about a day.
           </li>
+          <li>Technical logs are kept for up to 30 days.</li>
           <li>
-            Technical logs are kept for up to 30 days, and visit counts for at
-            most 25 months.
+            Visit counts are kept for about one year, and so are the usage
+            statistics and the crash reports of the phone apps. PostHog then
+            deletes them in batches.
           </li>
           <li>A sign-in code works for 10 minutes.</li>
           <li>
@@ -169,10 +188,10 @@ const PrivacyPage = () => {
         <p>
           Everything else is for one purpose, counting visits with PostHog.
           Until you say yes, and after you say no, it only counts the pages you
-          open. Nothing is stored in your browser. PostHog tells one visit from
-          the next with an anonymous identifier, made on its servers from your
-          IP address and browser, that changes every day. It does not keep your
-          IP address.
+          open, in a browser or in the desktop app. Nothing is stored in your
+          browser. PostHog tells one visit from the next with an anonymous
+          identifier, made on its servers from your IP address and browser, that
+          changes every day. It does not keep your IP address.
         </p>
         <p>
           If you say yes, PostHog keeps an identifier in a cookie for 180 days,
@@ -186,6 +205,42 @@ const PrivacyPage = () => {
           again.
         </p>
         <CookieChoice />
+      </LegalSection>
+      <LegalSection id="apps" title="The iPhone and Android apps">
+        <p>
+          The phone apps send nothing to PostHog until you say yes. They ask two
+          questions, one for usage statistics and one for crash reports, and
+          work the same whatever you answer.
+        </p>
+        <LegalList>
+          <li>
+            <strong>Usage statistics:</strong> that the app was opened, whether
+            a notification opened it, and whether your inbox is a list or cards.
+            That an answer was sent, and whether it was swiped, tapped or
+            written. That an ask was snoozed. Whether you allowed notifications.
+          </li>
+          <li>
+            <strong>Crash reports:</strong> the kind of an error in the app’s
+            code and the lines of that code where it happened. The error’s own
+            message stays on your phone.
+          </li>
+        </LegalList>
+        <p>
+          Both come with the system (iOS or Android), the version of the app and
+          the time. They never hold your asks, your answers, the names of your
+          bots and sources, your email address or an identifier of your account.
+          The app makes up a random identifier each time it starts and does not
+          keep it. As with any request, PostHog’s servers see your IP address
+          when the app sends something. We ask PostHog not to look up your
+          location from it.
+        </p>
+        <p>
+          Your two answers are kept on your phone for 180 days, then you are
+          asked again. Change them any time in the app’s Settings: from then on
+          nothing more is sent, and what was waiting is erased. What was already
+          sent holds no identifier of your account, so we cannot pick it out: it
+          stays until its period ends.
+        </p>
       </LegalSection>
       <LegalSection title="Your rights">
         <p>

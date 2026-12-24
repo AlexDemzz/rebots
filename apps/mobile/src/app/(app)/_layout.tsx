@@ -1,5 +1,6 @@
 import { Stack } from "expo-router";
 
+import { useCountOpenings } from "@/analytics/openings";
 import { useInboxLayout } from "@/inbox/layout";
 import { PushBridge } from "@/push/push-bridge";
 import { SHEET } from "@/theme/screen-options";
@@ -8,6 +9,7 @@ export const unstable_settings = { anchor: "(tabs)" };
 
 const AppLayout = () => {
   const layout = useInboxLayout();
+  useCountOpenings(layout);
   return (
     <>
       <Stack screenOptions={{ headerBackButtonDisplayMode: "minimal" }}>
@@ -35,6 +37,10 @@ const AppLayout = () => {
           <Stack.Screen
             name="snooze/[id]"
             options={{ ...SHEET, title: "Snooze until" }}
+          />
+          <Stack.Screen
+            name="help-improve"
+            options={{ ...SHEET, title: "Help improve Re:bots" }}
           />
           <Stack.Screen
             name="allow-notifications"

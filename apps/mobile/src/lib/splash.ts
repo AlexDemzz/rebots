@@ -1,8 +1,14 @@
 import * as SplashScreen from "expo-splash-screen";
 
+import { defer } from "./defer";
+
 const LONGEST_MS = 4000;
 
 let hidden = false;
+const drawn = defer<null>();
+
+/** Settles once the first screen is there and the app has nothing more urgent to do. */
+export const firstScreen = drawn.promise;
 
 /** Called by whichever first screen has something to show. Later calls do nothing. */
 export const hideSplash = () => {
@@ -10,7 +16,10 @@ export const hideSplash = () => {
     hidden = true;
     // React is done before the system has drawn the page. The second frame comes after it.
     requestAnimationFrame(() => {
-      requestAnimationFrame(() => SplashScreen.hide());
+      requestAnimationFrame(() => {
+        SplashScreen.hide();
+        requestIdleCallback(() => drawn.resolve(null), { timeout: 3000 });
+      });
     });
   }
 };

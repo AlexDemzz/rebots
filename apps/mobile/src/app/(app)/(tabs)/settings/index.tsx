@@ -5,6 +5,7 @@ import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
 import { Text } from "react-native";
 
+import { ConsentGroup } from "@/analytics/consent-group";
 import { confirm } from "@/components/ui/confirm";
 import { Group, GroupRow } from "@/components/ui/group";
 import { GroupedScreen } from "@/components/ui/grouped-screen";
@@ -140,6 +141,7 @@ const SettingsScreen = () => {
       ) : null}
       <LookGroup />
       <NotificationsGroup />
+      <ConsentGroup />
       {data ? <SignInGroup email={data.user.email} /> : null}
       <Group title="About">
         {LINKS.map(({ title, path }) => (

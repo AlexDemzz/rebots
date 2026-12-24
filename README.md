@@ -104,6 +104,17 @@ pnpm --filter @rebots/mobile test
 
 The development variant is an app of its own, `app.rebots.mobile.dev`, so it installs beside the released one. An Android build that has to receive notifications needs `GOOGLE_SERVICES_JSON`, the path of the Firebase file, which is not in the repo. An iPhone Duo simulator needs a runtime of its own on top of the usual one: `xcodebuild -downloadPlatform iOS -buildVersion 24B91016s` with Xcode 27.2.
 
+#### What the mobile app reports
+
+With a yes to each question, the released app sends usage statistics and crash reports to PostHog. `apps/mobile/src/analytics` holds all of it: the events (`events.ts`), what is left of an error (`errors.ts`), and the words of the questions (`purposes.ts`). An event or a value that is not in those files does not leave the phone, and a change there needs the same change in `apps/web/src/routes/privacy.tsx`, `ios.privacyManifests` and the forms of both stores.
+
+A build reports only with these variables, set for the builds on Expo's servers:
+
+- `EXPO_PUBLIC_POSTHOG_KEY`, the public token of the PostHog project. Without it the app asks nothing and sends nothing. A build for another server than rebots.app ignores it, unless `EXPO_PUBLIC_POSTHOG_HOST` names a stand-in to test with.
+- `HOG_PERSONAL_API_KEY`, a secret with the scope `error_tracking:write`, with `HOG_PROJECT_ID` and `HOG_HOST=https://eu.posthog.com`. The build then sends its source maps to PostHog, so that a crash report names a file and a line.
+
+PostHog keeps a fatal error in memory only, so `holdFatalErrors` keeps the app open until its report has left, for two seconds at most.
+
 ### Publish the mobile app
 
 From `apps/mobile`, one command per step and per store:

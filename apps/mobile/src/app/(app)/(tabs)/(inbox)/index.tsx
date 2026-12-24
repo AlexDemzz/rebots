@@ -6,6 +6,7 @@ import { View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-screens/experimental";
 import { useCSSVariable } from "uniwind";
 
+import { useAskConsent } from "@/analytics/ask";
 import { Deck } from "@/deck/deck";
 import { InboxList } from "@/inbox/inbox-list";
 import { InboxToolbar } from "@/inbox/inbox-toolbar";
@@ -60,7 +61,12 @@ const InboxScreen = () => {
   const isPile = isCards && place.view === "needs";
   const { isWide } = usePanes();
   const { width } = useWindowDimensions();
-  const { data: sources = [] } = useQuery(trpc.sources.list.queryOptions());
+  const {
+    data: sources = [],
+    isSuccess,
+    isFetchedAfterMount,
+  } = useQuery(trpc.sources.list.queryOptions());
+  useAskConsent(isSuccess && isFetchedAfterMount);
   const paper = String(useCSSVariable("--color-background"));
   const source = sources.find(({ id }) => id === place.sourceId);
   return (

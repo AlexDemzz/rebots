@@ -4,11 +4,16 @@ import type { TriageTarget } from "@rebots/client/triage";
 import type { InboxListItem } from "@rebots/client/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { count } from "@/analytics/usage";
+import type { AnswerMethod } from "@/analytics/usage";
 import { haptics } from "@/lib/haptics";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/lib/trpc";
 
 import { hasLeaving, startLeaving, stopLeaving } from "./leaving";
+
+/** These take an ask off the list and tell its bot nothing, so they don't count as answers. */
+const OFF_THE_LIST = new Set<string | null>(["done", "dismissed"]);
 
 /**
  * What the owner does with an item. It leaves the lists at once, and comes back if the server
@@ -147,7 +152,9 @@ export const useTriage = ({
   const answer = (
     target: TriageTarget,
     action: string | null,
-    text: string | null
+    text: string | null,
+    /** How it was given, which only the screen knows. */
+    method?: AnswerMethod
   ) => {
     haptics.commit();
     if (text) {
@@ -165,6 +172,9 @@ export const useTriage = ({
         }),
       ({ item, undoUntil }) => {
         unsentReplies.delete(target.id);
+        if (method && !OFF_THE_LIST.has(action)) {
+          count("answer_sent", { method });
+        }
         // Opened again before it is fetched, it must not ask for an answer it has.
         queryClient.setQueryData(
           trpc.inbox.get.queryKey({ id: target.id }),
@@ -212,6 +222,7 @@ export const useTriage = ({
           toast.info({ title: "Back in Needs you" });
           return;
         }
+        count("snoozed", {});
         toast.info({
           title: `Snoozed until ${wakeLabel(row.snoozedUntil)}`,
           action: {
