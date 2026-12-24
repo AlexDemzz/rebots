@@ -84,6 +84,16 @@ const ConnectPage = () => {
           value={`claude mcp add --transport http rebots ${serverUrl}`}
           copyLabel="Copy the Claude Code command"
         />
+        <p>
+          Re:bots is also{" "}
+          <a
+            href="https://glama.ai/mcp/connectors/app.rebots/rebots"
+            className="underline underline-offset-4"
+          >
+            listed on Glama
+          </a>
+          , a directory of MCP servers.
+        </p>
       </LegalSection>
       <LegalSection title="Sign in and name the platform">
         <p>
