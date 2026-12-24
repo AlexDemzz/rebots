@@ -28,6 +28,12 @@ import {
 import { assertConfirmed, confirmationCode } from "./desktop-confirmation";
 import { CONSENT_SOURCE_HEADER, SOURCE_CLAIM, mcpResource } from "./mcp-grant";
 import {
+  REVIEW_SIGN_IN_PATH,
+  isPasswordReviewer,
+  passwordReview,
+} from "./password-review";
+import type { PasswordReviewConfig } from "./password-review";
+import {
   KNOWN_BROWSER_COOKIE,
   KNOWN_BROWSER_SECONDS,
   claimCodeSend,
@@ -37,6 +43,7 @@ import {
   SESSION_NOT_FRESH,
   SIGN_IN_RESTRICTED,
   TOO_MANY_CODES,
+  USE_PASSWORD,
 } from "./sign-in-error";
 import {
   isAppleRelayEmail,
@@ -46,7 +53,7 @@ import {
 } from "./social";
 import type { SocialConfig } from "./social";
 
-export interface AuthConfig extends SocialConfig {
+export interface AuthConfig extends SocialConfig, PasswordReviewConfig {
   BETTER_AUTH_URL: string;
   BETTER_AUTH_SECRET: string;
   ALLOWED_EMAILS?: string;
@@ -66,7 +73,13 @@ const MCP_SCOPES = ["openid", "offline_access"];
 
 const SEND_CODE_PATH = "/email-otp/send-verification-otp";
 
-const RESTRICTED_EMAIL_PATHS = new Set([SEND_CODE_PATH, "/sign-in/email-otp"]);
+const TOKEN_PATH = "/oauth2/token";
+
+const RESTRICTED_EMAIL_PATHS = new Set([
+  SEND_CODE_PATH,
+  "/sign-in/email-otp",
+  REVIEW_SIGN_IN_PATH,
+]);
 
 const ACCOUNT_PATHS = new Set(["/link-social", "/unlink-account"]);
 
@@ -88,7 +101,7 @@ const parseAllowedEmails = (raw?: string): Set<string> | null => {
   return entries.length > 0 ? new Set(entries) : null;
 };
 
-// App directories test with an account that needs no mailbox: this one address
+// App stores test with an account that needs no mailbox: this one address
 // signs in with a fixed code. Off unless both values are set.
 const parseReviewAccount = ({ REVIEW_EMAIL, REVIEW_CODE }: AuthConfig) => {
   const email = normalizeEmail(REVIEW_EMAIL ?? "");
@@ -177,6 +190,15 @@ const assertAllowedEmail = (
   }
 };
 
+const assertSignsInWithCode = (env: AuthConfig, email: unknown) => {
+  if (isPasswordReviewer(env, email)) {
+    throw new APIError("BAD_REQUEST", {
+      code: USE_PASSWORD,
+      message: "This account signs in with a password.",
+    });
+  }
+};
+
 // An address gets a few codes at a time, whatever the number of machines that ask: each code
 // is a few more guesses at the account, and one more email to somebody who may not want it.
 const assertMayGetCode = async (
@@ -232,18 +254,30 @@ const assertWebCallbacks = (baseUrl: string, input: unknown) => {
   }
 };
 
+// ChatGPT doesn't name the resource its token is for. Better Auth then hands out one that /mcp
+// refuses, at sign-in and at each refresh. RFC 8707 lets the server pick a default, and there is
+// only one resource here.
+const withResource = (body: object | undefined, baseUrl: string) => ({
+  resource: mcpResource(baseUrl),
+  ...body,
+});
+
 const beforeHook = (
   database: InboxDatabase,
-  secret: string,
-  allowedEmails: Set<string> | null,
-  baseUrl: string
-) =>
-  createAuthMiddleware(async (ctx) => {
+  env: AuthConfig,
+  allowedEmails: Set<string> | null
+) => {
+  const { BETTER_AUTH_SECRET: secret, BETTER_AUTH_URL: baseUrl } = env;
+  return createAuthMiddleware(async (ctx) => {
     assertWebCallbacks(baseUrl, ctx.body);
     assertWebCallbacks(baseUrl, ctx.query);
+    if (ctx.path === TOKEN_PATH) {
+      return { context: { body: withResource(ctx.body, baseUrl) } };
+    }
     if (RESTRICTED_EMAIL_PATHS.has(ctx.path)) {
       assertAllowedEmail(allowedEmails, ctx.body?.email);
       if (ctx.path === SEND_CODE_PATH) {
+        assertSignsInWithCode(env, ctx.body?.email);
         const { name } = ctx.context.createAuthCookie(KNOWN_BROWSER_COOKIE);
         await assertMayGetCode(database, secret, {
           body: ctx.body,
@@ -282,6 +316,7 @@ const beforeHook = (
       );
     }
   });
+};
 
 const afterHook = (secret: string) =>
   createAuthMiddleware(async (ctx) => {
@@ -332,12 +367,7 @@ export const createAuth = (
       ...socialOrigins(env),
     ],
     hooks: {
-      before: beforeHook(
-        database,
-        env.BETTER_AUTH_SECRET,
-        allowedEmails,
-        env.BETTER_AUTH_URL
-      ),
+      before: beforeHook(database, env, allowedEmails),
       after: afterHook(env.BETTER_AUTH_SECRET),
     },
     // The browser sign-in of the Expo plugin, which the app doesn't use.
@@ -402,6 +432,7 @@ export const createAuth = (
       customRules: {
         "/email-otp/send-verification-otp": { window: 60, max: 3 },
         "/sign-in/email-otp": { window: 60, max: 5 },
+        [REVIEW_SIGN_IN_PATH]: { window: 60, max: 5 },
         "/oauth2/register": { window: 60, max: 10 },
         "/device/code": { window: 60, max: 10 },
       },
@@ -473,6 +504,7 @@ export const createAuth = (
       // Reads the app's expo-origin header as the Origin that native requests don't have.
       expo(),
       appleGrant(env),
+      passwordReview(env),
       tanstackStartCookies(),
     ],
   });

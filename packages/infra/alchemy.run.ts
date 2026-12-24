@@ -88,6 +88,13 @@ export const web = Cloudflare.Website.Vite(
         REVIEW_CODE: Config.Redacted("REVIEW_CODE").pipe(
           Config.withDefault(Redacted.make(""))
         ),
+        MCP_REVIEW_EMAIL: Config.withDefault(
+          Config.String("MCP_REVIEW_EMAIL"),
+          ""
+        ),
+        MCP_REVIEW_PASSWORD: Config.Redacted("MCP_REVIEW_PASSWORD").pipe(
+          Config.withDefault(Redacted.make(""))
+        ),
         GOOGLE_CLIENT_ID: Config.withDefault(
           Config.String("GOOGLE_CLIENT_ID"),
           stage === "prod" ? GOOGLE_CLIENT_ID : ""

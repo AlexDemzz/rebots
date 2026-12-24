@@ -16,7 +16,7 @@ Any bot on any platform plugs in through this contract: **MCP in, webhook out**.
 1. Without a token, `/mcp` answers `401` with `WWW-Authenticate: Bearer resource_metadata="<inbox>/.well-known/oauth-protected-resource/mcp"`.
 2. The client discovers the authorization server and registers, with a Client ID Metadata Document or dynamic client registration.
 3. The owner signs in. The consent page shows the name the client gave itself and where its `redirect_uri` leads, and the owner picks the source the agent acts as or names a new one. Only an agent they let in before gets its source suggested.
-4. Access tokens are bound to the `/mcp` resource and carry that source. They refresh with `offline_access`.
+4. Access tokens are bound to the `/mcp` resource, even if the agent leaves out `resource`, and carry that source. They refresh with `offline_access`.
 5. The source's page lists its agents. Disconnecting one takes effect on its next call, which gets a `401`, and leaves what it filed.
 
 The server's `instructions` carry the rules every bot follows, and the tool schemas come from the same validation the inbox runs, so they never drift from this page. There is nothing to paste into a bot. It files each ask with `file_items`, asks the same question in chat, and calls `withdraw_item` when the owner answers there. The inbox doesn't keep an answer given in chat. Some clients never show the `instructions` to the model, so the tool descriptions and the result of `file_items` repeat that part.

@@ -6,3 +6,6 @@ export const SESSION_NOT_FRESH = "SESSION_NOT_FRESH";
 
 /** The code of the refusal when an address was sent too many sign-in codes, by anyone. */
 export const TOO_MANY_CODES = "TOO_MANY_CODES";
+
+/** The code of the refusal to email a code to the one account that signs in with a password. */
+export const USE_PASSWORD = "USE_PASSWORD";
