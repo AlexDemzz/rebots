@@ -5,6 +5,13 @@ import { and, eq, isNull, lte } from "drizzle-orm";
 import { z } from "zod";
 
 import type { OwnerMessage } from "./notify";
+import {
+  describeFailure,
+  errorKind,
+  expoCode,
+  ExpoHttpError,
+  logPushFailures,
+} from "./push-failures";
 import type { InboxRuntime } from "./runtime";
 import { mapSequentially } from "./sequential";
 import { countItems } from "./views";
@@ -25,6 +32,7 @@ export const expoPushTokenSchema = z
   .regex(/^Expo(?:nent)?PushToken\[[\w-]{1,100}\]$/u, "Not an Expo push token");
 
 const outcomeSchema = z.object({
+  status: z.string().optional().catch(undefined),
   id: z.string().optional(),
   details: z.object({ error: z.string().optional() }).nullish(),
 });
@@ -32,6 +40,15 @@ type Outcome = z.infer<typeof outcomeSchema>;
 
 const ticketsSchema = z.object({ data: z.array(outcomeSchema) });
 const receiptsSchema = z.object({ data: z.record(z.string(), outcomeSchema) });
+
+/** Its message is safe to log, which is why it doesn't keep the error behind it as its cause. */
+export class PushNotSentError extends Error {
+  override name = "PushNotSentError";
+
+  constructor(error: unknown, phones: number) {
+    super(describeFailure("Push not sent", errorKind(error), phones));
+  }
+}
 
 const isGone = (outcome: Outcome | undefined) =>
   outcome?.details?.error === "DeviceNotRegistered";
@@ -93,6 +110,11 @@ const callExpo = async <T>(
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
+  if (!response.ok) {
+    // An unread body would hold one of the Worker's six connections.
+    await response.body?.cancel().catch(() => null);
+    throw new ExpoHttpError(response.status);
+  }
   return schema.parse(await response.json());
 };
 
@@ -140,6 +162,20 @@ export const pushToDevices = async (
       "send",
       batch.map((device) => toExpoMessage(device, message, needs)),
       ticketsSchema
+    ).catch((error: unknown) => {
+      throw new PushNotSentError(error, batch.length);
+    });
+    logPushFailures(
+      "Push refused by Expo",
+      batch.flatMap((_, index) => {
+        const ticket = tickets[index];
+        if (!ticket) {
+          return "no ticket";
+        }
+        return ticket.id || isGone(ticket)
+          ? []
+          : expoCode(ticket.details?.error);
+      })
     );
     await mapSequentially(batch, async (device, index) => {
       const ticket = tickets[index];
@@ -191,7 +227,22 @@ export const forgetGoneDevices = async (
         "getReceipts",
         { ids: batch.map((device) => device.receiptId) },
         receiptsSchema
-      ).catch((): z.infer<typeof receiptsSchema> => ({ data: {} }));
+      ).catch((error: unknown): z.infer<typeof receiptsSchema> => {
+        logPushFailures(
+          "Push receipts not read",
+          batch.map(() => errorKind(error))
+        );
+        return { data: {} };
+      });
+      logPushFailures(
+        "Push accepted but not delivered",
+        batch.flatMap(({ receiptId }) => {
+          const receipt = receiptId ? receipts.data[receiptId] : undefined;
+          return receipt?.status === "error" && !isGone(receipt)
+            ? expoCode(receipt.details?.error)
+            : [];
+        })
+      );
       return batch.filter(
         ({ receiptId }) => receiptId && isGone(receipts.data[receiptId])
       );

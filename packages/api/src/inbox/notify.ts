@@ -1,5 +1,6 @@
-import { pushToDevices } from "./devices";
+import { PushNotSentError, pushToDevices } from "./devices";
 import type { ItemRow } from "./public";
+import { errorKind } from "./push-failures";
 import type { InboxRuntime } from "./runtime";
 
 export interface OwnerMessage {
@@ -13,13 +14,21 @@ export interface OwnerMessage {
 
 export type NotifyDeps = Pick<InboxRuntime, "db" | "fetch" | "now">;
 
-/** Reaches the owner on every phone that allowed it. Never rejects: a push that fails is lost. */
+/** Reaches the owner on every phone that allowed it. Never rejects: a push that fails is logged and lost. */
 export const notifyOwner = async (
   deps: NotifyDeps,
   userId: string,
   message: OwnerMessage
 ): Promise<void> => {
-  await Promise.allSettled([pushToDevices(deps, userId, message)]);
+  try {
+    await pushToDevices(deps, userId, message);
+  } catch (error) {
+    console.error(
+      error instanceof PushNotSentError
+        ? error.message
+        : `Push handling failed: ${errorKind(error)}`
+    );
+  }
 };
 
 export const notifyNewItems = async (
