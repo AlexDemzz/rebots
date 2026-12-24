@@ -1,5 +1,5 @@
 import { enabledSocialProviders, isAppleRelayEmail } from "@rebots/auth/social";
-import type { SocialProvider } from "@rebots/auth/social";
+import type { SocialProvider } from "@rebots/auth/social-provider";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 
@@ -16,29 +16,32 @@ export interface SignInMethod {
   isLocked: boolean;
 }
 
-/** What opens this account besides an emailed code, and what could. */
+/** What opens this account besides an emailed code, what could, and whether connecting it has to happen in the browser. */
 export const getSignInMethods = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
-  .handler(async ({ context }): Promise<SignInMethod[]> => {
+  .handler(async ({ context }) => {
+    const isDesktop = isDesktopRequest();
     const email = context.session?.user.email;
     if (!email) {
-      return [];
+      return { methods: [], isDesktop };
     }
     const auth = await createAuth();
     const accounts = await auth.api.listUserAccounts({
       headers: getRequest().headers,
     });
-    const canConnect = !isDesktopRequest();
-    return enabledSocialProviders(ENV).flatMap<SignInMethod>((provider) => {
-      const connected = accounts
-        .filter((account) => account.providerId === provider)
-        .map((account) => ({
-          provider,
-          accountId: account.id,
-          isLocked: provider === "apple" && isAppleRelayEmail(email),
-        }));
-      return connected.length > 0 || !canConnect
-        ? connected
-        : [{ provider, accountId: null, isLocked: false }];
-    });
+    const methods = enabledSocialProviders(ENV).flatMap<SignInMethod>(
+      (provider) => {
+        const connected = accounts
+          .filter((account) => account.providerId === provider)
+          .map((account) => ({
+            provider,
+            accountId: account.id,
+            isLocked: provider === "apple" && isAppleRelayEmail(email),
+          }));
+        return connected.length > 0
+          ? connected
+          : [{ provider, accountId: null, isLocked: false }];
+      }
+    );
+    return { methods, isDesktop };
   });

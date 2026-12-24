@@ -1,8 +1,9 @@
-import { DESKTOP_CLIENT_ID } from "@rebots/auth/desktop";
+import { DESKTOP_CLIENT_ID, DESKTOP_SIGN_IN_PATH } from "@rebots/auth/desktop";
+import { SOCIAL_PROVIDERS } from "@rebots/auth/social-provider";
 import { Button } from "@rebots/ui/components/button";
 import { Card } from "@rebots/ui/components/card";
 import { useMutation } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
 
 import { Wordmark } from "@/components/brand/wordmark";
@@ -17,6 +18,9 @@ import { getSocialProviders } from "@/functions/get-social-providers";
 import { getUser } from "@/functions/get-user";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "@/lib/toast";
+
+const requestUrl = (userCode: string) =>
+  `${DESKTOP_SIGN_IN_PATH}?${new URLSearchParams({ user_code: userCode })}`;
 
 type Answer =
   | { kind: "allowed"; confirmation: string }
@@ -154,7 +158,7 @@ const DesktopSignInPage = () => {
         </StepHeading>
         <SocialSignIn
           providers={providers}
-          callbackURL={`/desktop-sign-in?user_code=${userCode}`}
+          callbackURL={requestUrl(userCode)}
         />
       </>
     );
@@ -177,10 +181,45 @@ const DesktopSignInPage = () => {
 
 export const Route = createFileRoute("/desktop-sign-in")({
   ssr: false,
-  validateSearch: z.object({ user_code: z.coerce.string().catch("") }).loose(),
-  loaderDeps: ({ search }) => ({ userCode: search.user_code }),
+  validateSearch: z
+    .object({
+      user_code: z.coerce.string().catch(""),
+      provider: z.enum(SOCIAL_PROVIDERS).optional().catch(undefined),
+      error: z.string().optional().catch(undefined),
+    })
+    .loose(),
+  // The app says which button was pressed. That sign-in comes first, whoever this browser is
+  // signed in as: reading the request would tie it to them.
+  beforeLoad: async ({ search: { user_code: userCode, provider } }) => {
+    if (!provider) {
+      return;
+    }
+    const { data } = await authClient.signIn.social({
+      provider,
+      callbackURL: requestUrl(userCode),
+      errorCallbackURL: requestUrl(userCode),
+      disableRedirect: true,
+    });
+    // Replaced, so Back doesn't leave for the provider again.
+    throw data?.url
+      ? redirect({ href: data.url, replace: true })
+      : redirect({
+          to: "/desktop-sign-in",
+          search: { user_code: userCode, error: "sign_in_failed" },
+          replace: true,
+        });
+  },
+  loaderDeps: ({ search }) => ({
+    userCode: search.user_code,
+    hasFailed: search.error !== undefined,
+  }),
   // Reading the request while signed in is what ties it to this person.
-  loader: async ({ deps: { userCode } }) => {
+  loader: async ({ deps: { userCode, hasFailed } }) => {
+    if (hasFailed) {
+      // The account they asked for didn't open, so the browser's own doesn't take its place.
+      const { providers } = await getSocialProviders();
+      return { email: null, isOpen: true, providers };
+    }
     const [user, { providers }, request] = await Promise.all([
       getUser(),
       getSocialProviders(),

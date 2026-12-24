@@ -2,6 +2,9 @@ import type { SocialProviders } from "better-auth/social-providers";
 import { SignJWT, decodeJwt, importPKCS8 } from "jose";
 import { z } from "zod";
 
+import { SOCIAL_PROVIDERS } from "./social-provider";
+import type { SocialProvider } from "./social-provider";
+
 export interface SocialConfig {
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
@@ -11,8 +14,6 @@ export interface SocialConfig {
   APPLE_PRIVATE_KEY?: string;
   APPLE_APP_BUNDLE_IDS?: string;
 }
-
-export type SocialProvider = "google" | "apple";
 
 const APPLE_ISSUER = "https://appleid.apple.com";
 const APPLE_RELAY_DOMAIN = "@privaterelay.appleid.com";
@@ -53,13 +54,16 @@ const parseApple = (config: SocialConfig) => {
 
 type AppleConfig = NonNullable<ReturnType<typeof parseApple>>;
 
-/** The providers this server has credentials for, in the order the sign-in page shows them. */
+const PARSERS: Record<SocialProvider, (config: SocialConfig) => unknown> = {
+  google: parseGoogle,
+  apple: parseApple,
+};
+
+/** The providers this server has credentials for. */
 export const enabledSocialProviders = (
   config: SocialConfig
-): SocialProvider[] => [
-  ...(parseGoogle(config) ? (["google"] as const) : []),
-  ...(parseApple(config) ? (["apple"] as const) : []),
-];
+): SocialProvider[] =>
+  SOCIAL_PROVIDERS.filter((provider) => PARSERS[provider](config));
 
 // Apple takes no fixed secret: it wants a token signed with the team's key. Better Auth asks for it
 // on every request, session reads included, so one signature serves the isolate for an hour.

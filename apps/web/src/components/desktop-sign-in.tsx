@@ -4,6 +4,7 @@ import {
   DESKTOP_CONFIRMATION_LENGTH,
   WRONG_CONFIRMATION,
 } from "@rebots/auth/desktop";
+import type { SocialProvider } from "@rebots/auth/social-provider";
 import { Button } from "@rebots/ui/components/button";
 import {
   Field,
@@ -21,34 +22,37 @@ import { useState } from "react";
 
 import { StepHeading } from "@/components/sign-in-step";
 import { authClient } from "@/lib/auth-client";
+import { openBrowser } from "@/lib/desktop";
+import { toast } from "@/lib/toast";
 
 const DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";
 const INBOX_URL = "/inbox?view=needs";
 const STILL_WAITING = new Set(["authorization_pending", "slow_down"]);
 
-interface BrowserRequest {
+export interface BrowserRequest {
+  provider: SocialProvider;
   deviceCode: string;
-  url: string;
   intervalMs: number;
 }
 
 type Outcome = "waiting" | "signed-in" | "wrong-code" | "refused";
 
-// The app's window hands every new window to the system's browser.
-const openBrowser = (url: string) => window.open(url, "_blank", "noopener");
-
 /** Google refuses to sign anyone in inside an app, so the browser does it and the app waits. */
-export const askBrowser = async (): Promise<BrowserRequest> => {
+export const askBrowser = async (
+  provider: SocialProvider
+): Promise<BrowserRequest> => {
   const { data, error } = await authClient.device.code({
     client_id: DESKTOP_CLIENT_ID,
   });
   if (error) {
     throw new Error("Unable to open your browser. Try again.");
   }
-  openBrowser(data.verification_uri_complete);
+  const url = new URL(data.verification_uri_complete);
+  url.searchParams.set("provider", provider);
+  openBrowser(url.href);
   return {
+    provider,
     deviceCode: data.device_code,
-    url: data.verification_uri_complete,
     intervalMs: data.interval * 1000,
   };
 };
@@ -89,12 +93,22 @@ const CODE_ERRORS: Partial<Record<Outcome, string>> = {
 /** The app's side of it: takes the code that the browser shows once the person let the app in. */
 export const BrowserWait = ({
   request,
+  onReopen,
   onLeave,
 }: {
   request: BrowserRequest;
+  onReopen: (request: BrowserRequest) => void;
   onLeave: () => void;
 }) => {
   const [code, setCode] = useState("");
+  // A request stays with the first account that opened it, so another try takes a new one.
+  const reopen = useMutation({
+    mutationFn: () => askBrowser(request.provider),
+    onSuccess: onReopen,
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
   const confirm = useMutation({
     mutationFn: (confirmation: string) =>
       collectSession(request.deviceCode, confirmation),
@@ -152,7 +166,7 @@ export const BrowserWait = ({
       }}
     >
       <StepHeading title="Finish in your browser">
-        Choose Allow there, then type the code it shows you.
+        Sign in there and choose Allow, then type the code it shows you.
       </StepHeading>
       <Field data-invalid={error ? true : undefined}>
         <FieldLabel htmlFor="confirmation">Code</FieldLabel>
@@ -185,7 +199,8 @@ export const BrowserWait = ({
           <Button
             type="button"
             variant="link"
-            onClick={() => openBrowser(request.url)}
+            disabled={reopen.isPending}
+            onClick={() => reopen.mutate()}
           >
             Reopen the browser
           </Button>

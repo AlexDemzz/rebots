@@ -1,4 +1,4 @@
-import type { SocialProvider } from "@rebots/auth/social";
+import type { SocialProvider } from "@rebots/auth/social-provider";
 import { Button } from "@rebots/ui/components/button";
 import { FieldError } from "@rebots/ui/components/field";
 import { useLocation } from "@tanstack/react-router";

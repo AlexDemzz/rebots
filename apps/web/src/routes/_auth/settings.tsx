@@ -97,7 +97,7 @@ const DesktopNotifications = () => {
 };
 
 const SettingsPage = () => {
-  const signInMethods = Route.useLoaderData();
+  const { methods, isDesktop } = Route.useLoaderData();
 
   return (
     <>
@@ -110,9 +110,9 @@ const SettingsPage = () => {
           <Separator />
           <DesktopNotifications />
           <Separator />
-          {signInMethods.length > 0 && (
+          {methods.length > 0 && (
             <>
-              <SignInMethods methods={signInMethods} />
+              <SignInMethods methods={methods} isDesktop={isDesktop} />
               <Separator />
             </>
           )}

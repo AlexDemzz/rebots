@@ -21,5 +21,9 @@ declare global {
   }
 }
 
+/** The app's window hands every new window to the system's browser. */
+export const openBrowser = (url: string) =>
+  window.open(url, "_blank", "noopener");
+
 export const getDesktopBridge = (): RebotsDesktopBridge | null =>
   typeof window === "undefined" ? null : (window.rebotsDesktop ?? null);
