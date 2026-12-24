@@ -70,7 +70,10 @@ export interface MobileBeta {
 /** The open beta of each phone app. Null until its link works: it then reads "Coming soon". */
 export const MOBILE_BETAS: Record<MobileOs, MobileBeta | null> = {
   ios: { url: "https://testflight.apple.com/join/vG7N6jcc" },
-  android: null,
+  android: {
+    group: "https://groups.google.com/g/rebots-android-beta",
+    url: "https://play.google.com/apps/testing/app.rebots.mobile",
+  },
 };
 
 export const isDesktopOs = (value: string): value is DesktopOs =>
