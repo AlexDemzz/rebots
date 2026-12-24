@@ -1,4 +1,4 @@
-import { TOO_MANY_CODES } from "@rebots/auth/sign-in-error";
+import { TOO_MANY_CODES, USE_PASSWORD } from "@rebots/auth/sign-in-error";
 import { Button } from "@rebots/ui/components/button";
 import {
   Field,
@@ -45,6 +45,10 @@ const codeSchema = z.object({
     .regex(/^\d{6}$/u, `Enter the ${CODE_LENGTH} digits from the email`),
 });
 
+const passwordSchema = z.object({
+  password: z.string().min(1, "Enter the password"),
+});
+
 const useNow = () => {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -58,7 +62,23 @@ const useNow = () => {
 interface SentTo {
   email: string;
   notice: string | null;
+  usesPassword?: boolean;
 }
+
+const useEnter = () => {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  return (signedIn: unknown) => {
+    const next = oauthRedirect(signedIn);
+    if (next) {
+      window.location.assign(next);
+      return;
+    }
+    // A session that expired in this tab may have been someone else's.
+    queryClient.clear();
+    navigate({ to: "/inbox", search: { view: "needs" } });
+  };
+};
 
 const EmailStep = ({ onSent }: { onSent: (to: SentTo) => void }) => {
   const [error, setError] = useState<string | null>(null);
@@ -75,6 +95,10 @@ const EmailStep = ({ onSent }: { onSent: (to: SentTo) => void }) => {
       // An earlier code still works, so the way to type it stays open.
       if (result.error?.code === TOO_MANY_CODES) {
         onSent({ email, notice: result.error.message ?? null });
+        return;
+      }
+      if (result.error?.code === USE_PASSWORD) {
+        onSent({ email, notice: null, usesPassword: true });
         return;
       }
       if (result.error) {
@@ -136,8 +160,7 @@ const CodeStep = ({
   to: SentTo;
   onBack: () => void;
 }) => {
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
+  const enter = useEnter();
   const [error, setError] = useState(notice);
   const [wasSent, setWasSent] = useState(notice === null);
   const [sentAt, setSentAt] = useState(() => Date.now());
@@ -165,14 +188,7 @@ const CodeStep = ({
         form.setFieldValue("code", "");
         return;
       }
-      const next = oauthRedirect(result.data);
-      if (next) {
-        window.location.assign(next);
-        return;
-      }
-      // A session that expired in this tab may have been someone else's.
-      queryClient.clear();
-      navigate({ to: "/inbox", search: { view: "needs" } });
+      enter(result.data);
     },
   });
 
@@ -271,6 +287,85 @@ const CodeStep = ({
   );
 };
 
+/** Only for the account OpenAI reviews with: everyone else gets a code. */
+const PasswordStep = ({
+  email,
+  onBack,
+}: {
+  email: string;
+  onBack: () => void;
+}) => {
+  const enter = useEnter();
+  const [error, setError] = useState<string | null>(null);
+  const form = useForm({
+    defaultValues: { password: "" },
+    validators: { onSubmit: passwordSchema },
+    onSubmit: async ({ value }) => {
+      setError(null);
+      const result = await authClient.$fetch("/sign-in/review", {
+        method: "POST",
+        body: { email, password: value.password },
+      });
+      if (result.error) {
+        setError(result.error.message ?? "Unable to sign in. Try again.");
+        return;
+      }
+      enter(result.data);
+    },
+  });
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        form.handleSubmit();
+      }}
+      className="flex flex-col gap-4"
+    >
+      <form.Field name="password">
+        {(field) => (
+          <Field
+            data-invalid={
+              field.state.meta.errors.length > 0 || error !== null || undefined
+            }
+          >
+            <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+            <Input
+              id={field.name}
+              type="password"
+              autoComplete="current-password"
+              autoFocus
+              value={field.state.value}
+              onBlur={field.handleBlur}
+              onChange={(event) => field.handleChange(event.target.value)}
+            />
+            <FieldDescription>
+              For{" "}
+              <strong className="text-foreground font-medium wrap-anywhere">
+                {email}
+              </strong>
+              .{" "}
+              <Button type="button" variant="link" onClick={onBack}>
+                Change email
+              </Button>
+            </FieldDescription>
+            <FieldError
+              errors={error ? [{ message: error }] : field.state.meta.errors}
+            />
+          </Field>
+        )}
+      </form.Field>
+      <form.Subscribe selector={(state) => state.isSubmitting}>
+        {(isSubmitting) => (
+          <Button type="submit" size="lg" disabled={isSubmitting}>
+            {isSubmitting ? "Signing in…" : "Sign in"}
+          </Button>
+        )}
+      </form.Subscribe>
+    </form>
+  );
+};
+
 const LoginPage = () => {
   const { providers, isDesktop } = Route.useLoaderData();
   const [sentTo, setSentTo] = useState<SentTo | null>(null);
@@ -279,6 +374,13 @@ const LoginPage = () => {
     mutationFn: askBrowser,
     onSuccess: setRequest,
   });
+
+  const signInStep = (to: SentTo) =>
+    to.usesPassword ? (
+      <PasswordStep email={to.email} onBack={() => setSentTo(null)} />
+    ) : (
+      <CodeStep to={to} onBack={() => setSentTo(null)} />
+    );
 
   const step = () => {
     if (request) {
@@ -300,7 +402,7 @@ const LoginPage = () => {
           <Wordmark className="text-3xl" />
         </h1>
         {sentTo ? (
-          <CodeStep to={sentTo} onBack={() => setSentTo(null)} />
+          signInStep(sentTo)
         ) : (
           <>
             {providers.length > 0 && (
