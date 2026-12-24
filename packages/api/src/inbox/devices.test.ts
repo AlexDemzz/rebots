@@ -1,6 +1,8 @@
+import { inspect } from "node:util";
+
 import { user } from "@rebots/db/schema/auth";
 import { pushDevice } from "@rebots/db/schema/inbox";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   expoPushTokenSchema,
@@ -11,6 +13,7 @@ import { itemInputSchema } from "./item-input";
 import { answerItem, snoozeItem } from "./items";
 import { runScheduledWork } from "./jobs";
 import { UNDO_WINDOW_MS } from "./retry";
+import { mapSequentially } from "./sequential";
 import { sourceApi } from "./source-api";
 import { createSource, updateSourceReply } from "./sources";
 import { createTestRuntime } from "./test-support";
@@ -55,6 +58,8 @@ const expo =
   };
 
 const setup = async () => {
+  const errorLog = vi.spyOn(console, "error").mockReturnValue();
+  errorLog.mockClear();
   const harness = await createTestRuntime();
   const { runtime, requests, settle } = harness;
   const { db } = runtime;
@@ -84,6 +89,8 @@ const setup = async () => {
     file,
     register: (token: string, platform: "ios" | "android", userId = "usr_1") =>
       registerDevice(db, { userId, token, platform }),
+    /** Every line of the error log since this setup, with all of its arguments. */
+    logged: (): unknown[][] => [...errorLog.mock.calls],
     owners: () =>
       db
         .select({ token: pushDevice.token, userId: pushDevice.userId })
@@ -212,13 +219,14 @@ describe("reaching the owner", () => {
   });
 
   it("files the ask even when Expo can't be reached", async () => {
-    const { file, register, respondWith } = await setup();
+    const { file, register, respondWith, logged } = await setup();
     await register(IPHONE, "ios");
     respondWith(() => {
       throw new Error("Unreachable");
     });
 
     await expect(file({})).resolves.toHaveLength(1);
+    expect(logged()).toStrictEqual([["Push not sent: Error (phones: 1)"]]);
   });
 });
 
@@ -255,7 +263,7 @@ describe("devices", () => {
   });
 
   it("forgets a phone that Expo says is gone, and keeps the others", async () => {
-    const { file, register, owners, respondWith } = await setup();
+    const { file, register, owners, respondWith, logged } = await setup();
     await register(IPHONE, "ios");
     await register(PIXEL, "android");
     respondWith(expo({ gone: [IPHONE] }));
@@ -265,6 +273,7 @@ describe("devices", () => {
     await expect(owners()).resolves.toStrictEqual([
       { token: PIXEL, userId: "usr_1" },
     ]);
+    expect(logged()).toStrictEqual([]);
   });
 });
 
@@ -272,7 +281,7 @@ describe("push receipts", () => {
   const receipts = { [`ticket-${IPHONE}`]: GONE };
 
   it("forget a phone found gone after the push was accepted, however often it is pushed to", async () => {
-    const { runtime, file, register, owners, respondWith, advance } =
+    const { runtime, file, register, owners, respondWith, advance, logged } =
       await setup();
     await register(IPHONE, "ios");
     await register(PIXEL, "android");
@@ -291,6 +300,7 @@ describe("push receipts", () => {
     await expect(owners()).resolves.toStrictEqual([
       { token: PIXEL, userId: "usr_1" },
     ]);
+    expect(logged()).toStrictEqual([]);
   });
 
   it("from before a phone came back don't remove it", async () => {
@@ -305,5 +315,217 @@ describe("push receipts", () => {
     await runScheduledWork(runtime);
 
     await expect(owners()).resolves.toHaveLength(1);
+  });
+});
+
+describe("the log of failed pushes", () => {
+  const TITLE = "Fire the accountant?";
+  const TEXT = "Their last invoice was wrong";
+  const OTHER = "ExponentPushToken[other]";
+  const LEAK = `"${IPHONE}" could not get "${TITLE}": ${TEXT}`;
+
+  const refusal = (error?: string) => ({
+    status: "error",
+    message: LEAK,
+    ...(error === undefined ? {} : { details: { error, fcm: LEAK } }),
+  });
+
+  /** Three phones, and a way to file an ask whose title and text must stay private. */
+  const setupPhones = async () => {
+    const harness = await setup();
+    await harness.register(IPHONE, "ios");
+    await harness.register(PIXEL, "android");
+    await harness.register(OTHER, "ios");
+    return {
+      ...harness,
+      fileAsk: () => harness.file({ title: TITLE, body: TEXT }),
+    };
+  };
+
+  /** Files an ask that Expo accepts, then runs the job that reads its receipts. */
+  const readReceipts = async (
+    respond: (request: RecordedRequest) => Response
+  ) => {
+    const harness = await setupPhones();
+    await harness.fileAsk();
+    harness.respondWith((request) =>
+      request.url === RECEIPTS ? respond(request) : expo()(request)
+    );
+    harness.advance(HOUR);
+    await runScheduledWork(harness.runtime);
+    return harness;
+  };
+
+  const brokenCalls = [
+    {
+      failure: "a network error",
+      respond: () => {
+        throw new TypeError(LEAK);
+      },
+      kind: "TypeError",
+    },
+    {
+      failure: "a timeout",
+      respond: () => {
+        throw new DOMException(LEAK, "TimeoutError");
+      },
+      kind: "TimeoutError",
+    },
+    {
+      failure: "an HTTP error",
+      respond: () =>
+        Response.json(
+          { errors: [{ code: "UNAUTHORIZED", message: LEAK }] },
+          { status: 401 }
+        ),
+      kind: "HTTP 401",
+    },
+    {
+      failure: "an answer that is not JSON",
+      respond: () => new Response(LEAK),
+      kind: "SyntaxError",
+    },
+    {
+      failure: "an answer of another shape",
+      respond: () => Response.json({ data: { [IPHONE]: LEAK } }),
+      kind: "ZodError",
+    },
+  ];
+
+  it.each(brokenCalls)(
+    "has one line when a send meets $failure",
+    async ({ respond, kind }) => {
+      const { fileAsk, respondWith, logged } = await setupPhones();
+      respondWith(respond);
+
+      await expect(fileAsk()).resolves.toHaveLength(1);
+
+      expect(logged()).toStrictEqual([[`Push not sent: ${kind} (phones: 3)`]]);
+    }
+  );
+
+  it.each(brokenCalls)(
+    "has one line when the receipts call meets $failure",
+    async ({ respond, kind }) => {
+      const { owners, logged } = await readReceipts(respond);
+
+      expect(logged()).toStrictEqual([
+        [`Push receipts not read: ${kind} (phones: 3)`],
+      ]);
+      await expect(owners()).resolves.toHaveLength(3);
+    }
+  );
+
+  it("has one line for each kind of refused ticket", async () => {
+    const { fileAsk, respondWith, owners, logged } = await setupPhones();
+    respondWith(() =>
+      Response.json({
+        data: [
+          refusal("InvalidCredentials"),
+          refusal("MessageTooBig"),
+          refusal("InvalidCredentials"),
+        ],
+      })
+    );
+
+    await fileAsk();
+
+    expect(logged()).toStrictEqual([
+      ["Push refused by Expo: InvalidCredentials (phones: 2)"],
+      ["Push refused by Expo: MessageTooBig (phones: 1)"],
+    ]);
+    await expect(owners()).resolves.toHaveLength(3);
+  });
+
+  it("counts the phones that Expo's answer leaves out", async () => {
+    const { fileAsk, respondWith, logged } = await setupPhones();
+    respondWith(() =>
+      Response.json({ data: [{ status: "ok", id: "ticket" }] })
+    );
+
+    await fileAsk();
+
+    expect(logged()).toStrictEqual([
+      ["Push refused by Expo: no ticket (phones: 2)"],
+    ]);
+  });
+
+  it("has one line for each kind of failed receipt, and none for a phone that is gone", async () => {
+    const { owners, logged } = await readReceipts(() =>
+      Response.json({
+        data: {
+          [`ticket-${IPHONE}`]: refusal("MismatchSenderId"),
+          [`ticket-${PIXEL}`]: GONE,
+          [`ticket-${OTHER}`]: refusal(),
+        },
+      })
+    );
+
+    expect(logged()).toStrictEqual([
+      ["Push accepted but not delivered: MismatchSenderId (phones: 1)"],
+      ["Push accepted but not delivered: no code (phones: 1)"],
+    ]);
+    await expect(owners()).resolves.toHaveLength(2);
+  });
+
+  it("says when the phones can't be read from the database", async () => {
+    const { db, fileAsk, logged } = await setupPhones();
+    await db.run("drop table push_device");
+
+    await expect(fileAsk()).resolves.toHaveLength(1);
+
+    expect(logged()).toStrictEqual([
+      ["Push handling failed: DrizzleQueryError"],
+    ]);
+  });
+
+  it.each([IPHONE, TITLE, TEXT, "Accountant", "usr_1"])(
+    "never repeats what Expo puts where the code goes: %s",
+    async (code) => {
+      const { requests, fileAsk, respondWith, logged } = await setupPhones();
+      respondWith(() =>
+        Response.json({
+          data: [refusal(code), refusal(code), refusal(code)],
+        })
+      );
+
+      await fileAsk();
+
+      // The private values were there to leak: they went out in the request.
+      expect(requests[0]?.body).toContain(TITLE);
+      expect(requests[0]?.body).toContain(IPHONE);
+      expect(logged()).toStrictEqual([
+        ["Push refused by Expo: unrecognized code (phones: 3)"],
+      ]);
+    }
+  );
+
+  it("never holds a title, a text or a token, however a push fails", async () => {
+    const tickets = [refusal(IPHONE), refusal(TITLE), refusal(TEXT)];
+    const receipts = Object.fromEntries(
+      [IPHONE, PIXEL, OTHER].map((token) => [`ticket-${token}`, refusal(TEXT)])
+    );
+    const refuse = ({ url }: RecordedRequest) =>
+      Response.json({ data: url === SEND ? tickets : receipts });
+
+    const lines = await mapSequentially(
+      [...brokenCalls.map(({ respond }) => respond), refuse],
+      async (respond) => {
+        const { fileAsk, respondWith, logged } = await setupPhones();
+        respondWith(respond);
+        await fileAsk();
+        const onSend = logged();
+        const receiptsRun = await readReceipts(respond);
+        return [...onSend, ...receiptsRun.logged()];
+      }
+    );
+
+    expect(lines.map(({ length }) => length)).toStrictEqual([2, 2, 2, 2, 2, 2]);
+
+    // `inspect` also shows what an error object would print: its message, cause and fields.
+    const log = inspect(lines, { depth: null });
+    for (const secret of [TITLE, TEXT, "PushToken", "iphone", "pixel"]) {
+      expect(log).not.toContain(secret);
+    }
   });
 });
