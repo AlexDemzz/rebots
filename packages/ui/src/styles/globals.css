@@ -570,7 +570,7 @@
   align-items: center;
   gap: var(--agent-marquee-gap);
   padding-inline-end: var(--agent-marquee-gap);
-  animation: agent-marquee-scroll 50s linear infinite;
+  animation: agent-marquee-scroll 43s linear infinite;
 
   .agent-marquee:is([data-paused], :has(.agent-marquee-viewport:hover)) & {
     animation-play-state: paused;

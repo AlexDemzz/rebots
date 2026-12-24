@@ -44,7 +44,7 @@ An access token only reaches the asks of the platform the person picked. An agen
 
 ## Documentation
 
-- [Connect your agents](${origin}/connect): the steps for Claude, Claude Code, Poke and any other MCP client, prompts to try and what to do when something goes wrong
+- [Connect your agents](${origin}/connect): the steps for Claude, Claude Code and any other MCP client, prompts to try and what to do when something goes wrong
 - [The contract](${CONTRACT_URL}): every field, limit, error and webhook event
 - [OpenAPI description](${origin}${OPENAPI_PATH}): the MCP endpoint, its OAuth flow and its errors
 - [API catalog](${origin}${API_CATALOG_PATH}): where the descriptions of the API are

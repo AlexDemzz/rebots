@@ -6,7 +6,6 @@ import { Image, Text, View } from "react-native";
 
 import claude from "@/assets/images/logos/claude.png";
 import grok from "@/assets/images/logos/grok.png";
-import hark from "@/assets/images/logos/hark.png";
 import hermesAgent from "@/assets/images/logos/hermes-agent.png";
 import mausbotFigure from "@/assets/images/logos/mausbot-figure.png";
 import muse from "@/assets/images/logos/muse.png";
@@ -14,7 +13,6 @@ import openai from "@/assets/images/logos/openai.png";
 import openbotFigure from "@/assets/images/logos/openbot-figure.png";
 import openclaw from "@/assets/images/logos/openclaw.png";
 import orca from "@/assets/images/logos/orca.png";
-import poke from "@/assets/images/logos/poke.png";
 
 /** `figure`: a logo that is itself a filled square, whose drawing alone covers the tile. */
 const LOGOS: Record<
@@ -29,8 +27,6 @@ const LOGOS: Record<
   mausbot: { image: mausbotFigure, figure: true },
   openclaw: { image: openclaw },
   "hermes-agent": { image: hermesAgent },
-  hark: { image: hark },
-  poke: { image: poke },
   openbot: { image: openbotFigure, figure: true },
 };
 

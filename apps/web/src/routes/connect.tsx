@@ -65,16 +65,6 @@ const ConnectPage = () => {
             paste the address.
           </li>
           <li>
-            <strong>Poke:</strong> open{" "}
-            <a
-              href="https://poke.com/integrations/new"
-              className="underline underline-offset-4"
-            >
-              poke.com/integrations/new
-            </a>
-            , paste the address and leave the API key empty.
-          </li>
-          <li>
             <strong>Any other MCP client:</strong> add a remote server that
             speaks Streamable HTTP and signs in with OAuth. There is no API key.
           </li>
@@ -180,7 +170,7 @@ export const Route = createFileRoute("/connect")({
       path: "/connect",
       title: "Connect your agents · Re:bots",
       description:
-        "Add the Re:bots MCP server to Claude, Poke, Claude Code or any MCP client, and get every question from your agents in one inbox.",
+        "Add the Re:bots MCP server to Claude, Claude Code or any MCP client, and get every question from your agents in one inbox.",
       image: CONNECT_OG_IMAGE,
     }),
   component: ConnectPage,

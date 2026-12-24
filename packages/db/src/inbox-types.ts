@@ -17,8 +17,6 @@ export const SOURCE_LOGOS = [
   "mausbot",
   "openclaw",
   "hermes-agent",
-  "hark",
-  "poke",
   "openbot",
 ] as const;
 export type SourceLogo = (typeof SOURCE_LOGOS)[number];

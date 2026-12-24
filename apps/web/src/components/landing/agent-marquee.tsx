@@ -15,8 +15,6 @@ const MARK_SIZE: Record<SourceLogo, string> = {
   mausbot: "size-5",
   openclaw: "h-5.5 w-6",
   "hermes-agent": "h-4 w-9.5",
-  hark: "h-5 w-5.5",
-  poke: "h-6 w-5",
   openbot: "size-5",
 };
 

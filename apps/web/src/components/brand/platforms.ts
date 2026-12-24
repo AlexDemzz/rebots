@@ -35,10 +35,6 @@ const CATALOG: Record<SourceLogo, Platform> = {
     name: "Hermes Agent",
     mask: "mask-[url(/logos/hermes-agent.svg)]",
   },
-  // https://hark.com. Mark: the logo in hark.com's header.
-  hark: { name: "Hark", mask: "mask-[url(/logos/hark.svg)]" },
-  // https://poke.com. Mark: the logo in poke.com's header.
-  poke: { name: "Poke", mask: "mask-[url(/logos/poke.svg)]" },
   // https://openbot.run. Mark: the logo in openbot.run's header, the eyes cut out.
   openbot: {
     name: "OpenBot",

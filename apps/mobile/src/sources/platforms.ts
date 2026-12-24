@@ -11,8 +11,6 @@ const NAMES: Record<SourceLogo, string> = {
   mausbot: "MausBot",
   openclaw: "OpenClaw",
   "hermes-agent": "Hermes Agent",
-  hark: "Hark",
-  poke: "Poke",
   openbot: "OpenBot",
 };
 

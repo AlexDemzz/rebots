@@ -27,7 +27,7 @@ const ASKS = [
   { question: "Merge the update?", bot: "release", logo: "claude" },
   { question: "Send the offer?", bot: "sales", logo: "grok" },
   { question: "Pause the ads?", bot: "marketing", logo: "openbot" },
-  { question: "Answer the review?", bot: "support", logo: "hark" },
+  { question: "Answer the review?", bot: "support", logo: "openclaw" },
   { question: "Renew the domain?", bot: "ops", logo: "muse" },
 ] as const satisfies { question: string; bot: string; logo: SourceLogo }[];
 
