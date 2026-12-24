@@ -63,7 +63,7 @@ App directories (ChatGPT, Claude) review the MCP server with an account that has
 
 ## Phone notifications
 
-New items, wakes, applied defaults, expiries and failed deliveries reach the owner through the [Expo push service](https://docs.expo.dev/push-notifications/sending-notifications/) on every phone the mobile app registered with `devices.register`. The desktop app raises the system's own notifications from the inbox it polls, for as long as it runs. The per-minute job reads Expo's receipts and forgets phones that are gone. A push that fails is not sent again. It leaves a line that starts with `Push` in the server's log, with the kind of failure and the number of phones, but never the notification or a phone's token. There is nothing to configure: sending through Expo needs no access token unless "enhanced push security" is turned on for the Expo project, which this server does not support yet.
+New items, wakes, applied defaults, expiries and failed deliveries reach the owner through the [Expo push service](https://docs.expo.dev/push-notifications/sending-notifications/) on every phone the mobile app registered with `devices.register`. The desktop app raises the system's own notifications from the inbox it polls, for as long as it runs. Its Settings say when macOS or Windows has them turned off, and open the system's page for it; Linux has no such setting to read. The per-minute job reads Expo's receipts and forgets phones that are gone. A push that fails is not sent again. It leaves a line that starts with `Push` in the server's log, with the kind of failure and the number of phones, but never the notification or a phone's token. There is nothing to configure: sending through Expo needs no access token unless "enhanced push security" is turned on for the Expo project, which this server does not support yet.
 
 The app signs in with its URL scheme as its origin: `rebots://` is trusted everywhere, `rebots-dev://` (the development build) only by a server on `localhost`.
 
@@ -74,7 +74,7 @@ pnpm --filter @rebots/desktop start   # opens https://rebots.app
 pnpm --filter @rebots/desktop dist    # packages the app for the system you are on
 ```
 
-Packaging on a Mac needs Xcode 26 or later, which compiles the app's icon with its dark, tinted and clear versions (`resources/icon.icon`).
+Packaging on a Mac needs Xcode 26 or later, which compiles the app's icon with its dark, tinted and clear versions (`resources/icon.icon`) and builds the small native module that reads the notification setting (`native/notification-access.m`).
 
 "Change server…", in the menu and the tray, points the app at a self-hosted deployment. The window shows that server and nothing else: links and redirects to other sites open in the browser, and addresses that are not web pages open nothing.
 

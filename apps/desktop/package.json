@@ -1,13 +1,13 @@
 {
   "name": "@rebots/desktop",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "private": true,
   "description": "Re:bots desktop app: a thin Electron window around the web inbox.",
   "license": "MIT",
   "type": "commonjs",
   "main": "dist/main.js",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node scripts/build-native.mjs",
     "start": "pnpm build && electron .",
     "dist": "pnpm build && electron-builder --publish never",
     "check-types": "tsc -p tsconfig.json --noEmit"
@@ -40,6 +40,9 @@
     "files": [
       "dist/**",
       "static/**"
+    ],
+    "asarUnpack": [
+      "dist/*.node"
     ],
     "publish": {
       "provider": "generic",

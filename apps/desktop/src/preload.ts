@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from "electron";
 
-import type { NotificationPayload } from "./bridge";
+import type { NotificationAccess, NotificationPayload } from "./bridge";
 
 // Given by main.ts: a sandboxed preload can't ask Electron for it.
 const VERSION_ARGUMENT = "--rebots-version=";
@@ -22,6 +22,10 @@ if (window.location.protocol === "file:") {
       ?.slice(VERSION_ARGUMENT.length),
     notify: (payload: NotificationPayload): Promise<boolean> =>
       ipcRenderer.invoke("rebots:notify", payload),
+    getNotificationAccess: (): Promise<NotificationAccess | null> =>
+      ipcRenderer.invoke("rebots:get-notification-access"),
+    openNotificationSettings: (): Promise<void> =>
+      ipcRenderer.invoke("rebots:open-notification-settings"),
     onOpenItem: (handler: (itemId: string) => void): (() => void) => {
       const listener = (_event: unknown, itemId: unknown) => {
         if (typeof itemId === "string" && itemId.length > 0) {

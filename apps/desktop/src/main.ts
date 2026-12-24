@@ -18,6 +18,11 @@ import {
 import type { MenuItemConstructorOptions } from "electron";
 
 import type { NotificationPayload } from "./bridge";
+import {
+  APP_ID,
+  getNotificationAccess,
+  openNotificationSettings,
+} from "./notification-access";
 import { restartToUpdate, watchForUpdates } from "./updates";
 
 // Self-hosters point the app at their own deployment with "Change server…".
@@ -346,7 +351,7 @@ const parseNotificationPayload = (
   };
 };
 
-/** Whether the system took it. macOS only says so afterwards: it refuses an app it has no permission or valid signature for. */
+/** Whether the system took it. macOS only says so afterwards: it refuses an app without a valid signature, but can take a notification it won't show when the app's are turned off. */
 const showNativeNotification = (
   payload: NotificationPayload
 ): Promise<boolean> => {
@@ -381,6 +386,8 @@ const showNativeNotification = (
 };
 
 const launch = async () => {
+  // Windows ties a notification to the installed app by this id. The installer puts it on the shortcut.
+  app.setAppUserModelId(APP_ID);
   await app.whenReady();
 
   session.defaultSession.setPermissionRequestHandler(
@@ -428,6 +435,14 @@ const launch = async () => {
       return false;
     }
     return showNativeNotification(payload);
+  });
+  ipcMain.handle("rebots:get-notification-access", (event) =>
+    isAppFrame(event.senderFrame?.url) ? getNotificationAccess() : null
+  );
+  ipcMain.handle("rebots:open-notification-settings", async (event) => {
+    if (isAppFrame(event.senderFrame?.url)) {
+      await openNotificationSettings();
+    }
   });
   ipcMain.handle("rebots:get-update", (event) =>
     isAppFrame(event.senderFrame?.url) ? readyUpdate : null

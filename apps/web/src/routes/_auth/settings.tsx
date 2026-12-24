@@ -3,6 +3,7 @@ import { Separator } from "@rebots/ui/components/separator";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { DeleteAccount } from "@/components/delete-account";
+import { DesktopAppNotifications } from "@/components/desktop-app-notifications";
 import {
   Heading,
   HeadingDescription,
@@ -13,32 +14,19 @@ import { GUTTERS, PaneScroller } from "@/components/pane";
 import { PhoneApps } from "@/components/phone-apps";
 import { SignInMethods } from "@/components/sign-in-methods";
 import { getSignInMethods } from "@/functions/get-sign-in-methods";
-import { getDesktopBridge } from "@/lib/desktop";
-import { toast } from "@/lib/toast";
 import { useNotificationAccess } from "@/lib/use-notification-access";
 import type { NotificationAccess } from "@/lib/use-notification-access";
 
 const PermissionStatus = ({
   permission,
   onRequest,
-  onTestDesktop,
 }: {
   permission: NotificationAccess;
   onRequest: () => void;
-  onTestDesktop: () => void;
 }) => {
   switch (permission) {
     case "desktop-app": {
-      return (
-        <div className="flex items-center gap-3">
-          <p className="text-success text-sm">
-            Active in the Re:bots desktop app.
-          </p>
-          <Button variant="secondary" size="sm" onClick={onTestDesktop}>
-            Send test
-          </Button>
-        </div>
-      );
+      return <DesktopAppNotifications />;
     }
     case "granted": {
       return <p className="text-success text-sm">Enabled in this browser.</p>;
@@ -82,15 +70,6 @@ const DesktopNotifications = () => {
       <PermissionStatus
         permission={permission}
         onRequest={() => Notification.requestPermission()}
-        onTestDesktop={async () => {
-          const ok = await getDesktopBridge()?.notify({
-            title: "Re:bots",
-            body: "Native desktop notifications work.",
-          });
-          if (!ok) {
-            toast.error("Check system notification permissions for Re:bots.");
-          }
-        }}
       />
     </section>
   );
