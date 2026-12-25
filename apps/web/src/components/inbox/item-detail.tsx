@@ -73,6 +73,20 @@ const DeliveryDetail = ({
       </p>
     );
   }
+  if (item.deliveryState === "awaiting_pickup") {
+    return (
+      <p className="text-muted-foreground text-sm">
+        {item.source.name} gets it the next time it calls Re:bots.{" "}
+        <Link
+          to="/sources/$sourceId"
+          params={{ sourceId: item.source.id }}
+          className="underline underline-offset-2"
+        >
+          Get answers instantly
+        </Link>
+      </p>
+    );
+  }
   if (item.deliveryState === "retrying" && latest?.nextAttemptAt) {
     return (
       <p className="text-warning text-sm">

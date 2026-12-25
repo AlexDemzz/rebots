@@ -41,6 +41,10 @@ const TOOL_NOTES = [
     name: TOOLS.withdrawItem,
     does: "takes back an ask you answered in chat, or one that no longer matters.",
   },
+  {
+    name: TOOLS.instantAnswers,
+    does: "tells the agent how to get each answer at once, by webhook. It changes nothing.",
+  },
 ] as const;
 
 const ConnectPage = () => {

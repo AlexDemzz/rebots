@@ -183,7 +183,8 @@ export const ReplyWebhookForm = ({
                         Send them to a webhook
                       </FieldTitle>
                       <FieldDescription>
-                        A routine on the platform wakes on each answer.
+                        Each answer reaches your bot at once. Set up once, with
+                        your bot.
                       </FieldDescription>
                     </FieldContent>
                   </Field>
@@ -248,8 +249,9 @@ export const ReplyWebhookForm = ({
                         }
                       />
                       <FieldDescription>
-                        Create a routine on the platform that wakes on a webhook
-                        (call it “inbox answers”) and paste its URL.
+                        Tell your bot “Set up instant answers for Re:bots”. It
+                        creates the routine and says where to find its URL and
+                        key.
                       </FieldDescription>
                       <FieldError errors={field.state.meta.errors} />
                     </Field>

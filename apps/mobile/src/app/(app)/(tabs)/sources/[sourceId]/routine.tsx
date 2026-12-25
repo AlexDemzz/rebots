@@ -1,6 +1,7 @@
+import { ANSWERS_ROUTINE_RULES } from "@rebots/api/inbox/agent-rules";
+
 import { CopyBlock } from "@/components/ui/copy-block";
 import { GroupedScreen } from "@/components/ui/grouped-screen";
-import { ANSWERS_ROUTINE_RULES } from "@/sources/instructions";
 
 const RoutineScreen = () => (
   <GroupedScreen>

@@ -176,7 +176,7 @@ export const WebhookForm = ({ source }: { source: SourceDetail }) => {
             <GroupRow
               kind="radio"
               title="Send them to a webhook"
-              description="A routine on the platform wakes on each answer."
+              description="Each answer reaches your bot at once. Set up once, with your bot."
               isSelected={field.state.value === "webhook"}
               accessory={field.state.value === "webhook" ? "check" : undefined}
               onPress={() => field.handleChange("webhook")}
@@ -203,7 +203,7 @@ export const WebhookForm = ({ source }: { source: SourceDetail }) => {
                 {(field) => (
                   <GroupedField
                     label="Webhook URL"
-                    help="Create a routine on the platform that wakes on a webhook (call it “inbox answers”) and paste its URL."
+                    help="Tell your bot “Set up instant answers for Re:bots”. It creates the routine and says where to find its URL and key."
                     error={field.state.meta.errors[0]}
                     defaultValue={field.state.value}
                     autoCapitalize="none"

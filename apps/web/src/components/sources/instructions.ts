@@ -1,18 +1,3 @@
-import { TOOLS } from "@rebots/api/inbox/tools";
-
-export const ANSWERS_ROUTINE_RULES = `## Inbox answers routine (Re:bots)
-
-This routine wakes when the owner's inbox POSTs an event to it. It hands each answer to the bot that asked. It doesn't act on answers itself.
-
-- Read "type" first.
-- "inbox.item.answered": read data.bot, data.dedupe_key, data.answer ({"action", "action_label", "text", "by"}) and data.context. Hand the answer, the dedupe_key and the context to the bot named in data.bot.
-- That bot acts on the answer, then calls the Re:bots ${TOOLS.resolveItem} tool with data.item_id.
-- "inbox.item.expired": the deadline passed and no answer came. Tell data.bot to use its fallback for data.dedupe_key.
-- "inbox.test": a test sent from the inbox. Reply 2xx and do nothing else.
-- Reply 2xx once the event is handed over. Other statuses make the inbox retry or report a failure.
-- The webhook-id header stays the same across retries: skip an event you have already handled.
-- answer.by is "owner" when the owner answered, and "default" when the deadline passed and default_action was applied without them.`;
-
 export const AUTH_HELP = {
   "standard-webhooks": {
     label: "Signed (Standard Webhooks)",

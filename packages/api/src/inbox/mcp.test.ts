@@ -242,7 +242,7 @@ describe("MCP", () => {
     ).toStrictEqual([false, true, false]);
   });
 
-  it("declares as read-only only the tool that changes nothing", async () => {
+  it("declares as read-only only the tools that change nothing", async () => {
     const { client } = await connect();
 
     const { tools } = await client.listTools();
@@ -259,6 +259,7 @@ describe("MCP", () => {
       [TOOLS.listAnswers]: [false, false],
       [TOOLS.resolveItem]: [false, true],
       [TOOLS.withdrawItem]: [false, true],
+      [TOOLS.instantAnswers]: [true, false],
     });
   });
 

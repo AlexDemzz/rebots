@@ -4,4 +4,5 @@ export const TOOLS = {
   listAnswers: "list_answers",
   resolveItem: "resolve_item",
   withdrawItem: "withdraw_item",
+  instantAnswers: "instant_answers",
 } as const;

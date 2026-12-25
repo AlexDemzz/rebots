@@ -202,6 +202,22 @@ A scheduled run that finds no items and nothing unfinished ends in silence, with
       )
   );
 
+  server.registerTool(
+    TOOLS.instantAnswers,
+    {
+      title: "Set up instant answers",
+      description:
+        "Call when the owner asks for instant answers from Re:bots. Says how to have each answer start a routine of yours by webhook, instead of a check once a day. Changes nothing by itself.",
+      inputSchema: z.object({}),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        openWorldHint: false,
+      },
+    },
+    () => ({ content: texts([api.instantAnswers()]) })
+  );
+
   return server;
 };
 

@@ -1,3 +1,4 @@
+import { ANSWERS_ROUTINE_RULES } from "@rebots/api/inbox/agent-rules";
 import {
   countOf,
   pickupLine,
@@ -45,7 +46,6 @@ import { PageHeader } from "@/components/page-header";
 import { GUTTERS, PaneScroller } from "@/components/pane";
 import { DisconnectDialog } from "@/components/sources/disconnect-dialog";
 import { IdentityForm } from "@/components/sources/identity-form";
-import { ANSWERS_ROUTINE_RULES } from "@/components/sources/instructions";
 import { McpServerUrl } from "@/components/sources/mcp-setup";
 import {
   ReplyWebhookForm,

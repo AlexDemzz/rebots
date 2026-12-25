@@ -30,8 +30,9 @@ An answer given in the inbox doesn't wake a bot by itself. Without a webhook, a 
 | `list_answers` | The pull route for sources without a webhook. The inbox remembers what was handed out, so there is no cursor to keep. `bot` keeps to one bot's asks. See [Pickup](#pickup-without-a-webhook). |
 | `resolve_item` | The bot acted on an answer given in the inbox. The item moves to Done. An expired ask stays expired, so it can be asked again. |
 | `withdraw_item` | The owner answered in chat, or the ask no longer matters. A pending answer delivery is cancelled. Returns the item, with its `answer` if the owner also answered in the inbox. |
+| `instant_answers` | When the owner asks for instant answers: how to create the routine the webhook starts, and what the owner pastes where. Changes nothing. |
 
-Each tool carries MCP annotations, so a client knows when to ask before a call. Only `list_items` is read-only: `list_answers` also marks the answers as picked up. `file_items`, `resolve_item` and `withdraw_item` are marked destructive, because they replace or close an ask that waits on the owner.
+Each tool carries MCP annotations, so a client knows when to ask before a call. Only `list_items` and `instant_answers` are read-only: `list_answers` also marks the answers as picked up. `file_items`, `resolve_item` and `withdraw_item` are marked destructive, because they replace or close an ask that waits on the owner.
 
 Outcomes of `file_items`:
 
