@@ -32,7 +32,7 @@ const TOOL_NOTES = [
   },
   {
     name: TOOLS.listItems,
-    does: "reads the asks this platform filed. It changes nothing.",
+    does: "reads the asks filed under the bot's name. It changes nothing.",
   },
   {
     name: TOOLS.listAnswers,
@@ -85,7 +85,12 @@ const ConnectPage = () => {
           {GUIDES.map(({ id, name, guide }, index) => (
             <Fragment key={id}>
               {index > 0 ? ", " : null}
-              <a href={guide} className="underline underline-offset-4">
+              <a
+                href={guide}
+                target="_blank"
+                rel="noreferrer"
+                className="underline underline-offset-4"
+              >
                 {name}
               </a>
             </Fragment>

@@ -264,7 +264,6 @@ const ByHand = ({ bot }: { bot: Bot }) => {
         )}
       </p>
       <Address />
-      <p>If it asks: remote MCP server, Streamable HTTP, OAuth.</p>
     </>
   );
 };
@@ -329,6 +328,7 @@ export const ConnectSteps = ({
         <CollapsibleContent>
           <div className="flex flex-col gap-2.5 pt-4 text-pretty">
             {bot.way === "paste" ? null : <ByHand bot={bot} />}
+            <p>If it asks: remote MCP server, Streamable HTTP, OAuth.</p>
             <p>
               Nothing changes here after “Allow”? Check that you signed in as{" "}
               <span className="wrap-anywhere">{email}</span>.

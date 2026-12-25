@@ -152,7 +152,7 @@ Returns each item with its outcome: created, updated, reopened, or already_answe
 - items: the answers and expired asks nobody has picked up yet.
 - unfinished: those picked up over an hour ago and never resolved.
 Both are yours to finish in this run, down to a ${TOOLS.resolveItem} call for each.
-- waiting: how many asks are still open. At 0, delete the pickup routine: the next ask creates it again.
+- waiting: how many asks still need a later check. At 0, delete the pickup routine: the next ask creates it again.
 A scheduled run that finds no items and nothing unfinished ends silently, without a message.`,
       inputSchema: listAnswersQuerySchema,
       annotations: {

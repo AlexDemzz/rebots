@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { AccessibilityInfo, Share, Text, View } from "react-native";
 
 import { haptics } from "@/lib/haptics";
+import { toast } from "@/lib/toast";
 
 import { Button } from "./button";
 
@@ -57,7 +58,14 @@ export const CopyBlock = ({
             size="sm"
             accessibilityLabel={isCopied ? "Copied" : `Copy ${name}`}
             onPress={async () => {
-              await Clipboard.setStringAsync(value);
+              try {
+                await Clipboard.setStringAsync(value);
+              } catch {
+                toast.error({
+                  title: "Unable to copy. Select the text and copy it.",
+                });
+                return;
+              }
               haptics.select();
               setIsCopied(true);
               AccessibilityInfo.announceForAccessibility("Copied");

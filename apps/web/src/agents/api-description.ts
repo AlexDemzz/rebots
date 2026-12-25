@@ -217,7 +217,7 @@ export const openApi = (origin: string) => ({
           "429": {
             ...json(
               "InboxError",
-              "More than 120 calls in a minute from one platform."
+              "More than 120 calls in a minute from one source."
             ),
             headers: {
               "Retry-After": {
@@ -258,7 +258,7 @@ export const openApi = (origin: string) => ({
       rebotsOAuth: {
         type: "oauth2",
         description:
-          "OAuth 2.1 with PKCE. A client registers itself or names its metadata document, and the person picks the platform the agent acts for. Every token is bound to the MCP server and to that one platform: this is what limits an agent, and no scope widens it.",
+          "OAuth 2.1 with PKCE. A client registers itself or names its metadata document, and the person picks the source the agent acts as. Every token is bound to the MCP server and to that one source: this is what limits an agent, and no scope widens it.",
         flows: {
           authorizationCode: {
             authorizationUrl: `${origin}/api/auth/oauth2/authorize`,
