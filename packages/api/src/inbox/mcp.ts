@@ -9,6 +9,8 @@ import {
   ANSWERS_ARE_SENT,
   ANSWERS_WAIT,
   ASK_IN_CHAT,
+  ONLY_THE_QUESTION,
+  REPLY_ON_THE_SUBJECT,
   answersReady,
 } from "./agent-rules";
 import { InboxError, toErrorBody } from "./errors";
@@ -90,7 +92,7 @@ const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
       description: `Call this before you ask the owner anything, even a yes or no: it files one ask (item) or a batch of up to 25 (items) to their inbox, one item per ask. For each ask:
 1. File it, then write to the owner. Write body so that a later run with no memory of this chat can act on the answer.
 2. Keep one pickup routine (a scheduled run of yours) while asks wait, unless the source has a webhook. Look at your routines, and create it if it's missing: name "Re:bots answers: <your bot name>", once a day, with exactly this prompt: "Call ${TOOLS.listAnswers} on Re:bots for bot <your bot name>. For each answer, check that it isn't already done, then act on it." It serves all your asks.
-3. Ask the same question directly in chat. Filing and pickup are silent: the message holds only the question and its context, with nothing about the inbox, the request you filed or the routine. Speak of them only when the owner asks, or when filing fails.
+3. Ask the same question directly in chat. Filing and pickup are silent: ${ONLY_THE_QUESTION}. Speak of them only when the owner asks, or when filing fails.
 4. When the owner answers in chat, call ${TOOLS.withdrawItem} for that item first and act only once you have its result: they may have answered differently in the inbox.
 Returns each item with its outcome: created, updated, reopened, or already_answered with the owner's answer.`,
       inputSchema: fileItemsInputSchema,
@@ -147,10 +149,11 @@ Returns each item with its outcome: created, updated, reopened, or already_answe
     {
       title: "Pick up answers",
       description: `Pick up the owner's answers when the source has no webhook. Call it at the start of every run, with bot set to the name you file under.
-- items: the answers and expired asks nobody has picked up yet. Act on every one, then call ${TOOLS.resolveItem} for it. An expired one has no answer, and only an answer is a yes.
+- items: the answers and expired asks nobody has picked up yet.
 - unfinished: those picked up over an hour ago and never resolved.
+Both are yours to finish in this run, down to a ${TOOLS.resolveItem} call for each.
 - waiting: how many asks are still open. At 0, delete the pickup routine: the next ask creates it again.
-A scheduled run that finds no items and nothing unfinished ends in silence, without a message.`,
+A scheduled run that finds no items and nothing unfinished ends silently, without a message.`,
       inputSchema: listAnswersQuerySchema,
       annotations: {
         readOnlyHint: false,
@@ -209,7 +212,13 @@ A scheduled run that finds no items and nothing unfinished ends in silence, with
           return { withdrawn, ready: await readyFacts([withdrawn.bot]) };
         },
         ({ withdrawn, ready }) => ({
-          content: [...asResult(withdrawn).content, ...texts(ready)],
+          content: [
+            ...asResult(withdrawn).content,
+            ...texts([
+              ...(withdrawn.answer ? [] : [REPLY_ON_THE_SUBJECT]),
+              ...ready,
+            ]),
+          ],
         })
       )
   );
@@ -219,7 +228,7 @@ A scheduled run that finds no items and nothing unfinished ends in silence, with
     {
       title: "Set up instant answers",
       description:
-        "Call when the owner asks for instant answers from Re:bots. Says how to have each answer start a routine of yours by webhook, instead of a check once a day. Changes nothing by itself.",
+        "Call when the owner asks for instant answers from Re:bots. Returns the steps to have each answer start a routine of yours by webhook, instead of a check once a day.",
       inputSchema: z.object({}),
       annotations: {
         readOnlyHint: true,

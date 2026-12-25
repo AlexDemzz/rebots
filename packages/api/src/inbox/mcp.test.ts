@@ -12,6 +12,7 @@ import {
   AGENT_RULES,
   ANSWERS_WAIT,
   ASK_IN_CHAT,
+  REPLY_ON_THE_SUBJECT,
   answersReady,
 } from "./agent-rules";
 import { answerItem } from "./items";
@@ -209,6 +210,42 @@ describe("MCP", () => {
 
     expect(afterCreated).toStrictEqual([ASK_IN_CHAT, ANSWERS_WAIT]);
     expect(afterAnswered).toStrictEqual([]);
+  });
+
+  it("asks for silence on a withdrawn ask, unless the inbox holds an answer to tell the owner about", async () => {
+    const { runtime, client } = await connect();
+    const file = async (dedupe_key: string) => {
+      const { content } = await client.callTool({
+        name: TOOLS.fileItems,
+        arguments: { item: { ...ask, dedupe_key } },
+      });
+      const [filed] = content;
+      return filedItemSchema.parse(
+        JSON.parse(filed?.type === "text" ? filed.text : "")
+      ).item.id;
+    };
+    const withdraw = async (id: string) => {
+      const { content } = await client.callTool({
+        name: TOOLS.withdrawItem,
+        arguments: { id },
+      });
+      return content;
+    };
+    const waiting = await file("waiting");
+    const answered = await file("answered");
+    await answerItem(runtime.db, {
+      userId: "usr_1",
+      itemId: answered,
+      action: "yes",
+      text: null,
+      by: "owner",
+      baseUrl: runtime.baseUrl,
+      now: runtime.now(),
+    });
+    const silent = { type: "text", text: REPLY_ON_THE_SUBJECT };
+
+    await expect(withdraw(waiting)).resolves.toContainEqual(silent);
+    await expect(withdraw(answered)).resolves.not.toContainEqual(silent);
   });
 
   it("says with the next call that an earlier answer is ready, until it is picked up", async () => {

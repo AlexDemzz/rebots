@@ -4,7 +4,7 @@ import { mcpResource } from "@rebots/auth/mcp-grant";
 /** What a bot reads to connect itself. */
 export const installMarkdown = (origin: string) => `# Connect Re:bots
 
-Re:bots is one inbox for the questions bots ask their owner. You are the bot that connects to it. Do these steps, then tell the owner what is left for them, in plain words.
+Re:bots is one inbox for the questions bots ask their owner. You are the bot that connects to it. You are done when the owner has the sign-in link and knows what to do with it.
 
 1. Add this MCP server to your own connections: name \`rebots\`, address \`${mcpResource(origin)}\`, type remote (Streamable HTTP), sign-in OAuth. There is no API key.
 2. If you can save skills, save this one, named \`rebots\`:
@@ -20,5 +20,5 @@ Re:bots is one inbox for the questions bots ask their owner. You are the bot tha
 
 3. Give the owner the sign-in link your platform shows, and say: "Open it, sign in and choose Allow."
 
-If you can't add a server yourself, say so in one sentence, tell the owner where your platform adds a connection by its address, and give them \`${mcpResource(origin)}\`. Leave out the technical words.
+If you can't add a server yourself, replace steps 1 and 3 with this message to the owner: "I can't add Re:bots myself. Open <where your platform adds a connection> and add this address: ${mcpResource(origin)}. Then sign in and choose Allow."
 `;
