@@ -44,7 +44,7 @@ export const MobileMenu = () => (
         <DropdownMenuItem render={<Link to="/sources" />}>
           Sources
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => openConnect()}>
+        <DropdownMenuItem onSelect={openConnect}>
           Connect a bot
         </DropdownMenuItem>
         <DropdownMenuItem render={<Link to="/settings" />}>

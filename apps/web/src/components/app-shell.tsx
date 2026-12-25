@@ -183,7 +183,7 @@ const SourcesNav = ({ counts }: { counts: InboxCounts | undefined }) => {
             />
           ))}
           <SidebarMenuItem>
-            <SidebarMenuButton variant="muted" onClick={() => openConnect()}>
+            <SidebarMenuButton variant="muted" onClick={openConnect}>
               <NavIcon>
                 <PlusIcon />
               </NavIcon>

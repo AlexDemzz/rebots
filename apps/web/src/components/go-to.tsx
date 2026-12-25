@@ -121,10 +121,7 @@ export const GoTo = () => {
               </NavIcon>
               Manage sources
             </CommandItem>
-            <CommandItem
-              label="Connect a bot"
-              onSelect={choose(() => openConnect())}
-            >
+            <CommandItem label="Connect a bot" onSelect={choose(openConnect)}>
               <NavIcon>
                 <PlusIcon />
               </NavIcon>

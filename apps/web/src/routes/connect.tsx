@@ -2,9 +2,7 @@ import { TOOLS } from "@rebots/api/inbox/tools";
 import { mcpResource } from "@rebots/auth/mcp-grant";
 import { installMessage } from "@rebots/client/install";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Fragment } from "react";
 
-import { BOTS } from "@/components/connect/bots";
 import { CopyLine } from "@/components/landing/copy-line";
 import {
   ContactLink,
@@ -16,8 +14,6 @@ import { ProsePage } from "@/components/landing/prose-page";
 import { CONNECT_OG_IMAGE, marketingHead } from "@/lib/marketing-head";
 import { repoStarsQuery } from "@/lib/repo-stars-query";
 import { requestOrigin } from "@/lib/request-origin";
-
-const GUIDES = BOTS.filter(({ guide }) => guide);
 
 const PROMPTS = [
   "Go through my open pull requests and file one approval in Re:bots for each one that is ready to merge.",
@@ -73,7 +69,7 @@ const ConnectPage = () => {
           questions and your answers.
         </p>
       </div>
-      <LegalSection id="address" title="Or add it yourself">
+      <LegalSection title="Or add it yourself">
         <p>
           If the message doesn&apos;t work, add this address in your bot&apos;s
           settings:
@@ -81,21 +77,7 @@ const ConnectPage = () => {
         <CopyLine value={serverUrl} copyLabel="Copy the address" />
         <p>
           It is a remote MCP server (Streamable HTTP) with OAuth sign-in and no
-          API key. These guides show where to add it:{" "}
-          {GUIDES.map(({ id, name, guide }, index) => (
-            <Fragment key={id}>
-              {index > 0 ? ", " : null}
-              <a
-                href={guide}
-                target="_blank"
-                rel="noreferrer"
-                className="underline underline-offset-4"
-              >
-                {name}
-              </a>
-            </Fragment>
-          ))}
-          .
+          API key.
         </p>
         <p>
           Re:bots is also{" "}

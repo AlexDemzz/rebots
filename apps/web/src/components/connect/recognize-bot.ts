@@ -2,8 +2,6 @@ import type { SourceIdentity, SourceLogo } from "@rebots/db/inbox-types";
 
 import { LOOPBACK } from "@/lib/redirect-target";
 
-import { BOTS } from "./bots";
-
 /** The addresses only these companies can send an agent back to. */
 const HOSTS: [domain: string, logo: SourceLogo][] = [
   ["grok.com", "grok"],
@@ -12,6 +10,16 @@ const HOSTS: [domain: string, logo: SourceLogo][] = [
   ["claude.com", "claude"],
   ["chatgpt.com", "openai"],
   ["openai.com", "openai"],
+];
+
+/** The names apps on the owner's own computer connect under. */
+const APPS: SourceIdentity[] = [
+  { name: "Grok Bot", logo: "grok" },
+  { name: "Claude", logo: "claude" },
+  { name: "Claude Code", logo: "claude" },
+  { name: "OpenBot", logo: "openbot" },
+  { name: "OpenClaw", logo: "openclaw" },
+  { name: "Hermes Agent", logo: "hermes-agent" },
 ];
 
 /**
@@ -34,8 +42,8 @@ export const recognizeBot = (
   }
   // An app may add what it connects to after its own name, as in "Claude Code (rebots)".
   const [ownName] = clientName.split(" (");
-  const bot = BOTS.find(
-    ({ logo, name }) => logo && name.toLowerCase() === ownName?.toLowerCase()
+  const app = APPS.find(
+    ({ name }) => name.toLowerCase() === ownName?.toLowerCase()
   );
-  return { name: bot?.name ?? clientName, logo: bot?.logo ?? null };
+  return app ?? { name: clientName, logo: null };
 };

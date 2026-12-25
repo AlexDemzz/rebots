@@ -49,7 +49,7 @@ An access token only reaches the asks of the source the person picked. An agent 
 ## Documentation
 
 - [Connect yourself](${origin}${INSTALL_PATH}): what a bot does to connect, step by step
-- [Connect your agents](${origin}/connect): a message that has a bot connect itself, the address and each app's own guide, prompts to try and what to do when something goes wrong
+- [Connect your agents](${origin}/connect): a message that has a bot connect itself, the address to add by hand, prompts to try and what to do when something goes wrong
 - [The contract](${CONTRACT_URL}): every field, limit, error and webhook event
 - [OpenAPI description](${origin}${OPENAPI_PATH}): the MCP endpoint, its OAuth flow and its errors
 - [API catalog](${origin}${API_CATALOG_PATH}): where the descriptions of the API are

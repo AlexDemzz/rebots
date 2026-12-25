@@ -21,7 +21,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { z } from "zod";
 
-import { BotPicker } from "@/components/connect/connect-flow";
 import { ItemBar } from "@/components/inbox/item-bar";
 import { ItemDetail, ItemDetailSkeleton } from "@/components/inbox/item-detail";
 import { ItemRow } from "@/components/inbox/item-row";
@@ -92,11 +91,13 @@ const EmptyList = ({
   if (noSources && view === "needs") {
     return (
       <div className="flex flex-col items-start gap-3 px-2.5 py-2 text-sm">
-        <p className="text-foreground font-medium">Which bot do you use?</p>
+        <p className="text-foreground font-medium">No bot connected yet</p>
         <p className="text-muted-foreground">
-          Connect it once. Its questions then arrive here.
+          Connect one, and its questions arrive here.
         </p>
-        <BotPicker onPick={openConnect} />
+        <Button size="sm" onClick={openConnect}>
+          Connect a bot
+        </Button>
       </div>
     );
   }

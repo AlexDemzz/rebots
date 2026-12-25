@@ -1,5 +1,4 @@
 import { installMessage } from "@rebots/client/install";
-import * as WebBrowser from "expo-web-browser";
 
 import { CopyBlock } from "@/components/ui/copy-block";
 import { Group, GroupRow } from "@/components/ui/group";
@@ -45,17 +44,6 @@ export const ConnectByAddress = ({ pick }: { pick?: string }) => (
       value={`${API_URL}/mcp`}
       help={`Add this address in your bot's settings. Then ${allow(pick)}`}
     />
-    <Group>
-      <GroupRow
-        kind="link"
-        title="Where to add it"
-        description="Guides for common bots."
-        accessory="open"
-        onPress={() => {
-          WebBrowser.openBrowserAsync(`${API_URL}/connect#address`);
-        }}
-      />
-    </Group>
     <Group title="If it asks for more">
       <GroupRow title="Name" value="Re:bots" />
       <GroupRow title="Type" value="Remote MCP server" />
