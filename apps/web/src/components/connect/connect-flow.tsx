@@ -1,6 +1,5 @@
 import { mcpResource } from "@rebots/auth/mcp-grant";
 import { installMessage } from "@rebots/client/install";
-import { Avatar, AvatarFallback } from "@rebots/ui/components/avatar";
 import { Button } from "@rebots/ui/components/button";
 import {
   CodeBlock,
@@ -23,13 +22,12 @@ import {
   ChevronDownIcon,
   CopyIcon,
   ExternalLinkIcon,
-  PlusIcon,
 } from "lucide-react";
 import { useState } from "react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { useAccount } from "@/components/account-menu";
-import { SourceTile } from "@/components/sources/source-tile";
+import { NewBotTile, SourceTile } from "@/components/sources/source-tile";
 import { toast } from "@/lib/toast";
 import { useOrigin } from "@/lib/use-origin";
 
@@ -40,17 +38,6 @@ import {
   claudeConnectorUrl,
 } from "./bots";
 import type { Bot, BotId } from "./bots";
-
-/** Stands where a bot that has no name yet will show its logo. */
-export const NewBotTile = ({
-  size,
-}: Pick<ComponentProps<typeof Avatar>, "size">) => (
-  <Avatar aria-hidden variant="tile" size={size}>
-    <AvatarFallback>
-      <PlusIcon className="size-[64%]" />
-    </AvatarFallback>
-  </Avatar>
-);
 
 export const BotPicker = ({ onPick }: { onPick: (id: BotId) => void }) => (
   <div className="@container w-full">
@@ -259,10 +246,9 @@ const ByHand = ({ bot }: { bot: Bot }) => {
   return (
     <>
       <p>
-        Add this address in {name}&apos;s settings.
         {bot.guide ? (
           <>
-            {" "}
+            Add this address yourself.{" "}
             <a
               href={bot.guide}
               target="_blank"
@@ -273,7 +259,9 @@ const ByHand = ({ bot }: { bot: Bot }) => {
             </a>{" "}
             shows where.
           </>
-        ) : null}
+        ) : (
+          `Add this address in ${name}'s settings.`
+        )}
       </p>
       <Address />
       <p>If it asks: remote MCP server, Streamable HTTP, OAuth.</p>

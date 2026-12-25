@@ -73,7 +73,7 @@ const ConnectPage = () => {
           questions and your answers.
         </p>
       </div>
-      <LegalSection title="Or add it yourself">
+      <LegalSection id="address" title="Or add it yourself">
         <p>
           If the message doesn&apos;t work, add this address in your bot&apos;s
           settings:
@@ -81,7 +81,7 @@ const ConnectPage = () => {
         <CopyLine value={serverUrl} copyLabel="Copy the address" />
         <p>
           It is a remote MCP server (Streamable HTTP) with OAuth sign-in and no
-          API key. Each app&apos;s own guide shows where to add it:{" "}
+          API key. These guides show where to add it:{" "}
           {GUIDES.map(({ id, name, guide }, index) => (
             <Fragment key={id}>
               {index > 0 ? ", " : null}
@@ -131,7 +131,7 @@ const ConnectPage = () => {
           <li>
             <strong>In your inbox:</strong> the bot picks your answer up by
             itself, the next time it uses Re:bots. One that can schedule its own
-            runs also checks every day while it waits for you.
+            runs also checks once a day for the first few days.
           </li>
           <li>
             <strong>At once:</strong> if your bot can start a routine by

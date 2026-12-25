@@ -2,6 +2,7 @@ import { initials } from "@rebots/client/format";
 import type { SourceIdentity } from "@rebots/db/inbox-types";
 import { Avatar, AvatarFallback } from "@rebots/ui/components/avatar";
 import { cn } from "@rebots/ui/lib/utils";
+import { PlusIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 
 import { PLATFORMS } from "@/components/brand/platforms";
@@ -34,3 +35,14 @@ export const SourceTile = ({
     </Avatar>
   );
 };
+
+/** Stands where a bot that has no name yet will show its logo. */
+export const NewBotTile = ({
+  size,
+}: Pick<ComponentProps<typeof Avatar>, "size">) => (
+  <Avatar aria-hidden variant="tile" size={size}>
+    <AvatarFallback>
+      <PlusIcon className="size-[64%]" />
+    </AvatarFallback>
+  </Avatar>
+);

@@ -18,6 +18,7 @@ import {
 import { answerItem } from "./items";
 import { handleMcp } from "./mcp";
 import type { VerifyOAuth } from "./mcp";
+import type { InboxRuntime } from "./runtime";
 import { createSource } from "./sources";
 import { createTestRuntime } from "./test-support";
 import { TOOLS } from "./tools";
@@ -114,6 +115,29 @@ const ask = {
   ],
 };
 
+/** Files the ask and returns every text of the result: the item first, then the reminders. */
+const fileAsk = async (client: Client, dedupe_key = ask.dedupe_key) => {
+  const { content } = await client.callTool({
+    name: TOOLS.fileItems,
+    arguments: { item: { ...ask, dedupe_key } },
+  });
+  return content.map((block) => (block.type === "text" ? block.text : ""));
+};
+
+const itemIdOf = ([filed = ""]: string[]) =>
+  filedItemSchema.parse(JSON.parse(filed)).item.id;
+
+const answerYes = (runtime: InboxRuntime, itemId: string) =>
+  answerItem(runtime.db, {
+    userId: "usr_1",
+    itemId,
+    action: "yes",
+    text: null,
+    by: "owner",
+    baseUrl: runtime.baseUrl,
+    now: runtime.now(),
+  });
+
 describe("MCP", () => {
   it("files with blocks, lists, picks up the answer and resolves", async () => {
     const { runtime, client, call, advance } = await connect();
@@ -188,25 +212,12 @@ describe("MCP", () => {
 
   it("reminds the agent to ask in chat only while an ask still waits", async () => {
     const { runtime, client } = await connect();
-    const file = async () => {
-      const { content } = await client.callTool({
-        name: TOOLS.fileItems,
-        arguments: { item: ask },
-      });
-      return content.map((block) => (block.type === "text" ? block.text : ""));
-    };
 
-    const [created = "", ...afterCreated] = await file();
-    await answerItem(runtime.db, {
-      userId: "usr_1",
-      itemId: filedItemSchema.parse(JSON.parse(created)).item.id,
-      action: "yes",
-      text: null,
-      by: "owner",
-      baseUrl: runtime.baseUrl,
-      now: runtime.now(),
-    });
-    const [, ...afterAnswered] = await file();
+    const created = await fileAsk(client);
+    await answerYes(runtime, itemIdOf(created));
+    const answered = await fileAsk(client);
+    const [, ...afterCreated] = created;
+    const [, ...afterAnswered] = answered;
 
     expect(afterCreated).toStrictEqual([ASK_IN_CHAT, ANSWERS_WAIT]);
     expect(afterAnswered).toStrictEqual([]);
@@ -214,16 +225,6 @@ describe("MCP", () => {
 
   it("asks for silence on a withdrawn ask, unless the inbox holds an answer to tell the owner about", async () => {
     const { runtime, client } = await connect();
-    const file = async (dedupe_key: string) => {
-      const { content } = await client.callTool({
-        name: TOOLS.fileItems,
-        arguments: { item: { ...ask, dedupe_key } },
-      });
-      const [filed] = content;
-      return filedItemSchema.parse(
-        JSON.parse(filed?.type === "text" ? filed.text : "")
-      ).item.id;
-    };
     const withdraw = async (id: string) => {
       const { content } = await client.callTool({
         name: TOOLS.withdrawItem,
@@ -231,17 +232,9 @@ describe("MCP", () => {
       });
       return content;
     };
-    const waiting = await file("waiting");
-    const answered = await file("answered");
-    await answerItem(runtime.db, {
-      userId: "usr_1",
-      itemId: answered,
-      action: "yes",
-      text: null,
-      by: "owner",
-      baseUrl: runtime.baseUrl,
-      now: runtime.now(),
-    });
+    const waiting = itemIdOf(await fileAsk(client, "waiting"));
+    const answered = itemIdOf(await fileAsk(client, "answered"));
+    await answerYes(runtime, answered);
     const silent = { type: "text", text: REPLY_ON_THE_SUBJECT };
 
     await expect(withdraw(waiting)).resolves.toContainEqual(silent);
@@ -250,31 +243,15 @@ describe("MCP", () => {
 
   it("says with the next call that an earlier answer is ready, until it is picked up", async () => {
     const { runtime, client, advance } = await connect();
-    const file = async (dedupe_key: string) => {
-      const { content } = await client.callTool({
-        name: TOOLS.fileItems,
-        arguments: { item: { ...ask, dedupe_key } },
-      });
-      return content.map((block) => (block.type === "text" ? block.text : ""));
-    };
-    const [first = ""] = await file("first");
-    await answerItem(runtime.db, {
-      userId: "usr_1",
-      itemId: filedItemSchema.parse(JSON.parse(first)).item.id,
-      action: "yes",
-      text: null,
-      by: "owner",
-      baseUrl: runtime.baseUrl,
-      now: runtime.now(),
-    });
-    const undoable = await file("second");
+    await answerYes(runtime, itemIdOf(await fileAsk(client, "first")));
+    const undoable = await fileAsk(client, "second");
     advance(MINUTE);
-    const ready = await file("third");
+    const ready = await fileAsk(client, "third");
     const listed = await client.callTool({
       name: TOOLS.listAnswers,
       arguments: {},
     });
-    const pickedUp = await file("fourth");
+    const pickedUp = await fileAsk(client, "fourth");
     const nothing = await client.callTool({
       name: TOOLS.listAnswers,
       arguments: {},

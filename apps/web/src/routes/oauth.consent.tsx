@@ -18,7 +18,6 @@ import { useState } from "react";
 import { z } from "zod";
 
 import { Wordmark } from "@/components/brand/wordmark";
-import { NewBotTile } from "@/components/connect/connect-flow";
 import { recognizeBot } from "@/components/connect/recognize-bot";
 import {
   Heading,
@@ -26,7 +25,7 @@ import {
   HeadingTitle,
 } from "@/components/heading";
 import { IdentityFields } from "@/components/sources/identity-fields";
-import { SourceTile } from "@/components/sources/source-tile";
+import { NewBotTile, SourceTile } from "@/components/sources/source-tile";
 import {
   SplitScreen,
   SplitScreenContent,

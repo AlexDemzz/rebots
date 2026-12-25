@@ -1,4 +1,5 @@
 import { Button } from "@rebots/ui/components/button";
+import { toast } from "@rebots/ui/components/toast";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
@@ -138,7 +139,9 @@ function CodeBlockCopyButton({
           navigator.clipboard
             .writeText(value)
             .then(() => setCopied(true))
-            .catch(() => {});
+            .catch(() =>
+              toast.error("Unable to copy. Select the text and copy it.")
+            );
         }}
         {...props}
       >
