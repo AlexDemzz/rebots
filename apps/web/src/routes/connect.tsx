@@ -66,13 +66,15 @@ const ConnectPage = () => {
         </p>
         <CopyLine value={installMessage(origin)} copyLabel="Copy the message" />
         <p>
-          A first sign-in creates your account. A bot only ever sees its own
-          questions and your answers to them.
+          A first sign-in creates your account. A bot sees the questions filed
+          under the name you give it there, and your answers to them. Bots under
+          one name share them.
         </p>
       </div>
       <LegalSection title="Or add it yourself">
         <p>
-          Some apps want the address of the Re:bots server in their settings:
+          Claude, ChatGPT and Claude Code need the steps below. Some apps want
+          the address of the Re:bots server in their settings:
         </p>
         <CopyLine value={serverUrl} copyLabel="Copy the address" />
         <LegalList>

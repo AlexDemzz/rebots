@@ -5,7 +5,7 @@ import {
   oauthConsent,
   oauthRefreshToken,
 } from "@rebots/db/schema/auth";
-import { and, desc, eq, isNotNull } from "drizzle-orm";
+import { and, desc, eq, isNotNull, max } from "drizzle-orm";
 
 import { InboxError } from "./errors";
 
@@ -41,6 +41,21 @@ export const listAgents = async (
     ...row,
     redirectUris: Array.isArray(redirectUris) ? redirectUris.map(String) : [],
   }));
+};
+
+/** When this owner last let an agent into each of their sources. */
+export const lastAllowed = async (db: InboxDatabase, userId: string) => {
+  const rows = await db
+    .select({
+      sourceId: oauthConsent.referenceId,
+      allowedAt: max(oauthConsent.updatedAt),
+    })
+    .from(oauthConsent)
+    .where(
+      and(eq(oauthConsent.userId, userId), isNotNull(oauthConsent.referenceId))
+    )
+    .groupBy(oauthConsent.referenceId);
+  return new Map(rows.map((row) => [row.sourceId, row.allowedAt]));
 };
 
 /** The source an agent was last let into by this owner, if it ever was. */

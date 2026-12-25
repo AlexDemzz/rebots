@@ -87,11 +87,14 @@ const CopyText = ({
   value,
   label,
   next,
+  variant,
 }: {
   value: string;
   label: string;
   /** What to do with it, once it is copied. */
   next: string;
+  /** `secondary` where another button of the step comes first. */
+  variant?: "secondary";
 }) => {
   const [copied, setCopied] = useState(false);
   return (
@@ -102,6 +105,7 @@ const CopyText = ({
         </CodeBlockContent>
       </CodeBlock>
       <Button
+        variant={variant}
         onClick={async () => {
           await navigator.clipboard.writeText(value);
           setCopied(true);
@@ -191,11 +195,12 @@ const Steps = ({ bot }: { bot: Bot }) => {
         </Step>
         <Step
           number={2}
-          title="Paste this address there, pick “OAuth”, then press “Create as a plugin”."
+          title="Paste this address there, then press “Create as a plugin”."
         >
           <CopyText
             value={mcpResource(origin)}
             label="Copy address"
+            variant="secondary"
             next={`Copied. Paste it in ${it}`}
           />
         </Step>

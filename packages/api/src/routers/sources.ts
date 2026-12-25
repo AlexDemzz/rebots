@@ -8,7 +8,12 @@ import { TRPCError } from "@trpc/server";
 import { and, count, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 
-import { disconnectAgent, lastSourceOf, listAgents } from "../inbox/agents";
+import {
+  disconnectAgent,
+  lastSourceOf,
+  listAgents,
+  lastAllowed,
+} from "../inbox/agents";
 import { sendTestEvent } from "../inbox/deliveries";
 import { LIMITS } from "../inbox/item-input";
 import { requeueUnsent } from "../inbox/items";
@@ -74,7 +79,7 @@ const loadOwned = async (
 export const sourcesRouter = router({
   list: protectedProcedure.query(async ({ ctx }) => {
     const userId = ctx.session.user.id;
-    const [rows, openCounts] = await Promise.all([
+    const [rows, openCounts, allowed] = await Promise.all([
       ctx.inbox.db
         .select()
         .from(source)
@@ -87,6 +92,7 @@ export const sourcesRouter = router({
           and(eq(item.userId, userId), viewCondition("needs", ctx.inbox.now()))
         )
         .groupBy(item.sourceId),
+      lastAllowed(ctx.inbox.db, userId),
     ]);
     const openBySource = new Map(
       openCounts.map((row) => [row.sourceId, row.value])
@@ -94,6 +100,7 @@ export const sourcesRouter = router({
     return rows.map((row) => ({
       ...publicSource(row),
       openCount: openBySource.get(row.id) ?? 0,
+      allowedAt: allowed.get(row.id) ?? null,
     }));
   }),
 

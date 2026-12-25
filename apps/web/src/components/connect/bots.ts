@@ -47,9 +47,9 @@ export const BOTS: Bot[] = [
     logo: "openai",
     way: "paste",
     needs:
-      "You need ChatGPT Business, Enterprise or Edu, on the web. On any other plan, ChatGPT can't connect to Re:bots yet.",
+      "You need ChatGPT Business, Enterprise or Edu, on the web, and an admin may have to add it. On any other plan, ChatGPT can't connect to Re:bots yet.",
     byHand:
-      "Open chatgpt.com/plugins, press + and choose Add custom MCP server. Paste this address, pick OAuth, then press Create as a plugin.",
+      "Open chatgpt.com/plugins, press + and choose Add custom MCP server. Paste this address, then press Create as a plugin.",
   },
   { id: "claude", name: "Claude", logo: "claude", way: "open" },
   { id: "claude-code", name: "Claude Code", logo: "claude", way: "run" },
