@@ -155,7 +155,9 @@ const SourceDetailContent = ({ source }: { source: SourceDetail }) => {
 
       <Group
         footer={
-          source.replyUrl ? undefined : pickupLine(source.answersCheckedAt, now)
+          source.replyUrl && !source.replyDisabledAt
+            ? undefined
+            : pickupLine(source.answersCheckedAt, now)
         }
       >
         <GroupRow

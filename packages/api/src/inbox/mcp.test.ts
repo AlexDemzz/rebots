@@ -128,7 +128,8 @@ describe("MCP", () => {
       now: runtime.now(),
     });
     advance(MINUTE);
-    const answers = await call(TOOLS.listAnswers, {});
+    // Bots connected before the inbox kept count still send the cursor they had.
+    const answers = await call(TOOLS.listAnswers, { since: "1798144044709" });
     const resolved = await call(TOOLS.resolveItem, {
       id: first.item.id,
     });

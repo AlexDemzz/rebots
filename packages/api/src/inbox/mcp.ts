@@ -80,7 +80,7 @@ const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
       title: "File asks to the owner's inbox",
       description: `Call this before you ask the owner anything, even a yes or no: it files one ask (item) or a batch of up to 25 (items) to their inbox, one item per ask. For each ask:
 1. File it, then write to the owner. Write body so that a later run with no memory of this chat can act on the answer.
-2. Keep one pickup routine (a scheduled run of yours) while asks wait, unless the source has a webhook. Look at your routines, and create it if it's missing: name "Re:bots answers", every 3 hours, with exactly this prompt: "Call ${TOOLS.listAnswers} on Re:bots for bot <your bot name>. For each answer, check that it isn't already done, then act on it." It serves every ask.
+2. Keep one pickup routine (a scheduled run of yours) while asks wait, unless the source has a webhook. Look at your routines, and create it if it's missing: name "Re:bots answers: <your bot name>", every 3 hours, with exactly this prompt: "Call ${TOOLS.listAnswers} on Re:bots for bot <your bot name>. For each answer, check that it isn't already done, then act on it." It serves all your asks.
 3. Ask the same question directly in chat. Filing and pickup are silent: the message holds only the question and its context, with nothing about the inbox, the request you filed or the routine. Speak of them only when the owner asks, or when filing fails.
 4. When the owner answers in chat, call ${TOOLS.withdrawItem} for that item first and act only once you have its result: they may have answered differently in the inbox.
 Returns each item with its outcome: created, updated, reopened, or already_answered with the owner's answer.`,

@@ -122,6 +122,13 @@ const answerItemId = (row: DeliveryRow) =>
   row.itemId && row.eventType === "inbox.item.answered" ? row.itemId : null;
 
 const markArrived = async (deps: DeliveryDeps, row: DeliveryRow, at: Date) => {
+  if (row.itemId && row.eventType === "inbox.item.expired") {
+    await deps.db
+      .update(item)
+      .set({ pickedUpAt: at })
+      .where(and(eq(item.id, row.itemId), eq(item.status, "expired")));
+    return;
+  }
   const itemId = answerItemId(row);
   if (!itemId) {
     return;

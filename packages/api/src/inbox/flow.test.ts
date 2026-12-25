@@ -31,9 +31,9 @@ const MINUTE = 60_000;
 
 const setup = async ({ webhook = true }: { webhook?: boolean } = {}) => {
   const harness = await createTestRuntime();
-  const created = await createSource(harness.runtime.db, "usr_1", "OpenBot");
+  let created = await createSource(harness.runtime.db, "usr_1", "OpenBot");
   if (webhook) {
-    await updateSourceReply(harness.runtime.db, {
+    created = await updateSourceReply(harness.runtime.db, {
       userId: "usr_1",
       sourceId: created.id,
       replyUrl: "https://hooks.example.test/answers",
@@ -390,23 +390,33 @@ describe("an ask that changes while the owner reads it", () => {
   });
 });
 
+const WEBHOOK_URL = "https://hooks.example.test/answers";
+
+/** Saves or removes the webhook, and gives the API as the next call of the bot sees it. */
+const saveWebhook = async (
+  { runtime, sourceId }: Awaited<ReturnType<typeof setup>>,
+  replyUrl: string | null
+) =>
+  sourceApi(
+    runtime,
+    await updateSourceReply(runtime.db, {
+      userId: "usr_1",
+      sourceId,
+      replyUrl,
+      replyAuth: "standard-webhooks",
+      replySecret: SIGNING_SECRET,
+      masterSecret: runtime.masterSecret,
+      baseUrl: runtime.baseUrl,
+    })
+  );
+
 /** A source without a webhook whose asks were all answered, past the time to undo. */
 const setupAnswered = async (inputs: Record<string, unknown>[]) => {
   const harness = await setup({ webhook: false });
   const filed = await harness.file(
     ...inputs.map((input) => ({ ...ask, ...input }))
   );
-  await mapSequentially(filed, ({ item: { id } }) =>
-    answerItem(harness.runtime.db, {
-      userId: "usr_1",
-      itemId: id,
-      action: "publish",
-      text: null,
-      by: "owner",
-      baseUrl: harness.runtime.baseUrl,
-      now: harness.runtime.now(),
-    })
-  );
+  await mapSequentially(filed, ({ item: { id } }) => answerAs(harness, id));
   harness.advance(10_000);
   return harness;
 };
@@ -473,15 +483,7 @@ describe("pull-only sources", () => {
     const harness = await setup({ webhook: false });
     const filed = await harness.fileOne(ask);
     const open = await harness.api.listAnswers({ limit: 50 });
-    await answerItem(harness.runtime.db, {
-      userId: "usr_1",
-      itemId: filed.item.id,
-      action: "publish",
-      text: null,
-      by: "owner",
-      baseUrl: harness.runtime.baseUrl,
-      now: harness.runtime.now(),
-    });
+    await answerAs(harness, filed.item.id);
     const undoable = await harness.api.listAnswers({ limit: 50 });
 
     expect([open, undoable]).toStrictEqual([
@@ -491,22 +493,33 @@ describe("pull-only sources", () => {
   });
 
   it("leaves an answer on its way to the webhook to the webhook", async () => {
-    const { runtime, api, fileOne, advance } = await setup();
-    const filed = await fileOne(ask);
-    await answerItem(runtime.db, {
-      userId: "usr_1",
-      itemId: filed.item.id,
-      action: "publish",
-      text: null,
-      by: "owner",
-      baseUrl: runtime.baseUrl,
-      now: runtime.now(),
-    });
-    advance(10_000);
+    const harness = await setup();
+    const filed = await harness.fileOne(ask);
+    await answerAs(harness, filed.item.id);
+    harness.advance(10_000);
 
-    const page = await api.listAnswers({ limit: 50 });
+    const page = await harness.api.listAnswers({ limit: 50 });
 
     expect(page).toStrictEqual({ items: [], unfinished: [], waiting: 1 });
+  });
+
+  it("takes over an answer the webhook was still retrying when it is removed, and only once", async () => {
+    const harness = await setup();
+    harness.respondWith(() => new Response(null, { status: 503 }));
+    const filed = await harness.fileOne(ask);
+    await answerAs(harness, filed.item.id);
+    harness.advance(10_000);
+    await runDueDeliveries(harness.runtime);
+    const noWebhook = await saveWebhook(harness, null);
+
+    const page = await noWebhook.listAnswers({ limit: 50 });
+    harness.respondWith(() => new Response(null, { status: 202 }));
+    await saveWebhook(harness, WEBHOOK_URL);
+    harness.advance(60 * MINUTE);
+    await runDueDeliveries(harness.runtime);
+
+    expect(keys(page.items)).toStrictEqual([ask.dedupe_key]);
+    expect(harness.requests).toHaveLength(1);
   });
 });
 
@@ -533,6 +546,64 @@ describe("deadlines", () => {
     expect(first).toStrictEqual([[["expired", null]], []]);
     expect(second).toStrictEqual([[["expired", null]], []]);
   });
+
+  const expireAsks = async (
+    harness: Awaited<ReturnType<typeof setup>>,
+    dedupeKeys: string[]
+  ) => {
+    const expires_at = new Date(
+      harness.runtime.now().getTime() + MINUTE
+    ).toISOString();
+    const filed = await harness.file(
+      ...dedupeKeys.map((dedupe_key) => ({ ...ask, dedupe_key, expires_at }))
+    );
+    harness.advance(2 * MINUTE);
+    const { db, baseUrl, now } = harness.runtime;
+    await expireDueItems(db, baseUrl, now());
+    return filed;
+  };
+
+  it("lets a bot ask again after it resolved an expired ask", async () => {
+    const harness = await setup({ webhook: false });
+    const [expired] = await expireAsks(harness, [ask.dedupe_key]);
+    await harness.api.resolveItem(expired?.item.id ?? "");
+
+    const again = await harness.fileOne(ask);
+
+    expect(again.outcome).toBe("reopened");
+  });
+
+  it("keeps the routine alive while expired asks are left to pick up", async () => {
+    const harness = await setup({ webhook: false });
+    await expireAsks(harness, ["a", "b", "c"]);
+
+    const first = await harness.api.listAnswers({ limit: 2 });
+    const second = await harness.api.listAnswers({ limit: 2 });
+
+    expect([first.waiting, second.waiting]).toStrictEqual([1, 0]);
+  });
+
+  it.each([
+    ["refused", 400, [ask.dedupe_key]],
+    ["took", 202, []],
+  ])(
+    "lists an expired ask the webhook %s only if it missed it",
+    async (_what, status, listed) => {
+      const harness = await setup();
+      harness.respondWith(() => new Response(null, { status }));
+      await expireAsks(harness, [ask.dedupe_key]);
+      const pending = await harness.api.listAnswers({ limit: 50 });
+      await runDueDeliveries(harness.runtime);
+
+      const settled = await harness.api.listAnswers({ limit: 50 });
+      const withoutWebhook = await saveWebhook(harness, null);
+      const later = await withoutWebhook.listAnswers({ limit: 50 });
+
+      expect(
+        [pending, settled, later].map((page) => keys(page.items))
+      ).toStrictEqual([[], listed, []]);
+    }
+  );
 
   it("answers with the default action when the deadline passes", async () => {
     const { runtime, fileOne } = await setup();

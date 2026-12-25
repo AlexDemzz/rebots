@@ -25,10 +25,10 @@ An answer given in the inbox doesn't wake a bot by itself. Without a webhook, a 
 
 | Tool | Does |
 | --- | --- |
-| `file_items` | Files one ask (`item`) or up to 25 asks (`items`). Returns each with its `outcome`, as JSON in the first content block. While one still waits, two more blocks remind the bot to ask in chat too, and say whether the source has a webhook. |
+| `file_items` | Files one ask (`item`) or up to 25 asks (`items`). Returns each with its `outcome`, as JSON in the first content block. While one still waits, two more blocks remind the bot to ask in chat too, and say whether the source has a working webhook. |
 | `list_items` | This source's items, oldest first. Filter by `status`, `bot`, `limit`. |
 | `list_answers` | The pull route for sources without a webhook. The inbox remembers what was handed out, so there is no cursor to keep. `bot` keeps to one bot's asks. See [Pickup](#pickup-without-a-webhook). |
-| `resolve_item` | The bot acted on an answer given in the inbox. The item moves to Done. |
+| `resolve_item` | The bot acted on an answer given in the inbox. The item moves to Done. An expired ask stays expired, so it can be asked again. |
 | `withdraw_item` | The owner answered in chat, or the ask no longer matters. A pending answer delivery is cancelled. Returns the item, with its `answer` if the owner also answered in the inbox. |
 
 Each tool carries MCP annotations, so a client knows when to ask before a call. Only `list_items` is read-only: `list_answers` also marks the answers as picked up. `file_items`, `resolve_item` and `withdraw_item` are marked destructive, because they replace or close an ask that waits on the owner.
@@ -150,11 +150,11 @@ Delivery:
 
 `list_answers` returns:
 
-- `items`: answers and expired asks nobody has picked up yet, oldest first, up to `limit`. Each one is handed out once, even to two runs at the same time. An expired one has `status: "expired"` and no answer. An answer shows up about 8 seconds after it was given, once it can no longer be undone.
+- `items`: answers and expired asks nobody has picked up yet, oldest first, up to `limit`. Each one is handed out once, even to two runs at the same time. An expired one has `status: "expired"` and no answer, and is listed for up to 7 days after its deadline. An answer shows up about 8 seconds after it was given, once it can no longer be undone.
 - `unfinished`: answers picked up more than an hour ago and never resolved, for up to 7 days. The run that took them may have died before it acted.
-- `waiting`: how many asks still need a later run, open or just answered.
+- `waiting`: how many asks still need a later run: open, just answered, or left out of `items` by `limit`.
 
-With a webhook, `items` only holds the answers it didn't get: failed, or given while it was paused.
+With a working webhook, `items` only holds what it didn't get. While it is paused, or once it is removed, `items` holds everything it was not done sending.
 
 ## Who answered
 

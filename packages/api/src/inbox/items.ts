@@ -11,6 +11,8 @@ import {
   isNotNull,
   isNull,
   lte,
+  ne,
+  notExists,
   notInArray,
   or,
   sql,
@@ -36,6 +38,8 @@ export type FileOutcome =
 
 const ANSWERED_STATUSES = ["answered", "delivered", "resolved"] as const;
 const OPEN_STATUSES = ["open", "snoozed"] as const;
+/** Closed without an answer: filing the ask again opens it again. */
+const REOPENABLE_STATUSES = ["expired", "withdrawn"] as const;
 export const MAX_OPEN_ITEMS = 1000;
 const UNSENT_STATES: DeliveryState[] = [
   "failed",
@@ -44,7 +48,7 @@ const UNSENT_STATES: DeliveryState[] = [
 ];
 
 const HOUR_MS = 60 * 60_000;
-const UNFINISHED_MS = HOUR_MS;
+const UNFINISHED_AFTER_MS = HOUR_MS;
 const PICKUP_MEMORY_MS = 7 * 24 * HOUR_MS;
 
 export const RESERVED_ACTIONS = {
@@ -57,11 +61,20 @@ const TODO_DONE = { id: "done", label: "Done" } as const;
 const CLOSING_ACTIONS = new Set<string>(Object.keys(RESERVED_ACTIONS));
 
 /** A later run may not write its bot name with the same capitals. */
-const ofBot = (sourceId: string, bot: string | undefined) =>
+const inScope = (sourceId: string, bot: string | undefined) =>
   and(
     eq(item.sourceId, sourceId),
     bot ? sql`lower(${item.bot}) = lower(${bot})` : undefined
   );
+
+const isReopenable = (status: string) =>
+  (REOPENABLE_STATUSES as readonly string[]).includes(status);
+
+const cancelDeliveries = (db: InboxDatabase, itemId: string) =>
+  db
+    .update(delivery)
+    .set({ status: "cancelled", nextAttemptAt: null })
+    .where(and(eq(delivery.itemId, itemId), eq(delivery.status, "pending")));
 
 const isOpen = (status: string) =>
   (OPEN_STATUSES as readonly string[]).includes(status);
@@ -229,7 +242,7 @@ export const assertRoomFor = async (
         eq(item.sourceId, owner.id),
         inArray(item.dedupeKey, dedupeKeys),
         // Named by what it leaves out, so that SQLite looks the keys up instead of reading every status.
-        notInArray(item.status, ["expired", "withdrawn"])
+        notInArray(item.status, [...REOPENABLE_STATUSES])
       )
     );
   const added = new Set(dedupeKeys).size - known.length;
@@ -442,10 +455,7 @@ export const undoAnswer = async (
       "Too late to undo: the answer has left"
     );
   }
-  await db
-    .update(delivery)
-    .set({ status: "cancelled", nextAttemptAt: null })
-    .where(and(eq(delivery.itemId, row.id), eq(delivery.status, "pending")));
+  await cancelDeliveries(db, row.id);
   const [reopened] = await db
     .update(item)
     .set({
@@ -467,10 +477,7 @@ export const closeItem = async (
   if (row.status !== "answered" && row.status !== "delivered") {
     throw new InboxError("not_answerable", "Only answered items can be closed");
   }
-  await db
-    .update(delivery)
-    .set({ status: "cancelled", nextAttemptAt: null })
-    .where(and(eq(delivery.itemId, row.id), eq(delivery.status, "pending")));
+  await cancelDeliveries(db, row.id);
   const [closed] = await db
     .update(item)
     .set({ status: "resolved", resolvedAt: input.now })
@@ -563,7 +570,8 @@ export const resolveItem = async (
   now: Date
 ): Promise<ItemRow> => {
   const row = await loadSourceItem(db, sourceId, itemId);
-  if (row.status === "resolved" || row.status === "withdrawn") {
+  // An expired ask stays expired: resolved, it could not be asked again.
+  if (row.status === "resolved" || isReopenable(row.status)) {
     return row;
   }
   const [resolved] = await db
@@ -583,10 +591,7 @@ export const withdrawItem = async (
   if (row.status === "resolved" || row.status === "withdrawn") {
     return row;
   }
-  await db
-    .update(delivery)
-    .set({ status: "cancelled", nextAttemptAt: null })
-    .where(and(eq(delivery.itemId, itemId), eq(delivery.status, "pending")));
+  await cancelDeliveries(db, itemId);
   const [withdrawn] = await db
     .update(item)
     .set({ status: "withdrawn", snoozedUntil: null })
@@ -622,48 +627,65 @@ export const statusAfterArrival = (row: Pick<ItemRow, "answer">) =>
     ? ("resolved" as const)
     : ("delivered" as const);
 
+interface PickupQuery {
+  bot?: string;
+  limit: number;
+  now: Date;
+}
+
+const expiredLately = (now: Date) =>
+  and(
+    eq(item.status, "expired"),
+    gt(item.resolvedAt, new Date(now.getTime() - PICKUP_MEMORY_MS))
+  );
+
 /**
- * What the bot has to hear about and nobody has picked up: the owner's answers, the defaults and,
- * without a webhook, the asks that expired. Each one is handed out once, even to two runs at the
- * same time. Answers on their way to the webhook are left to it.
+ * What the bot has to hear about and nobody has picked up: the owner's answers, the defaults and
+ * the asks that expired. Each one is handed out once, even to two runs at the same time. What is on
+ * its way to a working webhook is left to it.
  */
 export const claimAnswers = async (
   db: InboxDatabase,
   owner: SourceRow,
-  input: { bot?: string; limit: number; now: Date }
+  input: PickupQuery
 ) => {
-  const settledBefore = new Date(input.now.getTime() - UNDO_WINDOW_MS);
+  const hasWebhook = canSendReplies(owner);
   const answered = and(
     eq(item.status, "answered"),
-    inArray(item.deliveryState, UNSENT_STATES),
-    lte(item.answeredAt, settledBefore)
+    lte(item.answeredAt, new Date(input.now.getTime() - UNDO_WINDOW_MS)),
+    hasWebhook ? inArray(item.deliveryState, UNSENT_STATES) : undefined
   );
   const expired = and(
-    eq(item.status, "expired"),
-    gt(item.resolvedAt, new Date(input.now.getTime() - PICKUP_MEMORY_MS))
+    expiredLately(input.now),
+    hasWebhook
+      ? notExists(
+          db
+            .select({ id: delivery.id })
+            .from(delivery)
+            .where(
+              and(eq(delivery.itemId, item.id), eq(delivery.status, "pending"))
+            )
+        )
+      : undefined
   );
-  const hasWebhook = canSendReplies(owner);
-  const waiting = await db
+  const unclaimed = await db
     .select()
     .from(item)
     .where(
       and(
-        ofBot(owner.id, input.bot),
+        inScope(owner.id, input.bot),
         // Says the statuses again for the index: SQLite can't use it through the OR below.
-        inArray(
-          item.status,
-          hasWebhook ? ["answered"] : ["answered", "expired"]
-        ),
+        inArray(item.status, ["answered", "expired"]),
         isNull(item.pickedUpAt),
-        hasWebhook ? answered : or(answered, expired)
+        or(answered, expired)
       )
     )
     .orderBy(sql`coalesce(${item.answeredAt}, ${item.resolvedAt})`)
     .limit(input.limit);
 
-  const claimed = await mapSequentially(waiting, (row) => {
+  const claimed = await mapSequentially(unclaimed, async (row) => {
     const status = row.answer ? statusAfterArrival(row) : row.status;
-    return db
+    const [taken] = await db
       .update(item)
       .set({
         status,
@@ -681,6 +703,11 @@ export const claimAnswers = async (
         )
       )
       .returning();
+    if (taken) {
+      // A webhook that is saved again must not send what the bot already has.
+      await cancelDeliveries(db, taken.id);
+    }
+    return taken ?? [];
   });
   return claimed.flat();
 };
@@ -689,35 +716,40 @@ export const claimAnswers = async (
 export const listUnfinished = (
   db: InboxDatabase,
   sourceId: string,
-  input: { bot?: string; limit: number; now: Date }
+  input: PickupQuery
 ) =>
   db
     .select()
     .from(item)
     .where(
       and(
-        ofBot(sourceId, input.bot),
+        inScope(sourceId, input.bot),
         eq(item.status, "delivered"),
-        lte(item.pickedUpAt, new Date(input.now.getTime() - UNFINISHED_MS)),
+        lte(
+          item.pickedUpAt,
+          new Date(input.now.getTime() - UNFINISHED_AFTER_MS)
+        ),
         gt(item.pickedUpAt, new Date(input.now.getTime() - PICKUP_MEMORY_MS))
       )
     )
     .orderBy(asc(item.pickedUpAt))
     .limit(input.limit);
 
-/** Asks that still need a later run: open ones, and answers nobody has picked up yet. */
+/** Asks that still need a later run: open ones, and what nobody has picked up yet. */
 export const countWaiting = async (
   db: InboxDatabase,
   sourceId: string,
-  bot?: string
+  input: Pick<PickupQuery, "bot" | "now">
 ) => {
   const [row] = await db
     .select({ value: count() })
     .from(item)
     .where(
       and(
-        ofBot(sourceId, bot),
-        inArray(item.status, [...OPEN_STATUSES, "answered"])
+        inScope(sourceId, input.bot),
+        isNull(item.pickedUpAt),
+        inArray(item.status, [...OPEN_STATUSES, "answered", "expired"]),
+        or(ne(item.status, "expired"), expiredLately(input.now))
       )
     );
   return row?.value ?? 0;
@@ -742,10 +774,7 @@ export const requeueUnsent = async (
       )
     );
   await mapSequentially(stranded, async (row) => {
-    await db
-      .update(delivery)
-      .set({ status: "cancelled", nextAttemptAt: null })
-      .where(and(eq(delivery.itemId, row.id), eq(delivery.status, "pending")));
+    await cancelDeliveries(db, row.id);
     await enqueueEvent(db, {
       userId: row.userId,
       sourceId: row.sourceId,

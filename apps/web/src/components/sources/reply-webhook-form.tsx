@@ -200,8 +200,8 @@ export const ReplyWebhookForm = ({
                         Bots pick them up
                       </FieldTitle>
                       <FieldDescription>
-                        Bots check every few hours while an ask waits. Nothing
-                        to expose.
+                        Bots check for them, every few hours if they can.
+                        Nothing to expose.
                       </FieldDescription>
                     </FieldContent>
                   </Field>

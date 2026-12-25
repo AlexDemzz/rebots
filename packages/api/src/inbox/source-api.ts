@@ -93,7 +93,7 @@ export const sourceApi = (runtime: InboxRuntime, caller: SourceRow) => ({
     return {
       items: items.map((row) => toPublicItem(row, runtime.baseUrl)),
       unfinished: unfinished.map((row) => toPublicItem(row, runtime.baseUrl)),
-      waiting: await countWaiting(runtime.db, caller.id, query.bot),
+      waiting: await countWaiting(runtime.db, caller.id, { ...query, now }),
     };
   },
 

@@ -254,6 +254,16 @@ const Agents = ({ source }: { source: SourceDetail }) => {
   );
 };
 
+const describeAnswers = (source: SourceDetail) => {
+  if (source.replyUrl && !source.replyDisabledAt) {
+    return "Each answer is sent to your webhook.";
+  }
+  const pickup = pickupLine(source.answersCheckedAt);
+  return source.replyUrl
+    ? pickup
+    : `${pickup} Add a webhook to send them each answer at once.`;
+};
+
 /** What came from this source, and when it last called. */
 const activity = (source: SourceDetail) => {
   const filed = `${countOf(source.itemCount, "item", "items")} filed`;
@@ -382,14 +392,7 @@ const SourcePage = () => {
             </Section>
           ) : null}
 
-          <Section
-            title="Answers"
-            description={
-              data.replyUrl
-                ? "Each answer is sent to your webhook."
-                : `${pickupLine(data.answersCheckedAt)} Add a webhook to send them each answer at once.`
-            }
-          >
+          <Section title="Answers" description={describeAnswers(data)}>
             <ReplyWebhookForm
               key={`${data.id} ${data.replyUrl} ${data.replyAuth}`}
               source={data}

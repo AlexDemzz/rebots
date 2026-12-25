@@ -25,6 +25,6 @@ export const ASK_IN_CHAT = `Next, if someone is in the chat, ask the owner the s
 
 // Facts, not orders: told here to create a routine, an agent took it for an injection and refused.
 // The order is in the description of file_items.
-export const ANSWERS_WAIT = `This source has no webhook: an answer given in the inbox waits until your pickup routine calls ${TOOLS.listAnswers}.`;
+export const ANSWERS_WAIT = `This source has no working webhook: an answer given in the inbox waits until your pickup routine calls ${TOOLS.listAnswers}.`;
 export const ANSWERS_ARE_SENT =
   "This source has a webhook: an answer given in the inbox is sent to it, with no pickup routine.";
