@@ -104,16 +104,10 @@ const Step = ({
 const CopyText = ({
   value,
   label,
-  next,
-  variant,
   kind = "message",
 }: {
   value: string;
   label: string;
-  /** What to do with it, once it is copied. */
-  next: string;
-  /** `secondary` where another button of the step comes first. */
-  variant?: "secondary";
   /** `code` for what a machine reads: a command, an address. */
   kind?: "code" | "message";
 }) => {
@@ -125,27 +119,24 @@ const CopyText = ({
           {value}
         </CodeBlockContent>
       </CodeBlock>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <Button
-          variant={variant}
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(value);
-              setCopied(true);
-            } catch {
-              toast.error("Unable to copy. Select the text and copy it.");
-            }
-          }}
-        >
-          {copied ? (
-            <CheckIcon data-icon="inline-start" />
-          ) : (
-            <CopyIcon data-icon="inline-start" />
-          )}
-          {copied ? "Copied" : label}
-        </Button>
-        <output>{copied ? next : null}</output>
-      </div>
+      <Button
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(value);
+            setCopied(true);
+          } catch {
+            toast.error("Unable to copy. Select the text and copy it.");
+          }
+        }}
+      >
+        {copied ? (
+          <CheckIcon data-icon="inline-start" />
+        ) : (
+          <CopyIcon data-icon="inline-start" />
+        )}
+        {copied ? "Copied" : label}
+      </Button>
+      <output className="sr-only">{copied ? "Copied" : null}</output>
     </>
   );
 };
@@ -162,27 +153,32 @@ const Address = () => {
   );
 };
 
-const OpenSite = ({ name, href }: { name: string; href: string }) => (
+/** Their site, in a new tab. The first way in is the main button, a guide is not. */
+const OpenSite = ({
+  label,
+  href,
+  variant,
+}: {
+  label: string;
+  href: string;
+  variant?: "secondary";
+}) => (
   <Button
+    variant={variant}
     render={
-      <a
-        href={href}
-        target="_blank"
-        rel="noreferrer"
-        aria-label={`Open ${name}`}
-      />
+      <a href={href} target="_blank" rel="noreferrer" aria-label={label} />
     }
   >
-    Open {name}
+    {label}
     <ExternalLinkIcon data-icon="inline-end" />
   </Button>
 );
 
-const SignIn = ({ number, start }: { number: number; start: string }) => {
+const SignIn = ({ start }: { start: string }) => {
   const { email } = useAccount();
   return (
     <Step
-      number={number}
+      number={2}
       title={
         <>
           {start} Sign in as <span className="wrap-anywhere">{email}</span>,
@@ -201,39 +197,35 @@ const Steps = ({ bot }: { bot: Bot }) => {
       <>
         <Step
           number={1}
-          title="Open Claude. A window called “Add custom connector” is there, already filled in. Press “Add”."
+          title={`Add Re:bots in ${name}. The form is already filled in.`}
         >
-          <OpenSite name={name} href={claudeConnectorUrl(origin)} />
+          <OpenSite label={`Open ${name}`} href={claudeConnectorUrl(origin)} />
         </Step>
-        <SignIn
-          number={2}
-          start="Still in Claude, press “Connect” next to Re:bots. A Re:bots page opens."
-        />
+        <SignIn start="Connect it there." />
       </>
     );
   }
   if (bot.way === "paste") {
     return (
       <>
-        <Step
-          number={1}
-          title="Open your ChatGPT plugins with this button. There, press + and choose “Add custom MCP server”."
-        >
-          <OpenSite name={name} href="https://chatgpt.com/plugins" />
-        </Step>
-        <Step
-          number={2}
-          title="Paste this address there, then press “Create as a plugin”."
-        >
+        <Step number={1} title={`Add this address in ${name}`}>
           <CopyText
             value={mcpResource(origin)}
             kind="code"
             label="Copy address"
-            variant="secondary"
-            next={`Now paste it in ${name}.`}
           />
+          {bot.guide ? (
+            <>
+              <p>Its guide shows where, and on which plans.</p>
+              <OpenSite
+                label={`Open ${name}'s guide`}
+                href={bot.guide}
+                variant="secondary"
+              />
+            </>
+          ) : null}
         </Step>
-        <SignIn number={3} start="Install the plugin. A Re:bots page opens." />
+        <SignIn start="Connect it there." />
       </>
     );
   }
@@ -245,26 +237,46 @@ const Steps = ({ bot }: { bot: Bot }) => {
             value={claudeCodeCommand(origin)}
             kind="code"
             label="Copy command"
-            next="Now paste it in your terminal."
           />
         </Step>
-        <SignIn
-          number={2}
-          start={`Start ${name}, type /mcp and pick rebots. A Re:bots page opens.`}
-        />
+        <SignIn start={`In ${name}, type /mcp and pick rebots.`} />
       </>
     );
   }
   return (
     <>
       <Step number={1} title={`Send this message to ${name}`}>
-        <CopyText
-          value={installMessage(origin)}
-          label="Copy message"
-          next={`Now paste it in your chat with ${name}.`}
-        />
+        <CopyText value={installMessage(origin)} label="Copy message" />
       </Step>
-      <SignIn number={2} start="Open the link it gives you." />
+      <SignIn start="Open the link it gives you." />
+    </>
+  );
+};
+
+/** For a bot that could not do it the short way. */
+const ByHand = ({ bot }: { bot: Bot }) => {
+  const name = calledName(bot);
+  return (
+    <>
+      <p>
+        Add this address in {name}&apos;s settings.
+        {bot.guide ? (
+          <>
+            {" "}
+            <a
+              href={bot.guide}
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-4"
+            >
+              {name}&apos;s guide
+            </a>{" "}
+            shows where.
+          </>
+        ) : null}
+      </p>
+      <Address />
+      <p>If it asks: remote MCP server, Streamable HTTP, OAuth.</p>
     </>
   );
 };
@@ -274,7 +286,7 @@ const Status = ({ bot, allowed }: { bot: Bot; allowed: boolean }) => (
     <Spinner aria-hidden className="h-lh flex-none" />
     {allowed
       ? "Almost there. Go back to your bot and let it finish."
-      : `Waiting for ${calledName(bot)}. This page changes when it connects.`}
+      : `Waiting for ${calledName(bot)}…`}
   </output>
 );
 
@@ -282,18 +294,15 @@ const Status = ({ bot, allowed }: { bot: Bot; allowed: boolean }) => (
 export const Connected = ({ name }: { name: string }) => (
   <div className="flex flex-col items-start gap-6 text-sm">
     <p className="text-pretty">
-      Next time it needs you, its question arrives in this inbox. You can answer
-      here or in its chat.
+      Its questions now arrive here. You can answer here or in its chat.
     </p>
     <div className="flex w-full flex-col items-start gap-2.5">
       <p className="font-medium text-pretty">
-        Try it: paste this message in your chat with {name}. Its question then
-        appears here.
+        To try it, send this message to {name}
       </p>
       <CopyText
         value="Ask me a test question in Re:bots."
         label="Copy message"
-        next={`Now paste it in your chat with ${name}.`}
       />
     </div>
   </div>
@@ -312,7 +321,6 @@ export const ConnectSteps = ({
   const { email } = useAccount();
   return (
     <div className="flex flex-col gap-6 text-sm">
-      {bot.needs ? <p className="text-pretty">{bot.needs}</p> : null}
       <ol className="flex flex-col gap-6">
         <Steps bot={bot} />
       </ol>
@@ -332,14 +340,9 @@ export const ConnectSteps = ({
         </div>
         <CollapsibleContent>
           <div className="flex flex-col gap-2.5 pt-4 text-pretty">
+            {bot.way === "paste" ? null : <ByHand bot={bot} />}
             <p>
-              {bot.byHand ??
-                "Look for Connectors, Plugins or Connected apps in your bot's settings. Add one by its address, and paste this. If it asks for a type, pick remote MCP server (Streamable HTTP), with OAuth sign-in."}
-            </p>
-            <Address />
-            <p>
-              You allowed it, but nothing changes here? You may have signed in
-              with another email. This inbox belongs to{" "}
+              Nothing changes here after “Allow”? Check that you signed in as{" "}
               <span className="wrap-anywhere">{email}</span>.
             </p>
           </div>

@@ -2,12 +2,9 @@ import { TOOLS } from "@rebots/api/inbox/tools";
 import { mcpResource } from "@rebots/auth/mcp-grant";
 import { installMessage } from "@rebots/client/install";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Fragment } from "react";
 
-import {
-  BOTS,
-  claudeCodeCommand,
-  claudeConnectorUrl,
-} from "@/components/connect/bots";
+import { BOTS } from "@/components/connect/bots";
 import { CopyLine } from "@/components/landing/copy-line";
 import {
   ContactLink,
@@ -19,6 +16,8 @@ import { ProsePage } from "@/components/landing/prose-page";
 import { CONNECT_OG_IMAGE, marketingHead } from "@/lib/marketing-head";
 import { repoStarsQuery } from "@/lib/repo-stars-query";
 import { requestOrigin } from "@/lib/request-origin";
+
+const GUIDES = BOTS.filter(({ guide }) => guide);
 
 const PROMPTS = [
   "Go through my open pull requests and file one approval in Re:bots for each one that is ready to merge.",
@@ -70,45 +69,29 @@ const ConnectPage = () => {
           copyLabel="Copy the message"
         />
         <p>
-          A first sign-in creates your account. A bot sees the questions filed
-          under the name you give it there, and your answers to them. Bots under
-          one name share them.
+          A first sign-in creates your account. Bots under one name share their
+          questions and your answers.
         </p>
       </div>
       <LegalSection title="Or add it yourself">
         <p>
-          Claude, ChatGPT and Claude Code need the steps below. Some apps want
-          the address of the Re:bots server in their settings:
+          If the message doesn&apos;t work, add this address in your bot&apos;s
+          settings:
         </p>
         <CopyLine value={serverUrl} copyLabel="Copy the address" />
-        <LegalList>
-          <li>
-            <strong>Claude:</strong>{" "}
-            <a
-              href={claudeConnectorUrl(origin)}
-              className="underline underline-offset-4"
-            >
-              open the form, already filled in
-            </a>
-            . Press “Add”, then “Connect”.
-          </li>
-          {BOTS.map(({ id, name, needs, byHand }) =>
-            byHand ? (
-              <li key={id}>
-                <strong>{name}:</strong> {needs} {byHand}
-              </li>
-            ) : null
-          )}
-          <li>
-            <strong>Any other app:</strong> add a remote MCP server that speaks
-            Streamable HTTP and signs in with OAuth. There is no API key.
-          </li>
-        </LegalList>
-        <p>In Claude Code, run this, then sign in from /mcp:</p>
-        <CopyLine
-          value={claudeCodeCommand(origin)}
-          copyLabel="Copy the Claude Code command"
-        />
+        <p>
+          It is a remote MCP server (Streamable HTTP) with OAuth sign-in and no
+          API key. Each app&apos;s own guide shows where to add it:{" "}
+          {GUIDES.map(({ id, name, guide }, index) => (
+            <Fragment key={id}>
+              {index > 0 ? ", " : null}
+              <a href={guide} className="underline underline-offset-4">
+                {name}
+              </a>
+            </Fragment>
+          ))}
+          .
+        </p>
         <p>
           Re:bots is also{" "}
           <a
@@ -146,16 +129,14 @@ const ConnectPage = () => {
             out of your inbox.
           </li>
           <li>
-            <strong>In your inbox:</strong> there is nothing to set up. The bot
-            gets your answer the next time it files or withdraws an ask. One
-            that can schedule its own runs also checks once a day while it waits
-            for you, and stops when an ask has not changed for 3 days.
+            <strong>In your inbox:</strong> the bot picks your answer up by
+            itself, the next time it uses Re:bots. One that can schedule its own
+            runs also checks every day while it waits for you.
           </li>
           <li>
             <strong>At once:</strong> if your bot can start a routine by
-            webhook, tell it “Set up instant answers for Re:bots”. It creates
-            the routine. You paste its URL and its key into Re:bots once, and it
-            no longer checks every day.
+            webhook, tell it “Set up instant answers for Re:bots”. You then
+            paste the routine&apos;s URL and key into Re:bots once.
           </li>
         </LegalList>
       </LegalSection>
@@ -167,8 +148,8 @@ const ConnectPage = () => {
           </li>
           <li>
             <strong>The bot does not see your answer:</strong> an answer can be
-            undone for about eight seconds. After that, ask the bot to pick up
-            its answers, or{" "}
+            undone for a few seconds. After that, ask the bot to pick up its
+            answers, or{" "}
             <a href="#answers" className="underline underline-offset-4">
               have them sent at once
             </a>
@@ -224,7 +205,7 @@ export const Route = createFileRoute("/connect")({
       path: "/connect",
       title: "Connect your agents · Re:bots",
       description:
-        "Send your bot one message and it connects to Re:bots by itself. Steps for Grok Bot, Claude, Claude Code, ChatGPT, OpenBot, OpenClaw and Hermes Agent.",
+        "Send your bot one message and it connects to Re:bots by itself.",
       image: CONNECT_OG_IMAGE,
     }),
   component: ConnectPage,

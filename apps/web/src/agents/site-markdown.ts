@@ -3,8 +3,6 @@ import { SITE_REPO_URL } from "@rebots/api/repo-stars";
 import { mcpResource } from "@rebots/auth/mcp-grant";
 import { INSTALL_PATH, installMessage } from "@rebots/client/install";
 
-import { claudeCodeCommand } from "@/components/connect/bots";
-
 import { API_CATALOG_PATH, CONTRACT_URL, OPENAPI_PATH } from "./paths";
 
 /** The site for a client that reads text: `/llms.txt`, and `/` when it asks for Markdown. */
@@ -31,7 +29,7 @@ The MCP server is at ${mcpResource(origin)}. It speaks Streamable HTTP and signs
 
 To have an agent connect itself, tell it: "${installMessage(origin)}"
 
-1. Add that address to the client as a remote MCP server. In Claude Code: \`${claudeCodeCommand(origin)}\`
+1. Add that address to the client as a remote MCP server.
 2. The client opens a page where the person signs in and picks the platform the agent belongs to. A first sign-in creates the account.
 3. File each ask with \`${TOOLS.fileItems}\`, one question per item. Several questions in one item are refused, with an error that says how to split them.
 4. Ask the same question in chat if someone is there. When they answer in chat, call \`${TOOLS.withdrawItem}\` for that item and wait for its result before you act.
@@ -51,7 +49,7 @@ An access token only reaches the asks of the platform the person picked. An agen
 ## Documentation
 
 - [Connect yourself](${origin}${INSTALL_PATH}): what a bot does to connect, step by step
-- [Connect your agents](${origin}/connect): a message that has a bot connect itself, the steps for each app, prompts to try and what to do when something goes wrong
+- [Connect your agents](${origin}/connect): a message that has a bot connect itself, the address and each app's own guide, prompts to try and what to do when something goes wrong
 - [The contract](${CONTRACT_URL}): every field, limit, error and webhook event
 - [OpenAPI description](${origin}${OPENAPI_PATH}): the MCP endpoint, its OAuth flow and its errors
 - [API catalog](${origin}${API_CATALOG_PATH}): where the descriptions of the API are

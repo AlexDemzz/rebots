@@ -27,7 +27,7 @@ export const ConnectByMessage = ({
     <Group>
       <GroupRow
         title="Add it in your bot's settings"
-        description="For Claude, ChatGPT and other bots that can't connect from a message."
+        description="If the message doesn't work."
         accessory="chevron"
         onPress={onAddress}
       />
@@ -42,11 +42,11 @@ export const ConnectByAddress = ({ pick }: { pick?: string }) => (
       label="Re:bots address"
       name="address"
       value={`${API_URL}/mcp`}
-      help={`In your bot's settings, look for “Connectors”, “Plugins” or “Connected apps”, and add this address. Then ${allow(pick)}`}
+      help={`Add this address in your bot's settings. Then ${allow(pick)}`}
     />
     <Group
       title="If it asks for more"
-      footer="ChatGPT needs a Business, Enterprise or Edu plan, on the web."
+      footer="Some bots only allow it on certain plans."
     >
       <GroupRow title="Name" value="Re:bots" />
       <GroupRow title="Type" value="Remote MCP server" />

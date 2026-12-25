@@ -20,65 +20,59 @@ export interface Bot {
    * in, run a command, or paste the address into its settings.
    */
   way: "say" | "open" | "run" | "paste";
-  /** Something it can't do without, said before the first step. */
-  needs?: string;
-  /** Where its own settings add a connection by its address, for a bot that can't do it when asked. */
-  byHand?: string;
+  /**
+   * Its makers' own steps to add a server by its address. Their menus and plans change, so the
+   * copy links here and never repeats them.
+   */
+  guide?: string;
 }
 
-/**
- * Help to connect and nothing else: no feature may depend on which bot was picked. The menus are
- * the ones in each product's docs on 2026-12-25.
- */
+/** Help to connect and nothing else: no feature may depend on which bot was picked. */
 export const BOTS: Bot[] = [
   {
-    // https://docs.grok.com/grok-bot/computer-and-apps
     id: "grok",
     name: "Grok Bot",
     logo: "grok",
     way: "say",
-    byHand:
-      "On a computer, open “Connect apps” in the sidebar and choose “Add a custom connector”. Name it Re:bots, pick “Remote HTTPS”, paste this address, then choose “Add plugin”.",
+    guide: "https://docs.grok.com/grok-bot/computer-and-apps",
   },
   {
-    // https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt
     id: "chatgpt",
     name: "ChatGPT",
     logo: "openai",
     way: "paste",
-    needs:
-      "You need ChatGPT Business, Enterprise or Edu, on the web, and an admin may have to add it. On any other plan, ChatGPT can't connect to Re:bots yet.",
-    byHand:
-      "Open chatgpt.com/plugins, press + and choose “Add custom MCP server”. Paste this address, then press “Create as a plugin”.",
-  },
-  { id: "claude", name: "Claude", logo: "claude", way: "open" },
-  { id: "claude-code", name: "Claude Code", logo: "claude", way: "run" },
-  {
-    // https://github.com/openbot-hub/openbot/blob/HEAD/src/backend/agent/mcp-tools.ts
-    id: "openbot",
-    name: "OpenBot",
-    logo: "openbot",
-    way: "say",
-    byHand:
-      "Open “Marketplace”, then “Apps”, and choose “Add custom”. Paste this address, save, then choose “Sign in”.",
+    guide:
+      "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
   },
   {
-    // https://docs.openclaw.ai/tools/mcp
+    id: "claude",
+    name: "Claude",
+    logo: "claude",
+    way: "open",
+    guide:
+      "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+  },
+  {
+    id: "claude-code",
+    name: "Claude Code",
+    logo: "claude",
+    way: "run",
+    guide: "https://code.claude.com/docs/en/mcp",
+  },
+  { id: "openbot", name: "OpenBot", logo: "openbot", way: "say" },
+  {
     id: "openclaw",
     name: "OpenClaw",
     logo: "openclaw",
     way: "say",
-    byHand:
-      "Open “Settings”, then “MCP”, and choose “Add server”. Name it rebots, pick “Streamable HTTP”, paste this address, then choose “Sign in”.",
+    guide: "https://docs.openclaw.ai/tools/mcp",
   },
   {
-    // https://hermesagent.com/docs/user-guide/features/mcp
     id: "hermes-agent",
     name: "Hermes Agent",
     logo: "hermes-agent",
     way: "say",
-    byHand:
-      "Open the MCP page of its dashboard, choose “Add” and paste this address.",
+    guide: "https://hermesagent.com/docs/user-guide/features/mcp",
   },
   { id: "another", name: "Another bot", logo: null, way: "say" },
 ];
