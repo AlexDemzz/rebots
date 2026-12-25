@@ -32,7 +32,7 @@ import {
 } from "@/components/split-screen";
 import { getUser } from "@/functions/get-user";
 import { authClient, oauthRedirect } from "@/lib/auth-client";
-import { redirectTarget } from "@/lib/redirect-target";
+import { recognizeBot, redirectTarget } from "@/lib/redirect-target";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";
 
@@ -94,15 +94,49 @@ const Destination = ({ target }: { target: string | null }) => (
   <p className="text-sm text-pretty">
     {target ? (
       <>
-        Access goes to{" "}
-        <strong className="font-medium wrap-anywhere">{target}</strong>. Allow
-        it only if that is where you started: an agent can give itself any name.
+        This request comes from{" "}
+        <strong className="font-medium wrap-anywhere">{target}</strong>. If you
+        didn&apos;t just start it there, choose Deny.
       </>
     ) : (
-      "This request doesn't say where access goes. Start again from your agent."
+      "We can't tell which app is asking. Close this page and start again from your bot."
     )}
   </p>
 );
+
+/** How the bot will show in the inbox. Recognized most of the time, so the choice stays folded. */
+const NewSource = ({
+  value,
+  onChange,
+  fallbackName,
+}: {
+  value: SourceIdentity;
+  onChange: (value: SourceIdentity) => void;
+  fallbackName: string;
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  if (isOpen) {
+    return (
+      <IdentityFields
+        value={value}
+        onChange={onChange}
+        fallbackName={fallbackName}
+      />
+    );
+  }
+  const name = value.name || fallbackName;
+  return (
+    <div className="flex items-center gap-2.5 text-sm">
+      <SourceTile source={{ ...value, name }} size="sm" />
+      <p className="min-w-0 flex-1 wrap-anywhere">
+        Name in your inbox: <span className="font-medium">{name}</span>
+      </p>
+      <Button type="button" variant="link" onClick={() => setIsOpen(true)}>
+        Change
+      </Button>
+    </div>
+  );
+};
 
 const ConsentPage = () => {
   const { client_id: clientId, redirect_uri: redirectUri } = Route.useSearch();
@@ -113,10 +147,8 @@ const ConsentPage = () => {
   const target = redirectTarget(redirectUri);
   const { sources, picked, setChoice, isLoading, readsToo } =
     useSourceChoice(clientId);
-  const [identity, setIdentity] = useState<SourceIdentity>({
-    name: "",
-    logo: null,
-  });
+  const [ownIdentity, setOwnIdentity] = useState<SourceIdentity>();
+  const identity = ownIdentity ?? recognizeBot(clientName, redirectUri);
 
   const createSource = useMutation(trpc.sources.create.mutationOptions());
   const answer = useMutation({
@@ -165,17 +197,17 @@ const ConsentPage = () => {
           <Wordmark className="self-start text-3xl" />
           <Heading>
             <HeadingTitle as="h1" className="wrap-anywhere">
-              Connect “{clientName}” to Re:bots
+              Let “{clientName}” send you questions?
             </HeadingTitle>
             <HeadingDescription>
-              It will file asks to your inbox and read your answers. It may
-              check for them once a day while an ask waits.
+              Its questions arrive in your Re:bots inbox, and it reads your
+              answers to them.
             </HeadingDescription>
           </Heading>
           <Destination target={target} />
           {sources.length > 0 ? (
             <FieldSet>
-              <FieldLegend variant="label">File its asks under</FieldLegend>
+              <FieldLegend variant="label">Which bot is it?</FieldLegend>
               <RadioGroup value={picked} onValueChange={setChoice}>
                 {sources.map((source) => (
                   <FieldLabel key={source.id} htmlFor={`source-${source.id}`}>
@@ -197,23 +229,23 @@ const ConsentPage = () => {
                   <Field orientation="horizontal">
                     <RadioGroupItem value={NEW_SOURCE} id="source-new" />
                     <FieldContent>
-                      <FieldTitle>A new platform</FieldTitle>
+                      <FieldTitle>A new bot</FieldTitle>
                     </FieldContent>
                   </Field>
                 </FieldLabel>
               </RadioGroup>
               {readsToo ? (
                 <FieldDescription>
-                  It will also read every ask and answer already in{" "}
+                  It will also read every question and answer already in{" "}
                   {readsToo.name}.
                 </FieldDescription>
               ) : null}
             </FieldSet>
           ) : null}
           {picked === NEW_SOURCE && !isLoading ? (
-            <IdentityFields
+            <NewSource
               value={identity}
-              onChange={setIdentity}
+              onChange={setOwnIdentity}
               fallbackName={clientName}
             />
           ) : null}

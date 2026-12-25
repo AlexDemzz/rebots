@@ -1,6 +1,7 @@
 import { TOOLS } from "@rebots/api/inbox/tools";
 import { SITE_REPO_URL } from "@rebots/api/repo-stars";
 import { mcpResource } from "@rebots/auth/mcp-grant";
+import { installMessage } from "@rebots/client/install";
 
 import { API_CATALOG_PATH, CONTRACT_URL, OPENAPI_PATH } from "./paths";
 
@@ -25,6 +26,8 @@ Do not use it for progress reports or logs with nothing to answer, for messages 
 ## Connect
 
 The MCP server is at ${mcpResource(origin)}. It speaks Streamable HTTP and signs in with OAuth. There is no API key.
+
+To have an agent connect itself, tell it: "${installMessage(origin)}"
 
 1. Add that address to the client as a remote MCP server. In Claude Code: \`claude mcp add --transport http rebots ${mcpResource(origin)}\`
 2. The client opens a page where the person signs in and picks the platform the agent belongs to. A first sign-in creates the account.

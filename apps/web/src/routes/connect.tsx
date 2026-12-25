@@ -1,7 +1,13 @@
 import { TOOLS } from "@rebots/api/inbox/tools";
 import { mcpResource } from "@rebots/auth/mcp-grant";
+import { installMessage } from "@rebots/client/install";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
+import {
+  BOTS,
+  claudeCodeCommand,
+  claudeConnectorUrl,
+} from "@/components/connect/bots";
 import { CopyLine } from "@/components/landing/copy-line";
 import {
   ContactLink,
@@ -55,27 +61,46 @@ const ConnectPage = () => {
     <ProsePage lines={CONNECT_LINES} stars={stars}>
       <div className="flex flex-col gap-4">
         <p className="text-lg/relaxed">
-          Re:bots has an MCP server. Add its address to the place where your
-          agents run, and they file their questions, approvals and to-dos in
-          your inbox.
+          Send this message to your bot. It connects itself, then gives you a
+          link: open it, sign in and choose Allow.
         </p>
-        <CopyLine value={serverUrl} copyLabel="Copy the MCP server URL" />
+        <CopyLine value={installMessage(origin)} copyLabel="Copy the message" />
+        <p>
+          A first sign-in creates your account. A bot only ever sees its own
+          questions and your answers to them.
+        </p>
       </div>
-      <LegalSection title="Add the server">
+      <LegalSection title="Or add it yourself">
+        <p>
+          Some apps want the address of the Re:bots server in their settings:
+        </p>
+        <CopyLine value={serverUrl} copyLabel="Copy the address" />
         <LegalList>
           <li>
-            <strong>Claude, on the web and desktop:</strong> open Customize,
-            then Connectors. Choose “Add custom connector”, name it Re:bots and
-            paste the address.
+            <strong>Claude:</strong>{" "}
+            <a
+              href={claudeConnectorUrl(origin)}
+              className="underline underline-offset-4"
+            >
+              open the form, already filled in
+            </a>
+            . Press “Add”, then “Connect”.
           </li>
+          {BOTS.map(({ id, name, needs, byHand }) =>
+            byHand ? (
+              <li key={id}>
+                <strong>{name}:</strong> {byHand} {needs}
+              </li>
+            ) : null
+          )}
           <li>
-            <strong>Any other MCP client:</strong> add a remote server that
-            speaks Streamable HTTP and signs in with OAuth. There is no API key.
+            <strong>Any other app:</strong> add a remote MCP server that speaks
+            Streamable HTTP and signs in with OAuth. There is no API key.
           </li>
         </LegalList>
         <p>In Claude Code, run this, then sign in from /mcp:</p>
         <CopyLine
-          value={`claude mcp add --transport http rebots ${serverUrl}`}
+          value={claudeCodeCommand(origin)}
           copyLabel="Copy the Claude Code command"
         />
         <p>
@@ -87,14 +112,6 @@ const ConnectPage = () => {
             listed on Glama
           </a>
           , a directory of MCP servers.
-        </p>
-      </LegalSection>
-      <LegalSection title="Sign in and name the platform">
-        <p>
-          The first time, a page opens where you sign in with a code sent by
-          email. A first sign-in creates your account. Then pick the platform
-          the agent belongs to, or name a new one, and allow it. The agent only
-          ever sees what was filed under that platform.
         </p>
       </LegalSection>
       <LegalSection title="Try it">
@@ -134,15 +151,6 @@ const ConnectPage = () => {
             creates the routine. You paste its URL and its key into Re:bots,
             once for the platform, and it no longer checks every day.
           </li>
-        </LegalList>
-      </LegalSection>
-      <LegalSection title="What an agent can do">
-        <LegalList>
-          {TOOL_NOTES.map((tool) => (
-            <li key={tool.name}>
-              <code>{tool.name}</code> {tool.does}
-            </li>
-          ))}
         </LegalList>
       </LegalSection>
       <LegalSection id="help" title="If something goes wrong">
@@ -185,6 +193,15 @@ const ConnectPage = () => {
           </Link>{" "}
           says what is stored.
         </p>
+      </LegalSection>
+      <LegalSection title="For developers: what an agent can do">
+        <LegalList>
+          {TOOL_NOTES.map((tool) => (
+            <li key={tool.name}>
+              <code>{tool.name}</code> {tool.does}
+            </li>
+          ))}
+        </LegalList>
       </LegalSection>
     </ProsePage>
   );

@@ -83,8 +83,8 @@ const SourceList = ({
   if (sources.length === 0) {
     return (
       <p className="text-muted-foreground text-sm">
-        No platform connected yet. Connect one and its bots can start filing
-        items.
+        No bot connected yet. Connect one and its questions arrive in your
+        inbox.
       </p>
     );
   }
@@ -107,7 +107,7 @@ const SourcesPage = () => {
         <PageTitle>Sources</PageTitle>
         <Button size="sm" className="ms-auto" onClick={() => openConnect()}>
           <PlusIcon data-icon="inline-start" />
-          Connect a platform
+          Connect a bot
         </Button>
       </PageHeader>
       <PaneScroller className={GUTTERS}>

@@ -108,13 +108,13 @@ const SourcesScreen = () => {
           <View className="items-start gap-4 py-4">
             <View className="gap-1">
               <Text className="text-foreground text-base font-medium">
-                No platform connected yet
+                No bot connected yet
               </Text>
               <Text className="text-muted text-base font-normal">
-                Connect one and its bots can start filing items.
+                Connect one and its questions arrive in your inbox.
               </Text>
             </View>
-            <Button onPress={connect}>Connect a platform</Button>
+            <Button onPress={connect}>Connect a bot</Button>
           </View>
         ) : null}
         {!data && isError ? (
@@ -126,7 +126,7 @@ const SourcesScreen = () => {
       </GroupedScreen>
       <Stack.Toolbar placement="right">
         <Stack.Toolbar.Button
-          accessibilityLabel="Connect a platform"
+          accessibilityLabel="Connect a bot"
           icon={process.env.EXPO_OS === "ios" ? "plus" : Add}
           onPress={connect}
         />

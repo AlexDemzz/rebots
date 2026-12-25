@@ -187,7 +187,7 @@ const SourcesNav = ({ counts }: { counts: InboxCounts | undefined }) => {
               <NavIcon>
                 <PlusIcon />
               </NavIcon>
-              <span>Connect a platform</span>
+              <span>Connect a bot</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

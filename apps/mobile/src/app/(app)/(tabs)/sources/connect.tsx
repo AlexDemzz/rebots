@@ -8,11 +8,7 @@ const ConnectScreen = () => {
   return (
     <>
       <GroupedScreen>
-        <ConnectLines>
-          You connect a platform from its own app or website, not from here. Add
-          this server where your agents run. On first use it opens a page in the
-          browser where you sign in and name the platform.
-        </ConnectLines>
+        <ConnectLines allow="then choose Allow." />
       </GroupedScreen>
       {process.env.EXPO_OS === "ios" ? (
         <Stack.Toolbar placement="right">

@@ -21,6 +21,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { z } from "zod";
 
+import { BotPicker } from "@/components/connect/connect-flow";
 import { ItemBar } from "@/components/inbox/item-bar";
 import { ItemDetail, ItemDetailSkeleton } from "@/components/inbox/item-detail";
 import { ItemRow } from "@/components/inbox/item-row";
@@ -91,12 +92,11 @@ const EmptyList = ({
   if (noSources && view === "needs") {
     return (
       <div className="flex flex-col items-start gap-3 px-2.5 py-2 text-sm">
-        <p className="text-foreground font-medium">No platform connected</p>
+        <p className="text-foreground font-medium">Which bot do you use?</p>
         <p className="text-muted-foreground">
-          Connect any platform whose bots can use an MCP server. They then file
-          their asks here, one per item.
+          Connect it once. Its questions then arrive here.
         </p>
-        <Button onClick={() => openConnect()}>Connect a platform</Button>
+        <BotPicker onPick={openConnect} />
       </div>
     );
   }

@@ -11,7 +11,7 @@ const SourcesLayout = () => (
     <Stack.Screen
       name="connect"
       options={{
-        title: "Connect a platform",
+        title: "Connect a bot",
         presentation: process.env.EXPO_OS === "ios" ? "modal" : "card",
       }}
     />

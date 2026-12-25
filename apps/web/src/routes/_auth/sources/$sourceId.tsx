@@ -378,7 +378,7 @@ const SourcePage = () => {
 
           <Section
             title="Connect"
-            description={`Add this MCP server to any agent that files under ${data.name}, then pick ${data.name} on the consent page.`}
+            description={`To connect another bot here, add this address to it, then pick ${data.name} on the page that opens.`}
           >
             <McpServerUrl />
           </Section>
