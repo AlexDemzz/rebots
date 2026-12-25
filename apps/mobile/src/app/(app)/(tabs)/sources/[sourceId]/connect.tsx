@@ -1,15 +1,25 @@
-import { GroupedScreen } from "@/components/ui/grouped-screen";
-import { ConnectLines } from "@/sources/connect-lines";
+import { useRouter } from "expo-router";
+
+import { ConnectByMessage } from "@/sources/connect-lines";
 import { SourceScreen } from "@/sources/source-screen";
 
-const ConnectAgentScreen = () => (
-  <SourceScreen>
-    {({ name }) => (
-      <GroupedScreen>
-        <ConnectLines allow={`pick ${name}, then choose Allow.`} />
-      </GroupedScreen>
-    )}
-  </SourceScreen>
-);
+const ConnectAgentScreen = () => {
+  const router = useRouter();
+  return (
+    <SourceScreen>
+      {({ id, name }) => (
+        <ConnectByMessage
+          pick={name}
+          onAddress={() =>
+            router.navigate({
+              pathname: "/sources/[sourceId]/connect-address",
+              params: { sourceId: id },
+            })
+          }
+        />
+      )}
+    </SourceScreen>
+  );
+};
 
 export default ConnectAgentScreen;

@@ -8,12 +8,10 @@ export const unstable_settings = { anchor: "index" };
 const SourcesLayout = () => (
   <Stack screenOptions={useGroupedOptions()}>
     <Stack.Screen name="index" options={{ ...TAB_ROOT, title: "Sources" }} />
+    <Stack.Screen name="connect" options={{ title: "Connect a bot" }} />
     <Stack.Screen
-      name="connect"
-      options={{
-        title: "Connect a bot",
-        presentation: process.env.EXPO_OS === "ios" ? "modal" : "card",
-      }}
+      name="connect-address"
+      options={{ title: "Add by address" }}
     />
     <Stack.Screen name="[sourceId]/index" options={{ title: "" }} />
     <Stack.Screen
@@ -23,6 +21,10 @@ const SourcesLayout = () => (
     <Stack.Screen
       name="[sourceId]/connect"
       options={{ title: "Connect another bot" }}
+    />
+    <Stack.Screen
+      name="[sourceId]/connect-address"
+      options={{ title: "Add by address" }}
     />
     <Stack.Screen name="[sourceId]/answers" options={{ title: "Answers" }} />
     <Stack.Screen

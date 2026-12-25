@@ -18,12 +18,19 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@rebots/ui/components/toggle-group";
-import { CheckIcon, CopyIcon, ExternalLinkIcon, PlusIcon } from "lucide-react";
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  CopyIcon,
+  ExternalLinkIcon,
+  PlusIcon,
+} from "lucide-react";
 import { useState } from "react";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { useAccount } from "@/components/account-menu";
 import { SourceTile } from "@/components/sources/source-tile";
+import { toast } from "@/lib/toast";
 import { useOrigin } from "@/lib/use-origin";
 
 import {
@@ -34,37 +41,43 @@ import {
 } from "./bots";
 import type { Bot, BotId } from "./bots";
 
-const BotTile = ({ bot }: { bot: Bot }) =>
-  bot.logo ? (
-    <SourceTile source={bot} size="sm" />
-  ) : (
-    <Avatar aria-hidden variant="tile" size="sm">
-      <AvatarFallback>
-        <PlusIcon className="size-[64%]" />
-      </AvatarFallback>
-    </Avatar>
-  );
+/** Stands where a bot that has no name yet will show its logo. */
+export const NewBotTile = ({
+  size,
+}: Pick<ComponentProps<typeof Avatar>, "size">) => (
+  <Avatar aria-hidden variant="tile" size={size}>
+    <AvatarFallback>
+      <PlusIcon className="size-[64%]" />
+    </AvatarFallback>
+  </Avatar>
+);
 
 export const BotPicker = ({ onPick }: { onPick: (id: BotId) => void }) => (
-  <ToggleGroup
-    aria-label="Which bot do you use?"
-    variant="outline"
-    size="tile"
-    value={[]}
-    onValueChange={([id]) => {
-      if (id) {
-        onPick(id as BotId);
-      }
-    }}
-    className="grid w-full grid-cols-2 items-stretch sm:grid-cols-4"
-  >
-    {BOTS.map((bot) => (
-      <ToggleGroupItem key={bot.id} value={bot.id}>
-        <BotTile bot={bot} />
-        {bot.name}
-      </ToggleGroupItem>
-    ))}
-  </ToggleGroup>
+  <div className="@container w-full">
+    <ToggleGroup
+      aria-label="Which bot do you use?"
+      variant="outline"
+      size="tile"
+      value={[]}
+      onValueChange={([id]) => {
+        if (id) {
+          onPick(id as BotId);
+        }
+      }}
+      className="grid w-full grid-cols-2 items-stretch @md:grid-cols-4"
+    >
+      {BOTS.map((bot) => (
+        <ToggleGroupItem key={bot.id} value={bot.id}>
+          {bot.logo ? (
+            <SourceTile source={bot} size="sm" />
+          ) : (
+            <NewBotTile size="sm" />
+          )}
+          {bot.name}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
+  </div>
 );
 
 const Step = ({
@@ -112,20 +125,27 @@ const CopyText = ({
           {value}
         </CodeBlockContent>
       </CodeBlock>
-      <Button
-        variant={variant}
-        onClick={async () => {
-          await navigator.clipboard.writeText(value);
-          setCopied(true);
-        }}
-      >
-        {copied ? (
-          <CheckIcon data-icon="inline-start" />
-        ) : (
-          <CopyIcon data-icon="inline-start" />
-        )}
-        {copied ? next : label}
-      </Button>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <Button
+          variant={variant}
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(value);
+              setCopied(true);
+            } catch {
+              toast.error("Unable to copy. Select the text and copy it.");
+            }
+          }}
+        >
+          {copied ? (
+            <CheckIcon data-icon="inline-start" />
+          ) : (
+            <CopyIcon data-icon="inline-start" />
+          )}
+          {copied ? "Copied" : label}
+        </Button>
+        <output>{copied ? next : null}</output>
+      </div>
     </>
   );
 };
@@ -166,7 +186,7 @@ const SignIn = ({ number, start }: { number: number; start: string }) => {
       title={
         <>
           {start} Sign in as <span className="wrap-anywhere">{email}</span>,
-          then choose Allow.
+          then choose “Allow”.
         </>
       }
     />
@@ -210,7 +230,7 @@ const Steps = ({ bot }: { bot: Bot }) => {
             kind="code"
             label="Copy address"
             variant="secondary"
-            next={`Copied. Paste it in ${name}`}
+            next={`Now paste it in ${name}.`}
           />
         </Step>
         <SignIn number={3} start="Install the plugin. A Re:bots page opens." />
@@ -225,7 +245,7 @@ const Steps = ({ bot }: { bot: Bot }) => {
             value={claudeCodeCommand(origin)}
             kind="code"
             label="Copy command"
-            next="Copied. Paste it in your terminal"
+            next="Now paste it in your terminal."
           />
         </Step>
         <SignIn
@@ -241,7 +261,7 @@ const Steps = ({ bot }: { bot: Bot }) => {
         <CopyText
           value={installMessage(origin)}
           label="Copy message"
-          next={`Copied. Paste it in your chat with ${name}`}
+          next={`Now paste it in your chat with ${name}.`}
         />
       </Step>
       <SignIn number={2} start="Open the link it gives you." />
@@ -250,8 +270,8 @@ const Steps = ({ bot }: { bot: Bot }) => {
 };
 
 const Status = ({ bot, allowed }: { bot: Bot; allowed: boolean }) => (
-  <output className="text-muted-foreground flex items-center gap-2 text-sm">
-    <Spinner aria-hidden className="flex-none" />
+  <output className="text-muted-foreground flex gap-2 text-sm">
+    <Spinner aria-hidden className="h-lh flex-none" />
     {allowed
       ? "Almost there. Go back to your bot and let it finish."
       : `Waiting for ${calledName(bot)}. This page changes when it connects.`}
@@ -273,7 +293,7 @@ export const Connected = ({ name }: { name: string }) => (
       <CopyText
         value="Ask me a test question in Re:bots."
         label="Copy message"
-        next={`Copied. Paste it in your chat with ${name}`}
+        next={`Now paste it in your chat with ${name}.`}
       />
     </div>
   </div>
@@ -298,16 +318,20 @@ export const ConnectSteps = ({
       </ol>
       <Status bot={bot} allowed={allowed} />
       <Collapsible>
-        <div className="flex w-full items-center justify-between">
-          <CollapsibleTrigger render={<Button variant="link" />}>
-            It didn&apos;t work?
-          </CollapsibleTrigger>
-          <Button variant="link" onClick={onBack}>
-            Choose another bot
+        <div className="flex flex-wrap gap-3">
+          <Button variant="secondary" onClick={onBack}>
+            Back
           </Button>
+          <CollapsibleTrigger render={<Button variant="secondary" />}>
+            It didn&apos;t work?
+            <ChevronDownIcon
+              data-icon="inline-end"
+              className="group-aria-expanded/button:rotate-180"
+            />
+          </CollapsibleTrigger>
         </div>
         <CollapsibleContent>
-          <div className="flex flex-col gap-2.5 pt-3 text-pretty">
+          <div className="flex flex-col gap-2.5 pt-4 text-pretty">
             <p>
               {bot.byHand ??
                 "Look for Connectors, Plugins or Connected apps in your bot's settings. Add one by its address, and paste this. If it asks for a type, pick remote MCP server (Streamable HTTP), with OAuth sign-in."}
@@ -315,7 +339,8 @@ export const ConnectSteps = ({
             <Address />
             <p>
               You allowed it, but nothing changes here? You may have signed in
-              with another email. This inbox belongs to {email}.
+              with another email. This inbox belongs to{" "}
+              <span className="wrap-anywhere">{email}</span>.
             </p>
           </div>
         </CollapsibleContent>

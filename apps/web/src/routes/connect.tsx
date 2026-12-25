@@ -62,7 +62,7 @@ const ConnectPage = () => {
       <div className="flex flex-col gap-4">
         <p className="text-lg/relaxed">
           Send this message to your bot. It connects itself, then gives you a
-          link: open it, sign in and choose Allow.
+          link: open it, sign in and choose “Allow”.
         </p>
         <CopyLine
           kind="message"
@@ -95,7 +95,7 @@ const ConnectPage = () => {
           {BOTS.map(({ id, name, needs, byHand }) =>
             byHand ? (
               <li key={id}>
-                <strong>{name}:</strong> {byHand} {needs}
+                <strong>{name}:</strong> {needs} {byHand}
               </li>
             ) : null
           )}
@@ -121,7 +121,7 @@ const ConnectPage = () => {
         </p>
       </LegalSection>
       <LegalSection title="Try it">
-        <p>Ask your agent one of these:</p>
+        <p>Ask your bot one of these:</p>
         <LegalList>
           {PROMPTS.map((prompt) => (
             <li key={prompt}>{prompt}</li>
@@ -136,26 +136,26 @@ const ConnectPage = () => {
           >
             your inbox
           </Link>
-          . The agent asks you in chat too, so you can answer in either place.
+          . The bot asks you in chat too, so you can answer in either place.
         </p>
       </LegalSection>
       <LegalSection id="answers" title="How your answers get back">
         <LegalList>
           <li>
-            <strong>In chat:</strong> the agent acts right away and takes the
-            ask out of your inbox.
+            <strong>In chat:</strong> the bot acts right away and takes the ask
+            out of your inbox.
           </li>
           <li>
-            <strong>In your inbox:</strong> there is nothing to set up. The
-            agent gets your answer the next time it files or withdraws an ask.
-            One that can schedule its own runs also checks once a day while it
-            waits for you, and stops when an ask has not changed for 3 days.
+            <strong>In your inbox:</strong> there is nothing to set up. The bot
+            gets your answer the next time it files or withdraws an ask. One
+            that can schedule its own runs also checks once a day while it waits
+            for you, and stops when an ask has not changed for 3 days.
           </li>
           <li>
-            <strong>At once:</strong> if your platform can start a routine by
-            webhook, tell your agent “Set up instant answers for Re:bots”. It
-            creates the routine. You paste its URL and its key into Re:bots,
-            once for the platform, and it no longer checks every day.
+            <strong>At once:</strong> if your bot can start a routine by
+            webhook, tell it “Set up instant answers for Re:bots”. It creates
+            the routine. You paste its URL and its key into Re:bots once, and it
+            no longer checks every day.
           </li>
         </LegalList>
       </LegalSection>
@@ -163,32 +163,31 @@ const ConnectPage = () => {
         <LegalList>
           <li>
             <strong>An ask was refused:</strong> it held several questions. The
-            error tells the agent to file one item per question.
+            error tells the bot to file one item per question.
           </li>
           <li>
-            <strong>The agent does not see your answer:</strong> an answer can
-            be undone for about eight seconds. After that, ask the agent to pick
-            up its answers, or{" "}
+            <strong>The bot does not see your answer:</strong> an answer can be
+            undone for about eight seconds. After that, ask the bot to pick up
+            its answers, or{" "}
             <a href="#answers" className="underline underline-offset-4">
               have them sent at once
             </a>
             .
           </li>
           <li>
-            <strong>The agent asks in chat, but nothing lands here:</strong>{" "}
-            some agents only see the names of their tools and don&apos;t open
-            Re:bots on their own. Tell yours to use Re:bots for what it needs
-            from you.
+            <strong>The bot asks in chat, but nothing lands here:</strong> some
+            bots only see the names of their tools and don&apos;t open Re:bots
+            on their own. Tell yours to use Re:bots for what it needs from you.
           </li>
           <li>
-            <strong>The agent lost access:</strong> remove the server from your
-            client, add it again and pick the same platform. Your items are
-            still there.
+            <strong>The bot lost access:</strong> remove Re:bots from its
+            settings, connect it again and pick the same name under “Which bot
+            is it?”. Its questions are still there.
           </li>
           <li>
-            <strong>You want to disconnect:</strong> open the platform in
-            Re:bots. Disconnect beside an agent cuts it off and keeps what it
-            filed. Disconnecting the whole platform erases that too.
+            <strong>You want to disconnect:</strong> open it under “Sources” in
+            Re:bots. “Disconnect” beside one agent cuts it off and keeps what it
+            filed. Disconnecting the whole source erases that too.
           </li>
         </LegalList>
         <p>

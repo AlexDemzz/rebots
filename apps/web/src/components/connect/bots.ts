@@ -38,7 +38,7 @@ export const BOTS: Bot[] = [
     logo: "grok",
     way: "say",
     byHand:
-      "On a computer, open Connect apps in the sidebar and choose Add a custom connector. Name it Re:bots, pick Remote HTTPS, paste this address, then choose Add plugin.",
+      "On a computer, open “Connect apps” in the sidebar and choose “Add a custom connector”. Name it Re:bots, pick “Remote HTTPS”, paste this address, then choose “Add plugin”.",
   },
   {
     // https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt
@@ -49,7 +49,7 @@ export const BOTS: Bot[] = [
     needs:
       "You need ChatGPT Business, Enterprise or Edu, on the web, and an admin may have to add it. On any other plan, ChatGPT can't connect to Re:bots yet.",
     byHand:
-      "Open chatgpt.com/plugins, press + and choose Add custom MCP server. Paste this address, then press Create as a plugin.",
+      "Open chatgpt.com/plugins, press + and choose “Add custom MCP server”. Paste this address, then press “Create as a plugin”.",
   },
   { id: "claude", name: "Claude", logo: "claude", way: "open" },
   { id: "claude-code", name: "Claude Code", logo: "claude", way: "run" },
@@ -60,7 +60,7 @@ export const BOTS: Bot[] = [
     logo: "openbot",
     way: "say",
     byHand:
-      "Open Marketplace, then Apps, and choose Add custom. Paste this address, save, then choose Sign in.",
+      "Open “Marketplace”, then “Apps”, and choose “Add custom”. Paste this address, save, then choose “Sign in”.",
   },
   {
     // https://docs.openclaw.ai/tools/mcp
@@ -69,7 +69,7 @@ export const BOTS: Bot[] = [
     logo: "openclaw",
     way: "say",
     byHand:
-      "Open Settings, then MCP, and choose Add server. Name it rebots, pick Streamable HTTP, paste this address, then choose Sign in.",
+      "Open “Settings”, then “MCP”, and choose “Add server”. Name it rebots, pick “Streamable HTTP”, paste this address, then choose “Sign in”.",
   },
   {
     // https://hermesagent.com/docs/user-guide/features/mcp
@@ -78,7 +78,7 @@ export const BOTS: Bot[] = [
     logo: "hermes-agent",
     way: "say",
     byHand:
-      "Open the MCP page of its dashboard, choose Add and paste this address.",
+      "Open the MCP page of its dashboard, choose “Add” and paste this address.",
   },
   { id: "another", name: "Another bot", logo: null, way: "say" },
 ];

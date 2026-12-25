@@ -7,6 +7,7 @@ const RoutineScreen = () => (
   <GroupedScreen>
     <CopyBlock
       label="Instructions for the routine that receives the webhook"
+      name="instructions"
       value={ANSWERS_ROUTINE_RULES}
     />
   </GroupedScreen>

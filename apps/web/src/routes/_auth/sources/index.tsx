@@ -113,8 +113,7 @@ const SourcesPage = () => {
       <PaneScroller className={GUTTERS}>
         <div className="mx-auto flex max-w-2xl flex-col gap-6 px-6 pt-3 pb-12">
           <p className="text-muted-foreground text-sm">
-            Each platform files items over MCP and gets answers back its own
-            way.
+            The bots you connected, and how each one gets your answers.
           </p>
 
           <SourceList sources={sources.data} now={sources.dataUpdatedAt} />

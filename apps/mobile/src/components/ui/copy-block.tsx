@@ -1,6 +1,6 @@
 import * as Clipboard from "expo-clipboard";
 import { useEffect, useState } from "react";
-import { Share, Text, View } from "react-native";
+import { AccessibilityInfo, Share, Text, View } from "react-native";
 
 import { haptics } from "@/lib/haptics";
 
@@ -11,11 +11,14 @@ const COPIED_MS = 2000;
 /** Text to take elsewhere: to paste on this phone, or to send to the computer where the agent runs. */
 export const CopyBlock = ({
   label,
+  name,
   value,
   help,
   isMessage = false,
 }: {
   label: string;
+  /** What the buttons copy and share, for a screen reader. */
+  name: string;
   value: string;
   help?: string;
   /** A sentence to send to someone, rather than something a machine reads. */
@@ -29,8 +32,6 @@ export const CopyBlock = ({
     const timer = setTimeout(() => setIsCopied(false), COPIED_MS);
     return () => clearTimeout(timer);
   }, [isCopied]);
-
-  const what = isMessage ? "message" : label;
 
   return (
     <View className="gap-1.5">
@@ -53,13 +54,13 @@ export const CopyBlock = ({
         </Text>
         <View className="flex-row flex-wrap gap-3">
           <Button
-            variant={isMessage ? "default" : "secondary"}
             size="sm"
-            accessibilityLabel={`Copy ${what}`}
+            accessibilityLabel={isCopied ? "Copied" : `Copy ${name}`}
             onPress={async () => {
               await Clipboard.setStringAsync(value);
               haptics.select();
               setIsCopied(true);
+              AccessibilityInfo.announceForAccessibility("Copied");
             }}
           >
             {isCopied ? "Copied" : "Copy"}
@@ -67,7 +68,7 @@ export const CopyBlock = ({
           <Button
             variant="secondary"
             size="sm"
-            accessibilityLabel={`Share ${what}`}
+            accessibilityLabel={`Share ${name}`}
             onPress={() => {
               Share.share({ message: value });
             }}

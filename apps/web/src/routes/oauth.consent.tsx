@@ -18,6 +18,7 @@ import { useState } from "react";
 import { z } from "zod";
 
 import { Wordmark } from "@/components/brand/wordmark";
+import { NewBotTile } from "@/components/connect/connect-flow";
 import { recognizeBot } from "@/components/connect/recognize-bot";
 import {
   Heading,
@@ -63,7 +64,7 @@ const answerConsent = async (accept: boolean, sourceId?: string) => {
   });
   const next = oauthRedirect(data);
   if (error || !next) {
-    throw new Error(error?.message ?? "The authorization request expired.");
+    throw new Error("This request expired. Start again from your bot.");
   }
   window.location.assign(next);
 };
@@ -96,13 +97,16 @@ const Destination = ({ target }: { target: string | null }) => (
       <>
         This request comes from{" "}
         <strong className="font-medium wrap-anywhere">{target}</strong>. If you
-        didn&apos;t just start it there, choose Deny.
+        didn&apos;t just start it there, choose “Deny”.
       </>
     ) : (
       "We can't tell which app is asking. Close this page and start again from your bot."
     )}
   </p>
 );
+
+const focusPicked = (fields: HTMLDivElement | null) =>
+  fields?.querySelector<HTMLElement>("[aria-pressed=true]")?.focus();
 
 /** How the bot will show in the inbox. Recognized most of the time, so the choice stays folded. */
 const NewSource = ({
@@ -117,11 +121,13 @@ const NewSource = ({
   const [isOpen, setIsOpen] = useState(false);
   if (isOpen) {
     return (
-      <IdentityFields
-        value={value}
-        onChange={onChange}
-        fallbackName={fallbackName}
-      />
+      <div ref={focusPicked}>
+        <IdentityFields
+          value={value}
+          onChange={onChange}
+          fallbackName={fallbackName}
+        />
+      </div>
     );
   }
   const name = value.name || fallbackName;
@@ -129,11 +135,16 @@ const NewSource = ({
     <div className="flex items-center gap-2.5 text-sm">
       <SourceTile source={{ ...value, name }} size="sm" />
       <p className="min-w-0 flex-1 wrap-anywhere">
-        Name in your inbox: <span className="font-medium">{name}</span>
+        Name in your inbox: <span className="font-medium">{name}</span>{" "}
+        <Button
+          type="button"
+          variant="link"
+          className="ms-1"
+          onClick={() => setIsOpen(true)}
+        >
+          Change
+        </Button>
       </p>
-      <Button type="button" variant="link" onClick={() => setIsOpen(true)}>
-        Change
-      </Button>
     </div>
   );
 };
@@ -229,7 +240,9 @@ const ConsentPage = () => {
                   <Field orientation="horizontal">
                     <RadioGroupItem value={NEW_SOURCE} id="source-new" />
                     <FieldContent>
-                      <FieldTitle>A new bot</FieldTitle>
+                      <FieldTitle>
+                        <NewBotTile size="xs" />A new bot
+                      </FieldTitle>
                     </FieldContent>
                   </Field>
                 </FieldLabel>
@@ -264,7 +277,7 @@ const ConsentPage = () => {
               size="lg"
               disabled={answered || isLoading || !picked || !target}
             >
-              {answer.isPending ? "Connecting…" : "Allow"}
+              {answer.isPending && answer.variables ? "Connecting…" : "Allow"}
             </Button>
           </div>
         </form>

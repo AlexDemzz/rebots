@@ -314,6 +314,7 @@ The app's rules, with the system's own parts: tab bar, header and its title, men
 
 - **Titles.** The first page of each tab has the system's large title on iPhone, the cards included. A page starts on its title's edge.
 - **One left edge.** What stands outside a card starts on the edge of the cards. Only the label and the note of a group are set in, on the text of its rows. A divider starts on the text and runs to the end of the card.
+- **A rarer way.** When a screen has one main way and one for fewer people, the second is a row with a chevron that opens its own screen, as in the system's Settings. No accordion, no tabs.
 - **Two panes.** From 640 points wide (an open iPhone Duo, a tablet), the List layout keeps the list and opens the ask beside it. The cards stay one pile. There is no sidebar at any size: the filter button and the tab bar stay.
 - **Safe area.** An iPhone Duo keeps its clock and its bars in a column at the side. Every page is inside the safe area on its four sides, sheets stay below the clock.
 - **Answers.** They stay at the bottom, on top of the keyboard, and grow upward. The reply field grows with its text, then scrolls.

@@ -33,25 +33,30 @@ const botOf = (id: BotId | undefined) => BOTS.find((bot) => bot.id === id);
 
 const ConnectBot = ({ bot, onBack }: { bot: Bot; onBack: () => void }) => {
   const { state, source } = useConnection();
-  if (state === "connected") {
-    return (
-      <>
-        <DialogHeader>
-          <div className="flex items-center gap-2">
-            <CheckIcon aria-hidden className="text-success size-5" />
-            <DialogTitle>{source.name} is connected</DialogTitle>
-          </div>
-        </DialogHeader>
-        <Connected name={source.name} />
-      </>
-    );
-  }
+  const isConnected = state === "connected";
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Connect {calledName(bot)}</DialogTitle>
+        {isConnected ? (
+          <div className="flex gap-2">
+            <CheckIcon aria-hidden className="text-success size-5 flex-none" />
+            <DialogTitle className="min-w-0 wrap-anywhere">
+              {source.name} is connected
+            </DialogTitle>
+          </div>
+        ) : (
+          <DialogTitle>Connect {calledName(bot)}</DialogTitle>
+        )}
       </DialogHeader>
-      <ConnectSteps bot={bot} allowed={state === "allowed"} onBack={onBack} />
+      {isConnected ? (
+        <Connected name={source.name} />
+      ) : (
+        <ConnectSteps bot={bot} allowed={state === "allowed"} onBack={onBack} />
+      )}
+      {/* The owner is often in another window by then: said aloud, since nothing here has the focus. */}
+      <output className="sr-only">
+        {isConnected ? `${source.name} is connected` : null}
+      </output>
     </>
   );
 };

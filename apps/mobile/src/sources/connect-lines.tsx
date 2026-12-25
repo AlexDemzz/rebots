@@ -1,26 +1,57 @@
 import { installMessage } from "@rebots/client/install";
-import { Text } from "react-native";
 
 import { CopyBlock } from "@/components/ui/copy-block";
+import { Group, GroupRow } from "@/components/ui/group";
+import { GroupedScreen } from "@/components/ui/grouped-screen";
 import { API_URL } from "@/lib/env";
 
-/** How to connect a bot from a phone: a message to send it, or the address for its settings. */
-export const ConnectLines = ({ allow }: { allow: string }) => (
-  <>
+const allow = (pick?: string) =>
+  `sign in with the same email as here,${pick ? ` pick ${pick},` : ""} then choose “Allow”.`;
+
+/** Most bots connect themselves when they are told to. `pick` is the source the bot joins. */
+export const ConnectByMessage = ({
+  pick,
+  onAddress,
+}: {
+  pick?: string;
+  onAddress: () => void;
+}) => (
+  <GroupedScreen>
     <CopyBlock
       label="Send this message to your bot"
+      name="message"
       value={installMessage(API_URL)}
       isMessage
-      help={`It gives you a link. Open it, sign in with the same email as here, ${allow}`}
+      help={`It gives you a link. Open it, ${allow(pick)}`}
     />
-    <Text className="text-foreground text-base font-normal">
-      Your bot can&apos;t do it? Look for Connectors, Plugins or Connected apps
-      in its settings, and add one by this address.
-    </Text>
+    <Group>
+      <GroupRow
+        title="Add it in your bot's settings"
+        description="For Claude, ChatGPT and other bots that can't connect from a message."
+        accessory="chevron"
+        onPress={onAddress}
+      />
+    </Group>
+  </GroupedScreen>
+);
+
+/** The way in for the others: the address, and what their form may ask with it. */
+export const ConnectByAddress = ({ pick }: { pick?: string }) => (
+  <GroupedScreen>
     <CopyBlock
       label="Re:bots address"
+      name="address"
       value={`${API_URL}/mcp`}
-      help="If it asks for a type, pick remote MCP server (Streamable HTTP), with OAuth sign-in."
+      help={`In your bot's settings, look for “Connectors”, “Plugins” or “Connected apps”, and add this address. Then ${allow(pick)}`}
     />
-  </>
+    <Group
+      title="If it asks for more"
+      footer="ChatGPT needs a Business, Enterprise or Edu plan, on the web."
+    >
+      <GroupRow title="Name" value="Re:bots" />
+      <GroupRow title="Type" value="Remote MCP server" />
+      <GroupRow title="Transport" value="Streamable HTTP" />
+      <GroupRow title="Sign-in" value="OAuth" />
+    </Group>
+  </GroupedScreen>
 );

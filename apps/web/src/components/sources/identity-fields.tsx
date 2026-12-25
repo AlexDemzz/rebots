@@ -65,7 +65,7 @@ export const IdentityFields = ({
           deselectable={false}
           value={[value.logo ?? OTHER]}
           onValueChange={([id]) => pick(id)}
-          className="grid w-full grid-cols-3"
+          className="grid w-full grid-cols-3 items-stretch"
         >
           {PLATFORMS.map((platform) => (
             <ToggleGroupItem key={platform.id} value={platform.id}>
