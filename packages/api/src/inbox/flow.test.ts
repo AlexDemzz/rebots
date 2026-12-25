@@ -604,6 +604,15 @@ describe("deadlines", () => {
     expect(again.outcome).toBe("reopened");
   });
 
+  it("does not announce an ask that expired as an answer", async () => {
+    const harness = await setup({ webhook: false });
+    await expireAsks(harness, ["a"]);
+
+    await expect(harness.api.answersReady([ask.bot])).resolves.toStrictEqual(
+      []
+    );
+  });
+
   it("keeps the routine alive while expired asks are left to pick up", async () => {
     const harness = await setup({ webhook: false });
     await expireAsks(harness, ["a", "b", "c"]);

@@ -83,6 +83,10 @@ export const BOTS: Bot[] = [
   { id: "another", name: "Another bot", logo: null, way: "say" },
 ];
 
+/** What to call it in a sentence. */
+export const calledName = ({ id, name }: Bot) =>
+  id === "another" ? "your bot" : name;
+
 /** Claude's own link to its connector form, filled in: https://claude.com/docs/connectors/building/directory-vs-custom */
 export const claudeConnectorUrl = (origin: string) => {
   const url = new URL("https://claude.ai/customize/connectors");

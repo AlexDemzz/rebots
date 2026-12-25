@@ -64,7 +64,11 @@ const ConnectPage = () => {
           Send this message to your bot. It connects itself, then gives you a
           link: open it, sign in and choose Allow.
         </p>
-        <CopyLine value={installMessage(origin)} copyLabel="Copy the message" />
+        <CopyLine
+          kind="message"
+          value={installMessage(origin)}
+          copyLabel="Copy the message"
+        />
         <p>
           A first sign-in creates your account. A bot sees the questions filed
           under the name you give it there, and your answers to them. Bots under
@@ -221,7 +225,7 @@ export const Route = createFileRoute("/connect")({
       path: "/connect",
       title: "Connect your agents · Re:bots",
       description:
-        "Add the Re:bots MCP server to Claude, Claude Code or any MCP client, and get every question from your agents in one inbox.",
+        "Send your bot one message and it connects to Re:bots by itself. Steps for Grok Bot, Claude, Claude Code, ChatGPT, OpenBot, OpenClaw and Hermes Agent.",
       image: CONNECT_OG_IMAGE,
     }),
   component: ConnectPage,

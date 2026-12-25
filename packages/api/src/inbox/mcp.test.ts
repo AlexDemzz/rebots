@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import {
+  ACT_NOW,
   AGENT_RULES,
   ANSWERS_WAIT,
   ASK_IN_CHAT,
@@ -232,14 +233,23 @@ describe("MCP", () => {
     const undoable = await file("second");
     advance(MINUTE);
     const ready = await file("third");
-    await client.callTool({ name: TOOLS.listAnswers, arguments: {} });
+    const listed = await client.callTool({
+      name: TOOLS.listAnswers,
+      arguments: {},
+    });
     const pickedUp = await file("fourth");
+    const nothing = await client.callTool({
+      name: TOOLS.listAnswers,
+      arguments: {},
+    });
 
     const fact = answersReady(ask.bot, 1);
 
     expect(
       [undoable, ready, pickedUp].map((result) => result.includes(fact))
     ).toStrictEqual([false, true, false]);
+    expect(listed.content).toContainEqual({ type: "text", text: ACT_NOW });
+    expect(nothing.content).toHaveLength(1);
   });
 
   it("declares as read-only only the tools that change nothing", async () => {

@@ -10,9 +10,10 @@ export const ConnectLines = ({ allow }: { allow: string }) => (
     <CopyBlock
       label="Send this message to your bot"
       value={installMessage(API_URL)}
+      isMessage
       help={`It gives you a link. Open it, sign in with the same email as here, ${allow}`}
     />
-    <Text className="text-foreground px-4 text-base font-normal">
+    <Text className="text-foreground text-base font-normal">
       Your bot can&apos;t do it? Look for Connectors, Plugins or Connected apps
       in its settings, and add one by this address.
     </Text>

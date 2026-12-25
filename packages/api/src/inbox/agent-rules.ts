@@ -33,6 +33,9 @@ export const ANSWERS_WAIT = `This source has no working webhook: an answer given
 export const ANSWERS_ARE_SENT =
   "This source has a webhook: an answer given in the inbox is sent to it, with no pickup routine.";
 
+/** Comes with the answers themselves: without it an agent busy with something else reads them and moves on. */
+export const ACT_NOW = `These are handed to you once. In this run, before you write to the owner: for each one, check that it isn't already done, act on it, then call ${TOOLS.resolveItem}.`;
+
 /** What the routine a webhook starts has to do with each event. */
 export const ANSWERS_ROUTINE_RULES = `## Inbox answers routine (Re:bots)
 
@@ -50,7 +53,7 @@ export const instantAnswers = (sourceUrl: string) =>
 
 1. If your platform can start a routine by webhook, create one named "Re:bots instant answers" with the instructions below. If it can't, tell the owner that this platform has no webhook routines and that you keep checking once a day, and stop here.
 2. Tell the owner to open ${sourceUrl}, choose "Send them to a webhook" and paste two things there: the webhook's URL, and its key or signing secret. Say where your platform shows each one, and which check to pick: "Signed (Standard Webhooks)", "Bearer token" or "Secret in the URL". The key goes in that page only, never in this chat.
-3. Once they say it is saved, delete your "Re:bots answers" routine that checks once a day.
+3. Once it is saved, ask them to press "Send a test event" on that page. When they say it was delivered, delete your "Re:bots answers" routine that checks once a day.
 
 Instructions of the routine:
 

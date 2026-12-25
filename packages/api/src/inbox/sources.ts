@@ -162,9 +162,15 @@ export const deleteSource = async (db: InboxDatabase, sourceId: string) => {
   await db.delete(source).where(eq(source.id, sourceId));
 };
 
-const recordCall = async (db: InboxDatabase, row: SourceRow, now: Date) => {
+/** Notes a call at most once a minute, and always the first one after an agent was let in. */
+const recordCall = async (
+  db: InboxDatabase,
+  row: SourceRow,
+  { allowedAt, now }: { allowedAt: Date | null; now: Date }
+) => {
   if (
     !row.lastSeenAt ||
+    (allowedAt && row.lastSeenAt <= allowedAt) ||
     now.getTime() - row.lastSeenAt.getTime() > LAST_SEEN_THROTTLE_MS
   ) {
     await db
@@ -196,7 +202,7 @@ export const authenticateGrant = async (
   const parsed = grantSchema.safeParse(grant);
   const [row] = parsed.success
     ? await db
-        .select({ source })
+        .select({ source, allowedAt: oauthConsent.updatedAt })
         .from(source)
         .innerJoin(
           oauthConsent,
@@ -219,5 +225,5 @@ export const authenticateGrant = async (
       hint: "Connect again and pick a source on the consent page.",
     });
   }
-  return recordCall(db, row.source, now);
+  return recordCall(db, row.source, { allowedAt: row.allowedAt, now });
 };

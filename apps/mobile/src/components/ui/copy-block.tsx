@@ -13,10 +13,13 @@ export const CopyBlock = ({
   label,
   value,
   help,
+  isMessage = false,
 }: {
   label: string;
   value: string;
   help?: string;
+  /** A sentence to send to someone, rather than something a machine reads. */
+  isMessage?: boolean;
 }) => {
   const [isCopied, setIsCopied] = useState(false);
   useEffect(() => {
@@ -38,7 +41,11 @@ export const CopyBlock = ({
       <View className="bg-surface gap-4 rounded-4xl p-4">
         <Text
           selectable
-          className="text-foreground ios:font-[family-name:Menlo] android:font-[family-name:monospace] text-sm leading-5"
+          className={
+            isMessage
+              ? "text-foreground text-base font-normal"
+              : "text-foreground ios:font-[family-name:Menlo] android:font-[family-name:monospace] text-sm leading-5"
+          }
         >
           {value}
         </Text>

@@ -26,7 +26,12 @@ import { useAccount } from "@/components/account-menu";
 import { SourceTile } from "@/components/sources/source-tile";
 import { useOrigin } from "@/lib/use-origin";
 
-import { BOTS, claudeCodeCommand, claudeConnectorUrl } from "./bots";
+import {
+  BOTS,
+  calledName,
+  claudeCodeCommand,
+  claudeConnectorUrl,
+} from "./bots";
 import type { Bot, BotId } from "./bots";
 
 const BotTile = ({ bot }: { bot: Bot }) =>
@@ -88,6 +93,7 @@ const CopyText = ({
   label,
   next,
   variant,
+  kind = "message",
 }: {
   value: string;
   label: string;
@@ -95,12 +101,14 @@ const CopyText = ({
   next: string;
   /** `secondary` where another button of the step comes first. */
   variant?: "secondary";
+  /** `code` for what a machine reads: a command, an address. */
+  kind?: "code" | "message";
 }) => {
   const [copied, setCopied] = useState(false);
   return (
     <>
       <CodeBlock size="sm">
-        <CodeBlockContent wrap variant="message" tabIndex={-1}>
+        <CodeBlockContent wrap variant={kind} tabIndex={-1}>
           {value}
         </CodeBlockContent>
       </CodeBlock>
@@ -167,7 +175,7 @@ const SignIn = ({ number, start }: { number: number; start: string }) => {
 
 const Steps = ({ bot }: { bot: Bot }) => {
   const origin = useOrigin();
-  const it = bot.id === "another" ? "your bot" : bot.name;
+  const name = calledName(bot);
   if (bot.way === "open") {
     return (
       <>
@@ -175,7 +183,7 @@ const Steps = ({ bot }: { bot: Bot }) => {
           number={1}
           title="Open Claude. A window called “Add custom connector” is there, already filled in. Press “Add”."
         >
-          <OpenSite name={it} href={claudeConnectorUrl(origin)} />
+          <OpenSite name={name} href={claudeConnectorUrl(origin)} />
         </Step>
         <SignIn
           number={2}
@@ -191,7 +199,7 @@ const Steps = ({ bot }: { bot: Bot }) => {
           number={1}
           title="Open your ChatGPT plugins with this button. There, press + and choose “Add custom MCP server”."
         >
-          <OpenSite name={it} href="https://chatgpt.com/plugins" />
+          <OpenSite name={name} href="https://chatgpt.com/plugins" />
         </Step>
         <Step
           number={2}
@@ -199,9 +207,10 @@ const Steps = ({ bot }: { bot: Bot }) => {
         >
           <CopyText
             value={mcpResource(origin)}
+            kind="code"
             label="Copy address"
             variant="secondary"
-            next={`Copied. Paste it in ${it}`}
+            next={`Copied. Paste it in ${name}`}
           />
         </Step>
         <SignIn number={3} start="Install the plugin. A Re:bots page opens." />
@@ -214,24 +223,25 @@ const Steps = ({ bot }: { bot: Bot }) => {
         <Step number={1} title="Run this in your terminal">
           <CopyText
             value={claudeCodeCommand(origin)}
+            kind="code"
             label="Copy command"
             next="Copied. Paste it in your terminal"
           />
         </Step>
         <SignIn
           number={2}
-          start={`Start ${it}, type /mcp and pick rebots. A Re:bots page opens.`}
+          start={`Start ${name}, type /mcp and pick rebots. A Re:bots page opens.`}
         />
       </>
     );
   }
   return (
     <>
-      <Step number={1} title={`Send this message to ${it}`}>
+      <Step number={1} title={`Send this message to ${name}`}>
         <CopyText
           value={installMessage(origin)}
           label="Copy message"
-          next={`Copied. Paste it in your chat with ${it}`}
+          next={`Copied. Paste it in your chat with ${name}`}
         />
       </Step>
       <SignIn number={2} start="Open the link it gives you." />
@@ -244,7 +254,7 @@ const Status = ({ bot, allowed }: { bot: Bot; allowed: boolean }) => (
     <Spinner aria-hidden className="flex-none" />
     {allowed
       ? "Almost there. Go back to your bot and let it finish."
-      : `Waiting for ${bot.id === "another" ? "your bot" : bot.name}. This page changes when it connects.`}
+      : `Waiting for ${calledName(bot)}. This page changes when it connects.`}
   </output>
 );
 

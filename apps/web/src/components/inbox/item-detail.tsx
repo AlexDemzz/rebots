@@ -73,7 +73,7 @@ const DeliveryDetail = ({
       </p>
     );
   }
-  if (item.deliveryState === "awaiting_pickup") {
+  if (item.status === "answered" && item.deliveryState === "awaiting_pickup") {
     return (
       <p className="text-muted-foreground text-sm">
         {item.source.name} gets it the next time it calls Re:bots.{" "}

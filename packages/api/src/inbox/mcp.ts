@@ -4,6 +4,7 @@ import { SOURCE_CLAIM, mcpResourceMetadata } from "@rebots/auth/mcp-grant";
 import { z } from "zod";
 
 import {
+  ACT_NOW,
   AGENT_RULES,
   ANSWERS_ARE_SENT,
   ANSWERS_WAIT,
@@ -157,7 +158,18 @@ A scheduled run that finds no items and nothing unfinished ends in silence, with
         openWorldHint: false,
       },
     },
-    (query) => run(() => api.listAnswers(query))
+    (query) =>
+      run(
+        () => api.listAnswers(query),
+        (page) => ({
+          content: [
+            ...asResult(page).content,
+            ...texts(
+              page.items.length + page.unfinished.length ? [ACT_NOW] : []
+            ),
+          ],
+        })
+      )
   );
 
   server.registerTool(

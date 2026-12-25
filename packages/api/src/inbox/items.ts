@@ -745,7 +745,7 @@ const countWhere = async (
   return row?.value ?? 0;
 };
 
-/** What a call to list_answers would return for this bot now. */
+/** The answers a call to list_answers would return for this bot now. An ask that expired without one can wait for it. */
 export const countReady = async (
   db: InboxDatabase,
   owner: SourceRow,
@@ -754,6 +754,7 @@ export const countReady = async (
   (await countWhere(
     db,
     inScope(owner.id, input.bot),
+    eq(item.status, "answered"),
     unclaimed(db, owner, input.now)
   )) +
   (await countWhere(db, inScope(owner.id, input.bot), unfinished(input.now)));

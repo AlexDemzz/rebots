@@ -8,7 +8,7 @@ import {
 import { CheckIcon } from "lucide-react";
 import { useState } from "react";
 
-import { BOTS } from "@/components/connect/bots";
+import { BOTS, calledName } from "@/components/connect/bots";
 import type { Bot, BotId } from "@/components/connect/bots";
 import {
   BotPicker,
@@ -49,9 +49,7 @@ const ConnectBot = ({ bot, onBack }: { bot: Bot; onBack: () => void }) => {
   return (
     <>
       <DialogHeader>
-        <DialogTitle>
-          Connect {bot.id === "another" ? "your bot" : bot.name}
-        </DialogTitle>
+        <DialogTitle>Connect {calledName(bot)}</DialogTitle>
       </DialogHeader>
       <ConnectSteps bot={bot} allowed={state === "allowed"} onBack={onBack} />
     </>

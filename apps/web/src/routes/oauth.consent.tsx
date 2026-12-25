@@ -18,6 +18,7 @@ import { useState } from "react";
 import { z } from "zod";
 
 import { Wordmark } from "@/components/brand/wordmark";
+import { recognizeBot } from "@/components/connect/recognize-bot";
 import {
   Heading,
   HeadingDescription,
@@ -32,7 +33,7 @@ import {
 } from "@/components/split-screen";
 import { getUser } from "@/functions/get-user";
 import { authClient, oauthRedirect } from "@/lib/auth-client";
-import { recognizeBot, redirectTarget } from "@/lib/redirect-target";
+import { redirectTarget } from "@/lib/redirect-target";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";
 
@@ -75,10 +76,9 @@ const useSourceChoice = (clientId: string) => {
   const last = useQuery(trpc.sources.lastOfAgent.queryOptions({ clientId }));
   const isLoading = list.isPending || last.isPending;
   const sources = isLoading ? [] : (list.data ?? []);
-  // Nothing is picked for an agent that was never let in: one click must not hand it the asks
-  // and answers of a source that is already there.
-  const suggested = sources.length > 0 ? last.data : NEW_SOURCE;
-  const picked = choice ?? suggested ?? null;
+  // An agent that was never let in starts as a new source: one click must not hand it the asks and
+  // answers of one that is already there.
+  const picked = choice ?? (isLoading ? null : (last.data ?? NEW_SOURCE));
   return {
     sources,
     isLoading,

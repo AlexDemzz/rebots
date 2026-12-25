@@ -3,9 +3,6 @@ import { useState } from "react";
 
 import { useTRPC } from "@/utils/trpc";
 
-/** The server notes the calls of a source at most this often. */
-const CALLS_NOTED_EVERY_MS = 60_000;
-
 /**
  * Follows a bot that is being connected, to a new source or to one that was there. Allowing it is
  * no proof that it works: it is connected when it has made a call.
@@ -33,10 +30,7 @@ export const useConnection = () => {
   if (!source?.allowedAt) {
     return { state: "waiting" as const, source: undefined };
   }
-  const isConnected =
-    source.lastSeenAt &&
-    source.lastSeenAt.getTime() >
-      source.allowedAt.getTime() - CALLS_NOTED_EVERY_MS;
+  const isConnected = source.lastSeenAt && source.lastSeenAt > source.allowedAt;
   return {
     state: isConnected ? ("connected" as const) : ("allowed" as const),
     source,

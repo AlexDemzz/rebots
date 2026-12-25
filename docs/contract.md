@@ -1,6 +1,6 @@
 # The Re:bots contract
 
-Any bot on any platform plugs in through this contract: **MCP in, webhook out**. The inbox has no code for a particular platform. A platform is a **source**: when an agent first connects, the owner picks its platform, which gives it a name and a logo, or picks "Other" and names it. The owner can also add a webhook for answers.
+Any bot on any platform plugs in through this contract: **MCP in, webhook out**. The inbox has no code for a particular platform. A platform is a **source**: when an agent first connects, the consent page recognizes its platform by the address it comes from, which gives it a name and a logo, and the owner can change both. The owner can also add a webhook for answers.
 
 ## Words
 
@@ -149,7 +149,7 @@ Delivery:
 
 ## Pickup without a webhook
 
-`list_answers` returns:
+`list_answers` returns this, with a reminder to act on it in the same run:
 
 - `items`: answers and expired asks nobody has picked up yet, oldest first, up to `limit`. Each one is handed out once, even to two runs at the same time. An expired one has `status: "expired"` and no answer, and is listed for up to 7 days after its deadline. An answer shows up about 8 seconds after it was given, once it can no longer be undone.
 - `unfinished`: answers picked up, or taken by the webhook, more than an hour ago and never resolved, for up to 7 days. The run that took them may have died before it acted.
