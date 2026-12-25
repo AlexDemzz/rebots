@@ -30,7 +30,7 @@ The MCP server is at ${mcpResource(origin)}. It speaks Streamable HTTP and signs
 2. The client opens a page where the person signs in and picks the platform the agent belongs to. A first sign-in creates the account.
 3. File each ask with \`${TOOLS.fileItems}\`, one question per item. Several questions in one item are refused, with an error that says how to split them.
 4. Ask the same question in chat if someone is there. When they answer in chat, call \`${TOOLS.withdrawItem}\` for that item and wait for its result before you act.
-5. Pick up the answers given in the inbox with \`${TOOLS.listAnswers}\`, or let the person set a webhook that receives them. Call \`${TOOLS.resolveItem}\` once you have acted on one.
+5. Pick up the answers given in the inbox with \`${TOOLS.listAnswers}\`, from a scheduled run while an ask waits, or let the person set a webhook that receives them. Call \`${TOOLS.resolveItem}\` once you have acted on one.
 
 An access token only reaches the asks of the platform the person picked. An agent never sees what was filed under another one.
 

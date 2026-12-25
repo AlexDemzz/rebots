@@ -1,4 +1,9 @@
-import { countOf, relativeTime, shortTime } from "@rebots/client/format";
+import {
+  countOf,
+  pickupLine,
+  relativeTime,
+  shortTime,
+} from "@rebots/client/format";
 import type { SourceDetail } from "@rebots/client/types";
 import {
   Alert,
@@ -379,7 +384,11 @@ const SourcePage = () => {
 
           <Section
             title="Answers"
-            description="Bots pick answers up when they run. Add a webhook to push each answer to them instead."
+            description={
+              data.replyUrl
+                ? "Each answer is sent to your webhook."
+                : `${pickupLine(data.answersCheckedAt)} Add a webhook to send them each answer at once.`
+            }
           >
             <ReplyWebhookForm
               key={`${data.id} ${data.replyUrl} ${data.replyAuth}`}

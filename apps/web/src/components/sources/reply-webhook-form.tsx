@@ -1,4 +1,3 @@
-import { TOOLS } from "@rebots/api/inbox/tools";
 import { countOf } from "@rebots/client/format";
 import { Button } from "@rebots/ui/components/button";
 import {
@@ -201,8 +200,8 @@ export const ReplyWebhookForm = ({
                         Bots pick them up
                       </FieldTitle>
                       <FieldDescription>
-                        Bots call {TOOLS.listAnswers} when they run. Nothing to
-                        expose.
+                        Bots check every few hours while an ask waits. Nothing
+                        to expose.
                       </FieldDescription>
                     </FieldContent>
                   </Field>

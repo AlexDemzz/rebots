@@ -19,13 +19,15 @@ Any bot on any platform plugs in through this contract: **MCP in, webhook out**.
 4. Access tokens are bound to the `/mcp` resource, even if the agent leaves out `resource`, and carry that source. They refresh with `offline_access`.
 5. The source's page lists its agents. Disconnecting one takes effect on its next call, which gets a `401`, and leaves what it filed.
 
-The server's `instructions` carry the rules every bot follows, and the tool schemas come from the same validation the inbox runs, so they never drift from this page. There is nothing to paste into a bot. It files each ask with `file_items`, asks the same question in chat, and calls `withdraw_item` when the owner answers there. The inbox doesn't keep an answer given in chat. Some clients never show the `instructions` to the model, so the tool descriptions and the result of `file_items` repeat that part.
+The server's `instructions` carry the rules every bot follows, and the tool schemas come from the same validation the inbox runs, so they never drift from this page. There is nothing to paste into a bot. It files each ask with `file_items`, asks the same question in chat, and calls `withdraw_item` when the owner answers there. All of it is silent: the chat reads as it would without the inbox. The inbox doesn't keep an answer given in chat. Some clients never show the `instructions` to the model, so the tool descriptions and the result of `file_items` repeat that part.
+
+An answer given in the inbox doesn't wake a bot by itself. Without a webhook, a bot that can schedule its own runs keeps one routine while its asks wait. It calls `list_answers` every 3 hours and is deleted when nothing waits any more. The recipe is in the description of `file_items`. A bot that can't schedule runs calls `list_answers` whenever it runs. The source's page says when an agent last checked.
 
 | Tool | Does |
 | --- | --- |
-| `file_items` | Files one ask (`item`) or up to 25 asks (`items`). Returns each with its `outcome`, as JSON in the first content block. While one still waits, a second block reminds the bot to ask in chat too. |
+| `file_items` | Files one ask (`item`) or up to 25 asks (`items`). Returns each with its `outcome`, as JSON in the first content block. While one still waits, two more blocks remind the bot to ask in chat too, and say whether the source has a webhook. |
 | `list_items` | This source's items, oldest first. Filter by `status`, `bot`, `limit`. |
-| `list_answers` | Items answered or expired since a cursor, oldest first, with `next_cursor`. An expired one has `status: "expired"` and no answer. The pull route for platforms without a webhook. |
+| `list_answers` | The pull route for sources without a webhook. The inbox remembers what was handed out, so there is no cursor to keep. `bot` keeps to one bot's asks. See [Pickup](#pickup-without-a-webhook). |
 | `resolve_item` | The bot acted on an answer given in the inbox. The item moves to Done. |
 | `withdraw_item` | The owner answered in chat, or the ask no longer matters. A pending answer delivery is cancelled. Returns the item, with its `answer` if the owner also answered in the inbox. |
 
@@ -143,6 +145,16 @@ Delivery:
 - `2xx` is delivered. `408`, `425`, `429` and `5xx` are retried after 1 min, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 24 h and 24 h (about three days, ±10% jitter). Other `4xx` codes, and a saved secret that can't be used, fail at once and show in the UI with a Retry button.
 - `410` pauses replies for the source until the owner saves the webhook again.
 - After the retries run out, the answer stays readable through `list_answers`.
+
+## Pickup without a webhook
+
+`list_answers` returns:
+
+- `items`: answers and expired asks nobody has picked up yet, oldest first, up to `limit`. Each one is handed out once, even to two runs at the same time. An expired one has `status: "expired"` and no answer. An answer shows up about 8 seconds after it was given, once it can no longer be undone.
+- `unfinished`: answers picked up more than an hour ago and never resolved, for up to 7 days. The run that took them may have died before it acted.
+- `waiting`: how many asks still need a later run, open or just answered.
+
+With a webhook, `items` only holds the answers it didn't get: failed, or given while it was paused.
 
 ## Who answered
 

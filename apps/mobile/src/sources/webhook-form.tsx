@@ -1,4 +1,3 @@
-import { TOOLS } from "@rebots/api/inbox/tools";
 import { countOf } from "@rebots/client/format";
 import type { SourceDetail } from "@rebots/client/types";
 import { REPLY_AUTH_FORMATS } from "@rebots/db/inbox-types";
@@ -185,7 +184,7 @@ export const WebhookForm = ({ source }: { source: SourceDetail }) => {
             <GroupRow
               kind="radio"
               title="Bots pick them up"
-              description={`Bots call ${TOOLS.listAnswers} when they run. Nothing to expose.`}
+              description="Bots check every few hours while an ask waits. Nothing to expose."
               isSelected={field.state.value === "pull"}
               accessory={field.state.value === "pull" ? "check" : undefined}
               onPress={() => field.handleChange("pull")}

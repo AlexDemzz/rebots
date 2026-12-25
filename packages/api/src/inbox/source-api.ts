@@ -6,11 +6,12 @@ import { findBundledAsks, normalizeItem } from "./item-input";
 import type { ItemInput } from "./item-input";
 import {
   assertRoomFor,
+  claimAnswers,
+  countWaiting,
   fileItem,
-  listAnswers,
   listSourceItems,
+  listUnfinished,
   resolveItem,
-  settledAt,
   withdrawItem,
 } from "./items";
 import type { SourceRow } from "./items";
@@ -18,6 +19,7 @@ import { notifyNewItems } from "./notify";
 import { toPublicItem } from "./public";
 import type { InboxRuntime } from "./runtime";
 import { mapSequentially } from "./sequential";
+import { recordAnswersCheck } from "./sources";
 
 export const listItemsQuerySchema = z.object({
   status: z
@@ -29,11 +31,7 @@ export const listItemsQuerySchema = z.object({
 });
 
 export const listAnswersQuerySchema = z.object({
-  since: z
-    .string()
-    .regex(/^\d+$/u, "Pass the next_cursor from your previous call")
-    .optional()
-    .describe("next_cursor from your previous call. Omit on the first call."),
+  bot: z.string().trim().min(1).optional().describe("Only this bot's answers."),
   limit: z.number().int().min(1).max(200).default(50),
 });
 
@@ -85,17 +83,17 @@ export const sourceApi = (runtime: InboxRuntime, caller: SourceRow) => ({
   },
 
   listAnswers: async (query: z.infer<typeof listAnswersQuerySchema>) => {
-    const rows = await listAnswers(runtime.db, {
-      sourceId: caller.id,
-      since: new Date(Number(query.since ?? 0)),
-      limit: query.limit,
-      now: runtime.now(),
+    const now = runtime.now();
+    await recordAnswersCheck(runtime.db, caller.id, now);
+    const unfinished = await listUnfinished(runtime.db, caller.id, {
+      ...query,
+      now,
     });
-    const last = rows.at(-1);
-    const reached = last && settledAt(last);
+    const items = await claimAnswers(runtime.db, caller, { ...query, now });
     return {
-      items: rows.map((row) => toPublicItem(row, runtime.baseUrl)),
-      next_cursor: reached ? String(reached.getTime()) : (query.since ?? null),
+      items: items.map((row) => toPublicItem(row, runtime.baseUrl)),
+      unfinished: unfinished.map((row) => toPublicItem(row, runtime.baseUrl)),
+      waiting: await countWaiting(runtime.db, caller.id, query.bot),
     };
   },
 

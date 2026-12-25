@@ -175,3 +175,9 @@ export const nextMonday = (now = new Date()): Date => {
 
 export const countOf = (count: number, one: string, other: string): string =>
   `${count} ${count === 1 ? one : other}`;
+
+/** Whether anything picks up the answers of a source without a webhook. */
+export const pickupLine = (answersCheckedAt: Date | null, now?: number) =>
+  answersCheckedAt
+    ? `Your agents last checked for answers ${relativeTime(answersCheckedAt, now)}.`
+    : "No agent has checked for answers yet.";

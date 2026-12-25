@@ -168,7 +168,8 @@ const ConsentPage = () => {
               Connect “{clientName}” to Re:bots
             </HeadingTitle>
             <HeadingDescription>
-              It will file asks to your inbox and read your answers.
+              It will file asks to your inbox and read your answers. It may
+              check for them every few hours while an ask waits.
             </HeadingDescription>
           </Heading>
           <Destination target={target} />

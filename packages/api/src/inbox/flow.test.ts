@@ -21,6 +21,7 @@ import {
 } from "./items";
 import { runScheduledWork } from "./jobs";
 import { assertOutboundUrl } from "./outbound-url";
+import { mapSequentially } from "./sequential";
 import { sourceApi } from "./source-api";
 import { createSource, updateSourceReply } from "./sources";
 import { createTestRuntime } from "./test-support";
@@ -389,9 +390,108 @@ describe("an ask that changes while the owner reads it", () => {
   });
 });
 
+/** A source without a webhook whose asks were all answered, past the time to undo. */
+const setupAnswered = async (inputs: Record<string, unknown>[]) => {
+  const harness = await setup({ webhook: false });
+  const filed = await harness.file(
+    ...inputs.map((input) => ({ ...ask, ...input }))
+  );
+  await mapSequentially(filed, ({ item: { id } }) =>
+    answerItem(harness.runtime.db, {
+      userId: "usr_1",
+      itemId: id,
+      action: "publish",
+      text: null,
+      by: "owner",
+      baseUrl: harness.runtime.baseUrl,
+      now: harness.runtime.now(),
+    })
+  );
+  harness.advance(10_000);
+  return harness;
+};
+
+const keys = (rows: { dedupe_key: string }[]) =>
+  rows.map((row) => row.dedupe_key);
+
 describe("pull-only sources", () => {
-  it("serves answers through list_answers with a cursor", async () => {
-    const { runtime, api, fileOne, advance } = await setup({ webhook: false });
+  it("hands each answer out once, to a caller that remembers nothing", async () => {
+    const { api } = await setupAnswered([
+      { dedupe_key: "a" },
+      { dedupe_key: "b" },
+    ]);
+
+    const pages = await Promise.all([
+      api.listAnswers({ limit: 50 }),
+      api.listAnswers({ limit: 50 }),
+    ]);
+    const later = await api.listAnswers({ limit: 50 });
+
+    expect(keys(pages.flatMap((page) => page.items)).toSorted()).toStrictEqual([
+      "a",
+      "b",
+    ]);
+    expect(later).toStrictEqual({ items: [], unfinished: [], waiting: 0 });
+  });
+
+  it("keeps the answers of one bot from another", async () => {
+    const { api } = await setupAnswered([
+      { dedupe_key: "a", bot: "seo" },
+      { dedupe_key: "b", bot: "sales" },
+    ]);
+
+    const sales = await api.listAnswers({ bot: "sales", limit: 50 });
+    const seo = await api.listAnswers({ bot: "SEO", limit: 50 });
+
+    expect([keys(sales.items), keys(seo.items)]).toStrictEqual([["b"], ["a"]]);
+  });
+
+  it("reports an answer nobody resolved as unfinished, until it is resolved", async () => {
+    const { api, advance } = await setupAnswered([{ dedupe_key: "a" }]);
+    const taken = await api.listAnswers({ limit: 50 });
+
+    advance(30 * MINUTE);
+    const soon = await api.listAnswers({ limit: 50 });
+    advance(31 * MINUTE);
+    const later = await api.listAnswers({ limit: 50 });
+    await api.resolveItem(taken.items[0]?.id ?? "");
+    const done = await api.listAnswers({ limit: 50 });
+
+    expect(
+      [soon, later, done].map((page) => [
+        keys(page.items),
+        keys(page.unfinished),
+      ])
+    ).toStrictEqual([
+      [[], []],
+      [[], ["a"]],
+      [[], []],
+    ]);
+  });
+
+  it("counts an answer that can still be undone as waiting", async () => {
+    const harness = await setup({ webhook: false });
+    const filed = await harness.fileOne(ask);
+    const open = await harness.api.listAnswers({ limit: 50 });
+    await answerItem(harness.runtime.db, {
+      userId: "usr_1",
+      itemId: filed.item.id,
+      action: "publish",
+      text: null,
+      by: "owner",
+      baseUrl: harness.runtime.baseUrl,
+      now: harness.runtime.now(),
+    });
+    const undoable = await harness.api.listAnswers({ limit: 50 });
+
+    expect([open, undoable]).toStrictEqual([
+      { items: [], unfinished: [], waiting: 1 },
+      { items: [], unfinished: [], waiting: 1 },
+    ]);
+  });
+
+  it("leaves an answer on its way to the webhook to the webhook", async () => {
+    const { runtime, api, fileOne, advance } = await setup();
     const filed = await fileOne(ask);
     await answerItem(runtime.db, {
       userId: "usr_1",
@@ -402,73 +502,36 @@ describe("pull-only sources", () => {
       baseUrl: runtime.baseUrl,
       now: runtime.now(),
     });
-
     advance(10_000);
-    const page = await api.listAnswers({ limit: 50 });
-    advance(MINUTE);
-    const next = await api.listAnswers({
-      since: page.next_cursor ?? undefined,
-      limit: 50,
-    });
 
-    expect(page.items.map((answered) => answered.answer?.action)).toStrictEqual(
-      ["publish"]
-    );
-    expect(next.items).toHaveLength(0);
+    const page = await api.listAnswers({ limit: 50 });
+
+    expect(page).toStrictEqual({ items: [], unfinished: [], waiting: 1 });
   });
 });
 
 describe("deadlines", () => {
-  it("tells a bot without a webhook that its asks expired, page by page", async () => {
-    const { runtime, api, file, advance } = await setup({ webhook: false });
-    const expires_at = new Date(runtime.now().getTime() + MINUTE).toISOString();
-    const [answered, ...expiring] = await file(
-      { ...ask, dedupe_key: "answered" },
-      ...["a", "b", "c"].map((dedupe_key) => ({
+  it("tells a bot without a webhook once that its ask expired, and again if it asks again", async () => {
+    const { runtime, api, fileOne, advance } = await setup({ webhook: false });
+    const expireIt = async () => {
+      await fileOne({
         ...ask,
-        dedupe_key,
-        expires_at,
-      }))
-    );
-    advance(MINUTE - 1000);
-    await answerItem(runtime.db, {
-      userId: "usr_1",
-      itemId: answered?.item.id ?? "",
-      action: "publish",
-      text: null,
-      by: "owner",
-      baseUrl: runtime.baseUrl,
-      now: runtime.now(),
-    });
-    advance(2000);
-    await expireDueItems(runtime.db, runtime.baseUrl, runtime.now());
+        expires_at: new Date(runtime.now().getTime() + MINUTE).toISOString(),
+      });
+      advance(2 * MINUTE);
+      await expireDueItems(runtime.db, runtime.baseUrl, runtime.now());
+      const told = await api.listAnswers({ limit: 50 });
+      const after = await api.listAnswers({ limit: 50 });
+      return [told, after].map((page) =>
+        page.items.map((row) => [row.status, row.answer])
+      );
+    };
 
-    // The answer can still be undone: nothing may move the cursor past it.
-    advance(5500);
-    const early = await api.listAnswers({ limit: 2 });
-    advance(MINUTE);
-    const first = await api.listAnswers({ limit: 2 });
-    const second = await api.listAnswers({
-      since: first.next_cursor ?? undefined,
-      limit: 2,
-    });
-    const last = await api.listAnswers({
-      since: second.next_cursor ?? undefined,
-      limit: 2,
-    });
+    const first = await expireIt();
+    const second = await expireIt();
 
-    expect(early).toStrictEqual({ items: [], next_cursor: null });
-    expect(first.items[0]?.id).toBe(answered?.item.id);
-    expect(
-      [...first.items.slice(1), ...second.items].map((row) => [
-        row.dedupe_key,
-        row.status,
-        row.answer,
-      ])
-    ).toStrictEqual(
-      expiring.map((row) => [row.item.dedupe_key, "expired", null]).toReversed()
-    );
-    expect(last).toStrictEqual({ items: [], next_cursor: second.next_cursor });
+    expect(first).toStrictEqual([[["expired", null]], []]);
+    expect(second).toStrictEqual([[["expired", null]], []]);
   });
 
   it("answers with the default action when the deadline passes", async () => {

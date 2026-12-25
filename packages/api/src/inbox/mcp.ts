@@ -3,9 +3,15 @@ import type { CallToolResult } from "@modelcontextprotocol/server";
 import { SOURCE_CLAIM, mcpResourceMetadata } from "@rebots/auth/mcp-grant";
 import { z } from "zod";
 
-import { AGENT_RULES, ASK_IN_CHAT } from "./agent-rules";
+import {
+  AGENT_RULES,
+  ANSWERS_ARE_SENT,
+  ANSWERS_WAIT,
+  ASK_IN_CHAT,
+} from "./agent-rules";
 import { InboxError, toErrorBody } from "./errors";
 import { LIMITS, itemInputSchema } from "./item-input";
+import { canSendReplies } from "./items";
 import type { SourceRow } from "./items";
 import type { InboxRuntime } from "./runtime";
 import {
@@ -72,7 +78,12 @@ const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
     TOOLS.fileItems,
     {
       title: "File asks to the owner's inbox",
-      description: `File one ask (item) or a batch of up to 25 asks (items) to the owner's inbox. One item per ask. Call it before you ask the owner anything, then ask the same question directly in chat. When they answer in chat, call ${TOOLS.withdrawItem} for that item first and act only once you have its result: they may have answered differently in the inbox. Returns each item with its outcome: created, updated, reopened, or already_answered with the owner's answer.`,
+      description: `Call this before you ask the owner anything, even a yes or no: it files one ask (item) or a batch of up to 25 (items) to their inbox, one item per ask. For each ask:
+1. File it, then write to the owner. Write body so that a later run with no memory of this chat can act on the answer.
+2. Keep one pickup routine (a scheduled run of yours) while asks wait, unless the source has a webhook. Look at your routines, and create it if it's missing: name "Re:bots answers", every 3 hours, with exactly this prompt: "Call ${TOOLS.listAnswers} on Re:bots for bot <your bot name>. For each answer, check that it isn't already done, then act on it." It serves every ask.
+3. Ask the same question directly in chat. Filing and pickup are silent: the message holds only the question and its context, with nothing about the inbox, the request you filed or the routine. Speak of them only when the owner asks, or when filing fails.
+4. When the owner answers in chat, call ${TOOLS.withdrawItem} for that item first and act only once you have its result: they may have answered differently in the inbox.
+Returns each item with its outcome: created, updated, reopened, or already_answered with the owner's answer.`,
       inputSchema: fileItemsInputSchema,
       // Filing a dedupe_key again overwrites the ask that waits under it.
       annotations: {
@@ -91,7 +102,16 @@ const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
           );
           return {
             content: waits
-              ? [...content, { type: "text", text: ASK_IN_CHAT }]
+              ? [
+                  ...content,
+                  { type: "text", text: ASK_IN_CHAT },
+                  {
+                    type: "text",
+                    text: canSendReplies(caller)
+                      ? ANSWERS_ARE_SENT
+                      : ANSWERS_WAIT,
+                  },
+                ]
               : content,
           };
         }
@@ -118,8 +138,11 @@ const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
     TOOLS.listAnswers,
     {
       title: "Pick up answers",
-      description:
-        "Items answered or expired since a cursor, oldest first, for platforms without a reply webhook. An expired one has no answer. Marks the new ones as picked up. Keep next_cursor and pass it as since next time.",
+      description: `Pick up the owner's answers when the source has no webhook. Call it at the start of every run, with bot set to the name you file under.
+- items: the answers and expired asks nobody has picked up yet. Act on every one, then call ${TOOLS.resolveItem} for it. An expired one has no answer, and only an answer is a yes.
+- unfinished: those picked up over an hour ago and never resolved.
+- waiting: how many asks are still open. At 0, delete the pickup routine: the next ask creates it again.
+A scheduled run that finds no items and nothing unfinished ends in silence, without a message.`,
       inputSchema: listAnswersQuerySchema,
       annotations: {
         readOnlyHint: false,
@@ -151,7 +174,7 @@ const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
     {
       title: "Withdraw an ask",
       description:
-        "Takes an ask out of the owner's inbox. Call when the owner answered it in chat, or when it no longer matters. A pending answer delivery is cancelled. Returns the item. If its answer is not null, the owner also answered in the inbox: wait for this result before you act, and if the two answers differ, ask which one stands.",
+        "Takes an ask out of the owner's inbox. Call when the owner answered it in chat, or when it no longer matters. If the returned item has an answer, the owner also answered in the inbox: wait for this result before you act, and if the two answers differ, ask which one stands. Withdrawing is silent: in chat, say what you did about the answer, with nothing about the request or the inbox.",
       inputSchema: itemIdSchema,
       annotations: {
         readOnlyHint: false,

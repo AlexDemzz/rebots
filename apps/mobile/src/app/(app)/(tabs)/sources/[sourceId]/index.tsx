@@ -1,4 +1,4 @@
-import { countOf } from "@rebots/client/format";
+import { countOf, pickupLine } from "@rebots/client/format";
 import type { SourceDetail } from "@rebots/client/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Stack, useRouter } from "expo-router";
@@ -153,7 +153,11 @@ const SourceDetailContent = ({ source }: { source: SourceDetail }) => {
         />
       </Group>
 
-      <Group>
+      <Group
+        footer={
+          source.replyUrl ? undefined : pickupLine(source.answersCheckedAt, now)
+        }
+      >
         <GroupRow
           title="Answers"
           value={replyMode(source)}

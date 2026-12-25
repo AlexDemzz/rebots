@@ -7,7 +7,7 @@ import { oauthClient, oauthConsent } from "@rebots/db/schema/auth";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { AGENT_RULES, ASK_IN_CHAT } from "./agent-rules";
+import { AGENT_RULES, ANSWERS_WAIT, ASK_IN_CHAT } from "./agent-rules";
 import { answerItem } from "./items";
 import { handleMcp } from "./mcp";
 import type { VerifyOAuth } from "./mcp";
@@ -200,7 +200,7 @@ describe("MCP", () => {
     });
     const [, ...afterAnswered] = await file();
 
-    expect(afterCreated).toStrictEqual([ASK_IN_CHAT]);
+    expect(afterCreated).toStrictEqual([ASK_IN_CHAT, ANSWERS_WAIT]);
     expect(afterAnswered).toStrictEqual([]);
   });
 

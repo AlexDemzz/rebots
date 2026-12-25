@@ -48,6 +48,8 @@ export const source = sqliteTable(
     replyDisabledAt: timestamp("reply_disabled_at"),
     replyDisabledReason: text("reply_disabled_reason"),
     lastSeenAt: timestamp("last_seen_at"),
+    /** When an agent last called list_answers, even to find nothing. */
+    answersCheckedAt: timestamp("answers_checked_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -83,6 +85,8 @@ export const item = sqliteTable(
     answer: text("answer", { mode: "json" }).$type<ItemAnswer>(),
     answeredAt: timestamp("answered_at"),
     deliveryState: text("delivery_state", { enum: DELIVERY_STATES }),
+    /** When list_answers handed the answer, or the news that the ask expired, to an agent. */
+    pickedUpAt: timestamp("picked_up_at"),
     resolvedAt: timestamp("resolved_at"),
     seenAt: timestamp("seen_at"),
     createdAt: createdAt(),

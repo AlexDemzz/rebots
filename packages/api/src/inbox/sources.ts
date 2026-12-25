@@ -175,6 +175,16 @@ const recordCall = async (db: InboxDatabase, row: SourceRow, now: Date) => {
   return row;
 };
 
+export const recordAnswersCheck = (
+  db: InboxDatabase,
+  sourceId: string,
+  now: Date
+) =>
+  db
+    .update(source)
+    .set({ answersCheckedAt: now })
+    .where(eq(source.id, sourceId));
+
 // An OAuth grant names its user, its agent and the source the owner picked on consent. The
 // consent itself is read each time: without it, a disconnected agent would stay in until its
 // access token runs out.

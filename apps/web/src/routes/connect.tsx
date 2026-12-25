@@ -131,8 +131,9 @@ const ConnectPage = () => {
           </li>
           <li>
             <strong>The agent does not see your answer:</strong> an answer can
-            be undone for about eight seconds, and leaves after that. Then ask
-            the agent to pick up its answers.
+            be undone for about eight seconds. After that, an agent that can
+            schedule its own runs picks it up within a few hours. To go faster,
+            or if yours can&apos;t, ask it to pick up its answers.
           </li>
           <li>
             <strong>The agent lost access:</strong> remove the server from your

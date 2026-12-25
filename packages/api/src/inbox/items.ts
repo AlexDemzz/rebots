@@ -9,6 +9,7 @@ import {
   gt,
   inArray,
   isNotNull,
+  isNull,
   lte,
   or,
   sql,
@@ -41,6 +42,10 @@ const UNSENT_STATES: DeliveryState[] = [
   "awaiting_pickup",
 ];
 
+const HOUR_MS = 60 * 60_000;
+const UNFINISHED_MS = HOUR_MS;
+const PICKUP_MEMORY_MS = 7 * 24 * HOUR_MS;
+
 export const RESERVED_ACTIONS = {
   dismissed: "Dismissed",
   handled_elsewhere: "Done in the platform",
@@ -49,6 +54,13 @@ export const RESERVED_ACTIONS = {
 const TODO_DONE = { id: "done", label: "Done" } as const;
 
 const CLOSING_ACTIONS = new Set<string>(Object.keys(RESERVED_ACTIONS));
+
+/** A later run may not write its bot name with the same capitals. */
+const ofBot = (sourceId: string, bot: string | undefined) =>
+  and(
+    eq(item.sourceId, sourceId),
+    bot ? sql`lower(${item.bot}) = lower(${bot})` : undefined
+  );
 
 const isOpen = (status: string) =>
   (OPEN_STATUSES as readonly string[]).includes(status);
@@ -183,6 +195,7 @@ export const fileItem = async (
       answer: null,
       answeredAt: null,
       deliveryState: null,
+      pickedUpAt: null,
       resolvedAt: null,
       seenAt: null,
       snoozedUntil: null,
@@ -259,7 +272,7 @@ const loadSource = async (db: InboxDatabase, sourceId: string) => {
   return row;
 };
 
-const canSendReplies = (row: SourceRow | undefined): row is SourceRow =>
+export const canSendReplies = (row: SourceRow | undefined): row is SourceRow =>
   Boolean(row?.replyUrl) && !row?.replyDisabledAt;
 
 const routeFor = (row: SourceRow | undefined): DeliveryState => {
@@ -607,47 +620,99 @@ export const statusAfterArrival = (row: Pick<ItemRow, "answer">) =>
     ? ("resolved" as const)
     : ("delivered" as const);
 
-/** When an item was answered or expired: what the cursor of listAnswers follows. */
-export const settledAt = (row: Pick<ItemRow, "answeredAt" | "resolvedAt">) =>
-  row.answeredAt ?? row.resolvedAt;
-
-/** What the bot has to hear about: the owner's answers, the defaults and the asks that expired without one. */
-export const listAnswers = async (
+/**
+ * What the bot has to hear about and nobody has picked up: the owner's answers, the defaults and,
+ * without a webhook, the asks that expired. Each one is handed out once, even to two runs at the
+ * same time. Answers on their way to the webhook are left to it.
+ */
+export const claimAnswers = async (
   db: InboxDatabase,
-  input: { sourceId: string; since: Date; limit: number; now: Date }
+  owner: SourceRow,
+  input: { bot?: string; limit: number; now: Date }
 ) => {
-  // An expired ask can't be undone but waits as long as an answer does. Listed sooner, it
-  // would move the cursor past an answer given just before it.
   const settledBefore = new Date(input.now.getTime() - UNDO_WINDOW_MS);
-  const inPage = (settled: typeof item.answeredAt | typeof item.resolvedAt) =>
-    and(gt(settled, input.since), lte(settled, settledBefore));
-  const rows = await db
+  const answered = and(
+    eq(item.status, "answered"),
+    inArray(item.deliveryState, UNSENT_STATES),
+    lte(item.answeredAt, settledBefore)
+  );
+  const expired = and(
+    eq(item.status, "expired"),
+    isNull(item.pickedUpAt),
+    gt(item.resolvedAt, new Date(input.now.getTime() - PICKUP_MEMORY_MS))
+  );
+  const waiting = await db
     .select()
     .from(item)
     .where(
       and(
-        eq(item.sourceId, input.sourceId),
-        or(
-          inPage(item.answeredAt),
-          and(eq(item.status, "expired"), inPage(item.resolvedAt))
-        )
+        ofBot(owner.id, input.bot),
+        canSendReplies(owner) ? answered : or(answered, expired)
       )
     )
     .orderBy(sql`coalesce(${item.answeredAt}, ${item.resolvedAt})`)
     .limit(input.limit);
 
-  const fresh = rows.filter((row) => row.status === "answered");
-  await mapSequentially(fresh, (row) =>
-    db
+  const claimed = await mapSequentially(waiting, (row) => {
+    const status = row.answer ? statusAfterArrival(row) : row.status;
+    return db
       .update(item)
       .set({
-        status: statusAfterArrival(row),
-        deliveryState: "picked_up",
-        resolvedAt: statusAfterArrival(row) === "resolved" ? input.now : null,
+        status,
+        pickedUpAt: input.now,
+        ...(row.answer && {
+          deliveryState: "picked_up" as const,
+          resolvedAt: status === "resolved" ? input.now : null,
+        }),
       })
-      .where(and(eq(item.id, row.id), eq(item.status, "answered")))
-  );
-  return rows;
+      .where(
+        and(
+          eq(item.id, row.id),
+          eq(item.status, row.status),
+          isNull(item.pickedUpAt)
+        )
+      )
+      .returning();
+  });
+  return claimed.flat();
+};
+
+/** Answers handed out a while ago and never resolved: the run that took them may have died. */
+export const listUnfinished = (
+  db: InboxDatabase,
+  sourceId: string,
+  input: { bot?: string; limit: number; now: Date }
+) =>
+  db
+    .select()
+    .from(item)
+    .where(
+      and(
+        ofBot(sourceId, input.bot),
+        eq(item.status, "delivered"),
+        lte(item.pickedUpAt, new Date(input.now.getTime() - UNFINISHED_MS)),
+        gt(item.pickedUpAt, new Date(input.now.getTime() - PICKUP_MEMORY_MS))
+      )
+    )
+    .orderBy(asc(item.pickedUpAt))
+    .limit(input.limit);
+
+/** Asks that still need a later run: open ones, and answers nobody has picked up yet. */
+export const countWaiting = async (
+  db: InboxDatabase,
+  sourceId: string,
+  bot?: string
+) => {
+  const [row] = await db
+    .select({ value: count() })
+    .from(item)
+    .where(
+      and(
+        ofBot(sourceId, bot),
+        inArray(item.status, [...OPEN_STATUSES, "answered"])
+      )
+    );
+  return row?.value ?? 0;
 };
 
 export const requeueUnsent = async (
