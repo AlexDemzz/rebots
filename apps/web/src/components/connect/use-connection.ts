@@ -5,7 +5,8 @@ import { useTRPC } from "@/utils/trpc";
 
 /**
  * Follows a bot that is being connected, to a new source or to one that was there. Allowing it is
- * no proof that it works: it is connected when it has made a call.
+ * no proof that it works: it is connected when its source got a call since. In a source with other
+ * bots, a call from one of them passes for it.
  */
 export const useConnection = () => {
   const trpc = useTRPC();

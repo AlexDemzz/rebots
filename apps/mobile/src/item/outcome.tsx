@@ -35,6 +35,9 @@ const DeliveryDetail = ({
   onRetry: (deliveryId: string) => void;
 }) => {
   const [latest] = item.deliveries;
+  if (item.status !== "answered") {
+    return null;
+  }
   if (item.deliveryState === "failed" && latest) {
     return (
       <View className="items-start gap-3">
@@ -59,7 +62,7 @@ const DeliveryDetail = ({
       </Text>
     );
   }
-  if (item.status === "answered" && item.deliveryState === "awaiting_pickup") {
+  if (item.deliveryState === "awaiting_pickup") {
     return (
       <Text className="text-muted text-base font-normal">
         {item.source.name} gets it the next time it calls Re:bots.{" "}

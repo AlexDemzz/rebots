@@ -145,7 +145,7 @@ const SourceDetailContent = ({ source }: { source: SourceDetail }) => {
           }
         />
         <GroupRow
-          title="Connect an agent"
+          title="Connect another bot"
           accessory="chevron"
           onPress={() =>
             router.navigate({ pathname: "/sources/[sourceId]/connect", params })

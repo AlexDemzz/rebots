@@ -34,7 +34,7 @@ export const ANSWERS_ARE_SENT =
   "This source has a webhook: an answer given in the inbox is sent to it, with no pickup routine.";
 
 /** Comes with the answers themselves: without it an agent busy with something else reads them and moves on. */
-export const ACT_NOW = `These are handed to you once. In this run, before you write to the owner: for each one, check that it isn't already done, act on it, then call ${TOOLS.resolveItem}.`;
+export const ACT_NOW = `Handle these in this run, before you write to the owner: for each one, check that it isn't already done, act on the answer, then call ${TOOLS.resolveItem}. One that expired has no answer, and that is not a yes.`;
 
 /** What the routine a webhook starts has to do with each event. */
 export const ANSWERS_ROUTINE_RULES = `## Inbox answers routine (Re:bots)

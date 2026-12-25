@@ -22,7 +22,7 @@ const SourcesLayout = () => (
     />
     <Stack.Screen
       name="[sourceId]/connect"
-      options={{ title: "Connect an agent" }}
+      options={{ title: "Connect another bot" }}
     />
     <Stack.Screen name="[sourceId]/answers" options={{ title: "Answers" }} />
     <Stack.Screen

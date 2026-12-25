@@ -30,6 +30,9 @@ const DeliveryDetail = ({
   triage: Triage;
 }) => {
   const [latest] = item.deliveries;
+  if (item.status !== "answered") {
+    return null;
+  }
   if (item.deliveryState === "failed" && latest) {
     return (
       <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -73,7 +76,7 @@ const DeliveryDetail = ({
       </p>
     );
   }
-  if (item.status === "answered" && item.deliveryState === "awaiting_pickup") {
+  if (item.deliveryState === "awaiting_pickup") {
     return (
       <p className="text-muted-foreground text-sm">
         {item.source.name} gets it the next time it calls Re:bots.{" "}

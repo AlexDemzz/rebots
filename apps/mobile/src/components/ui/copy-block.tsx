@@ -30,6 +30,8 @@ export const CopyBlock = ({
     return () => clearTimeout(timer);
   }, [isCopied]);
 
+  const what = isMessage ? "message" : label;
+
   return (
     <View className="gap-1.5">
       <Text
@@ -51,9 +53,9 @@ export const CopyBlock = ({
         </Text>
         <View className="flex-row flex-wrap gap-3">
           <Button
-            variant="secondary"
+            variant={isMessage ? "default" : "secondary"}
             size="sm"
-            accessibilityLabel={`Copy ${label}`}
+            accessibilityLabel={`Copy ${what}`}
             onPress={async () => {
               await Clipboard.setStringAsync(value);
               haptics.select();
@@ -65,7 +67,7 @@ export const CopyBlock = ({
           <Button
             variant="secondary"
             size="sm"
-            accessibilityLabel={`Share ${label}`}
+            accessibilityLabel={`Share ${what}`}
             onPress={() => {
               Share.share({ message: value });
             }}
