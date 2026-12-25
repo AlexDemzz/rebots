@@ -113,10 +113,28 @@ const ConnectPage = () => {
           >
             your inbox
           </Link>
-          . Answer it there, and the agent picks your answer up the next time it
-          looks. The agent asks you in chat too, so you can answer in either
-          place.
+          . The agent asks you in chat too, so you can answer in either place.
         </p>
+      </LegalSection>
+      <LegalSection id="answers" title="How your answers get back">
+        <LegalList>
+          <li>
+            <strong>In chat:</strong> the agent acts right away and takes the
+            ask out of your inbox.
+          </li>
+          <li>
+            <strong>In your inbox:</strong> there is nothing to set up. The
+            agent gets your answer the next time it files or withdraws an ask.
+            One that can schedule its own runs also checks once a day while it
+            waits for you, and stops when an ask has not changed for 3 days.
+          </li>
+          <li>
+            <strong>At once:</strong> if your platform can start a routine by
+            webhook, tell your agent “Set up instant answers for Re:bots”. It
+            creates the routine. You paste its URL and its key into Re:bots,
+            once for the platform, and it no longer checks every day.
+          </li>
+        </LegalList>
       </LegalSection>
       <LegalSection title="What an agent can do">
         <LegalList>
@@ -135,9 +153,18 @@ const ConnectPage = () => {
           </li>
           <li>
             <strong>The agent does not see your answer:</strong> an answer can
-            be undone for about eight seconds. After that, an agent that can
-            schedule its own runs picks it up within a day. To go faster, or if
-            yours can&apos;t, ask it to pick up its answers.
+            be undone for about eight seconds. After that, ask the agent to pick
+            up its answers, or{" "}
+            <a href="#answers" className="underline underline-offset-4">
+              have them sent at once
+            </a>
+            .
+          </li>
+          <li>
+            <strong>The agent asks in chat, but nothing lands here:</strong>{" "}
+            some agents only see the names of their tools and don&apos;t open
+            Re:bots on their own. Tell yours to use Re:bots for what it needs
+            from you.
           </li>
           <li>
             <strong>The agent lost access:</strong> remove the server from your
