@@ -99,7 +99,11 @@ export const item = sqliteTable(
       table.status,
       table.createdAt
     ),
-    index("item_source_answered_idx").on(table.sourceId, table.answeredAt),
+    index("item_source_status_idx").on(
+      table.sourceId,
+      table.status,
+      table.pickedUpAt
+    ),
     index("item_expires_idx").on(table.status, table.expiresAt),
   ]
 );

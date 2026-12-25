@@ -11,6 +11,7 @@ import {
   isNotNull,
   isNull,
   lte,
+  notInArray,
   or,
   sql,
 } from "drizzle-orm";
@@ -227,7 +228,8 @@ export const assertRoomFor = async (
       and(
         eq(item.sourceId, owner.id),
         inArray(item.dedupeKey, dedupeKeys),
-        inArray(item.status, [...OPEN_STATUSES, ...ANSWERED_STATUSES])
+        // Named by what it leaves out, so that SQLite looks the keys up instead of reading every status.
+        notInArray(item.status, ["expired", "withdrawn"])
       )
     );
   const added = new Set(dedupeKeys).size - known.length;
@@ -638,16 +640,22 @@ export const claimAnswers = async (
   );
   const expired = and(
     eq(item.status, "expired"),
-    isNull(item.pickedUpAt),
     gt(item.resolvedAt, new Date(input.now.getTime() - PICKUP_MEMORY_MS))
   );
+  const hasWebhook = canSendReplies(owner);
   const waiting = await db
     .select()
     .from(item)
     .where(
       and(
         ofBot(owner.id, input.bot),
-        canSendReplies(owner) ? answered : or(answered, expired)
+        // Says the statuses again for the index: SQLite can't use it through the OR below.
+        inArray(
+          item.status,
+          hasWebhook ? ["answered"] : ["answered", "expired"]
+        ),
+        isNull(item.pickedUpAt),
+        hasWebhook ? answered : or(answered, expired)
       )
     )
     .orderBy(sql`coalesce(${item.answeredAt}, ${item.resolvedAt})`)
@@ -829,24 +837,15 @@ export const expireDueItems = async (
     .orderBy(asc(waiting.turn), asc(item.expiresAt))
     .limit(limit);
 
-  // A millisecond apart: list_answers pages on this time, and would skip the rest of a tie.
-  return mapSequentially(
-    due,
-    async ({ row }, index): Promise<SettleOutcome> => {
-      try {
-        return await settleDueItem(
-          db,
-          row,
-          baseUrl,
-          new Date(now.getTime() - index)
-        );
-      } catch (error) {
-        // One ask that can't be settled must not hold back the others.
-        console.error(`Unable to settle ${row.id}`, error);
-        return { kind: "skipped" };
-      }
+  return mapSequentially(due, async ({ row }): Promise<SettleOutcome> => {
+    try {
+      return await settleDueItem(db, row, baseUrl, now);
+    } catch (error) {
+      // One ask that can't be settled must not hold back the others.
+      console.error(`Unable to settle ${row.id}`, error);
+      return { kind: "skipped" };
     }
-  );
+  });
 };
 
 export const wakeSnoozedItems = (db: InboxDatabase, now: Date, limit = 100) => {
