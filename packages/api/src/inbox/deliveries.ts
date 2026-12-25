@@ -147,6 +147,7 @@ const markArrived = async (deps: DeliveryDeps, row: DeliveryRow, at: Date) => {
     .set({
       status,
       deliveryState: "delivered",
+      pickedUpAt: at,
       resolvedAt: status === "resolved" ? at : null,
     })
     .where(and(eq(item.id, itemId), eq(item.status, "answered")));

@@ -11,12 +11,12 @@ import {
   isNotNull,
   isNull,
   lte,
-  ne,
   notExists,
   notInArray,
   or,
   sql,
 } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
 
 import { newId, toBase64 } from "./crypto";
 import { InboxError } from "./errors";
@@ -50,6 +50,7 @@ const UNSENT_STATES: DeliveryState[] = [
 const HOUR_MS = 60 * 60_000;
 const UNFINISHED_AFTER_MS = HOUR_MS;
 const PICKUP_MEMORY_MS = 7 * 24 * HOUR_MS;
+const CHECKED_FOR_MS = 3 * 24 * HOUR_MS;
 
 export const RESERVED_ACTIONS = {
   dismissed: "Dismissed",
@@ -641,22 +642,17 @@ const expiredLately = (now: Date) =>
 
 /**
  * What the bot has to hear about and nobody has picked up: the owner's answers, the defaults and
- * the asks that expired. Each one is handed out once, even to two runs at the same time. What is on
- * its way to a working webhook is left to it.
+ * the asks that expired. What is on its way to a working webhook is left to it.
  */
-export const claimAnswers = async (
-  db: InboxDatabase,
-  owner: SourceRow,
-  input: PickupQuery
-) => {
+const unclaimed = (db: InboxDatabase, owner: SourceRow, now: Date) => {
   const hasWebhook = canSendReplies(owner);
   const answered = and(
     eq(item.status, "answered"),
-    lte(item.answeredAt, new Date(input.now.getTime() - UNDO_WINDOW_MS)),
+    lte(item.answeredAt, new Date(now.getTime() - UNDO_WINDOW_MS)),
     hasWebhook ? inArray(item.deliveryState, UNSENT_STATES) : undefined
   );
   const expired = and(
-    expiredLately(input.now),
+    expiredLately(now),
     hasWebhook
       ? notExists(
           db
@@ -668,22 +664,36 @@ export const claimAnswers = async (
         )
       : undefined
   );
-  const unclaimed = await db
+  return and(
+    // Says the statuses again for the index: SQLite can't use it through the OR below.
+    inArray(item.status, ["answered", "expired"]),
+    isNull(item.pickedUpAt),
+    or(answered, expired)
+  );
+};
+
+/** Handed out a while ago and never resolved: the run that took it may have died. */
+const unfinished = (now: Date) =>
+  and(
+    eq(item.status, "delivered"),
+    lte(item.pickedUpAt, new Date(now.getTime() - UNFINISHED_AFTER_MS)),
+    gt(item.pickedUpAt, new Date(now.getTime() - PICKUP_MEMORY_MS))
+  );
+
+/** Hands each answer out once, even to two runs at the same time. */
+export const claimAnswers = async (
+  db: InboxDatabase,
+  owner: SourceRow,
+  input: PickupQuery
+) => {
+  const rows = await db
     .select()
     .from(item)
-    .where(
-      and(
-        inScope(owner.id, input.bot),
-        // Says the statuses again for the index: SQLite can't use it through the OR below.
-        inArray(item.status, ["answered", "expired"]),
-        isNull(item.pickedUpAt),
-        or(answered, expired)
-      )
-    )
+    .where(and(inScope(owner.id, input.bot), unclaimed(db, owner, input.now)))
     .orderBy(sql`coalesce(${item.answeredAt}, ${item.resolvedAt})`)
     .limit(input.limit);
 
-  const claimed = await mapSequentially(unclaimed, async (row) => {
+  const claimed = await mapSequentially(rows, async (row) => {
     const status = row.answer ? statusAfterArrival(row) : row.status;
     const [taken] = await db
       .update(item)
@@ -712,7 +722,6 @@ export const claimAnswers = async (
   return claimed.flat();
 };
 
-/** Answers handed out a while ago and never resolved: the run that took them may have died. */
 export const listUnfinished = (
   db: InboxDatabase,
   sourceId: string,
@@ -721,39 +730,57 @@ export const listUnfinished = (
   db
     .select()
     .from(item)
-    .where(
-      and(
-        inScope(sourceId, input.bot),
-        eq(item.status, "delivered"),
-        lte(
-          item.pickedUpAt,
-          new Date(input.now.getTime() - UNFINISHED_AFTER_MS)
-        ),
-        gt(item.pickedUpAt, new Date(input.now.getTime() - PICKUP_MEMORY_MS))
-      )
-    )
+    .where(and(inScope(sourceId, input.bot), unfinished(input.now)))
     .orderBy(asc(item.pickedUpAt))
     .limit(input.limit);
 
-/** Asks that still need a later run: open ones, and what nobody has picked up yet. */
-export const countWaiting = async (
+const countWhere = async (
   db: InboxDatabase,
-  sourceId: string,
-  input: Pick<PickupQuery, "bot" | "now">
+  ...conditions: (SQL | undefined)[]
 ) => {
   const [row] = await db
     .select({ value: count() })
     .from(item)
-    .where(
-      and(
-        inScope(sourceId, input.bot),
-        isNull(item.pickedUpAt),
-        inArray(item.status, [...OPEN_STATUSES, "answered", "expired"]),
-        or(ne(item.status, "expired"), expiredLately(input.now))
-      )
-    );
+    .where(and(...conditions));
   return row?.value ?? 0;
 };
+
+/** What a call to list_answers would return for this bot now. */
+export const countReady = async (
+  db: InboxDatabase,
+  owner: SourceRow,
+  input: Omit<PickupQuery, "limit">
+) =>
+  (await countWhere(
+    db,
+    inScope(owner.id, input.bot),
+    unclaimed(db, owner, input.now)
+  )) +
+  (await countWhere(db, inScope(owner.id, input.bot), unfinished(input.now)));
+
+/**
+ * Asks worth another scheduled check: what nobody has picked up yet, and the open ones that
+ * changed lately. Each check costs a run of the bot, so an ask left alone stops asking for them.
+ */
+export const countWaiting = (
+  db: InboxDatabase,
+  sourceId: string,
+  input: Omit<PickupQuery, "limit">
+) =>
+  countWhere(
+    db,
+    inScope(sourceId, input.bot),
+    isNull(item.pickedUpAt),
+    inArray(item.status, [...OPEN_STATUSES, "answered", "expired"]),
+    or(
+      eq(item.status, "answered"),
+      expiredLately(input.now),
+      and(
+        inArray(item.status, [...OPEN_STATUSES]),
+        gt(item.updatedAt, new Date(input.now.getTime() - CHECKED_FOR_MS))
+      )
+    )
+  );
 
 export const requeueUnsent = async (
   db: InboxDatabase,

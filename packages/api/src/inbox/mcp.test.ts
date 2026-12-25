@@ -7,7 +7,12 @@ import { oauthClient, oauthConsent } from "@rebots/db/schema/auth";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { AGENT_RULES, ANSWERS_WAIT, ASK_IN_CHAT } from "./agent-rules";
+import {
+  AGENT_RULES,
+  ANSWERS_WAIT,
+  ASK_IN_CHAT,
+  answersReady,
+} from "./agent-rules";
 import { answerItem } from "./items";
 import { handleMcp } from "./mcp";
 import type { VerifyOAuth } from "./mcp";
@@ -203,6 +208,38 @@ describe("MCP", () => {
 
     expect(afterCreated).toStrictEqual([ASK_IN_CHAT, ANSWERS_WAIT]);
     expect(afterAnswered).toStrictEqual([]);
+  });
+
+  it("says with the next call that an earlier answer is ready, until it is picked up", async () => {
+    const { runtime, client, advance } = await connect();
+    const file = async (dedupe_key: string) => {
+      const { content } = await client.callTool({
+        name: TOOLS.fileItems,
+        arguments: { item: { ...ask, dedupe_key } },
+      });
+      return content.map((block) => (block.type === "text" ? block.text : ""));
+    };
+    const [first = ""] = await file("first");
+    await answerItem(runtime.db, {
+      userId: "usr_1",
+      itemId: filedItemSchema.parse(JSON.parse(first)).item.id,
+      action: "yes",
+      text: null,
+      by: "owner",
+      baseUrl: runtime.baseUrl,
+      now: runtime.now(),
+    });
+    const undoable = await file("second");
+    advance(MINUTE);
+    const ready = await file("third");
+    await client.callTool({ name: TOOLS.listAnswers, arguments: {} });
+    const pickedUp = await file("fourth");
+
+    const fact = answersReady(ask.bot, 1);
+
+    expect(
+      [undoable, ready, pickedUp].map((result) => result.includes(fact))
+    ).toStrictEqual([false, true, false]);
   });
 
   it("declares as read-only only the tool that changes nothing", async () => {

@@ -85,7 +85,7 @@ export const item = sqliteTable(
     answer: text("answer", { mode: "json" }).$type<ItemAnswer>(),
     answeredAt: timestamp("answered_at"),
     deliveryState: text("delivery_state", { enum: DELIVERY_STATES }),
-    /** When list_answers handed the answer to an agent, or the news that the ask expired reached one. */
+    /** When the answer, or the news that the ask expired, reached the platform: by list_answers or by webhook. */
     pickedUpAt: timestamp("picked_up_at"),
     resolvedAt: timestamp("resolved_at"),
     seenAt: timestamp("seen_at"),

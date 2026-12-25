@@ -7,6 +7,7 @@ import type { ItemInput } from "./item-input";
 import {
   assertRoomFor,
   claimAnswers,
+  countReady,
   countWaiting,
   fileItem,
   listSourceItems,
@@ -95,6 +96,15 @@ export const sourceApi = (runtime: InboxRuntime, caller: SourceRow) => ({
       unfinished: unfinished.map((row) => toPublicItem(row, runtime.baseUrl)),
       waiting: await countWaiting(runtime.db, caller.id, { ...query, now }),
     };
+  },
+
+  /** The bots among these that have answers to pick up, and how many. */
+  answersReady: async (bots: string[]) => {
+    const counted = await mapSequentially([...new Set(bots)], async (bot) => ({
+      bot,
+      ready: await countReady(runtime.db, caller, { bot, now: runtime.now() }),
+    }));
+    return counted.filter(({ ready }) => ready > 0);
   },
 
   resolveItem: async (itemId: string) =>

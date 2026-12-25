@@ -169,7 +169,7 @@ const ConsentPage = () => {
             </HeadingTitle>
             <HeadingDescription>
               It will file asks to your inbox and read your answers. It may
-              check for them every few hours while an ask waits.
+              check for them once a day while an ask waits.
             </HeadingDescription>
           </Heading>
           <Destination target={target} />

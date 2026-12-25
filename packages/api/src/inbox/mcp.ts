@@ -8,6 +8,7 @@ import {
   ANSWERS_ARE_SENT,
   ANSWERS_WAIT,
   ASK_IN_CHAT,
+  answersReady,
 } from "./agent-rules";
 import { InboxError, toErrorBody } from "./errors";
 import { LIMITS, itemInputSchema } from "./item-input";
@@ -25,6 +26,9 @@ import { TOOLS } from "./tools";
 const asResult = (value: unknown): CallToolResult => ({
   content: [{ type: "text", text: JSON.stringify(value) }],
 });
+
+const texts = (lines: string[]) =>
+  lines.map((text) => ({ type: "text" as const, text }));
 
 // Inbox errors go back as tool results, so the agent reads the fix and retries.
 const run = async <T>(
@@ -69,6 +73,10 @@ const fileItemsInputSchema = z
 
 const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
   const api = sourceApi(runtime, caller);
+  const readyFacts = async (bots: string[]) => {
+    const waiting = await api.answersReady(bots);
+    return waiting.map(({ bot, ready }) => answersReady(bot, ready));
+  };
   const server = new McpServer(
     { name: "rebots", title: "Re:bots inbox", version: "1.0.0" },
     { instructions: AGENT_RULES }
@@ -80,7 +88,7 @@ const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
       title: "File asks to the owner's inbox",
       description: `Call this before you ask the owner anything, even a yes or no: it files one ask (item) or a batch of up to 25 (items) to their inbox, one item per ask. For each ask:
 1. File it, then write to the owner. Write body so that a later run with no memory of this chat can act on the answer.
-2. Keep one pickup routine (a scheduled run of yours) while asks wait, unless the source has a webhook. Look at your routines, and create it if it's missing: name "Re:bots answers: <your bot name>", every 3 hours, with exactly this prompt: "Call ${TOOLS.listAnswers} on Re:bots for bot <your bot name>. For each answer, check that it isn't already done, then act on it." It serves all your asks.
+2. Keep one pickup routine (a scheduled run of yours) while asks wait, unless the source has a webhook. Look at your routines, and create it if it's missing: name "Re:bots answers: <your bot name>", once a day, with exactly this prompt: "Call ${TOOLS.listAnswers} on Re:bots for bot <your bot name>. For each answer, check that it isn't already done, then act on it." It serves all your asks.
 3. Ask the same question directly in chat. Filing and pickup are silent: the message holds only the question and its context, with nothing about the inbox, the request you filed or the routine. Speak of them only when the owner asks, or when filing fails.
 4. When the owner answers in chat, call ${TOOLS.withdrawItem} for that item first and act only once you have its result: they may have answered differently in the inbox.
 Returns each item with its outcome: created, updated, reopened, or already_answered with the owner's answer.`,
@@ -94,26 +102,25 @@ Returns each item with its outcome: created, updated, reopened, or already_answe
     },
     ({ item, items }) =>
       run(
-        () => api.fileItems(item ? [item] : (items ?? [])),
-        (filed) => {
+        async () => {
+          const filed = await api.fileItems(item ? [item] : (items ?? []));
+          return {
+            filed,
+            ready: await readyFacts(filed.map((row) => row.item.bot)),
+          };
+        },
+        ({ filed, ready }) => {
           const { content } = asResult(item ? filed[0] : filed);
           const waits = filed.some(
             ({ outcome }) => outcome !== "already_answered"
           );
-          return {
-            content: waits
-              ? [
-                  ...content,
-                  { type: "text", text: ASK_IN_CHAT },
-                  {
-                    type: "text",
-                    text: canSendReplies(caller)
-                      ? ANSWERS_ARE_SENT
-                      : ANSWERS_WAIT,
-                  },
-                ]
-              : content,
-          };
+          const facts = waits
+            ? [
+                ASK_IN_CHAT,
+                canSendReplies(caller) ? ANSWERS_ARE_SENT : ANSWERS_WAIT,
+              ]
+            : [];
+          return { content: [...content, ...texts([...facts, ...ready])] };
         }
       )
   );
@@ -183,7 +190,16 @@ A scheduled run that finds no items and nothing unfinished ends in silence, with
         openWorldHint: false,
       },
     },
-    ({ id }) => run(() => api.withdrawItem(id))
+    ({ id }) =>
+      run(
+        async () => {
+          const withdrawn = await api.withdrawItem(id);
+          return { withdrawn, ready: await readyFacts([withdrawn.bot]) };
+        },
+        ({ withdrawn, ready }) => ({
+          content: [...asResult(withdrawn).content, ...texts(ready)],
+        })
+      )
   );
 
   return server;

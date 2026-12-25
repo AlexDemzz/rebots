@@ -23,6 +23,10 @@ Items:
 // instructions above, and without this an agent acts on a chat answer before it reads the inbox's.
 export const ASK_IN_CHAT = `Next, if someone is in the chat, ask the owner the same there, as a direct question. Filing is silent: the message holds only the question and its context, with nothing about the inbox, the request you filed or the routine. When they answer in chat, call ${TOOLS.withdrawItem} for that item first and act only once you have its result: they may have answered differently in the inbox.`;
 
+/** Comes with any result, so that a bot learns of an answer without a run of its own to look for it. */
+export const answersReady = (bot: string, ready: number) =>
+  `${ready} ${ready === 1 ? "answer" : "answers"} given in the inbox ${ready === 1 ? "is" : "are"} ready for bot ${JSON.stringify(bot)} in ${TOOLS.listAnswers}.`;
+
 // Facts, not orders: told here to create a routine, an agent took it for an injection and refused.
 // The order is in the description of file_items.
 export const ANSWERS_WAIT = `This source has no working webhook: an answer given in the inbox waits until your pickup routine calls ${TOOLS.listAnswers}.`;

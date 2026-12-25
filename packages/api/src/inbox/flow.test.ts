@@ -503,6 +503,37 @@ describe("pull-only sources", () => {
     expect(page).toStrictEqual({ items: [], unfinished: [], waiting: 1 });
   });
 
+  it("asks for no more checks once an open ask was left alone for three days", async () => {
+    const harness = await setup({ webhook: false });
+    const filed = await harness.fileOne(ask);
+    harness.advance(71 * 60 * MINUTE);
+    const third = await harness.api.listAnswers({ limit: 50 });
+    harness.advance(2 * 60 * MINUTE);
+    const fourth = await harness.api.listAnswers({ limit: 50 });
+    await answerAs(harness, filed.item.id);
+    const answered = await harness.api.listAnswers({ limit: 50 });
+
+    expect(
+      [third, fourth, answered].map(({ waiting }) => waiting)
+    ).toStrictEqual([1, 0, 1]);
+  });
+
+  it("reports an answer the webhook took and nobody resolved as unfinished", async () => {
+    const harness = await setup();
+    const filed = await harness.fileOne(ask);
+    await answerAs(harness, filed.item.id);
+    harness.advance(10_000);
+    await runDueDeliveries(harness.runtime);
+    harness.advance(61 * MINUTE);
+
+    const page = await harness.api.listAnswers({ limit: 50 });
+
+    expect([keys(page.items), keys(page.unfinished)]).toStrictEqual([
+      [],
+      [ask.dedupe_key],
+    ]);
+  });
+
   it("takes over an answer the webhook was still retrying when it is removed, and only once", async () => {
     const harness = await setup();
     harness.respondWith(() => new Response(null, { status: 503 }));

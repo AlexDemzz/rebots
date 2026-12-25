@@ -184,7 +184,7 @@ export const WebhookForm = ({ source }: { source: SourceDetail }) => {
             <GroupRow
               kind="radio"
               title="Bots pick them up"
-              description="Bots check for them, every few hours if they can. Nothing to expose."
+              description="Bots check for them, once a day if they can. Nothing to expose."
               isSelected={field.state.value === "pull"}
               accessory={field.state.value === "pull" ? "check" : undefined}
               onPress={() => field.handleChange("pull")}

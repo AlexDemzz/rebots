@@ -21,7 +21,7 @@ Any bot on any platform plugs in through this contract: **MCP in, webhook out**.
 
 The server's `instructions` carry the rules every bot follows, and the tool schemas come from the same validation the inbox runs, so they never drift from this page. There is nothing to paste into a bot. It files each ask with `file_items`, asks the same question in chat, and calls `withdraw_item` when the owner answers there. All of it is silent: the chat reads as it would without the inbox. The inbox doesn't keep an answer given in chat. Some clients never show the `instructions` to the model, so the tool descriptions and the result of `file_items` repeat that part.
 
-An answer given in the inbox doesn't wake a bot by itself. Without a webhook, a bot that can schedule its own runs keeps one routine while its asks wait. It calls `list_answers` every 3 hours and is deleted when nothing waits any more. The recipe is in the description of `file_items`. A bot that can't schedule runs calls `list_answers` whenever it runs. The source's page says when an agent last checked.
+An answer given in the inbox doesn't wake a bot by itself. Without a webhook, a bot that can schedule its own runs keeps one routine while its asks wait. It calls `list_answers` once a day, and is deleted when nothing waits any more or nothing changed for 3 days: each check costs a run of the bot. The results of `file_items` and `withdraw_item` also say when answers are ready for the bot, so a bot at work hears of them without a check. The recipe is in the description of `file_items`. A bot that can't schedule runs calls `list_answers` whenever it runs. The source's page says when an agent last checked.
 
 | Tool | Does |
 | --- | --- |
@@ -151,8 +151,8 @@ Delivery:
 `list_answers` returns:
 
 - `items`: answers and expired asks nobody has picked up yet, oldest first, up to `limit`. Each one is handed out once, even to two runs at the same time. An expired one has `status: "expired"` and no answer, and is listed for up to 7 days after its deadline. An answer shows up about 8 seconds after it was given, once it can no longer be undone.
-- `unfinished`: answers picked up more than an hour ago and never resolved, for up to 7 days. The run that took them may have died before it acted.
-- `waiting`: how many asks still need a later run: open, just answered, or left out of `items` by `limit`.
+- `unfinished`: answers picked up, or taken by the webhook, more than an hour ago and never resolved, for up to 7 days. The run that took them may have died before it acted.
+- `waiting`: how many asks still need a later run: open and changed in the last 3 days, just answered, or left out of `items` by `limit`.
 
 With a working webhook, `items` only holds what it didn't get. While it is paused, or once it is removed, `items` holds everything it was not done sending.
 
