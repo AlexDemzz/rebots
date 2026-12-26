@@ -118,7 +118,7 @@ export const createPlaces = ({
             ...plan,
             texts: [
               plan.before,
-              entryFor({ sha: sha ?? "<the new commit>", version }),
+              entryFor({ sha: sha || "<the new commit>", version }),
             ],
           }
         : plan;
