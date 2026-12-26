@@ -1,6 +1,6 @@
 {
   "name": "@rebots/rebots",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "One inbox for everything your agents are waiting on: questions, approvals, decisions and to-dos, each as its own item.",
   "homepage": "https://rebots.app/",
   "license": "MIT",

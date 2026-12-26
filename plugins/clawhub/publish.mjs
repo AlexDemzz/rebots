@@ -1,8 +1,8 @@
 // Publishes the Re:bots plugin for OpenClaw to ClawHub, as @rebots/rebots, at the version of
 // package/package.json.
 //
-//   node plugins/clawhub/publish.mjs "<what changed>"   needs `npx clawhub login` once
-//   node plugins/clawhub/publish.mjs --dry-run          uploads nothing
+//   node plugins/clawhub/publish.mjs                              a dry run, uploads nothing
+//   node plugins/clawhub/publish.mjs --publish "<what changed>"   needs `npx clawhub login` once
 
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -12,11 +12,10 @@ import path from "node:path";
 import { buildPlugin } from "../../scripts/build-plugin.mjs";
 import { CLAWHUB, CLAWHUB_PACKAGE } from "../../scripts/clawhub.mjs";
 
-const args = process.argv.slice(2);
-const [changes] = args;
-const isDryRun = changes === "--dry-run";
-if (args.length !== 1 || (changes.startsWith("-") && !isDryRun)) {
-  throw new Error("Pass one argument: what changed, or --dry-run.");
+const [flag, changes, ...rest] = process.argv.slice(2);
+const isDryRun = flag === undefined;
+if (!isDryRun && (flag !== "--publish" || !changes || rest.length > 0)) {
+  throw new Error('Pass nothing for a dry run, or --publish "<what changed>".');
 }
 
 const folder = mkdtempSync(path.join(tmpdir(), "rebots-clawhub-"));
