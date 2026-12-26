@@ -1,14 +1,20 @@
+import {
+  ANSWERS_ROUTINE_RULES,
+  INSTANT_ANSWERS_ID,
+} from "@rebots/api/inbox/agent-rules";
 import { TOOLS } from "@rebots/api/inbox/tools";
 import { mcpResource } from "@rebots/auth/mcp-grant";
 import { installMessage } from "@rebots/client/install";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
+import { FoldedBlock } from "@/components/connect/folded-block";
 import { SkillBlock } from "@/components/connect/skill-block";
 import { CopyLine } from "@/components/landing/copy-line";
 import {
   ContactLink,
   LegalList,
   LegalSection,
+  LegalSteps,
 } from "@/components/landing/legal-page";
 import { CONNECT_LINES } from "@/components/landing/page-lines";
 import { ProsePage } from "@/components/landing/prose-page";
@@ -21,6 +27,10 @@ const PROMPTS = [
   "File a decision in Re:bots: should we renew the design tool? Add the price as a number, and make “No” the default on Friday.",
   "What is still waiting for me in Re:bots? Then pick up the answers I already gave and act on them.",
 ] as const;
+
+const ROUTINE_MESSAGE = `Create a routine that a webhook starts, named "Re:bots instant answers", with the instructions below. Then tell me where I find its URL and its key. Don't write the key in this chat.
+
+${ANSWERS_ROUTINE_RULES}`;
 
 const TOOL_NOTES = [
   {
@@ -45,7 +55,7 @@ const TOOL_NOTES = [
   },
   {
     name: TOOLS.instantAnswers,
-    does: "tells the agent how to get each answer at once, by webhook. It changes nothing.",
+    does: "gives you the link to set up answers at once, by webhook. It changes nothing.",
   },
 ] as const;
 
@@ -123,10 +133,48 @@ const ConnectPage = () => {
           </li>
           <li>
             <strong>At once:</strong> if your bot can start a routine by
-            webhook, tell it “Set up instant answers for Re:bots”. You then
-            paste the routine&apos;s URL and key into Re:bots once.
+            webhook,{" "}
+            <a
+              href={`#${INSTANT_ANSWERS_ID}`}
+              className="underline underline-offset-4"
+            >
+              set up instant answers
+            </a>
+            .
           </li>
         </LegalList>
+      </LegalSection>
+      <LegalSection id={INSTANT_ANSWERS_ID} title="Set up instant answers">
+        <p>
+          Each answer can start a routine of your bot by webhook. You set it up
+          once:
+        </p>
+        <LegalSteps>
+          <li>
+            <div className="flex flex-col gap-3">
+              <p>
+                Send your bot this message. If it says that it can&apos;t start
+                a routine by webhook, stop here: it still picks your answers up
+                by itself.
+              </p>
+              <FoldedBlock
+                title="Message to your bot"
+                value={ROUTINE_MESSAGE}
+                copyLabel="Copy the message for the routine"
+                variant="outline"
+              />
+            </div>
+          </li>
+          <li>
+            In Re:bots, open your bot under “Sources” and choose “Send them to a
+            webhook”. Paste the routine&apos;s URL and key there, then save.
+          </li>
+          <li>Press “Send a test event” on the same page.</li>
+          <li>
+            Once it is delivered, tell your bot to delete its “Re:bots answers”
+            routine, the one that checks once a day.
+          </li>
+        </LegalSteps>
       </LegalSection>
       <LegalSection id="help" title="If something goes wrong">
         <LegalList>
@@ -138,7 +186,10 @@ const ConnectPage = () => {
             <strong>The bot does not see your answer:</strong> an answer can be
             undone for a few seconds. After that, ask the bot to pick up its
             answers, or{" "}
-            <a href="#answers" className="underline underline-offset-4">
+            <a
+              href={`#${INSTANT_ANSWERS_ID}`}
+              className="underline underline-offset-4"
+            >
               have them sent at once
             </a>
             .

@@ -109,7 +109,7 @@ export const sourceApi = (runtime: InboxRuntime, caller: SourceRow) => ({
   },
 
   instantAnswers: () =>
-    instantAnswers(`${runtime.baseUrl}/sources/${caller.id}`),
+    instantAnswers(runtime.baseUrl, `${runtime.baseUrl}/sources/${caller.id}`),
 
   resolveItem: async (itemId: string) =>
     toPublicItem(

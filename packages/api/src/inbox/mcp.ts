@@ -101,6 +101,7 @@ Returns each item with its outcome: created, updated, reopened, or already_answe
       inputSchema: fileItemsInputSchema,
       // Filing a dedupe_key again overwrites the ask that waits under it.
       annotations: {
+        title: "File asks to the owner's inbox",
         readOnlyHint: false,
         destructiveHint: true,
         openWorldHint: false,
@@ -139,6 +140,7 @@ Returns each item with its outcome: created, updated, reopened, or already_answe
         'List the items this platform filed, oldest first. Use status ["open", "snoozed"] to see what still waits on the owner.',
       inputSchema: listItemsQuerySchema,
       annotations: {
+        title: "List filed items",
         readOnlyHint: true,
         destructiveHint: false,
         openWorldHint: false,
@@ -159,6 +161,7 @@ Both are yours to finish in this run, down to a ${TOOLS.resolveItem} call for ea
 A scheduled run that finds no items and nothing unfinished ends there, without a message.`,
       inputSchema: listAnswersQuerySchema,
       annotations: {
+        title: "Pick up answers",
         readOnlyHint: false,
         destructiveHint: false,
         openWorldHint: false,
@@ -185,6 +188,7 @@ A scheduled run that finds no items and nothing unfinished ends there, without a
       description: `Moves an item to Done. Call once you have acted on an answer given in the inbox. If the owner answered in chat, call ${TOOLS.withdrawItem} instead.`,
       inputSchema: itemIdSchema,
       annotations: {
+        title: "Mark an item done",
         readOnlyHint: false,
         destructiveHint: true,
         idempotentHint: true,
@@ -202,6 +206,7 @@ A scheduled run that finds no items and nothing unfinished ends there, without a
         "Takes an ask out of the owner's inbox. Call when the owner answered it in chat, or when it no longer matters. If the returned item has an answer, the owner also answered in the inbox: wait for this result before you act, and if the two answers differ, ask which one stands.",
       inputSchema: itemIdSchema,
       annotations: {
+        title: "Withdraw an ask",
         readOnlyHint: false,
         destructiveHint: true,
         idempotentHint: true,
@@ -225,9 +230,10 @@ A scheduled run that finds no items and nothing unfinished ends there, without a
     {
       title: "Set up instant answers",
       description:
-        "Call when the owner asks for instant answers from Re:bots. Returns the steps to have each answer start a routine of yours by webhook, instead of a check once a day.",
+        "Call when the owner asks for instant answers from Re:bots. Returns the link to the help page where they set them up by webhook.",
       inputSchema: z.object({}),
       annotations: {
+        title: "Set up instant answers",
         readOnlyHint: true,
         destructiveHint: false,
         openWorldHint: false,

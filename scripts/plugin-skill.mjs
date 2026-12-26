@@ -24,7 +24,7 @@ const fetchText = async (url) => {
 };
 
 const PUBLISHED = {
-  "GitHub, for Claude, Grok, Hermes and Orca": () =>
+  "GitHub, for Grok, Hermes and Orca": () =>
     fetchText(
       `https://raw.githubusercontent.com/AlexDemzz/rebots-plugin/main/${SKILL_PATH}`
     ),

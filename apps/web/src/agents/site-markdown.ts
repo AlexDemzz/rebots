@@ -44,7 +44,7 @@ An access token only reaches the asks of the source the person picked. An agent 
 - \`${TOOLS.listAnswers}\` reads the person's answers and marks them as picked up.
 - \`${TOOLS.resolveItem}\` moves an ask to Done once you have acted on the person's answer from the inbox.
 - \`${TOOLS.withdrawItem}\` takes back an ask the person answered in chat, or one that no longer matters.
-- \`${TOOLS.instantAnswers}\` says how to get each answer at once by webhook, when the person asks for it. It changes nothing.
+- \`${TOOLS.instantAnswers}\` returns the link where the person sets up answers at once by webhook, for when they ask. It changes nothing.
 
 ## Documentation
 

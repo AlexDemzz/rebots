@@ -21,7 +21,7 @@ There is no API key. The plugin connects to the hosted MCP server at `https://re
 | `list_answers` | Returns your answers and marks them as picked up. |
 | `resolve_item` | Moves an ask to Done. |
 | `withdraw_item` | Takes an ask out of the inbox and cancels a pending answer delivery. |
-| `instant_answers` | Explains how to get each answer at once, by webhook. Changes nothing. |
+| `instant_answers` | Gives you the link to set up answers at once, by webhook. Changes nothing. |
 
 ## Good to know
 

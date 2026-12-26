@@ -1,3 +1,4 @@
+import { INSTANT_ANSWERS_ID } from "@rebots/api/inbox/agent-rules";
 import { countOf } from "@rebots/client/format";
 import { Button } from "@rebots/ui/components/button";
 import {
@@ -249,9 +250,14 @@ export const ReplyWebhookForm = ({
                         }
                       />
                       <FieldDescription>
-                        Tell your bot “Set up instant answers for Re:bots”. It
-                        creates the routine and says where to find its URL and
-                        key.
+                        The URL of a routine that a webhook starts.{" "}
+                        <a
+                          href={`/connect#${INSTANT_ANSWERS_ID}`}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          How to create one
+                        </a>
                       </FieldDescription>
                       <FieldError errors={field.state.meta.errors} />
                     </Field>

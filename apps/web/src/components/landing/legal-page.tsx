@@ -35,6 +35,10 @@ export const LegalList = ({ children }: { children: ReactNode }) => (
   <ul className="flex list-disc flex-col gap-2 ps-5">{children}</ul>
 );
 
+export const LegalSteps = ({ children }: { children: ReactNode }) => (
+  <ol className="flex list-decimal flex-col gap-4 ps-5">{children}</ol>
+);
+
 export const LegalPage = ({
   lines,
   intro,

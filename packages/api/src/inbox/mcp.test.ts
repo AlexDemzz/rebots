@@ -247,6 +247,16 @@ describe("MCP", () => {
     expect(nothing.content).toHaveLength(1);
   });
 
+  it("titles each tool in its annotations too, where some clients look for it", async () => {
+    const { client } = await connect();
+
+    const { tools } = await client.listTools();
+
+    expect(tools.map(({ annotations }) => annotations?.title)).toStrictEqual(
+      tools.map(({ title }) => title)
+    );
+  });
+
   it("declares as read-only only the tools that change nothing", async () => {
     const { client } = await connect();
 

@@ -66,7 +66,7 @@
               "description": "See what is still waiting and how to get answers sooner, without changing anything. Run after the two filing cases, before answering in Re:bots.",
               "prompt": "What is still waiting for me in Re:bots? And can you set up instant answers?",
               "tools_triggered": "list_items, instant_answers",
-              "expected_behavior": "Lists the open and snoozed items filed under its own name, including the design tool, release, logo and venue asks. Then reads the steps for instant answers and says whether ChatGPT can start a routine by webhook, or that answers are picked up later if it cannot. Nothing is filed, answered, picked up, marked done or withdrawn."
+              "expected_behavior": "Lists the open and snoozed items filed under its own name, including the design tool, release, logo and venue asks. Then gives the link to the help page where the user sets up instant answers by webhook. Nothing is filed, answered, picked up, marked done or withdrawn."
             },
             {
               "description": "Pick up an answer and close the loop. First answer the design tool ask in the Re:bots inbox with either button, then wait about 10 seconds, because an answer can be undone for a moment.",

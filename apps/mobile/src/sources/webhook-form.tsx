@@ -203,7 +203,7 @@ export const WebhookForm = ({ source }: { source: SourceDetail }) => {
                 {(field) => (
                   <GroupedField
                     label="Webhook URL"
-                    help="Tell your bot “Set up instant answers for Re:bots”. It creates the routine and says where to find its URL and key."
+                    help="The URL of a routine that a webhook starts. rebots.app/connect says how to create one."
                     error={field.state.meta.errors[0]}
                     defaultValue={field.state.value}
                     autoCapitalize="none"
