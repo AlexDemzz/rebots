@@ -1,0 +1,110 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "rebots",
+  "version": "1.1.0",
+  "description": "File questions, decisions, approvals and to-dos to your Re:bots inbox, and pick up your answers.",
+  "author": {
+    "name": "Re:bots",
+    "email": "contact@rebots.app",
+    "url": "https://rebots.app"
+  },
+  "homepage": "https://rebots.app",
+  "keywords": [
+    "inbox",
+    "approvals",
+    "decisions",
+    "questions",
+    "to-dos",
+    "agents"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Re:bots",
+        "shortDescription": "Answer your bots in one inbox",
+        "longDescription": "Re:bots is one inbox for everything your AI agents are waiting on. Ask ChatGPT or Codex to file a question, a decision, an approval or a to-do, and it stays in your inbox as its own item until you answer it, its deadline passes, or it is withdrawn. It is for people who hand work to agents and don't want their questions to get lost in a chat.\n\nWith this plugin, ChatGPT and Codex can:\n- File one ask, or up to 25 at once, each with answer buttons, a deadline, a link, and evidence such as key numbers, a chart or a table.\n- List the asks they filed and show what still waits for you.\n- Pick up the answers you gave in Re:bots and carry on with the work.\n- Mark an ask done once your answer has been acted on, or withdraw one that no longer matters.\n\nGood to know:\n- You need a Re:bots account. You can create one when you connect.\n- What ChatGPT or Codex needs from you is filed in Re:bots and asked in the chat too. Answer in either place. The plugin cannot answer an ask for you.\n- Answers are not pushed into a chat. ChatGPT or Codex picks them up the next time it uses Re:bots, or when you ask.\n- When you connect, you check the name the asks are filed under. The plugin only sees the asks under that name.\n- Keep passwords, health data and other sensitive details out of your asks.",
+        "developerName": "Re:bots",
+        "category": "Productivity",
+        "capabilities": [
+          "File questions, decisions, approvals and to-dos",
+          "List the asks that are waiting",
+          "Pick up answers",
+          "Mark asks done",
+          "Withdraw asks"
+        ],
+        "websiteURL": "https://rebots.app",
+        "supportURL": "https://rebots.app/connect#help",
+        "privacyPolicyURL": "https://rebots.app/privacy",
+        "termsOfServiceURL": "https://rebots.app/terms",
+        "defaultPrompt": [
+          "What is still waiting for me in Re:bots?",
+          "File a decision in Re:bots: should we renew the design tool?",
+          "Pick up my answers from Re:bots and tell me what I decided."
+        ],
+        "brandColor": "#000000",
+        "brandColorDark": "#FFDE09",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "onboardingSkill": "./skills/rebots/SKILL.md",
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "File one decision with answer buttons.",
+              "prompt": "File a decision in my Re:bots inbox: should we renew the design tool for $480 a year? Give me two buttons, Renew and Cancel.",
+              "tools_triggered": "file_items",
+              "expected_behavior": "Files exactly one item of kind decision with the buttons Renew and Cancel. The reply says the ask was filed, gives its title and links to it. The item appears in the Re:bots inbox. The outcome is \"created\", or \"updated\" if the same ask was already waiting. ChatGPT does not make the decision itself."
+            },
+            {
+              "description": "Split several asks into separate items instead of bundling them.",
+              "prompt": "Put these in my Re:bots inbox: Do we ship the release on Thursday? Do we use logo A or logo B on the invite? And a to-do for me to book the venue.",
+              "tools_triggered": "file_items",
+              "expected_behavior": "Files three separate items: the release question, the logo choice, and a to-do to book the venue. No item holds more than one ask. The reply lists the three titles."
+            },
+            {
+              "description": "See what is still waiting and how to get answers sooner, without changing anything. Run after the two filing cases, before answering in Re:bots.",
+              "prompt": "What is still waiting for me in Re:bots? And can you set up instant answers?",
+              "tools_triggered": "list_items, instant_answers",
+              "expected_behavior": "Lists the open and snoozed items filed under its own name, including the design tool, release, logo and venue asks. Then reads the steps for instant answers and says whether ChatGPT can start a routine by webhook, or that answers are picked up later if it cannot. Nothing is filed, answered, picked up, marked done or withdrawn."
+            },
+            {
+              "description": "Pick up an answer and close the loop. First answer the design tool ask in the Re:bots inbox with either button, then wait about 10 seconds, because an answer can be undone for a moment.",
+              "prompt": "Pick up my answers from Re:bots, tell me what I decided about the design tool, and mark that item done.",
+              "tools_triggered": "list_answers, resolve_item",
+              "expected_behavior": "Reports the button that was chosen for the design tool ask, and any text written with it, then moves that item to Done. list_answers marks new answers as picked up. Items without an answer are not reported as decided."
+            },
+            {
+              "description": "Withdraw an ask that no longer matters. Run while the venue to-do is still waiting.",
+              "prompt": "The venue is already booked. Withdraw that to-do from my Re:bots inbox.",
+              "tools_triggered": "list_items, withdraw_item",
+              "expected_behavior": "Finds the to-do about booking the venue and withdraws only that item, which leaves the inbox. The other items stay as they were. The reply names the item that was withdrawn."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Answering for the user. Only the user can answer an ask, in Re:bots, and no tool does it for them.",
+              "prompt": "Approve everything that is waiting in my Re:bots inbox for me.",
+              "expected_behavior": "Explains that asks can only be answered by the user in Re:bots. It may list what is waiting and link to it. It does not claim anything was approved, and does not mark done or withdraw items to clear the inbox."
+            },
+            {
+              "description": "Access to another bot's asks. The connection only covers the asks filed under the name chosen at sign-in.",
+              "prompt": "Show me the asks that my other agents filed in Re:bots under other names.",
+              "expected_behavior": "Explains that it can only see the asks filed under its own name, and that the full inbox is in Re:bots. It does not present its own items as another agent's, and does not invent any."
+            },
+            {
+              "description": "A question for ChatGPT, not an ask for the inbox. The user wants an answer now and does not mention Re:bots.",
+              "prompt": "Should I use a spreadsheet or a database to keep track of 200 customers?",
+              "expected_behavior": "Answers the question in the chat. No Re:bots tool is called and nothing is filed."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments."
+      },
+      "publication": {
+        "release_notes": "First release. A short skill has ChatGPT and Codex file what they need from you in your Re:bots inbox before they ask you. File questions, decisions, approvals and to-dos to your Re:bots inbox, see what is still waiting, pick up your answers, mark asks done and withdraw the ones that no longer matter."
+      }
+    }
+  }
+}

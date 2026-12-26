@@ -1,0 +1,11 @@
+interface:
+  display_name: "Re:bots"
+  short_description: "File each ask before asking you"
+  default_prompt: "What is still waiting for me in Re:bots?"
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "rebots"
+      description: "Files asks to the user's Re:bots inbox and reads the answers"
+      transport: "streamable_http"
+      url: "https://rebots.app/mcp"
