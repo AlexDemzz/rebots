@@ -35,7 +35,7 @@ export const ConnectByMessage = ({
   </GroupedScreen>
 );
 
-/** The way in for the others: the address, what their form may ask with it, and the skill. */
+/** The way in for the others: the address, then the skill. */
 export const ConnectByAddress = ({ pick }: { pick?: string }) => (
   <GroupedScreen>
     <CopyBlock
@@ -44,17 +44,11 @@ export const ConnectByAddress = ({ pick }: { pick?: string }) => (
       value={`${API_URL}/mcp`}
       help={`Add this address in your bot's settings. Then ${allow(pick)}`}
     />
-    <Group title="If it asks for more">
-      <GroupRow title="Name" value="Re:bots" />
-      <GroupRow title="Type" value="Remote MCP server" />
-      <GroupRow title="Transport" value="Streamable HTTP" />
-      <GroupRow title="Sign-in" value="OAuth" />
-    </Group>
     <CopyBlock
       label="Then add this skill"
       name="skill"
       value={REBOTS_SKILL}
-      shows="Re:bots skill"
+      isLong
       help="It tells your bot when to use Re:bots."
     />
   </GroupedScreen>

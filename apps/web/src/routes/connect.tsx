@@ -1,8 +1,9 @@
 import { TOOLS } from "@rebots/api/inbox/tools";
 import { mcpResource } from "@rebots/auth/mcp-grant";
-import { REBOTS_SKILL, installMessage } from "@rebots/client/install";
+import { installMessage } from "@rebots/client/install";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
+import { SkillBlock } from "@/components/connect/skill-block";
 import { CopyLine } from "@/components/landing/copy-line";
 import {
   ContactLink,
@@ -75,18 +76,10 @@ const ConnectPage = () => {
           settings:
         </p>
         <CopyLine value={serverUrl} copyLabel="Copy the address" />
-        <p>
-          It is a remote MCP server (Streamable HTTP) with OAuth sign-in and no
-          API key.
-        </p>
         <p id="skill" className="scroll-mt-6">
           Then add this skill. It tells your bot when to use Re:bots:
         </p>
-        <CopyLine
-          value={REBOTS_SKILL}
-          shows="Re:bots skill"
-          copyLabel="Copy the skill"
-        />
+        <SkillBlock variant="outline" />
         <p>
           Re:bots is also{" "}
           <a
