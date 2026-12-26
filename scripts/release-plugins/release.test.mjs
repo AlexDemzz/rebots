@@ -77,7 +77,6 @@ describe("a release", () => {
         github: "change",
         hermes: "change",
         clawhub: "current",
-        openbot: "skipped",
       },
     });
     assert.equal(await releasePlaces(options), 0);

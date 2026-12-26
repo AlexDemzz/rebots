@@ -20,7 +20,7 @@ Every plugin carries the address of the MCP server and one skill, the same text 
    pnpm plugins:release patch --execute --changes "<what changed>"
    ```
 
-`patch` can be `minor`, `major` or a version. Without one, the release takes the number the manifests have, which also finishes a release that stopped halfway: places that are up to date are left alone. `--only=clawhub,openai` and `--skip=openbot` choose the places.
+`patch` can be `minor`, `major` or a version. Without one, the release takes the number the manifests have, which also finishes a release that stopped halfway: places that are up to date are left alone. `--only=clawhub,openai` and `--skip=hermes` choose the places.
 
 | Place | Reaches | What a release does |
 | --- | --- | --- |
@@ -29,9 +29,8 @@ Every plugin carries the address of the MCP server and one skill, the same text 
 | `clawhub` | OpenClaw | Publishes `@rebots/rebots`. Needs `npx clawhub login` once |
 | `claude` | Claude's directory | Pushes the branch `claude-directory` of rebots-plugin, only with `--start-claude-review` |
 | `openai` | ChatGPT and Codex | Builds and checks the ZIP. Uploading it stays by hand: OpenAI takes none while one is in review |
-| `openbot` | The bots of an OpenBot on this machine | Asks one bot to save the skill of rebots.app/install for all of them |
 
-OpenBot's own catalog and the MCP registries list the server without a skill or a version of ours: a release changes nothing there.
+A release only reaches public directories, never the bots or apps of whoever runs it. OpenBot's catalog and the MCP registries list the server without a skill or a version of ours: a release changes nothing there.
 
 `pnpm plugins:skill --check` only says which published copies of the skill are behind.
 
@@ -47,12 +46,7 @@ Its skill leaves out the paragraph on the pickup routine, and it has no manifest
 {
   "claudeTracks": "claude-directory",
   "forbiddenNames": ["<a name that must stay private>"],
-  "zipFolder": "~/Shared",
-  "openbot": {
-    "agents": "~/OpenBot/Agents",
-    "cli": "<path of openbot-cli>",
-    "agent": "<id of the bot that installs skills>"
-  }
+  "zipFolder": "~/Shared"
 }
 ```
 

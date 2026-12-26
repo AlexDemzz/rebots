@@ -18,7 +18,6 @@ import {
   releaseHermes,
 } from "./hermes.mjs";
 import { buildOpenai, inspectOpenai, releaseOpenai } from "./openai.mjs";
-import { inspectOpenbot, releaseOpenbot } from "./openbot.mjs";
 
 const REPOSITORY = "git@github.com:AlexDemzz/rebots-plugin.git";
 const CLAUDE_BRANCH = "claude-directory";
@@ -217,13 +216,8 @@ export const createPlaces = ({
       `ChatGPT and Codex: once no version is in review, upload ${zip.target} at ${OPENAI_PORTAL}. Its release notes are in plugins/openai/package/plugin.json.`,
   };
 
-  const openbot = {
-    inspect: () => inspectOpenbot({ config: settings.openbot }),
-    release: () => releaseOpenbot({ config: settings.openbot }),
-  };
-
   return {
     builds,
-    places: { github, hermes, clawhub, claude, openai, openbot },
+    places: { github, hermes, clawhub, claude, openai },
   };
 };

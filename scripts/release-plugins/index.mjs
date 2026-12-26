@@ -34,7 +34,6 @@ const PLACES = {
   clawhub: "OpenClaw (ClawHub)",
   claude: "Claude (rebots-plugin, claude-directory)",
   openai: "ChatGPT and Codex (ZIP)",
-  openbot: "OpenBot on this machine",
 };
 const SETTINGS = path.join(homedir(), ".config/rebots/plugins-release.json");
 
@@ -74,11 +73,6 @@ const readSettings = () => {
     zipFolder: fromHome(
       settings.zipFolder ?? path.join(ROOT, "plugins/openai/dist")
     ),
-    openbot: settings.openbot && {
-      agent: settings.openbot.agent,
-      agents: fromHome(settings.openbot.agents),
-      cli: fromHome(settings.openbot.cli),
-    },
   };
 };
 

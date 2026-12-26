@@ -8,7 +8,6 @@ const MARKS = {
   change: "→",
   held: "‖",
   blocked: "✗",
-  skipped: "-",
 };
 
 const settle = async (work) => {
