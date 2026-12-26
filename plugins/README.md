@@ -30,7 +30,7 @@ Every plugin carries the address of the MCP server and one skill, the same text 
 | `claude` | Claude's directory | Pushes the branch `claude-directory` of rebots-plugin, only with `--start-claude-review` |
 | `openai` | ChatGPT and Codex | Builds and checks the ZIP. Uploading it stays by hand: OpenAI takes none while one is in review |
 
-A release only reaches public directories, never the bots or apps of whoever runs it. OpenBot's catalog and the MCP registries list the server without a skill or a version of ours: a release changes nothing there.
+A release only reaches public directories, never the bots or apps of whoever runs it. OpenBot's catalog and the MCP registries list the server without a skill or a version of ours: a release changes nothing there. Kilo's marketplace copies the skill from `main` of rebots-plugin on its own.
 
 `pnpm plugins:skill --check` only says which published copies of the skill are behind.
 

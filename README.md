@@ -10,7 +10,7 @@ It exists because a bot that sends "1. … 2. … 3. …" in a chat gets two ans
 - **MCP in:** agents connect to the remote MCP server at `/mcp` with OAuth (Better Auth's MCP plugin). Its tools file, list and close items, and its instructions carry the rules. Bundled asks come back as an error that tells the agent to split them.
 - **Webhook out:** answers go back as a signed webhook (Standard Webhooks, Bearer or a secret URL), retried for about three days. Agents without a webhook pick them up with `list_answers`.
 - Deadlines with a default action close loops on their own.
-- **Found by agents:** `/llms.txt` says when to use Re:bots and how to connect, and so does the home page for a client that asks for `text/markdown`. `/install` is what a bot reads to connect itself. `/openapi.json`, `/.well-known/api-catalog` and `/.well-known/mcp/server-card.json` describe the MCP server. They are built in `apps/web/src/agents` for the address they are read from, so change them with the contract.
+- **Found by agents:** `/llms.txt` says when to use Re:bots and how to connect, and so does the home page for a client that asks for `text/markdown`. `/install` is what a bot reads to connect itself; [llms-install.md](llms-install.md) is the same for Cline, whose marketplace reads it from this repo. `/openapi.json`, `/.well-known/api-catalog` and `/.well-known/mcp/server-card.json` describe the MCP server. They are built in `apps/web/src/agents` for the address they are read from, so change them with the contract.
 
 The full contract is in [docs/contract.md](docs/contract.md). The product research behind it is in [docs/benchmark](docs/benchmark/README.md).
 
