@@ -21,7 +21,7 @@ import { notifyNewItems } from "./notify";
 import { toPublicItem } from "./public";
 import type { InboxRuntime } from "./runtime";
 import { mapSequentially } from "./sequential";
-import { recordAnswersCheck } from "./sources";
+import { recordAnswersCheck, recordFiling } from "./sources";
 
 export const listItemsQuerySchema = z.object({
   status: z
@@ -57,6 +57,9 @@ export const sourceApi = (runtime: InboxRuntime, caller: SourceRow) => ({
     const results = await mapSequentially(inputs, (input) =>
       fileItem(runtime.db, caller, normalizeItem(input), runtime.now())
     );
+    if (results.some(({ outcome }) => outcome !== "already_answered")) {
+      await recordFiling(runtime.db, caller.id, runtime.now());
+    }
     runtime.waitUntil(
       notifyNewItems(
         runtime,

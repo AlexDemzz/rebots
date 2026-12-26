@@ -4,9 +4,10 @@ import { useState } from "react";
 import { useTRPC } from "@/utils/trpc";
 
 /**
- * Follows a bot that is being connected, to a new source or to one that was there. Allowing it is
- * no proof that it works: it is connected when its source got a call since. In a source with other
- * bots, a call from one of them passes for it.
+ * Follows a bot that is being connected, to a new source or to one that was there. Neither allowing
+ * it nor its first call is proof that it works: platforms call a server just to test it. It is
+ * connected when its source got a question since. In a source with other bots, a question from one of
+ * them passes for it.
  */
 export const useConnection = () => {
   const trpc = useTRPC();
@@ -31,7 +32,8 @@ export const useConnection = () => {
   if (!source?.allowedAt) {
     return { state: "waiting" as const, source: undefined };
   }
-  const isConnected = source.lastSeenAt && source.lastSeenAt > source.allowedAt;
+  const isConnected =
+    source.lastFiledAt && source.lastFiledAt > source.allowedAt;
   return {
     state: isConnected ? ("connected" as const) : ("allowed" as const),
     source,

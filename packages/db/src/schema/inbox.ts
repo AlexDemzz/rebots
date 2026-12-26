@@ -48,6 +48,8 @@ export const source = sqliteTable(
     replyDisabledAt: timestamp("reply_disabled_at"),
     replyDisabledReason: text("reply_disabled_reason"),
     lastSeenAt: timestamp("last_seen_at"),
+    /** When a question last arrived. A client that only tests the connection leaves it alone. */
+    lastFiledAt: timestamp("last_filed_at"),
     /** When an agent last called list_answers, even to find nothing. */
     answersCheckedAt: timestamp("answers_checked_at"),
     createdAt: createdAt(),

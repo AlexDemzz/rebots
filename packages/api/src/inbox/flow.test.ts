@@ -189,6 +189,55 @@ const answerAndDeliver = async () => {
   return { ...harness, sentBeforeUndoWindow };
 };
 
+const lastFiledAt = async ({
+  runtime,
+  sourceId,
+}: Awaited<ReturnType<typeof setup>>) => {
+  const [row] = await runtime.db
+    .select({ lastFiledAt: source.lastFiledAt })
+    .from(source)
+    .where(eq(source.id, sourceId));
+  return row?.lastFiledAt;
+};
+
+describe("when a source last got a question", () => {
+  it("counts a question, and no other call", async () => {
+    const harness = await setup();
+    await harness.api.listItems({ limit: 50 });
+    await harness.api.listAnswers({ limit: 50 });
+
+    await expect(lastFiledAt(harness)).resolves.toBeNull();
+
+    await harness.fileOne(ask);
+
+    await expect(lastFiledAt(harness)).resolves.toStrictEqual(
+      harness.runtime.now()
+    );
+  });
+
+  it("counts a question that is asked again, but not one that has its answer", async () => {
+    const harness = await setup();
+    const { runtime, advance, fileOne } = harness;
+    const first = await fileOne(ask);
+    advance(MINUTE);
+    const askedAgainAt = runtime.now();
+    await fileOne(ask);
+    await answerItem(runtime.db, {
+      userId: "usr_1",
+      itemId: first.item.id,
+      action: "publish",
+      text: null,
+      by: "owner",
+      baseUrl: runtime.baseUrl,
+      now: runtime.now(),
+    });
+    advance(MINUTE);
+    await fileOne(ask);
+
+    await expect(lastFiledAt(harness)).resolves.toStrictEqual(askedAgainAt);
+  });
+});
+
 describe("answering and delivery", () => {
   it("holds the webhook until the undo window has passed", async () => {
     const { requests, sentBeforeUndoWindow } = await answerAndDeliver();
