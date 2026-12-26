@@ -37,7 +37,7 @@ import { ChevronLeftIcon, TriangleAlertIcon } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { InstallLine } from "@/components/connect/install-line";
+import { InstallLines } from "@/components/connect/install-lines";
 import {
   Heading,
   HeadingDescription,
@@ -380,7 +380,7 @@ const SourcePage = () => {
             title="Connect"
             description={`To connect another bot here, send it this message. Sign in when it asks, and pick ${data.name}.`}
           >
-            <InstallLine />
+            <InstallLines />
           </Section>
 
           {data.agents.length > 0 ? (

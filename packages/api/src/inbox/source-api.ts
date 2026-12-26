@@ -57,9 +57,7 @@ export const sourceApi = (runtime: InboxRuntime, caller: SourceRow) => ({
     const results = await mapSequentially(inputs, (input) =>
       fileItem(runtime.db, caller, normalizeItem(input), runtime.now())
     );
-    if (results.some(({ outcome }) => outcome !== "already_answered")) {
-      await recordFiling(runtime.db, caller.id, runtime.now());
-    }
+    await recordFiling(runtime.db, caller.id, runtime.now());
     runtime.waitUntil(
       notifyNewItems(
         runtime,

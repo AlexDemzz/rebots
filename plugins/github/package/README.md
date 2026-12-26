@@ -33,7 +33,7 @@ The first sign-in creates your free Re:bots account. On the consent page, check 
 - An agent only sees what was filed under the name you connect it to.
 - An answer tells the agent what you decided. It does not replace the approval its platform asks for before a payment, a message or a post.
 - The skill has the agent file every ask in Re:bots, then ask you the same in chat.
-- An agent that can schedule its own runs keeps one routine, "Re:bots answers", that picks up your answers once a day while an ask waits. It stops when nothing waits, or after 3 days without a change. It needs none when you have your answers [sent to a webhook](https://rebots.app/connect#instant-answers). Tell your agent if you don't want it.
+- An agent that can schedule its own runs keeps one routine, "Re:bots answers", that picks up your answers once a day while an ask waits. It stops when nothing waits, or after 3 days without a change. It needs none when you have your answers [sent to a webhook](https://rebots.app/help#instant-answers). Tell your agent if you don't want it.
 - The tools are served by the hosted server, so they can change without a new version of this plugin.
 - Keep passwords, health data and other sensitive details out of your asks.
 

@@ -26,7 +26,14 @@ export const ConnectByMessage = ({
       name="message"
       value={installMessage(API_URL)}
       isMessage
-      help={`When it asks, ${allow(pick)} Then tell it: “${FINISH_MESSAGE}”`}
+      help={`When it asks, ${allow(pick)}`}
+    />
+    <CopyBlock
+      label="Then send it this one"
+      name="last message"
+      value={FINISH_MESSAGE}
+      isMessage
+      help="Its question arrives in your inbox."
     />
     <Group>
       <GroupRow

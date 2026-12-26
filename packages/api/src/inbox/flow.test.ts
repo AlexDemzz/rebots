@@ -200,8 +200,8 @@ const lastFiledAt = async ({
   return row?.lastFiledAt;
 };
 
-describe("when a source last got a question", () => {
-  it("counts a question, and no other call", async () => {
+describe("when a bot last filed a question", () => {
+  it("counts a question, not a look at the inbox", async () => {
     const harness = await setup();
     await harness.api.listItems({ limit: 50 });
     await harness.api.listAnswers({ limit: 50 });
@@ -215,13 +215,10 @@ describe("when a source last got a question", () => {
     );
   });
 
-  it("counts a question that is asked again, but not one that has its answer", async () => {
+  it("counts one that has its answer: a bot that connects again may repeat its test question", async () => {
     const harness = await setup();
     const { runtime, advance, fileOne } = harness;
     const first = await fileOne(ask);
-    advance(MINUTE);
-    const askedAgainAt = runtime.now();
-    await fileOne(ask);
     await answerItem(runtime.db, {
       userId: "usr_1",
       itemId: first.item.id,
@@ -232,9 +229,10 @@ describe("when a source last got a question", () => {
       now: runtime.now(),
     });
     advance(MINUTE);
-    await fileOne(ask);
+    const again = await fileOne(ask);
 
-    await expect(lastFiledAt(harness)).resolves.toStrictEqual(askedAgainAt);
+    expect(again.outcome).toBe("already_answered");
+    await expect(lastFiledAt(harness)).resolves.toStrictEqual(runtime.now());
   });
 });
 

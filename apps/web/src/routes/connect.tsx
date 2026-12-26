@@ -186,7 +186,7 @@ export const Route = createFileRoute("/connect")({
       path: "/connect",
       title: "Connect your agents · Re:bots",
       description:
-        "Send your bot one message and it connects to Re:bots by itself.",
+        "Send your bot a message, sign in, and its questions arrive in your inbox.",
       image: CONNECT_OG_IMAGE,
     }),
   component: ConnectPage,

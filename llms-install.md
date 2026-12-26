@@ -8,7 +8,9 @@ Re:bots is a hosted server. There is nothing to clone, build or run, and no API 
 
 ## Cline
 
-1. Add this entry to `cline_mcp_settings.json`, and keep the servers that are already there. In the IDE, the file opens from MCP Servers, Configure, Configure MCP Servers. For the CLI, it is `~/.cline/data/settings/cline_mcp_settings.json`.
+1. Add the skill, which tells the agent when to use Re:bots. Save https://raw.githubusercontent.com/AlexDemzz/rebots-plugin/main/skills/rebots/SKILL.md as `~/.cline/skills/rebots/SKILL.md`.
+
+2. Add this entry to `cline_mcp_settings.json`, and keep the servers that are already there. In the IDE, the file opens from MCP Servers, Configure, Configure MCP Servers. For the CLI, it is `~/.cline/data/settings/cline_mcp_settings.json`.
 
    ```json
    {
@@ -25,11 +27,9 @@ Re:bots is a hosted server. There is nothing to clone, build or run, and no API 
 
    Keep `type`: without it, Cline uses the older SSE transport, which Re:bots doesn't serve.
 
-2. Ask the user to sign in and choose Allow. In the IDE, the **Authenticate** button is on the server's row. In the CLI, run `cline mcp` and choose **Authorize OAuth**.
+3. Ask the user to sign in and choose Allow. In the IDE, the **Authenticate** button is on the server's row. In the CLI, run `cline mcp` and choose **Authorize OAuth**.
 
-3. Add the skill, which tells the agent when to use Re:bots. Save https://raw.githubusercontent.com/AlexDemzz/rebots-plugin/main/skills/rebots/SKILL.md as `~/.cline/skills/rebots/SKILL.md`.
-
-4. Check the connection: call `list_items`. A new account returns an empty list.
+4. Check the connection: once the user has signed in, file one test question with `file_items`, and ask it in chat too.
 
 ## Other clients
 

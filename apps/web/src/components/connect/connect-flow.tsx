@@ -44,7 +44,16 @@ const Step = ({
 );
 
 /** A text to take somewhere else, and the one button that takes it. */
-const CopyText = ({ value, label }: { value: string; label: string }) => {
+const CopyText = ({
+  value,
+  label,
+  isNext,
+}: {
+  value: string;
+  label: string;
+  /** Whether this is the one to copy now. */
+  isNext: boolean;
+}) => {
   const [copied, setCopied] = useState(false);
   return (
     <>
@@ -54,6 +63,7 @@ const CopyText = ({ value, label }: { value: string; label: string }) => {
         </CodeBlockContent>
       </CodeBlock>
       <Button
+        variant={isNext ? "default" : "secondary"}
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(value);
@@ -96,7 +106,7 @@ const Status = ({ allowed }: { allowed: boolean }) => (
 /** After its first question. */
 export const Connected = () => (
   <p className="text-sm text-pretty">
-    Its first question is in your inbox. You can answer there or in its chat.
+    Its questions now arrive in your inbox. You can answer there or in its chat.
   </p>
 );
 
@@ -108,7 +118,11 @@ export const ConnectSteps = ({ allowed }: { allowed: boolean }) => {
     <div className="flex flex-col gap-6 text-sm">
       <ol className="flex flex-col gap-6">
         <Step number={1} title="Send this message to your bot">
-          <CopyText value={installMessage(origin)} label="Copy message" />
+          <CopyText
+            value={installMessage(origin)}
+            label="Copy message"
+            isNext={!allowed}
+          />
         </Step>
         <Step
           number={2}
@@ -121,7 +135,11 @@ export const ConnectSteps = ({ allowed }: { allowed: boolean }) => {
           }
         />
         <Step number={3} title="Then send it this message">
-          <CopyText value={FINISH_MESSAGE} label="Copy message" />
+          <CopyText
+            value={FINISH_MESSAGE}
+            label="Copy last message"
+            isNext={allowed}
+          />
         </Step>
       </ol>
       <Status allowed={allowed} />
