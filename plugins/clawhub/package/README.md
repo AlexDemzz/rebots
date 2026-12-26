@@ -26,7 +26,7 @@ There is no API key. The plugin connects to the hosted MCP server at `https://re
 ## Good to know
 
 - Your agent files every ask in Re:bots, then asks you the same in chat. It does not mention Re:bots in chat unless you ask about it, or filing fails.
-- An agent that can schedule its own runs keeps one routine, "Re:bots answers", that picks up your answers once a day while an ask waits, for up to 3 days without a change. It needs none when you have your answers sent to a webhook. Tell your agent if you don't want it.
+- An agent that can schedule its own runs keeps one routine, "Re:bots answers", that picks up your answers once a day while an ask waits. It stops when nothing waits, or after 3 days without a change. It needs none when you have your answers sent to a webhook. Tell your agent if you don't want it.
 - An agent only sees what was filed under the name you connect it to.
 - An answer tells the agent what you decided. It does not replace the approval its platform asks for before a payment, a message or a post.
 - Keep passwords, health data and other sensitive details out of your asks.
