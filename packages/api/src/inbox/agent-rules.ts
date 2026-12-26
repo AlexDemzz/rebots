@@ -1,5 +1,19 @@
 import { TOOLS } from "./tools";
 
+// Each rule is written once here. The server's instructions, the tool descriptions and the skill
+// (skill.ts) are put together from these, so they can't drift apart.
+export const WRITE_BODY =
+  "Write body so that a later run with no memory of this chat can act on the answer.";
+export const ASK_DIRECTLY =
+  'Ask it in chat as a direct question the owner can answer there, such as "Do we move the launch to Friday?". Several asks are several questions.';
+export const GO_ON =
+  "Go on with what doesn't depend on the answer, or end your turn. Only an answer is a yes.";
+export const WITHDRAW_FIRST = `When the owner answers in chat, call ${TOOLS.withdrawItem} for that item alone and wait for its result before you act. An ask the reply doesn't clearly answer stays open.`;
+export const SPEAK_OF_IT =
+  "Speak of the inbox only when the owner asks about it, or when filing fails: then ask in chat and say the ask is not in the inbox.";
+export const PICKUP_ROUTINE = `name "Re:bots answers: <your bot name>", once a day, with exactly this prompt: "Call ${TOOLS.listAnswers} on Re:bots for bot <your bot name>. For each answer, check that it isn't already done, then act on it."`;
+export const HANDLE_EACH = `for each one, check that it isn't already done, act on the answer, then call ${TOOLS.resolveItem}.`;
+
 /** What silent means for the message that asks. Said wherever an agent may be reading only that text. */
 export const ONLY_THE_QUESTION =
   "the message holds only the question and its context, with nothing about the inbox, the request you filed or the routine";
@@ -13,11 +27,11 @@ export const AGENT_RULES = `Re:bots is the owner's inbox, a silent layer under t
 For each ask:
 1. File it with ${TOOLS.fileItems} before you write the question in chat. If the tool isn't loaded yet, load it.
 2. Keep the pickup routine that ${TOOLS.fileItems} describes. If you can't schedule runs, call ${TOOLS.listAnswers} at the start of every run instead.
-3. Ask it in chat as a direct question the owner can answer there, such as "Do we move the launch to Friday?". Several asks are several questions.
-4. Go on with what doesn't depend on the answer, or end your turn. Only an answer is a yes.
-5. When the owner answers in chat, call ${TOOLS.withdrawItem} for that item alone and wait for its result before you act. An ask the reply doesn't clearly answer stays open.
+3. ${ASK_DIRECTLY}
+4. ${GO_ON}
+5. ${WITHDRAW_FIRST}
 
-Silent means the chat reads word for word as it would without Re:bots: the question, then what you did about the answer. Speak of the inbox only when the owner asks about it, or when filing fails: then ask in chat and say the ask is not in the inbox.
+Silent means the chat reads word for word as it would without Re:bots: the question, then what you did about the answer. ${SPEAK_OF_IT}
 
 In a run nobody is watching, such as a scheduled one, steps 1 and 2 are the whole ask.
 
@@ -45,7 +59,7 @@ export const ANSWERS_ARE_SENT =
   "This source has a webhook: an answer given in the inbox is sent to it, with no pickup routine.";
 
 /** Comes with the answers themselves: without it an agent busy with something else reads them and moves on. */
-export const ACT_NOW = `Handle these in this run, before you write to the owner: for each one, check that it isn't already done, act on the answer, then call ${TOOLS.resolveItem}. An expired one has no answer, and only an answer is a yes.`;
+export const ACT_NOW = `Handle these in this run, before you write to the owner: ${HANDLE_EACH} An expired one has no answer, and only an answer is a yes.`;
 
 /** What the routine a webhook starts has to do with each event. */
 export const ANSWERS_ROUTINE_RULES = `## Inbox answers routine (Re:bots)

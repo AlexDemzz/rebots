@@ -21,6 +21,7 @@
     "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
     "brand:assets": "node scripts/brand-assets.mjs",
     "store:images": "node scripts/store-images/index.mjs",
+    "plugins:skill": "node scripts/plugin-skill.mjs",
     "check": "ultracite check",
     "fix": "ultracite fix"
   },

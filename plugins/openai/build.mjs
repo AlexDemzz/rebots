@@ -10,7 +10,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { REBOTS_SKILL } from "../../packages/client/src/install.ts";
+import { REBOTS_SKILL } from "../../scripts/rebots-skill.mjs";
 
 const NAME = "rebots-openai-plugin";
 
