@@ -1,20 +1,14 @@
-import {
-  ANSWERS_ROUTINE_RULES,
-  INSTANT_ANSWERS_ID,
-} from "@rebots/api/inbox/agent-rules";
-import { TOOLS } from "@rebots/api/inbox/tools";
+import { INSTANT_ANSWERS_ID } from "@rebots/api/inbox/agent-rules";
 import { mcpResource } from "@rebots/auth/mcp-grant";
-import { installMessage } from "@rebots/client/install";
+import { FINISH_MESSAGE, installMessage } from "@rebots/client/install";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import { FoldedBlock } from "@/components/connect/folded-block";
 import { SkillBlock } from "@/components/connect/skill-block";
 import { CopyLine } from "@/components/landing/copy-line";
 import {
   ContactLink,
   LegalList,
   LegalSection,
-  LegalSteps,
 } from "@/components/landing/legal-page";
 import { CONNECT_LINES } from "@/components/landing/page-lines";
 import { ProsePage } from "@/components/landing/prose-page";
@@ -28,37 +22,6 @@ const PROMPTS = [
   "What is still waiting for me in Re:bots? Then pick up the answers I already gave and act on them.",
 ] as const;
 
-const ROUTINE_MESSAGE = `Create a routine that a webhook starts, named "Re:bots instant answers", with the instructions below. Then tell me where I find its URL and its key. Don't write the key in this chat.
-
-${ANSWERS_ROUTINE_RULES}`;
-
-const TOOL_NOTES = [
-  {
-    name: TOOLS.fileItems,
-    does: "files one ask, or up to 25 at once. Filing the same ask again replaces what it said.",
-  },
-  {
-    name: TOOLS.listItems,
-    does: "reads the asks filed under the bot's name. It changes nothing.",
-  },
-  {
-    name: TOOLS.listAnswers,
-    does: "reads your answers and marks them as picked up.",
-  },
-  {
-    name: TOOLS.resolveItem,
-    does: "moves an ask to Done once the agent has acted on your answer from the inbox.",
-  },
-  {
-    name: TOOLS.withdrawItem,
-    does: "takes back an ask you answered in chat, or one that no longer matters.",
-  },
-  {
-    name: TOOLS.instantAnswers,
-    does: "gives you the link to set up answers at once, by webhook. It changes nothing.",
-  },
-] as const;
-
 const ConnectPage = () => {
   const { origin, stars } = Route.useLoaderData();
   const serverUrl = mcpResource(origin);
@@ -67,17 +30,23 @@ const ConnectPage = () => {
     <ProsePage lines={CONNECT_LINES} stars={stars}>
       <div className="flex flex-col gap-4">
         <p className="text-lg/relaxed">
-          Send this message to your bot. It connects itself, then gives you a
-          link: open it, sign in and choose “Allow”.
+          Send this message to your bot. Sign in when your bot asks, then choose
+          “Allow”.
         </p>
         <CopyLine
           kind="message"
           value={installMessage(origin)}
           copyLabel="Copy the message"
         />
+        <p className="text-lg/relaxed">Then send it this one:</p>
+        <CopyLine
+          kind="message"
+          value={FINISH_MESSAGE}
+          copyLabel="Copy the last message"
+        />
         <p>
-          A first sign-in creates your account. Bots under one name share their
-          questions and your answers.
+          Once its question is in your inbox, everything works. A first sign-in
+          creates your account.
         </p>
       </div>
       <LegalSection title="Or add it yourself">
@@ -131,50 +100,20 @@ const ConnectPage = () => {
             itself, the next time it uses Re:bots. One that can schedule its own
             runs also checks once a day for the first few days.
           </li>
-          <li>
+          {/* The id was that of the steps themselves: older links to them still end here. */}
+          <li id={INSTANT_ANSWERS_ID} className="scroll-mt-6">
             <strong>At once:</strong> if your bot can start a routine by
             webhook,{" "}
-            <a
-              href={`#${INSTANT_ANSWERS_ID}`}
+            <Link
+              to="/help"
+              hash={INSTANT_ANSWERS_ID}
               className="underline underline-offset-4"
             >
               set up instant answers
-            </a>
+            </Link>
             .
           </li>
         </LegalList>
-      </LegalSection>
-      <LegalSection id={INSTANT_ANSWERS_ID} title="Set up instant answers">
-        <p>
-          Each answer can start a routine of your bot by webhook. You set it up
-          once:
-        </p>
-        <LegalSteps>
-          <li>
-            <div className="flex flex-col gap-3">
-              <p>
-                Send your bot this message. If it says that it can&apos;t start
-                a routine by webhook, stop here: it still picks your answers up
-                by itself.
-              </p>
-              <FoldedBlock
-                title="Message to your bot"
-                value={ROUTINE_MESSAGE}
-                copyLabel="Copy the message for the routine"
-                variant="outline"
-              />
-            </div>
-          </li>
-          <li>
-            In Re:bots, open your bot under “Sources” and choose “Send them to a
-            webhook”. Paste the routine&apos;s URL and key there, then save.
-          </li>
-          <li>Press “Send a test event” on the same page.</li>
-          <li>
-            Once it is delivered, tell your bot to delete its “Re:bots answers”
-            routine, the one that checks once a day.
-          </li>
-        </LegalSteps>
       </LegalSection>
       <LegalSection id="help" title="If something goes wrong">
         <LegalList>
@@ -186,12 +125,13 @@ const ConnectPage = () => {
             <strong>The bot does not see your answer:</strong> an answer can be
             undone for a few seconds. After that, ask the bot to pick up its
             answers, or{" "}
-            <a
-              href={`#${INSTANT_ANSWERS_ID}`}
+            <Link
+              to="/help"
+              hash={INSTANT_ANSWERS_ID}
               className="underline underline-offset-4"
             >
               have them sent at once
-            </a>
+            </Link>
             .
           </li>
           <li>
@@ -219,17 +159,16 @@ const ConnectPage = () => {
           <Link to="/privacy" className="underline underline-offset-4">
             privacy page
           </Link>{" "}
-          says what is stored.
+          says what is stored. For developers, there is a list of{" "}
+          <Link
+            to="/help"
+            hash="developers"
+            className="underline underline-offset-4"
+          >
+            what an agent can do
+          </Link>
+          .
         </p>
-      </LegalSection>
-      <LegalSection title="For developers: what an agent can do">
-        <LegalList>
-          {TOOL_NOTES.map((tool) => (
-            <li key={tool.name}>
-              <code>{tool.name}</code> {tool.does}
-            </li>
-          ))}
-        </LegalList>
       </LegalSection>
     </ProsePage>
   );

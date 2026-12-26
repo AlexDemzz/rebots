@@ -336,7 +336,7 @@ The App Store's preview is the launch film, upright: the same script, scenes and
 
 ### Copy
 
-Marketing copy is in the present tense and covers macOS, Windows and Linux alike. It says what the visitor gets, in one or two short sentences: "bot" and "question", never "ask", "item" or a word of the protocol, which belong to `/connect` and the docs. A title states the good outcome, and a point made once on the page is not made again. In prose, write both shortcuts (⌘⇧O or Ctrl+Shift+O); in the app, take the modifier from `useModKey`.
+Marketing copy is in the present tense and covers macOS, Windows and Linux alike. It says what the visitor gets, in one or two short sentences: "bot" and "question", never "ask", "item" or a word of the protocol, which belong to `/connect`, `/help` and the docs. A title states the good outcome, and a point made once on the page is not made again. In prose, write both shortcuts (⌘⇧O or Ctrl+Shift+O); in the app, take the modifier from `useModKey`.
 
 The iOS and Android apps are "in beta", beside what needs no beta, the browser. One whose beta is not open yet is "coming soon", without a date. The menu of builds leaves them out, because each of its rows downloads a file.
 

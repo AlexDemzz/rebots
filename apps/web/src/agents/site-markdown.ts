@@ -1,3 +1,4 @@
+import { HELP_PATH } from "@rebots/api/inbox/agent-rules";
 import { TOOLS } from "@rebots/api/inbox/tools";
 import { SITE_REPO_URL } from "@rebots/api/repo-stars";
 import { mcpResource } from "@rebots/auth/mcp-grant";
@@ -50,6 +51,7 @@ An access token only reaches the asks of the source the person picked. An agent 
 
 - [Connect yourself](${origin}${INSTALL_PATH}): what a bot does to connect, step by step
 - [Connect your agents](${origin}/connect): a message that has a bot connect itself, the address and the skill to add by hand, prompts to try and what to do when something goes wrong
+- [Help](${origin}${HELP_PATH}): how to set up instant answers by webhook, and what each tool does
 - [The contract](${CONTRACT_URL}): every field, limit, error and webhook event
 - [OpenAPI description](${origin}${OPENAPI_PATH}): the MCP endpoint, its OAuth flow and its errors
 - [API catalog](${origin}${API_CATALOG_PATH}): where the descriptions of the API are
