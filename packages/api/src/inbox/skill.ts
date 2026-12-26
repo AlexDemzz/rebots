@@ -2,8 +2,8 @@ import {
   ASK_DIRECTLY,
   GO_ON,
   HANDLE_EACH,
+  IF_FILING_FAILS,
   PICKUP_ROUTINE,
-  SPEAK_OF_IT,
   WHILE_ASKS_WAIT,
   WITHDRAW_FIRST,
   WRITE_BODY,
@@ -25,7 +25,7 @@ description: Before you ask the owner a question, a decision, an approval or to 
 Re:bots is the owner's inbox for what you need from them. For each ask:
 
 1. File it with \`${TOOLS.fileItems}\`, one item per ask. ${WRITE_BODY}
-2. ${ASK_DIRECTLY} Keep the message to the question and its context.
+2. ${ASK_DIRECTLY}
 3. ${GO_ON}
 4. ${WITHDRAW_FIRST}
 
@@ -33,5 +33,5 @@ Answers given in the inbox come from \`${TOOLS.listAnswers}\`. Call it at the st
 
 If you can schedule your own runs, keep one pickup routine ${WHILE_ASKS_WAIT}: ${PICKUP_ROUTINE} Delete it when \`${TOOLS.listAnswers}\` says that nothing waits.
 
-${SPEAK_OF_IT}
+${IF_FILING_FAILS}
 `;

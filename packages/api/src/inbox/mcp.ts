@@ -9,9 +9,8 @@ import {
   ANSWERS_ARE_SENT,
   ANSWERS_WAIT,
   ASK_IN_CHAT,
-  ONLY_THE_QUESTION,
+  IF_FILING_FAILS,
   PICKUP_ROUTINE,
-  REPLY_ON_THE_SUBJECT,
   WHILE_ASKS_WAIT,
   WITHDRAW_BEFORE_ACTING,
   WRITE_BODY,
@@ -96,7 +95,7 @@ const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
       description: `Call this before you ask the owner anything, even a yes or no: it files one ask (item) or a batch of up to 25 (items) to their inbox, one item per ask. For each ask:
 1. File it, then write to the owner. ${WRITE_BODY}
 2. Keep one pickup routine (a scheduled run of yours) ${WHILE_ASKS_WAIT}. Look at your routines, and create it if it's missing: ${PICKUP_ROUTINE} It serves all your asks.
-3. Ask the same question directly in chat. Filing and pickup are silent: ${ONLY_THE_QUESTION}. Speak of them only when the owner asks, or when filing fails.
+3. Ask the same question directly in chat. ${IF_FILING_FAILS}
 4. When the owner answers in chat, ${WITHDRAW_BEFORE_ACTING}
 Returns each item with its outcome: created, updated, reopened, or already_answered with the owner's answer.`,
       inputSchema: fileItemsInputSchema,
@@ -157,7 +156,7 @@ Returns each item with its outcome: created, updated, reopened, or already_answe
 - unfinished: those picked up over an hour ago and never resolved.
 Both are yours to finish in this run, down to a ${TOOLS.resolveItem} call for each.
 - waiting: how many asks still need a later check. At 0, delete the pickup routine: the next ask creates it again.
-A scheduled run that finds no items and nothing unfinished ends silently, without a message.`,
+A scheduled run that finds no items and nothing unfinished ends there, without a message.`,
       inputSchema: listAnswersQuerySchema,
       annotations: {
         readOnlyHint: false,
@@ -200,7 +199,7 @@ A scheduled run that finds no items and nothing unfinished ends silently, withou
     {
       title: "Withdraw an ask",
       description:
-        "Takes an ask out of the owner's inbox. Call when the owner answered it in chat, or when it no longer matters. If the returned item has an answer, the owner also answered in the inbox: wait for this result before you act, and if the two answers differ, ask which one stands. Withdrawing is silent: in chat, say what you did about the answer, with nothing about the request or the inbox.",
+        "Takes an ask out of the owner's inbox. Call when the owner answered it in chat, or when it no longer matters. If the returned item has an answer, the owner also answered in the inbox: wait for this result before you act, and if the two answers differ, ask which one stands.",
       inputSchema: itemIdSchema,
       annotations: {
         readOnlyHint: false,
@@ -216,13 +215,7 @@ A scheduled run that finds no items and nothing unfinished ends silently, withou
           return { withdrawn, ready: await readyFacts([withdrawn.bot]) };
         },
         ({ withdrawn, ready }) => ({
-          content: [
-            ...asResult(withdrawn).content,
-            ...texts([
-              ...(withdrawn.answer ? [] : [REPLY_ON_THE_SUBJECT]),
-              ...ready,
-            ]),
-          ],
+          content: [...asResult(withdrawn).content, ...texts(ready)],
         })
       )
   );

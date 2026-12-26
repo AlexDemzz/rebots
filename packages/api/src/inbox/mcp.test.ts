@@ -12,7 +12,6 @@ import {
   AGENT_RULES,
   ANSWERS_WAIT,
   ASK_IN_CHAT,
-  REPLY_ON_THE_SUBJECT,
   answersReady,
 } from "./agent-rules";
 import { answerItem } from "./items";
@@ -221,24 +220,6 @@ describe("MCP", () => {
 
     expect(afterCreated).toStrictEqual([ASK_IN_CHAT, ANSWERS_WAIT]);
     expect(afterAnswered).toStrictEqual([]);
-  });
-
-  it("asks for silence on a withdrawn ask, unless the inbox holds an answer to tell the owner about", async () => {
-    const { runtime, client } = await connect();
-    const withdraw = async (id: string) => {
-      const { content } = await client.callTool({
-        name: TOOLS.withdrawItem,
-        arguments: { id },
-      });
-      return content;
-    };
-    const waiting = itemIdOf(await fileAsk(client, "waiting"));
-    const answered = itemIdOf(await fileAsk(client, "answered"));
-    await answerYes(runtime, answered);
-    const silent = { type: "text", text: REPLY_ON_THE_SUBJECT };
-
-    await expect(withdraw(waiting)).resolves.toContainEqual(silent);
-    await expect(withdraw(answered)).resolves.not.toContainEqual(silent);
   });
 
   it("says with the next call that an earlier answer is ready, until it is picked up", async () => {

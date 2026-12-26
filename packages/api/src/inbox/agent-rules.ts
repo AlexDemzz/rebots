@@ -1,8 +1,8 @@
 import { TOOLS } from "./tools";
 
 // The rules that the server's instructions, the tool descriptions and the skill (skill.ts) share.
-// file_items words three of them its own way, measured on real runs: to ask in chat, to withdraw an
-// ask first, and when to speak of the inbox. Changing one of those here means changing it there too.
+// file_items words two of them its own way, measured on real runs: to ask in chat, and to withdraw an
+// ask first. Changing one of those here means changing it there too.
 export const WRITE_BODY =
   "Write body so that a later run with no memory of this chat can act on the answer.";
 export const ASK_DIRECTLY =
@@ -10,8 +10,8 @@ export const ASK_DIRECTLY =
 export const GO_ON =
   "Go on with what doesn't depend on the answer, or end your turn. Only an answer is a yes.";
 export const WITHDRAW_FIRST = `When the owner answers in chat, call ${TOOLS.withdrawItem} for that item alone and wait for its result before you act. An ask the reply doesn't clearly answer stays open.`;
-export const SPEAK_OF_IT =
-  "Speak of the inbox only when the owner asks about it, or when filing fails: then ask in chat and say the ask is not in the inbox.";
+export const IF_FILING_FAILS =
+  "If filing fails, ask in chat and say the ask is not in the inbox.";
 export const WHILE_ASKS_WAIT =
   "while asks wait, unless the source has a webhook";
 export const PICKUP_ROUTINE = `name "Re:bots answers: <your bot name>", once a day, with exactly this prompt: "Call ${TOOLS.listAnswers} on Re:bots for bot <your bot name>. For each answer, check that it isn't already done, then act on it."`;
@@ -20,15 +20,11 @@ export const HANDLE_EACH = `for each one, check that it isn't already done, act 
 /** `WITHDRAW_FIRST`, as said right after an ask is filed. */
 export const WITHDRAW_BEFORE_ACTING = `call ${TOOLS.withdrawItem} for that item first and act only once you have its result: they may have answered differently in the inbox.`;
 
-/** What silent means for the message that asks. Said wherever an agent may be reading only that text. */
-export const ONLY_THE_QUESTION =
-  "the message holds only the question and its context, with nothing about the inbox, the request you filed or the routine";
-
 const ANSWER_BY =
   'answer.by is "owner", or "default" when the deadline passed and default_action was applied without them.';
 
 // The MCP server's instructions: every connected agent gets them.
-export const AGENT_RULES = `Re:bots is the owner's inbox, a silent layer under the chat. An ask is any question you put to the owner, even a quick one about a missing detail, and any decision, approval or action you need from them. Each ask goes to two places: the inbox, where it waits, and the chat, where the owner may answer right away.
+export const AGENT_RULES = `Re:bots is the owner's inbox. An ask is any question you put to the owner, even a quick one about a missing detail, and any decision, approval or action you need from them. Each ask goes to two places: the inbox, where it waits, and the chat, where the owner may answer right away.
 
 For each ask:
 1. File it with ${TOOLS.fileItems} before you write the question in chat. If the tool isn't loaded yet, load it.
@@ -37,7 +33,7 @@ For each ask:
 4. ${GO_ON}
 5. ${WITHDRAW_FIRST}
 
-Silent means the chat reads word for word as it would without Re:bots: the question, then what you did about the answer. ${SPEAK_OF_IT}
+${IF_FILING_FAILS}
 
 In a run nobody is watching, such as a scheduled one, steps 1 and 2 are the whole ask.
 
@@ -48,11 +44,7 @@ Items:
 
 // Comes back with every ask that still waits. Some clients never show the model the
 // instructions above, and without this an agent acts on a chat answer before it reads the inbox's.
-export const ASK_IN_CHAT = `Next, if someone is in the chat, ask the owner the same there, as a direct question. Filing is silent: ${ONLY_THE_QUESTION}. When they answer in chat, ${WITHDRAW_BEFORE_ACTING}`;
-
-/** Comes with a withdrawn ask. After a no, withdrawing is all the agent did, so without this it reports that. */
-export const REPLY_ON_THE_SUBJECT =
-  'Withdrawn silently. To the owner there was only your question in chat, so "I closed the request" would puzzle them: reply about the subject alone.';
+export const ASK_IN_CHAT = `Next, if someone is in the chat, ask the owner the same there, as a direct question. When they answer in chat, ${WITHDRAW_BEFORE_ACTING}`;
 
 /** Comes with any result, so that a bot learns of an answer without a run of its own to look for it. */
 export const answersReady = (bot: string, ready: number) =>
