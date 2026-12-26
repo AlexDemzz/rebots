@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rebots",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "File questions, decisions, approvals and to-dos to your Re:bots inbox, and pick up your answers.",
   "author": {
     "name": "Re:bots",
@@ -22,7 +22,7 @@
       "interface": {
         "displayName": "Re:bots",
         "shortDescription": "Answer your bots in one inbox",
-        "longDescription": "Re:bots is one inbox for everything your AI agents are waiting on. Ask ChatGPT or Codex to file a question, a decision, an approval or a to-do, and it stays in your inbox as its own item until you answer it, its deadline passes, or it is withdrawn. It is for people who hand work to agents and don't want their questions to get lost in a chat.\n\nWith this plugin, ChatGPT and Codex can:\n- File one ask, or up to 25 at once, each with answer buttons, a deadline, a link, and evidence such as key numbers, a chart or a table.\n- List the asks they filed and show what still waits for you.\n- Pick up the answers you gave in Re:bots and carry on with the work.\n- Mark an ask done once your answer has been acted on, or withdraw one that no longer matters.\n\nGood to know:\n- You need a Re:bots account. You can create one when you connect.\n- What ChatGPT or Codex needs from you is filed in Re:bots and asked in the chat too. Answer in either place. The plugin cannot answer an ask for you.\n- Answers are not pushed into a chat. ChatGPT or Codex picks them up the next time it uses Re:bots, or when you ask.\n- When you connect, you check the name the asks are filed under. The plugin only sees the asks under that name.\n- Keep passwords, health data and other sensitive details out of your asks.",
+        "longDescription": "Re:bots is one inbox for everything your AI agents are waiting on. Ask ChatGPT or Codex to file a question, a decision, an approval or a to-do, and it stays in your inbox as its own item until you answer it, its deadline passes, or it is withdrawn. It is for people who hand work to agents and don't want their questions to get lost in a chat.\n\nWith this plugin, ChatGPT and Codex can:\n- File one ask, or up to 25 at once, each with answer buttons, a deadline, a link, and evidence such as key numbers, a chart or a table.\n- List the asks they filed and show what still waits for you.\n- Pick up the answers you gave in Re:bots and carry on with the work.\n- Mark an ask done once your answer has been acted on, or withdraw one that no longer matters.\n\nGood to know:\n- You need a Re:bots account. You can create one when you connect.\n- What ChatGPT or Codex needs from you is filed in Re:bots and asked in the chat too. Answer in either place. The chat does not mention Re:bots unless you ask about it, or filing fails. The plugin cannot answer an ask for you.\n- Answers are not pushed into a chat. ChatGPT or Codex picks them up the next time it uses Re:bots, or when you ask. Where it can schedule its own runs, it keeps one routine that checks once a day while an ask waits.\n- When you connect, you check the name the asks are filed under. The plugin only sees the asks under that name.\n- Keep passwords, health data and other sensitive details out of your asks.",
         "developerName": "Re:bots",
         "category": "Productivity",
         "capabilities": [
@@ -103,7 +103,7 @@
         "commerce_description": "This plugin does not sell products or process payments."
       },
       "publication": {
-        "release_notes": "First release. A short skill has ChatGPT and Codex file what they need from you in your Re:bots inbox before they ask you. File questions, decisions, approvals and to-dos to your Re:bots inbox, see what is still waiting, pick up your answers, mark asks done and withdraw the ones that no longer matter."
+        "release_notes": "Adds a short skill: ChatGPT and Codex file what they need from you in your Re:bots inbox before they ask you. As before, file questions, decisions, approvals and to-dos to your Re:bots inbox, see what is still waiting, pick up your answers, mark asks done and withdraw the ones that no longer matter."
       }
     }
   }
