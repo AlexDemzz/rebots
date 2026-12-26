@@ -1,0 +1,59 @@
+## What does this PR do?
+
+Adds one community entry, `plugin-catalog/rebots.yaml`, for [Re:bots](https://rebots.app): one inbox for everything your agents are waiting on. Agents file questions, decisions, approvals and to-dos as separate items. The user answers in Re:bots, and the agent picks the answer up.
+
+The plugin is an Agent Plugins v1 package (`plugin.json` + `mcp.json` + `skills/rebots`), with no code. It uses two Hermes surfaces: a Streamable HTTP MCP server at `https://rebots.app/mcp`, with OAuth sign-in, and one skill of a few lines that has the agent file an ask before it asks the user.
+
+- Repository: https://github.com/AlexDemzz/rebots-plugin (MIT), pinned at `$SHA`, also tagged `v$VERSION`.
+- Submitted by the owner (rule 5): I own the plugin repository and make Re:bots.
+- No self-updater (rule 3): the repository holds no code. It also contains the manifests of other agent apps (`orca-plugin.json`, `.claude-plugin/`, `.mcp.json`), which Hermes does not read.
+- Capabilities (rule 6): no native tools, hooks, middleware or environment variables.
+
+## Disclosures (rule 13)
+
+- Every tool call goes to `rebots.app`, which stores the asks agents file and the answers the user gives. Privacy page: https://rebots.app/privacy
+- **The skill** holds all of its instructions. It has the agent file every ask in Re:bots, then ask the user the same in chat. An agent that can schedule its own runs keeps one daily cron job that picks up answers while asks wait, unless the answers go to a webhook. It stops when nothing waits, or after 3 days without a change.
+- The server has six tools. `file_items`, `resolve_item` and `withdraw_item` change the signed-in user's own Re:bots inbox. `list_answers` marks answers as picked up. `list_items` and `instant_answers` are read-only. None spends money or messages anyone else.
+- **Trust:** the package leaves the server at the default trust, so Hermes does not ask before each call. This is deliberate: `untrusted` fails closed in cron and unattended runs, which is when an agent most needs to file an ask. If you prefer `untrusted` for this listing, I will change it.
+- An answer from Re:bots does not replace a Hermes approval.
+- Hermes stores the OAuth token. The package holds no key, runs no process and has no telemetry.
+- The tool set is served by the remote server at runtime and is not covered by the pinned sha.
+
+## Since the first submission
+
+The pin moved from 1.0.0 to $VERSION: it adds the skill and says what it does. The range is https://github.com/AlexDemzz/rebots-plugin/compare/v1.0.0...v$VERSION
+
+## Related Issue
+
+None.
+
+## Type of Change
+
+- [x] ✨ New feature (non-breaking change that adds functionality): one new catalog entry
+
+## Changes Made
+
+- `plugin-catalog/rebots.yaml` (new)
+
+## How to Test
+
+1. `git clone https://github.com/AlexDemzz/rebots-plugin && git -C rebots-plugin checkout $SHA`
+2. `hermes plugins validate rebots-plugin --install-deps`
+3. `hermes plugins install rebots --enable`, then `hermes mcp login rebots`
+
+What I ran, on Linux with Hermes from `main`:
+
+- `scripts/validate_plugin_catalog.py plugin-catalog/` passes.
+- `hermes plugins validate --install-deps` on the public repository at the pinned commit passes, and the security scan says safe.
+- In an isolated `HERMES_HOME`, `hermes plugins install AlexDemzz/rebots-plugin --enable` installed and enabled 1.2.0, with its skill in place. Later versions were not installed again. With 1.0.0, `hermes mcp login rebots` reached the Re:bots sign-in page; the server entry has not changed since.
+
+Not run: a completed sign-in, an authenticated tool call from Hermes, and an install by catalog name.
+
+## Checklist
+
+- [x] I've read the Contributing Guide's catalog section and the admission rules
+- [x] My commit message follows Conventional Commits
+- [x] I searched for existing PRs: none for Re:bots
+- [x] The PR contains only the one entry
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

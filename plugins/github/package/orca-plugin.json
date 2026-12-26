@@ -1,0 +1,27 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "id": "rebots",
+  "name": "Re:bots",
+  "version": "1.2.2",
+  "description": "One inbox for everything your agents are waiting on: questions, approvals, decisions and to-dos, each as its own item. You answer with a button, a key or a sentence, and the agent picks the answer up.",
+  "author": {
+    "name": "Re:bots",
+    "url": "https://rebots.app"
+  },
+  "homepage": "https://rebots.app",
+  "repository": "https://github.com/AlexDemzz/rebots-plugin",
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/cover.png",
+    "alt": "Your bots have questions: three small robots drop question tickets into a blue mailbox, next to a yellow answer key"
+  },
+  "engines": {
+    "orca": ">=1.4.276"
+  },
+  "execution": "declarative",
+  "contributes": {
+    "mcpServers": [{ "name": "rebots", "url": "https://rebots.app/mcp" }]
+  }
+}

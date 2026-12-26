@@ -1,0 +1,23 @@
+{
+  "name": "rebots",
+  "displayName": "Re:bots",
+  "version": "1.2.2",
+  "description": "One inbox for everything your agents are waiting on: questions, approvals, decisions and to-dos, each as its own item. Connects to the hosted Re:bots MCP server.",
+  "author": {
+    "name": "Re:bots",
+    "email": "contact@rebots.app",
+    "url": "https://rebots.app"
+  },
+  "homepage": "https://rebots.app",
+  "repository": "https://github.com/AlexDemzz/rebots-plugin",
+  "license": "MIT",
+  "keywords": [
+    "inbox",
+    "approvals",
+    "decisions",
+    "questions",
+    "to-dos",
+    "human-in-the-loop",
+    "mcp"
+  ]
+}

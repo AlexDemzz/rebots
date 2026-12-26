@@ -12,5 +12,10 @@ registerHooks({
     ),
 });
 
-export const { REBOTS_SKILL } =
+export const { REBOTS_SKILL, REBOTS_SKILL_WITHOUT_ROUTINE } =
   await import("../packages/api/src/inbox/skill.ts");
+
+// rebots.app/install indents the skill inside a list.
+const flat = (text) => text.replaceAll(/^ +/gmu, "").trim();
+
+export const hasSkill = (text) => flat(text).includes(flat(REBOTS_SKILL));

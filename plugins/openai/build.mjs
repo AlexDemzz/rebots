@@ -13,22 +13,31 @@ import { buildPlugin } from "../../scripts/build-plugin.mjs";
 
 const NAME = "rebots-openai-plugin";
 
-const [out, ...flags] = process.argv.slice(2);
-if (!out || out.startsWith("--")) {
-  throw new Error("Usage: node plugins/openai/build.mjs <output folder>");
+/** Returns the folder and its ZIP. Throws when a check fails. */
+export const buildOpenaiZip = (out, { flags = [], version, stdio } = {}) => {
+  const unpacked = path.resolve(out, NAME);
+  const archive = `${unpacked}.zip`;
+
+  buildPlugin("openai", unpacked, version);
+  rmSync(archive, { force: true });
+
+  // -X leaves out file owners, -D the folder entries.
+  execFileSync("zip", ["-X", "-D", "-q", "-r", archive, "."], {
+    cwd: unpacked,
+  });
+
+  execFileSync(
+    process.execPath,
+    [path.join(import.meta.dirname, "check.mjs"), archive, ...flags],
+    { stdio }
+  );
+  return { archive, unpacked };
+};
+
+if (import.meta.main) {
+  const [out, ...flags] = process.argv.slice(2);
+  if (!out || out.startsWith("--")) {
+    throw new Error("Usage: node plugins/openai/build.mjs <output folder>");
+  }
+  buildOpenaiZip(out, { flags, stdio: "inherit" });
 }
-
-const unpacked = path.resolve(out, NAME);
-const archive = `${unpacked}.zip`;
-
-buildPlugin("openai", unpacked);
-rmSync(archive, { force: true });
-
-// -X leaves out file owners, -D the folder entries.
-execFileSync("zip", ["-X", "-D", "-q", "-r", archive, "."], { cwd: unpacked });
-
-execFileSync(
-  process.execPath,
-  [path.join(import.meta.dirname, "check.mjs"), archive, ...flags],
-  { stdio: "inherit" }
-);

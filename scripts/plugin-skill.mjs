@@ -1,17 +1,14 @@
-// Writes the skill of packages/api/src/inbox/skill.ts into a plugin that carries a copy, and says
-// which published copies are behind.
+// Says which published copies of packages/api/src/inbox/skill.ts are behind. Exits 1 unless all are
+// the same.
 //
-//   pnpm plugins:skill <plugin folder>...   writes skills/rebots/SKILL.md in each folder
-//   pnpm plugins:skill --check              compares the published copies, exits 1 unless all are the same
+//   pnpm plugins:skill --check
 
 import { execFile } from "node:child_process";
-import { existsSync } from "node:fs";
-import path from "node:path";
 import { promisify } from "node:util";
 
-import { SKILL_PATH, writeSkill } from "./build-plugin.mjs";
+import { SKILL_PATH } from "./build-plugin.mjs";
 import { CLAWHUB, CLAWHUB_PACKAGE } from "./clawhub.mjs";
-import { REBOTS_SKILL } from "./rebots-skill.mjs";
+import { hasSkill } from "./rebots-skill.mjs";
 
 const run = promisify(execFile);
 
@@ -42,9 +39,6 @@ const PUBLISHED = {
   "rebots.app/install": () => fetchText("https://rebots.app/install"),
 };
 
-// /install indents it inside a list.
-const flat = (text) => text.replaceAll(/^ +/gmu, "");
-
 const check = async () => {
   const names = Object.keys(PUBLISHED);
   const texts = await Promise.allSettled(
@@ -54,9 +48,7 @@ const check = async () => {
     if (status === "rejected") {
       return "UNREAD";
     }
-    return flat(value).includes(flat(REBOTS_SKILL).trimEnd())
-      ? "same"
-      : "BEHIND";
+    return hasSkill(value) ? "same" : "BEHIND";
   });
   for (const [index, state] of states.entries()) {
     console.log(state.padEnd(6), names[index]);
@@ -65,17 +57,9 @@ const check = async () => {
   process.exitCode = states.every((state) => state === "same") ? 0 : 1;
 };
 
-const isPlugin = (folder) =>
-  existsSync(path.join(folder, ".claude-plugin/plugin.json"));
-
-const args = process.argv.slice(2);
-if (args.length === 1 && args[0] === "--check") {
-  await check();
-} else {
-  if (args.length === 0 || !args.every(isPlugin)) {
-    throw new Error("Pass the folder of a plugin, or --check.");
-  }
-  for (const folder of args) {
-    console.log(`Wrote ${writeSkill(folder)}`);
-  }
+if (process.argv.slice(2).join(" ") !== "--check") {
+  throw new Error(
+    "Only --check. To update the copies, run pnpm plugins:release."
+  );
 }
+await check();

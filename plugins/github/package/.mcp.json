@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "rebots": {
+      "type": "http",
+      "url": "https://rebots.app/mcp"
+    }
+  }
+}

@@ -21,7 +21,9 @@
     "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
     "brand:assets": "node scripts/brand-assets.mjs",
     "store:images": "node scripts/store-images/index.mjs",
+    "plugins:release": "node scripts/release-plugins/index.mjs",
     "plugins:skill": "node scripts/plugin-skill.mjs",
+    "plugins:test": "vitest run --root scripts --maxWorkers=2",
     "check": "ultracite check",
     "fix": "ultracite fix"
   },
@@ -39,7 +41,8 @@
     "oxlint": "^1.98.0",
     "typescript": "catalog:",
     "ultracite": "8.4.0",
-    "varlock": "catalog:"
+    "varlock": "catalog:",
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@11.0.8",
   "intent": {
