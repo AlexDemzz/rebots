@@ -483,6 +483,8 @@ export const createAuth = (
         scopes: MCP_SCOPES,
         allowDynamicClientRegistration: true,
         allowUnauthenticatedClientRegistration: true,
+        // Cline leaves out application_type, and "web" would refuse its callback on the owner's computer.
+        clientRegistrationDefaultApplicationType: "infer",
         // The consent request names the picked source in a header; bindConsentSource
         // validates ownership and holds it for this request only.
         postLogin: {

@@ -24,7 +24,11 @@ const tokensSchema = z.object({
 });
 
 /** An agent that goes through the whole sign-in, and names the server it wants a token for or not. */
-const connectAgent = async (names: { resource: boolean }) => {
+const connectAgent = async (names: {
+  resource: boolean;
+  callback?: string;
+}) => {
+  const { callback = CALLBACK } = names;
   const { runtime } = await createTestRuntime();
   const { baseUrl, db } = runtime;
   const resource: Record<string, string> = names.resource
@@ -72,7 +76,7 @@ const connectAgent = async (names: { resource: boolean }) => {
 
   const registered = await post("/oauth2/register", {
     client_name: "Agent",
-    redirect_uris: [CALLBACK],
+    redirect_uris: [callback],
     grant_types: ["authorization_code", "refresh_token"],
     response_types: ["code"],
     token_endpoint_auth_method: "none",
@@ -86,7 +90,7 @@ const connectAgent = async (names: { resource: boolean }) => {
     `/oauth2/authorize?${new URLSearchParams({
       response_type: "code",
       client_id: clientId,
-      redirect_uri: CALLBACK,
+      redirect_uri: callback,
       scope: "openid offline_access",
       code_challenge: Buffer.from(digest).toString("base64url"),
       code_challenge_method: "S256",
@@ -106,7 +110,7 @@ const connectAgent = async (names: { resource: boolean }) => {
     grant_type: "authorization_code",
     client_id: clientId,
     code: new URL(url).searchParams.get("code") ?? "",
-    redirect_uri: CALLBACK,
+    redirect_uri: callback,
     code_verifier: VERIFIER,
   });
 
@@ -156,4 +160,16 @@ describe(mcpAccess, () => {
       );
     }
   );
+
+  // Cline listens on the owner's own computer, and registers without saying that it is a native app.
+  it("opens the tools to a desktop agent that leaves out application_type", async () => {
+    const { tokens, listTools } = await connectAgent({
+      resource: true,
+      callback: "http://127.0.0.1:1456/mcp/oauth/callback",
+    });
+
+    await expect(listTools(tokens.access_token)).resolves.toStrictEqual(
+      Object.values(TOOLS).toSorted()
+    );
+  });
 });
