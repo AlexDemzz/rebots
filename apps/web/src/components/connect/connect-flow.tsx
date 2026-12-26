@@ -168,7 +168,6 @@ export const ConnectSteps = ({ allowed }: { allowed: boolean }) => {
               shows="Re:bots skill"
               label="Copy the skill"
             />
-            <p>No place for skills? Paste it in its instructions.</p>
             <p>
               Nothing changes here after “Allow”? Check that you signed in as{" "}
               <span className="wrap-anywhere">{email}</span>.

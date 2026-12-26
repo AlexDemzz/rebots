@@ -55,7 +55,7 @@ export const ConnectByAddress = ({ pick }: { pick?: string }) => (
       name="skill"
       value={REBOTS_SKILL}
       shows="Re:bots skill"
-      help="It tells your bot when to use Re:bots. No place for skills? Paste it in its instructions."
+      help="It tells your bot when to use Re:bots."
     />
   </GroupedScreen>
 );

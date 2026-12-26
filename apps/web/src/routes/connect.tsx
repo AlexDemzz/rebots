@@ -87,7 +87,6 @@ const ConnectPage = () => {
           shows="Re:bots skill"
           copyLabel="Copy the skill"
         />
-        <p>No place for skills? Paste it in your bot&apos;s instructions.</p>
         <p>
           Re:bots is also{" "}
           <a
