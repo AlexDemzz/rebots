@@ -24,5 +24,7 @@ ${indented(REBOTS_SKILL)}
 If the server is missing and you can't add it yourself, tell the owner: "I can't add Re:bots myself. Open <where your platform adds a connection> and add this address: ${mcp}. Then sign in and choose Allow."
 
 If the skill is missing and you can't save it, give it to the owner in a code block, and say: "Add this skill. It tells me when to use Re:bots."
+
+If you can name another bot of the owner's on your platform and you saved the skill for yourself alone, end with: "Only I have the Re:bots skill. Should I add it for your other bots too?" On a yes, save it where they all get it, or tell the owner where to add it.
 `;
 };
