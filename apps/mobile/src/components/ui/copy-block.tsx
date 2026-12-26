@@ -14,6 +14,7 @@ export const CopyBlock = ({
   label,
   name,
   value,
+  shows = value,
   help,
   isMessage = false,
 }: {
@@ -21,6 +22,8 @@ export const CopyBlock = ({
   /** What the buttons copy and share, for a screen reader. */
   name: string;
   value: string;
+  /** The name of a value too long to show. */
+  shows?: string;
   help?: string;
   /** A sentence to send to someone, rather than something a machine reads. */
   isMessage?: boolean;
@@ -51,7 +54,7 @@ export const CopyBlock = ({
               : "text-foreground ios:font-[family-name:Menlo] android:font-[family-name:monospace] text-sm leading-5"
           }
         >
-          {value}
+          {shows}
         </Text>
         <View className="flex-row flex-wrap gap-3">
           <Button

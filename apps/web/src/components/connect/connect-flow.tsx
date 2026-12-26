@@ -1,5 +1,5 @@
 import { mcpResource } from "@rebots/auth/mcp-grant";
-import { installMessage } from "@rebots/client/install";
+import { REBOTS_SKILL, installMessage } from "@rebots/client/install";
 import { Button } from "@rebots/ui/components/button";
 import {
   CodeBlock,
@@ -82,17 +82,23 @@ const CopyText = ({
   );
 };
 
-const Address = () => {
-  const url = mcpResource(useOrigin());
-  return (
-    <CodeBlock size="sm">
-      <CodeBlockContent wrap>{url}</CodeBlockContent>
-      <CodeBlockActions placement="line">
-        <CodeBlockCopyButton value={url} aria-label="Copy the address" />
-      </CodeBlockActions>
-    </CodeBlock>
-  );
-};
+/** One thing to add by hand. A long one shows its name instead of its text. */
+const CopyField = ({
+  value,
+  shows = value,
+  label,
+}: {
+  value: string;
+  shows?: string;
+  label: string;
+}) => (
+  <CodeBlock size="sm">
+    <CodeBlockContent wrap>{shows}</CodeBlockContent>
+    <CodeBlockActions placement="line">
+      <CodeBlockCopyButton value={value} aria-label={label} />
+    </CodeBlockActions>
+  </CodeBlock>
+);
 
 const Status = ({ allowed }: { allowed: boolean }) => (
   <output className="text-muted-foreground flex gap-2 text-sm">
@@ -154,8 +160,15 @@ export const ConnectSteps = ({ allowed }: { allowed: boolean }) => {
         <CollapsibleContent>
           <div className="flex flex-col gap-2.5 pt-4 text-pretty">
             <p>Add this address in your bot&apos;s settings.</p>
-            <Address />
+            <CopyField value={mcpResource(origin)} label="Copy the address" />
             <p>If it asks: remote MCP server, Streamable HTTP, OAuth.</p>
+            <p>Then add this skill. It tells your bot when to use Re:bots.</p>
+            <CopyField
+              value={REBOTS_SKILL}
+              shows="Re:bots skill"
+              label="Copy the skill"
+            />
+            <p>No place for skills? Paste it in its instructions.</p>
             <p>
               Nothing changes here after “Allow”? Check that you signed in as{" "}
               <span className="wrap-anywhere">{email}</span>.

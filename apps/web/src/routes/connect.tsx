@@ -1,6 +1,6 @@
 import { TOOLS } from "@rebots/api/inbox/tools";
 import { mcpResource } from "@rebots/auth/mcp-grant";
-import { installMessage } from "@rebots/client/install";
+import { REBOTS_SKILL, installMessage } from "@rebots/client/install";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { CopyLine } from "@/components/landing/copy-line";
@@ -79,6 +79,15 @@ const ConnectPage = () => {
           It is a remote MCP server (Streamable HTTP) with OAuth sign-in and no
           API key.
         </p>
+        <p id="skill" className="scroll-mt-6">
+          Then add this skill. It tells your bot when to use Re:bots:
+        </p>
+        <CopyLine
+          value={REBOTS_SKILL}
+          shows="Re:bots skill"
+          copyLabel="Copy the skill"
+        />
+        <p>No place for skills? Paste it in your bot&apos;s instructions.</p>
         <p>
           Re:bots is also{" "}
           <a
@@ -144,8 +153,11 @@ const ConnectPage = () => {
           </li>
           <li>
             <strong>The bot asks in chat, but nothing lands here:</strong> some
-            bots only see the names of their tools and don&apos;t open Re:bots
-            on their own. Tell yours to use Re:bots for what it needs from you.
+            bots don&apos;t open Re:bots on their own. Give yours{" "}
+            <a href="#skill" className="underline underline-offset-4">
+              the skill
+            </a>
+            .
           </li>
           <li>
             <strong>The bot lost access:</strong> remove Re:bots from its

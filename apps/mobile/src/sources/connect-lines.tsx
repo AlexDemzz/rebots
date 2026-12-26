@@ -1,4 +1,4 @@
-import { installMessage } from "@rebots/client/install";
+import { REBOTS_SKILL, installMessage } from "@rebots/client/install";
 
 import { CopyBlock } from "@/components/ui/copy-block";
 import { Group, GroupRow } from "@/components/ui/group";
@@ -35,7 +35,7 @@ export const ConnectByMessage = ({
   </GroupedScreen>
 );
 
-/** The way in for the others: the address, and what their form may ask with it. */
+/** The way in for the others: the address, what their form may ask with it, and the skill. */
 export const ConnectByAddress = ({ pick }: { pick?: string }) => (
   <GroupedScreen>
     <CopyBlock
@@ -50,5 +50,12 @@ export const ConnectByAddress = ({ pick }: { pick?: string }) => (
       <GroupRow title="Transport" value="Streamable HTTP" />
       <GroupRow title="Sign-in" value="OAuth" />
     </Group>
+    <CopyBlock
+      label="Then add this skill"
+      name="skill"
+      value={REBOTS_SKILL}
+      shows="Re:bots skill"
+      help="It tells your bot when to use Re:bots. No place for skills? Paste it in its instructions."
+    />
   </GroupedScreen>
 );
