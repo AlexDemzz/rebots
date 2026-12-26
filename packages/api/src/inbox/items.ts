@@ -130,15 +130,22 @@ const contentChanged = () =>
     "The bot changed this ask while you were reading it. Check it, then answer again."
   );
 
+/** Bots of one source pick their keys without knowing each other's, so a key belongs to its bot. */
 const findByDedupeKey = async (
   db: InboxDatabase,
   sourceId: string,
-  dedupeKey: string
+  { bot, dedupeKey }: Pick<NormalizedItem, "bot" | "dedupeKey">
 ) => {
   const [row] = await db
     .select()
     .from(item)
-    .where(and(eq(item.sourceId, sourceId), eq(item.dedupeKey, dedupeKey)))
+    .where(
+      and(
+        eq(item.sourceId, sourceId),
+        eq(item.dedupeKey, dedupeKey),
+        sql`lower(${item.bot}) = lower(${bot})`
+      )
+    )
     .limit(1);
   return row;
 };
@@ -160,7 +167,7 @@ export const fileItem = async (
   input: NormalizedItem,
   now: Date
 ): Promise<{ outcome: FileOutcome; item: ItemRow }> => {
-  const existing = await findByDedupeKey(db, owner.id, input.dedupeKey);
+  const existing = await findByDedupeKey(db, owner.id, input);
 
   if (!existing) {
     const [created] = await db
@@ -177,7 +184,7 @@ export const fileItem = async (
     if (created) {
       return { outcome: "created", item: created };
     }
-    const raced = await findByDedupeKey(db, owner.id, input.dedupeKey);
+    const raced = await findByDedupeKey(db, owner.id, input);
     if (!raced) {
       throw new InboxError("conflict", "Could not file the item, try again");
     }
@@ -224,7 +231,7 @@ export const fileItem = async (
 export const assertRoomFor = async (
   db: InboxDatabase,
   owner: Pick<SourceRow, "id" | "userId">,
-  dedupeKeys: string[]
+  asks: Pick<ItemRow, "bot" | "dedupeKey">[]
 ) => {
   const [open] = await db
     .select({ value: count() })
@@ -236,17 +243,24 @@ export const assertRoomFor = async (
       )
     );
   const known = await db
-    .select({ dedupeKey: item.dedupeKey })
+    .select({ bot: item.bot, dedupeKey: item.dedupeKey })
     .from(item)
     .where(
       and(
         eq(item.sourceId, owner.id),
-        inArray(item.dedupeKey, dedupeKeys),
+        inArray(
+          item.dedupeKey,
+          asks.map((ask) => ask.dedupeKey)
+        ),
         // Named by what it leaves out, so that SQLite looks the keys up instead of reading every status.
         notInArray(item.status, [...REOPENABLE_STATUSES])
       )
     );
-  const added = new Set(dedupeKeys).size - known.length;
+  const identity = (ask: (typeof asks)[number]) =>
+    JSON.stringify([ask.bot.toLowerCase(), ask.dedupeKey]);
+  const added = new Set(asks.map(identity)).difference(
+    new Set(known.map(identity))
+  ).size;
   if (added > 0 && (open?.value ?? 0) + added > MAX_OPEN_ITEMS) {
     throw new InboxError(
       "quota_exceeded",

@@ -93,7 +93,11 @@ export const item = sqliteTable(
     updatedAt: updatedAt(),
   },
   (table) => [
-    uniqueIndex("item_source_dedupe_idx").on(table.sourceId, table.dedupeKey),
+    uniqueIndex("item_source_bot_dedupe_idx").on(
+      table.sourceId,
+      table.dedupeKey,
+      sql`lower(${table.bot})`
+    ),
     index("item_user_status_idx").on(
       table.userId,
       table.status,

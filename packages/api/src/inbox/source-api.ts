@@ -52,7 +52,7 @@ export const sourceApi = (runtime: InboxRuntime, caller: SourceRow) => ({
     await assertRoomFor(
       runtime.db,
       caller,
-      inputs.map((input) => input.dedupe_key)
+      inputs.map(({ bot, dedupe_key: dedupeKey }) => ({ bot, dedupeKey }))
     );
     const results = await mapSequentially(inputs, (input) =>
       fileItem(runtime.db, caller, normalizeItem(input), runtime.now())

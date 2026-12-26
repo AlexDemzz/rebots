@@ -88,6 +88,36 @@ describe("filing items", () => {
     });
   });
 
+  it("never gives a bot another bot's ask, or its answer, under the same key", async () => {
+    const { api, fileOne, advance, runtime } = await setup();
+    const seo = await fileOne(ask);
+    const sales = await fileOne({ ...ask, bot: "sales", title: "Publish it?" });
+    await answerItem(runtime.db, {
+      userId: "usr_1",
+      itemId: seo.item.id,
+      action: "publish",
+      text: null,
+      by: "owner",
+      baseUrl: runtime.baseUrl,
+      now: runtime.now(),
+    });
+    advance(MINUTE);
+
+    const salesAgain = await fileOne({ ...ask, bot: "sales" });
+    const seoAgain = await fileOne({ ...ask, bot: "SEO" });
+
+    expect(sales.outcome).toBe("created");
+    expect(salesAgain).toMatchObject({
+      outcome: "updated",
+      item: { id: sales.item.id, answer: null },
+    });
+    expect(seoAgain).toMatchObject({
+      outcome: "already_answered",
+      item: { id: seo.item.id },
+    });
+    await expect(api.listItems({ limit: 10 })).resolves.toHaveLength(2);
+  });
+
   it("refuses a bundle of questions and says where it is", async () => {
     const { fileOne } = await setup();
 

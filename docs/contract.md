@@ -37,7 +37,7 @@ Each tool carries MCP annotations, so a client knows when to ask before a call. 
 Outcomes of `file_items`:
 
 - `created`: a new item.
-- `updated`: the `dedupe_key` exists and the item is open. Its content is replaced. An answer the owner gives to the previous content is refused, and they are shown the new one.
+- `updated`: this `bot` already filed the `dedupe_key` and the item is open. Its content is replaced. An answer the owner gives to the previous content is refused, and they are shown the new one.
 - `reopened`: the item had expired or been withdrawn. It is open again.
 - `already_answered`: the owner answered. The item comes back **with its answer**, so asking again never duplicates.
 
@@ -54,7 +54,7 @@ Errors come back as tool errors the bot can act on: a schema error names the fie
 | Field | Type | Notes |
 | --- | --- | --- |
 | `bot` | string, required | Who asks. |
-| `dedupe_key` | string, required | Stable id of the ask. Unique per source. |
+| `dedupe_key` | string, required | Stable id of the ask. Unique per `bot`: two bots on one source can use the same one. |
 | `kind` | `question` \| `decision` \| `approval` \| `todo` | Defaults to `question`. A label: a `todo` also notifies the owner with a lower priority. |
 | `title` | string ≤ 140, required | The ask itself. Two `?` in it is a 422. |
 | `body` | string ≤ 2000 | Context, plain text. Required with `blocks`. A list of several questions is a 422. |
