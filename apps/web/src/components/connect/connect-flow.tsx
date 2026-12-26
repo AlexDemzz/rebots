@@ -1,5 +1,5 @@
 import { mcpResource } from "@rebots/auth/mcp-grant";
-import { installMessage } from "@rebots/client/install";
+import { FINISH_MESSAGE, installMessage } from "@rebots/client/install";
 import { Button } from "@rebots/ui/components/button";
 import {
   CodeBlock,
@@ -88,27 +88,16 @@ const Status = ({ allowed }: { allowed: boolean }) => (
   <output className="text-muted-foreground flex gap-2 text-sm">
     <Spinner aria-hidden className="h-lh flex-none" />
     {allowed
-      ? "Almost there. Go back to your bot and let it finish."
+      ? "Almost there. Now send your bot the last message."
       : "Waiting for your bot…"}
   </output>
 );
 
-/** After its first call: what happens next, and a way to see it happen now. */
-export const Connected = ({ name }: { name: string }) => (
-  <div className="flex flex-col items-start gap-6 text-sm">
-    <p className="text-pretty">
-      Its questions now arrive here. You can answer here or in its chat.
-    </p>
-    <div className="flex w-full flex-col items-start gap-2.5">
-      <p className="font-medium text-pretty">
-        To try it, send this message to {name}
-      </p>
-      <CopyText
-        value="Ask me a test question in Re:bots."
-        label="Copy message"
-      />
-    </div>
-  </div>
+/** After its first question. */
+export const Connected = () => (
+  <p className="text-sm text-pretty">
+    Its first question is in your inbox. You can answer there or in its chat.
+  </p>
 );
 
 /** The same for every bot: `/install` tells the bot the rest, or what to tell its owner if it can't. */
@@ -125,12 +114,15 @@ export const ConnectSteps = ({ allowed }: { allowed: boolean }) => {
           number={2}
           title={
             <>
-              Open the link it gives you. Sign in as{" "}
+              Sign in when your bot asks, as{" "}
               <span className="wrap-anywhere">{email}</span>, then choose
               “Allow”.
             </>
           }
         />
+        <Step number={3} title="Then send it this message">
+          <CopyText value={FINISH_MESSAGE} label="Copy message" />
+        </Step>
       </ol>
       <Status allowed={allowed} />
       <Collapsible>

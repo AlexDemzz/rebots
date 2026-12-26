@@ -80,10 +80,7 @@ export const HowItWorks = ({ origin }: { origin: string }) => (
           />
         }
       >
-        <p>
-          Send this message to your bot. Open the link it gives you, and sign
-          in.
-        </p>
+        <p>Send this message to your bot, and sign in when it asks.</p>
         <CopyLine
           kind="message"
           value={installMessage(origin)}

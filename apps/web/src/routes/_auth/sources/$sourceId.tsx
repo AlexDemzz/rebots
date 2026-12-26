@@ -378,7 +378,7 @@ const SourcePage = () => {
 
           <Section
             title="Connect"
-            description={`To connect another bot here, send it this message. Open the link it gives you and pick ${data.name}.`}
+            description={`To connect another bot here, send it this message. Sign in when it asks, and pick ${data.name}.`}
           >
             <InstallLine />
           </Section>

@@ -1,4 +1,8 @@
-import { REBOTS_SKILL, installMessage } from "@rebots/client/install";
+import {
+  FINISH_MESSAGE,
+  REBOTS_SKILL,
+  installMessage,
+} from "@rebots/client/install";
 
 import { CopyBlock } from "@/components/ui/copy-block";
 import { Group, GroupRow } from "@/components/ui/group";
@@ -22,7 +26,7 @@ export const ConnectByMessage = ({
       name="message"
       value={installMessage(API_URL)}
       isMessage
-      help={`It gives you a link. Open it, ${allow(pick)}`}
+      help={`When it asks, ${allow(pick)} Then tell it: “${FINISH_MESSAGE}”`}
     />
     <Group>
       <GroupRow

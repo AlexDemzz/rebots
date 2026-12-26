@@ -34,7 +34,7 @@ const ConnectContent = () => {
         )}
       </DialogHeader>
       {isConnected ? (
-        <Connected name={source.name} />
+        <Connected />
       ) : (
         <ConnectSteps allowed={state === "allowed"} />
       )}
