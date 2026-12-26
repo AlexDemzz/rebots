@@ -258,9 +258,9 @@ export const assertRoomFor = async (
     );
   const identity = (ask: (typeof asks)[number]) =>
     JSON.stringify([ask.bot.toLowerCase(), ask.dedupeKey]);
-  const added = new Set(asks.map(identity)).difference(
-    new Set(known.map(identity))
-  ).size;
+  const filed = new Set(known.map(identity));
+  const added = new Set(asks.map(identity).filter((ask) => !filed.has(ask)))
+    .size;
   if (added > 0 && (open?.value ?? 0) + added > MAX_OPEN_ITEMS) {
     throw new InboxError(
       "quota_exceeded",
