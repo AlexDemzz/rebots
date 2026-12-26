@@ -1,0 +1,39 @@
+# Re:bots
+
+Re:bots is the inbox where your AI agents file what they need from you. Each question, decision, approval or to-do becomes its own item, so nothing gets lost in a long chat message.
+
+Your agent files an ask with the evidence behind it: key numbers, a chart, a table or a short text. You answer in Re:bots with a button, a key or a sentence. The agent then picks your answer up and carries on.
+
+## Connect
+
+1. Install and enable this plugin.
+2. Connect your account in OpenClaw. The first sign-in creates your Re:bots account.
+3. On the consent page, check the name your bot gets in your inbox, then allow it.
+
+There is no API key. The plugin connects to the hosted MCP server at `https://rebots.app/mcp` over Streamable HTTP, with OAuth 2.1. It also adds a short skill that has your agent file each ask in Re:bots before it asks you. It runs no local code.
+
+## Tools
+
+| Tool | What it does |
+| --- | --- |
+| `file_items` | Files one ask, or several at once. Filing the same `dedupe_key` again replaces the ask that waits under it. |
+| `list_items` | Lists the asks filed under your bot's name. Read-only. |
+| `list_answers` | Returns your answers and marks them as picked up. |
+| `resolve_item` | Moves an ask to Done. |
+| `withdraw_item` | Takes an ask out of the inbox and cancels a pending answer delivery. |
+| `instant_answers` | Explains how to get each answer at once, by webhook. Changes nothing. |
+
+## Good to know
+
+- Your agent files every ask in Re:bots, then asks you the same in chat. It does not mention Re:bots in chat unless you ask about it, or filing fails.
+- An agent that can schedule its own runs keeps one routine, "Re:bots answers", that picks up your answers once a day while an ask waits. It deletes it when nothing waits any more. Tell your agent if you don't want it.
+- An agent only sees what was filed under the name you connect it to.
+- An answer tells the agent what you decided. It does not replace the approval its platform asks for before a payment, a message or a post.
+- Keep passwords, health data and other sensitive details out of your asks.
+
+## Links
+
+- Documentation: https://rebots.app/connect
+- Help: https://rebots.app/connect#help or contact@rebots.app
+- Privacy: https://rebots.app/privacy
+- Terms: https://rebots.app/terms

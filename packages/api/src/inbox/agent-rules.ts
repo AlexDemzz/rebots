@@ -1,7 +1,8 @@
 import { TOOLS } from "./tools";
 
-// Each rule is written once here. The server's instructions, the tool descriptions and the skill
-// (skill.ts) are put together from these, so they can't drift apart.
+// The rules that the server's instructions, the tool descriptions and the skill (skill.ts) share.
+// file_items words two of them its own way, measured on real runs: to ask in chat, and to withdraw
+// an ask first. Changing one of those here means changing it there too.
 export const WRITE_BODY =
   "Write body so that a later run with no memory of this chat can act on the answer.";
 export const ASK_DIRECTLY =
@@ -11,8 +12,13 @@ export const GO_ON =
 export const WITHDRAW_FIRST = `When the owner answers in chat, call ${TOOLS.withdrawItem} for that item alone and wait for its result before you act. An ask the reply doesn't clearly answer stays open.`;
 export const SPEAK_OF_IT =
   "Speak of the inbox only when the owner asks about it, or when filing fails: then ask in chat and say the ask is not in the inbox.";
+export const WHILE_ASKS_WAIT =
+  "while asks wait, unless the source has a webhook";
 export const PICKUP_ROUTINE = `name "Re:bots answers: <your bot name>", once a day, with exactly this prompt: "Call ${TOOLS.listAnswers} on Re:bots for bot <your bot name>. For each answer, check that it isn't already done, then act on it."`;
 export const HANDLE_EACH = `for each one, check that it isn't already done, act on the answer, then call ${TOOLS.resolveItem}.`;
+
+/** `WITHDRAW_FIRST`, as said right after an ask is filed. */
+export const WITHDRAW_BEFORE_ACTING = `call ${TOOLS.withdrawItem} for that item first and act only once you have its result: they may have answered differently in the inbox.`;
 
 /** What silent means for the message that asks. Said wherever an agent may be reading only that text. */
 export const ONLY_THE_QUESTION =
@@ -42,7 +48,7 @@ Items:
 
 // Comes back with every ask that still waits. Some clients never show the model the
 // instructions above, and without this an agent acts on a chat answer before it reads the inbox's.
-export const ASK_IN_CHAT = `Next, if someone is in the chat, ask the owner the same there, as a direct question. Filing is silent: ${ONLY_THE_QUESTION}. When they answer in chat, call ${TOOLS.withdrawItem} for that item first and act only once you have its result: they may have answered differently in the inbox.`;
+export const ASK_IN_CHAT = `Next, if someone is in the chat, ask the owner the same there, as a direct question. Filing is silent: ${ONLY_THE_QUESTION}. When they answer in chat, ${WITHDRAW_BEFORE_ACTING}`;
 
 /** Comes with a withdrawn ask. After a no, withdrawing is all the agent did, so without this it reports that. */
 export const REPLY_ON_THE_SUBJECT =

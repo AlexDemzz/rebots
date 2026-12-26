@@ -1,0 +1,14 @@
+{
+  "name": "rebots",
+  "version": "1.2.0",
+  "homepage": "https://rebots.app/",
+  "privacyPolicyUrl": "https://rebots.app/privacy",
+  "termsOfServiceUrl": "https://rebots.app/terms",
+  "description": "One inbox for everything your agents are waiting on: questions, approvals, decisions and to-dos, each as its own item.",
+  "author": {
+    "name": "Re:bots",
+    "email": "contact@rebots.app",
+    "url": "https://rebots.app"
+  },
+  "mcpServers": "./.mcp.json"
+}

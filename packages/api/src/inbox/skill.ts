@@ -4,6 +4,7 @@ import {
   HANDLE_EACH,
   PICKUP_ROUTINE,
   SPEAK_OF_IT,
+  WHILE_ASKS_WAIT,
   WITHDRAW_FIRST,
   WRITE_BODY,
 } from "./agent-rules";
@@ -14,7 +15,7 @@ import { TOOLS } from "./tools";
  * never open it on their own. It holds every step itself, because Claude's directory refuses a
  * skill that sends the bot to a server for its instructions (policy 2F).
  *
- * The published plugins carry this text. `pnpm plugins:skill` updates them.
+ * The published plugins carry this text: plugins/README.md says how to update them.
  */
 export const REBOTS_SKILL = `---
 name: rebots
@@ -30,7 +31,7 @@ Re:bots is the owner's inbox for what you need from them. For each ask:
 
 Answers given in the inbox come from \`${TOOLS.listAnswers}\`. Call it at the start of a run, and when a Re:bots result says that answers are ready: ${HANDLE_EACH}
 
-If you can schedule your own runs, keep one pickup routine while asks wait: ${PICKUP_ROUTINE} Delete it when nothing waits any more.
+If you can schedule your own runs, keep one pickup routine ${WHILE_ASKS_WAIT}: ${PICKUP_ROUTINE} Delete it when nothing waits any more.
 
 ${SPEAK_OF_IT}
 `;

@@ -1,0 +1,12 @@
+{
+  "name": "@rebots/rebots",
+  "version": "1.2.0",
+  "description": "One inbox for everything your agents are waiting on: questions, approvals, decisions and to-dos, each as its own item.",
+  "homepage": "https://rebots.app/",
+  "license": "MIT",
+  "author": "Re:bots <contact@rebots.app>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AlexDemzz/rebots.git"
+  }
+}

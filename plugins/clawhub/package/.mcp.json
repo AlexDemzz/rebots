@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "rebots": {
+      "url": "https://rebots.app/mcp",
+      "description": "Enable this plugin and connect your Re:bots account in OpenClaw.",
+      "auth": "oauth",
+      "type": "http"
+    }
+  }
+}

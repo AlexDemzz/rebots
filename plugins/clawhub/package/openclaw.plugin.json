@@ -1,0 +1,28 @@
+{
+  "id": "rebots",
+  "name": "Re:bots",
+  "version": "1.2.0",
+  "homepage": "https://rebots.app/",
+  "privacyPolicyUrl": "https://rebots.app/privacy",
+  "termsOfServiceUrl": "https://rebots.app/terms",
+  "description": "One inbox for everything your agents are waiting on: questions, approvals, decisions and to-dos, each as its own item.",
+  "categories": ["inbox-collaboration"],
+  "recommendedPrompts": [
+    "What is still waiting for me in Re:bots?",
+    "File a decision in Re:bots: should we renew the design tool?",
+    "Pick up my answers from Re:bots and tell me what I decided."
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "mcpServers": {
+    "rebots": {
+      "url": "https://rebots.app/mcp",
+      "description": "Enable this plugin and connect your Re:bots account in OpenClaw.",
+      "auth": "oauth",
+      "transport": "streamable-http"
+    }
+  }
+}
