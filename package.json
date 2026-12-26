@@ -33,6 +33,7 @@
     "@shadcn/lint": "^0.2.5",
     "@tanstack/intent": "^0.5.7",
     "@types/node": "^26.6.12",
+    "hog": "catalog:",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.98.0",
     "typescript": "catalog:",
