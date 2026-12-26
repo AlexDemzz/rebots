@@ -6,6 +6,8 @@ import { haptics } from "@/lib/haptics";
 import { toast } from "@/lib/toast";
 
 import { Button } from "./button";
+import { CutText } from "./cut-text";
+import { Icon } from "./icon";
 
 const COPIED_MS = 2000;
 
@@ -22,14 +24,13 @@ export const CopyBlock = ({
   /** What the buttons copy and share, for a screen reader. */
   name: string;
   value: string;
-  /** Cut to its first lines, with a button that shows the rest. */
+  /** Cut to its first lines until it is pressed. */
   isLong?: boolean;
   help?: string;
   /** A sentence to send to someone, rather than something a machine reads. */
   isMessage?: boolean;
 }) => {
   const [isCopied, setIsCopied] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
   useEffect(() => {
     if (!isCopied) {
       return;
@@ -37,6 +38,10 @@ export const CopyBlock = ({
     const timer = setTimeout(() => setIsCopied(false), COPIED_MS);
     return () => clearTimeout(timer);
   }, [isCopied]);
+
+  const textClass = isMessage
+    ? "text-foreground text-base font-normal"
+    : "text-foreground ios:font-[family-name:Menlo] android:font-[family-name:monospace] text-sm leading-5";
 
   return (
     <View className="gap-1.5">
@@ -47,20 +52,21 @@ export const CopyBlock = ({
         {label}
       </Text>
       <View className="bg-surface gap-4 rounded-4xl p-4">
-        <Text
-          selectable
-          numberOfLines={isLong && !isExpanded ? 4 : undefined}
-          className={
-            isMessage
-              ? "text-foreground text-base font-normal"
-              : "text-foreground ios:font-[family-name:Menlo] android:font-[family-name:monospace] text-sm leading-5"
-          }
-        >
-          {value.trimEnd()}
-        </Text>
-        <View className="flex-row flex-wrap gap-3">
+        {isLong ? (
+          <CutText
+            className={textClass}
+            accessibilityLabel={`Show the whole ${name}`}
+          >
+            {value.trimEnd()}
+          </CutText>
+        ) : (
+          <Text selectable className={textClass}>
+            {value}
+          </Text>
+        )}
+        <View className="flex-row flex-wrap items-center gap-3">
           <Button
-            size="sm"
+            className="min-w-22"
             accessibilityLabel={isCopied ? "Copied" : `Copy ${name}`}
             onPress={async () => {
               try {
@@ -80,23 +86,14 @@ export const CopyBlock = ({
           </Button>
           <Button
             variant="secondary"
-            size="sm"
+            isIconOnly
             accessibilityLabel={`Share ${name}`}
             onPress={() => {
               Share.share({ message: value });
             }}
           >
-            Share
+            <Icon name="share" />
           </Button>
-          {isLong ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              onPress={() => setIsExpanded(!isExpanded)}
-            >
-              {isExpanded ? "Show less" : "Show more"}
-            </Button>
-          ) : null}
         </View>
       </View>
       {help ? (

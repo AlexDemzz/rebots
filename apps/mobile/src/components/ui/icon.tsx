@@ -12,6 +12,7 @@ const SYMBOLS = {
   inbox: { ios: "tray", android: "inbox" },
   list: { ios: "chevron.up", android: "keyboard_arrow_up" },
   open: { ios: "arrow.up.right", android: "arrow_outward" },
+  share: { ios: "square.and.arrow.up", android: "share" },
   snooze: { ios: "moon.zzz", android: "snooze" },
   write: { ios: "pencil", android: "edit" },
   warning: { ios: "exclamationmark.triangle", android: "warning" },
