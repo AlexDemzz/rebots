@@ -37,6 +37,7 @@ import { ChevronLeftIcon, TriangleAlertIcon } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { InstallLine } from "@/components/connect/install-line";
 import {
   Heading,
   HeadingDescription,
@@ -46,7 +47,6 @@ import { PageHeader } from "@/components/page-header";
 import { GUTTERS, PaneScroller } from "@/components/pane";
 import { DisconnectDialog } from "@/components/sources/disconnect-dialog";
 import { IdentityForm } from "@/components/sources/identity-form";
-import { McpServerUrl } from "@/components/sources/mcp-setup";
 import {
   ReplyWebhookForm,
   TestWebhookButton,
@@ -378,9 +378,9 @@ const SourcePage = () => {
 
           <Section
             title="Connect"
-            description={`To connect another bot here, add this address to it, then pick ${data.name} on the page that opens.`}
+            description={`To connect another bot here, send it this message. Open the link it gives you and pick ${data.name}.`}
           >
-            <McpServerUrl />
+            <InstallLine />
           </Section>
 
           {data.agents.length > 0 ? (

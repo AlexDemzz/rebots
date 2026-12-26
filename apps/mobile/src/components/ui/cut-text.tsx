@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { LINES, cutToLines } from "./cut-to-lines";
+import { ELLIPSIS, LINES, MORE, cutToLines } from "./cut-to-lines";
 
 /** A long text cut as the App Store cuts a description. Pressing it shows the rest. */
 export const CutText = ({
@@ -46,8 +46,8 @@ export const CutText = ({
       </View>
       <Text numberOfLines={LINES} className={className}>
         {cut ?? children}
-        {cut ? "… " : null}
-        {cut ? <Text className="font-sans font-semibold">more</Text> : null}
+        {cut ? ELLIPSIS : null}
+        {cut ? <Text className="font-sans font-semibold">{MORE}</Text> : null}
       </Text>
     </Pressable>
   );

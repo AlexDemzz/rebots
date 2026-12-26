@@ -2,9 +2,11 @@
 // which published copies are behind.
 //
 //   pnpm plugins:skill <plugin folder>...   writes skills/rebots/SKILL.md in each folder
-//   pnpm plugins:skill --check              compares the published copies, exits 1 if one is behind
+//   pnpm plugins:skill --check              compares the published copies, exits 1 unless all are the same
 
 import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { promisify } from "node:util";
 
 import { SKILL_PATH, writeSkill } from "./build-plugin.mjs";
@@ -21,7 +23,6 @@ const fetchText = async (url) => {
   return response.text();
 };
 
-// What ChatGPT serves can't be read. Its ZIP is always built from the source.
 const PUBLISHED = {
   "GitHub, for Claude, Grok, Hermes and Orca": () =>
     fetchText(
@@ -44,23 +45,36 @@ const PUBLISHED = {
 // /install indents it inside a list.
 const flat = (text) => text.replaceAll(/^ +/gmu, "");
 
-const args = process.argv.slice(2);
-if (args.length === 0) {
-  throw new Error("Give it plugin folders, or --check.");
-}
-
-if (args.includes("--check")) {
-  const states = await Promise.all(
-    Object.entries(PUBLISHED).map(async ([name, read]) => {
-      const text = await read();
-      return [name, flat(text).includes(flat(REBOTS_SKILL).trimEnd())];
-    })
+const check = async () => {
+  const names = Object.keys(PUBLISHED);
+  const texts = await Promise.allSettled(
+    names.map((name) => PUBLISHED[name]())
   );
-  for (const [name, isCurrent] of states) {
-    console.log(`${isCurrent ? "same  " : "BEHIND"} ${name}`);
+  const states = texts.map(({ status, value }) => {
+    if (status === "rejected") {
+      return "UNREAD";
+    }
+    return flat(value).includes(flat(REBOTS_SKILL).trimEnd())
+      ? "same"
+      : "BEHIND";
+  });
+  for (const [index, state] of states.entries()) {
+    console.log(state.padEnd(6), names[index]);
   }
-  process.exitCode = states.every(([, isCurrent]) => isCurrent) ? 0 : 1;
+  console.log("       ChatGPT can't be read: see the version it shows.");
+  process.exitCode = states.every((state) => state === "same") ? 0 : 1;
+};
+
+const isPlugin = (folder) =>
+  existsSync(path.join(folder, ".claude-plugin/plugin.json"));
+
+const args = process.argv.slice(2);
+if (args.length === 1 && args[0] === "--check") {
+  await check();
 } else {
+  if (args.length === 0 || !args.every(isPlugin)) {
+    throw new Error("Pass the folder of a plugin, or --check.");
+  }
   for (const folder of args) {
     console.log(`Wrote ${writeSkill(folder)}`);
   }

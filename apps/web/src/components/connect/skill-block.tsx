@@ -15,10 +15,7 @@ import type { ComponentProps } from "react";
 
 /** The skill to add by hand, cut to its first lines until someone wants to read it. */
 export const SkillBlock = (
-  props: Pick<
-    ComponentProps<typeof CodeBlock>,
-    "className" | "size" | "variant"
-  >
+  props: Pick<ComponentProps<typeof CodeBlock>, "size" | "variant">
 ) => {
   const [expanded, setExpanded] = useState(false);
   const id = useId();

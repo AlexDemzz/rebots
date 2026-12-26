@@ -44,21 +44,12 @@ const Step = ({
 );
 
 /** A text to take somewhere else, and the one button that takes it. */
-const CopyText = ({
-  value,
-  label,
-  kind = "message",
-}: {
-  value: string;
-  label: string;
-  /** `code` for what a machine reads: a command, an address. */
-  kind?: "code" | "message";
-}) => {
+const CopyText = ({ value, label }: { value: string; label: string }) => {
   const [copied, setCopied] = useState(false);
   return (
     <>
       <CodeBlock size="sm">
-        <CodeBlockContent wrap variant={kind} tabIndex={-1}>
+        <CodeBlockContent wrap variant="message" tabIndex={-1}>
           {value}
         </CodeBlockContent>
       </CodeBlock>

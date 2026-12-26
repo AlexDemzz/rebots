@@ -27,6 +27,7 @@ packages/api    tRPC routers and the inbox domain (filing, answers, deliveries, 
 packages/db     Drizzle schema and migrations
 packages/ui     shadcn components (ui-sdk base)
 packages/infra  Alchemy stack: D1 database, Worker, cron
+plugins         What the plugin directories get, and how to release it (plugins/README.md)
 ```
 
 ## Develop

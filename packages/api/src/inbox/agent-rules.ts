@@ -1,8 +1,8 @@
 import { TOOLS } from "./tools";
 
 // The rules that the server's instructions, the tool descriptions and the skill (skill.ts) share.
-// file_items words two of them its own way, measured on real runs: to ask in chat, and to withdraw
-// an ask first. Changing one of those here means changing it there too.
+// file_items words three of them its own way, measured on real runs: to ask in chat, to withdraw an
+// ask first, and when to speak of the inbox. Changing one of those here means changing it there too.
 export const WRITE_BODY =
   "Write body so that a later run with no memory of this chat can act on the answer.";
 export const ASK_DIRECTLY =

@@ -9,6 +9,7 @@ const RoutineScreen = () => (
       label="Instructions for the routine that receives the webhook"
       name="instructions"
       value={ANSWERS_ROUTINE_RULES}
+      isLong
     />
   </GroupedScreen>
 );

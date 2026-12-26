@@ -31,7 +31,7 @@ Re:bots is the owner's inbox for what you need from them. For each ask:
 
 Answers given in the inbox come from \`${TOOLS.listAnswers}\`. Call it at the start of a run, and when a Re:bots result says that answers are ready: ${HANDLE_EACH}
 
-If you can schedule your own runs, keep one pickup routine ${WHILE_ASKS_WAIT}: ${PICKUP_ROUTINE} Delete it when nothing waits any more.
+If you can schedule your own runs, keep one pickup routine ${WHILE_ASKS_WAIT}: ${PICKUP_ROUTINE} Delete it when \`${TOOLS.listAnswers}\` says that nothing waits.
 
 ${SPEAK_OF_IT}
 `;

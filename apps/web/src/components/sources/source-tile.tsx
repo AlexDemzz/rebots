@@ -37,10 +37,8 @@ export const SourceTile = ({
 };
 
 /** Stands where a bot that has no name yet will show its logo. */
-export const NewBotTile = ({
-  size,
-}: Pick<ComponentProps<typeof Avatar>, "size">) => (
-  <Avatar aria-hidden variant="tile" size={size}>
+export const NewBotTile = () => (
+  <Avatar aria-hidden variant="tile" size="xs">
     <AvatarFallback>
       <PlusIcon className="size-[64%]" />
     </AvatarFallback>

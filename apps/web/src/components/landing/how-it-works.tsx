@@ -1,4 +1,4 @@
-import { mcpResource } from "@rebots/auth/mcp-grant";
+import { installMessage } from "@rebots/client/install";
 import { Button } from "@rebots/ui/components/button";
 import { cn } from "@rebots/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
@@ -80,10 +80,14 @@ export const HowItWorks = ({ origin }: { origin: string }) => (
           />
         }
       >
-        <p>Paste this address into any agent that supports MCP, and sign in.</p>
+        <p>
+          Send this message to your bot. Open the link it gives you, and sign
+          in.
+        </p>
         <CopyLine
-          value={mcpResource(origin)}
-          copyLabel="Copy the MCP server URL"
+          kind="message"
+          value={installMessage(origin)}
+          copyLabel="Copy the message"
         />
         <Button
           variant="brand-link"

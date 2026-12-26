@@ -240,7 +240,7 @@ const ConsentPage = () => {
                     <RadioGroupItem value={NEW_SOURCE} id="source-new" />
                     <FieldContent>
                       <FieldTitle>
-                        <NewBotTile size="xs" />A new bot
+                        <NewBotTile />A new bot
                       </FieldTitle>
                     </FieldContent>
                   </Field>

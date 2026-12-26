@@ -12,11 +12,12 @@ import path from "node:path";
 import { buildPlugin } from "../../scripts/build-plugin.mjs";
 import { CLAWHUB, CLAWHUB_PACKAGE } from "../../scripts/clawhub.mjs";
 
-const [changes] = process.argv.slice(2);
-if (!changes) {
-  throw new Error("Say what changed, or pass --dry-run.");
-}
+const args = process.argv.slice(2);
+const [changes] = args;
 const isDryRun = changes === "--dry-run";
+if (args.length !== 1 || (changes.startsWith("-") && !isDryRun)) {
+  throw new Error("Pass one argument: what changed, or --dry-run.");
+}
 
 const folder = mkdtempSync(path.join(tmpdir(), "rebots-clawhub-"));
 try {
