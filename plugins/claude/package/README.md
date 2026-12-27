@@ -4,7 +4,7 @@
 
 Your agent files an ask with the evidence behind it: key numbers, a chart, a table or a short text. You answer in Re:bots with a button, a key or a sentence. The agent then picks your answer up and carries on.
 
-This plugin connects your agents to the hosted Re:bots MCP server at `https://rebots.app/mcp`. It also adds a short skill, [`skills/rebots`](skills/rebots/SKILL.md), that has an agent file each ask there before it asks you. There is no local code and no API key.
+This plugin connects your agents to the hosted Re:bots MCP server at `https://rebots.app/mcp`. It also adds a short skill, [`skills/rebots`](skills/rebots/SKILL.md), that has an agent file each ask there before it asks you. The skill holds all of its instructions. There is no local code and no API key.
 
 ## Installing
 
@@ -38,8 +38,8 @@ The first sign-in creates your free Re:bots account. On the consent page, check 
 - Three tools change your own Re:bots inbox: they file, close or withdraw asks. None spends money or messages anyone else.
 - An agent only sees what was filed under the name you connect it to.
 - An answer tells the agent what you decided. It does not replace the approval its platform asks for before a payment, a message or a post.
-- The skill has the agent file every ask in Re:bots, then ask you the same in chat.
-- The skill has the agent look for your answers at the start of a run. The server's own instructions, written for every agent app, also have an agent that can schedule its own runs keep one routine, "Re:bots answers", that looks for your answers once a day while an ask waits. It needs none when you have your answers [sent to a webhook](https://rebots.app/help#instant-answers). Tell your agent if you don't want it.
+- The skill has the agent file every ask in Re:bots, then ask you the same in chat. It tells the agent never to put passwords, keys, tokens or sensitive personal data in an ask.
+- An agent that can schedule its own runs keeps one routine, "Re:bots answers", that picks up your answers once a day while an ask waits. It stops when nothing waits, or after 3 days without a change. It needs none when you have your answers [sent to a webhook](https://rebots.app/help#instant-answers). The skill has the agent tell you when it creates the routine. Tell your agent if you don't want it.
 - The tools are served by the hosted server, so they can change without a new version of this plugin.
 - Keep passwords, health data and other sensitive details out of your asks.
 

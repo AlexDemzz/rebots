@@ -1,6 +1,6 @@
 # Plugins
 
-Every plugin carries the address of the MCP server and one skill, the same text everywhere but in Claude's edition. Everything published is built from this folder: never edit a copy, nor [rebots-plugin](https://github.com/AlexDemzz/rebots-plugin), which a release replaces whole.
+Every plugin carries the address of the MCP server and one skill, the same text everywhere. Everything published is built from this folder: never edit a copy, nor [rebots-plugin](https://github.com/AlexDemzz/rebots-plugin), which a release replaces whole.
 
 - `<edition>/package` holds an edition's own files. `scripts/build-plugin.mjs` adds the icon, the version and the skill of `packages/api/src/inbox/skill.ts`.
 - `hermes/` holds the catalog entry and the text of its pull request.
@@ -36,7 +36,7 @@ A release only reaches public directories, never the bots or apps of whoever run
 
 ### Claude's edition
 
-Its skill leaves out the paragraph on the pickup routine, and it has no manifest of another platform. The branch is never merged into `main` and never tagged: Orca follows every tag. A push there starts a review and ends the appeal of a refused version, hence the flag.
+It holds only what Claude reads, with no manifest of another platform. Its branch, `claude-directory`, is never merged into `main` and never tagged: Orca follows every tag. A push there starts a review, hence the flag.
 
 ### Settings of a machine
 
@@ -54,4 +54,4 @@ Its skill leaves out the paragraph on the pickup routine, and it has no manifest
 
 ## Keep it true
 
-What the README or the listing of a plugin says about the agent's behavior has to stay true: it files every ask, and keeps a daily pickup routine while an ask waits, unless its answers go to a webhook. A release doesn't check that. The texts are in `github/package`, `claude/package`, `clawhub/package`, `openai/package/plugin.json` and `hermes/`.
+What the README or the listing of a plugin says about the agent's behavior has to stay true: it files every ask, keeps secrets and sensitive personal data out of it, and keeps a daily pickup routine while an ask waits, unless its answers go to a webhook. The skill has it tell the owner when it creates that routine. A release doesn't check that. The texts are in `github/package`, `claude/package`, `clawhub/package`, `openai/package/plugin.json` and `hermes/`.

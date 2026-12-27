@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 
-import { REBOTS_SKILL, REBOTS_SKILL_WITHOUT_ROUTINE } from "./rebots-skill.mjs";
+import { REBOTS_SKILL } from "./rebots-skill.mjs";
 
 export const ROOT = path.join(import.meta.dirname, "..");
 
@@ -20,7 +20,6 @@ const EDITIONS = {
   openai: {
     manifests: ["plugin.json"],
     icons: ["assets/icon.png"],
-    skill: REBOTS_SKILL,
   },
   clawhub: {
     manifests: [
@@ -29,7 +28,6 @@ const EDITIONS = {
       ".claude-plugin/plugin.json",
     ],
     icons: ["assets/icon.png"],
-    skill: REBOTS_SKILL,
   },
   github: {
     manifests: [
@@ -38,7 +36,6 @@ const EDITIONS = {
       ".claude-plugin/plugin.json",
     ],
     icons: ["assets/icon.png", ".claude-plugin/icon.png"],
-    skill: REBOTS_SKILL,
   },
   // Only what Claude reads: the manifests of the other platforms stay out.
   claude: {
@@ -50,7 +47,6 @@ const EDITIONS = {
     ],
     manifests: [".claude-plugin/plugin.json"],
     icons: ["assets/icon.png", ".claude-plugin/icon.png"],
-    skill: REBOTS_SKILL_WITHOUT_ROUTINE,
   },
 };
 
@@ -78,7 +74,7 @@ export const writeVersion = (file, version) => {
 
 /** Replaces `folder`. Without a version, the manifests keep theirs. */
 export const buildPlugin = (edition, folder, version) => {
-  const { fromGithub = [], manifests, icons, skill } = EDITIONS[edition];
+  const { fromGithub = [], manifests, icons } = EDITIONS[edition];
   rmSync(folder, { recursive: true, force: true });
   for (const file of fromGithub) {
     cpSync(path.join(packageOf("github"), file), path.join(folder, file));
@@ -92,7 +88,7 @@ export const buildPlugin = (edition, folder, version) => {
   }
   const skillFile = path.join(folder, SKILL_PATH);
   mkdirSync(path.dirname(skillFile), { recursive: true });
-  writeFileSync(skillFile, skill);
+  writeFileSync(skillFile, REBOTS_SKILL);
   if (version) {
     for (const manifest of manifests) {
       writeVersion(path.join(folder, manifest), version);
