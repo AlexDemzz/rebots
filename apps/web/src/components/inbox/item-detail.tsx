@@ -1,6 +1,6 @@
 import { relativeTime, shortTime, wakeLabel } from "@rebots/client/format";
 import { READ_ANSWERS_MESSAGE } from "@rebots/client/install";
-import { TONE_CLASS, outcomeLine } from "@rebots/client/outcome";
+import { TONE_CLASS, isReadUpdate, outcomeLine } from "@rebots/client/outcome";
 import { targetOf } from "@rebots/client/triage";
 import type { Triage } from "@rebots/client/triage";
 import type { ItemDetailData } from "@rebots/client/types";
@@ -113,7 +113,7 @@ const Outcome = ({
   const now = useNow(1000);
   const line = outcomeLine({ ...item, sourceName: item.source.name });
   const canUndo =
-    item.status === "answered" &&
+    (item.status === "answered" || isReadUpdate(item)) &&
     item.undoUntil !== null &&
     item.undoUntil.getTime() > now;
   const canClose = item.status === "answered" || item.status === "delivered";

@@ -129,7 +129,10 @@ export const ItemBar = ({
   leading?: ReactNode;
   className?: string;
 }) => {
-  const answerable = item.status === "open" || item.status === "snoozed";
+  // An update is read or replied to, and never put off.
+  const canPutOff =
+    item.series === null &&
+    (item.status === "open" || item.status === "snoozed");
   return (
     <header className={cn("@container w-full", className)}>
       <div className="flex h-12 items-center gap-2.5 px-6">
@@ -145,7 +148,7 @@ export const ItemBar = ({
             {shortTime(item.createdAt)}
           </time>
         </p>
-        {item.openUrl || answerable || position ? (
+        {item.openUrl || canPutOff || position ? (
           <Toolbar aria-label="Item">
             {item.openUrl ? (
               <ToolbarButton
@@ -165,7 +168,7 @@ export const ItemBar = ({
                 <ArrowUpRightIcon data-icon="inline-end" />
               </ToolbarButton>
             ) : null}
-            {answerable ? (
+            {canPutOff ? (
               <>
                 {item.openUrl ? <ToolbarSeparator /> : null}
                 <SnoozeMenu
@@ -188,7 +191,7 @@ export const ItemBar = ({
             ) : null}
             {position ? (
               <div className="flex items-center @max-[20rem]:hidden">
-                {item.openUrl || answerable ? <ToolbarSeparator /> : null}
+                {item.openUrl || canPutOff ? <ToolbarSeparator /> : null}
                 <ToolbarButton
                   label="Previous item"
                   shortcut="K"

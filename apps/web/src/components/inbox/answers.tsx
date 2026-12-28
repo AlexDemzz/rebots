@@ -100,7 +100,7 @@ export const Answers = ({
 
   const choices = item.actions.map((action, index) => ({
     ...action,
-    shortcut: String(index + 1),
+    shortcut: item.series ? "E" : String(index + 1),
     handleChoose: () => triage.answer(targetOf(item), action.id, null),
   }));
   const hasDefault = item.actions.some(({ id }) => id === item.defaultAction);

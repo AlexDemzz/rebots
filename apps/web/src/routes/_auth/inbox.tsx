@@ -26,8 +26,9 @@ import { ItemDetail, ItemDetailSkeleton } from "@/components/inbox/item-detail";
 import { ItemRow } from "@/components/inbox/item-row";
 import { useInboxHotkeys } from "@/components/inbox/use-inbox-hotkeys";
 import { useTriage } from "@/components/inbox/use-triage";
-import { ViewTabs } from "@/components/inbox/view-tabs";
+import { VIEW_LABEL } from "@/components/inbox/views";
 import { MobileMenu } from "@/components/mobile-menu";
+import { PageTitle } from "@/components/page-header";
 import { PaneScroller } from "@/components/pane";
 import { ShowSidebar } from "@/components/show-sidebar";
 import { openConnect } from "@/components/sources/connect-dialog";
@@ -37,33 +38,24 @@ import { paneSize, savePaneSize } from "@/lib/pane-layout";
 import { useTRPC } from "@/utils/trpc";
 import { trpcErrorCode } from "@/utils/trpc-error";
 
-const searchSchema = z.object({
-  view: z
-    .enum(["needs", "snoozed", "waiting", "done"])
-    .default("needs")
-    .catch("needs"),
-  source: z.string().optional().catch(undefined),
-  item: z.string().optional().catch(undefined),
-});
-
-const VIEW_TITLE: Record<InboxView, string> = {
-  needs: "Needs you",
-  snoozed: "Snoozed",
-  waiting: "Waiting on bots",
-  done: "Done",
-};
-
-const NO_ITEMS: Record<InboxView, number> = {
-  needs: 0,
-  snoozed: 0,
-  waiting: 0,
-  done: 0,
-};
+const searchSchema = z
+  .object({
+    view: z
+      .enum(["needs", "snoozed", "waiting", "done"])
+      .default("needs")
+      .catch("needs"),
+    source: z.string().optional().catch(undefined),
+    item: z.string().optional().catch(undefined),
+  })
+  // Only the inbox is shown by source. An old link to the rest of one opens all of it.
+  .transform((search) =>
+    search.view === "needs" ? search : { ...search, source: undefined }
+  );
 
 const EMPTY_COPY: Record<InboxView, string> = {
-  needs: "Nothing needs you. New asks from your bots land here.",
+  needs: "You’re all caught up. New asks and updates from your bots land here.",
   snoozed: "Nothing snoozed.",
-  waiting: "No answers waiting on a bot.",
+  waiting: "No bot has an answer left to act on.",
   done: "Nothing closed yet.",
 };
 
@@ -205,7 +197,7 @@ const BackToList = ({
     <Button
       size="icon-sm"
       variant="ghost"
-      aria-label={`Back to ${VIEW_TITLE[view]}`}
+      aria-label={`Back to ${VIEW_LABEL[view]}`}
       render={<Link to="/inbox" search={{ view, source }} />}
     >
       <ArrowLeftIcon className="rtl:rotate-180" />
@@ -230,9 +222,9 @@ const InboxPanes = ({
   const { open: sidebarOpen } = useSidebar();
   const listSize = useMemo(() => paneSize("list", "25rem"), []);
   const trpc = useTRPC();
-  const counts = useQuery(trpc.inbox.counts.queryOptions());
   const sources = useQuery(trpc.sources.list.queryOptions());
   const filtered = sources.data?.find((entry) => entry.id === source);
+  const title = filtered?.name ?? VIEW_LABEL[view];
 
   return (
     <ResizablePanelGroup
@@ -242,7 +234,7 @@ const InboxPanes = ({
         id="list"
         defaultSize={listSize}
         minSize="20.5rem"
-        render={<section aria-label={VIEW_TITLE[view]} />}
+        render={<section aria-label={title} />}
         data-has-selection={selected || undefined}
         className={cn(
           "flex flex-col data-has-selection:hidden max-lg:flex-1! lg:data-has-selection:flex",
@@ -250,36 +242,28 @@ const InboxPanes = ({
           !sidebarOpen && "lg:min-w-[calc(23rem+env(titlebar-area-x,0px))]!"
         )}
       >
-        <h1 className="sr-only">{VIEW_TITLE[view]}</h1>
         <div
           className={cn(
             "window-bar flex h-12 flex-none items-center gap-1 pe-2 [--bar-inset:0.5rem]",
-            sidebarOpen && "md:ps-2"
+            // The title on the edge of the rows' logos.
+            sidebarOpen && "md:ps-4.5"
           )}
         >
           <ShowSidebar />
           <MobileMenu />
-          {/* The sidebar names the source. While it is away the logo does, and leads back to all of them. */}
+          {/* The sidebar leads back to the whole inbox. While it is away, the source's logo does. */}
           {filtered ? (
             <Button
               size="icon-sm"
               variant="ghost"
               className={cn("flex-none", sidebarOpen && "md:hidden")}
-              aria-label={`Only ${filtered.name}. Show all inboxes`}
+              aria-label={`Only ${filtered.name}. Show the whole inbox`}
               render={<Link to="/inbox" search={{ view }} />}
             >
               <SourceTile source={filtered} size="xs" />
             </Button>
           ) : null}
-          <ViewTabs
-            current={view}
-            counts={
-              source ? (counts.data?.bySource[source] ?? NO_ITEMS) : counts.data
-            }
-            renderTab={(tab) => (
-              <Link to="/inbox" search={{ view: tab, source }} />
-            )}
-          />
+          <PageTitle>{title}</PageTitle>
         </div>
         <PaneScroller>
           <div className="px-2 pb-8">{list}</div>

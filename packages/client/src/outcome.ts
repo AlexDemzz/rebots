@@ -5,8 +5,18 @@ export type Tone = "muted" | "warning" | "danger";
 
 type OutcomeSource = Pick<
   InboxListItem,
-  "status" | "answer" | "deliveryState" | "snoozedUntil" | "sourceName"
+  | "status"
+  | "series"
+  | "answer"
+  | "deliveryState"
+  | "snoozedUntil"
+  | "sourceName"
 >;
+
+/** An update the owner has cleared. It holds no answer: its bot was told nothing. */
+export const isReadUpdate = (
+  item: Pick<InboxListItem, "series" | "status" | "answer">
+) => item.series !== null && item.status === "resolved" && !item.answer;
 
 const DELIVERY_WORDS: Record<string, { text: string; tone: Tone }> = {
   sending: { text: "sending", tone: "muted" },
@@ -44,6 +54,9 @@ export const outcomeLine = (
       };
     }
     case "resolved": {
+      if (isReadUpdate(item)) {
+        return { text: "Read", tone: "muted" };
+      }
       return {
         text: item.answer ? `${answerLabel(item)} · resolved` : "Resolved",
         tone: "muted",

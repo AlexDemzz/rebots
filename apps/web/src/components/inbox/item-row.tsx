@@ -15,6 +15,7 @@ export type ItemRowData = Pick<
   | "expiresAt"
   | "title"
   | "bot"
+  | "series"
   | "sourceName"
   | "sourceLogo"
   | "createdAt"
@@ -60,7 +61,13 @@ export const ItemRow = ({
         {unread ? (
           <span
             aria-hidden
-            className="waiting-marker forced-colors:bg-canvas-text absolute -end-1 -top-1 size-2.5 rounded-full"
+            className={cn(
+              "forced-colors:bg-canvas-text absolute -end-1 -top-1 size-2.5 rounded-full",
+              // Orange waits for an answer, and nothing waits on an update.
+              item.series
+                ? "bg-muted-foreground ring-card ring-2"
+                : "waiting-marker"
+            )}
           />
         ) : null}
       </span>
@@ -96,6 +103,7 @@ export const ItemRow = ({
           <p className="flex min-w-0 flex-1 gap-2">
             <span className="text-foreground/80 truncate">{item.bot}</span>
             <span className="sr-only">via {item.sourceName}</span>
+            {item.series ? <span className="flex-none">Update</span> : null}
           </p>
           {due ? (
             <span

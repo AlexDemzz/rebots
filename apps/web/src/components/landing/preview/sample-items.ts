@@ -184,6 +184,7 @@ export const sampleItems = (now: Date): PreviewItem[] =>
     return {
       id: sample.id,
       bot: sample.bot,
+      series: null,
       title: sample.title,
       body: sample.body,
       blocks: sample.blocks,

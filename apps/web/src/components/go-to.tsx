@@ -11,19 +11,12 @@ import {
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import {
-  KeyboardIcon,
-  LayersIcon,
-  PlugIcon,
-  PlusIcon,
-  SettingsIcon,
-} from "lucide-react";
+import { KeyboardIcon, PlugIcon, PlusIcon, SettingsIcon } from "lucide-react";
 
 import { createDialogStore } from "@/lib/dialog-store";
 import { useModalOpen, useTrackModal } from "@/lib/modal-open";
 import { useTRPC } from "@/utils/trpc";
 
-import { useInboxPlace } from "./inbox/use-inbox-place";
 import { VIEWS } from "./inbox/views";
 import { NavIcon } from "./nav-icon";
 import { openShortcuts } from "./shortcuts-dialog";
@@ -43,7 +36,6 @@ export const GoTo = () => {
 
   const trpc = useTRPC();
   const navigate = useNavigate();
-  const current = useInboxPlace();
   const sources = useQuery(trpc.sources.list.queryOptions());
 
   const choose = (go: () => unknown) => () => {
@@ -56,10 +48,10 @@ export const GoTo = () => {
       open={open}
       onOpenChange={setOpen}
       title="Go to"
-      description="Search the views, the inboxes and the pages."
+      description="Search the views, the sources and the pages."
     >
       <Command>
-        <CommandInput placeholder="Go to an inbox, a view or a page…" />
+        <CommandInput placeholder="Go to a view, a source or a page…" />
         <CommandList>
           <CommandEmpty>Nothing by that name.</CommandEmpty>
           <CommandGroup heading="Views">
@@ -68,10 +60,7 @@ export const GoTo = () => {
                 key={view}
                 label={label}
                 onSelect={choose(() =>
-                  navigate({
-                    to: "/inbox",
-                    search: { view, source: current.source },
-                  })
+                  navigate({ to: "/inbox", search: { view } })
                 )}
               >
                 <NavIcon>
@@ -82,18 +71,7 @@ export const GoTo = () => {
             ))}
           </CommandGroup>
           {sources.data?.length ? (
-            <CommandGroup heading="Inboxes">
-              <CommandItem
-                label="All inboxes"
-                onSelect={choose(() =>
-                  navigate({ to: "/inbox", search: { view: current.view } })
-                )}
-              >
-                <NavIcon>
-                  <LayersIcon />
-                </NavIcon>
-                All inboxes
-              </CommandItem>
+            <CommandGroup heading="Sources">
               {sources.data.map((source) => (
                 <CommandItem
                   key={source.id}
@@ -101,7 +79,7 @@ export const GoTo = () => {
                   onSelect={choose(() =>
                     navigate({
                       to: "/inbox",
-                      search: { view: current.view, source: source.id },
+                      search: { view: "needs", source: source.id },
                     })
                   )}
                 >

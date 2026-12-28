@@ -36,7 +36,7 @@ const GROUPS: { title: string; shortcuts: Shortcut[] }[] = [
       { keys: ["1", "6"], joiner: "–", label: "Pick the bot's action" },
       { keys: ["R"], label: "Write a reply" },
       { keys: [MOD, "Enter"], label: "Send the reply" },
-      { keys: ["E"], label: "Mark done" },
+      { keys: ["E"], label: "Got it, or close" },
       { keys: ["H"], label: "Snooze" },
       { keys: ["D"], label: "Dismiss" },
       { keys: ["O"], label: "Open where the bot asked" },
@@ -46,7 +46,7 @@ const GROUPS: { title: string; shortcuts: Shortcut[] }[] = [
   {
     title: "Go to",
     shortcuts: [
-      { keys: [MOD, "K"], label: "Search every inbox and page" },
+      { keys: [MOD, "K"], label: "Search every view, source and page" },
       { keys: ["G", "I"], label: "Inbox" },
       { keys: ["G", "S"], label: "Sources" },
       { keys: ["G", ","], label: "Settings" },

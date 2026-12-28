@@ -10,10 +10,8 @@ import type { ComponentProps, ReactNode, Ref } from "react";
 import { ItemBar } from "@/components/inbox/item-bar";
 import { ItemDetail } from "@/components/inbox/item-detail";
 import { ItemRow } from "@/components/inbox/item-row";
-import { ViewTabs } from "@/components/inbox/view-tabs";
 
 import { PreviewSidebar, PreviewSidebarToggle } from "./preview-sidebar";
-import { countsOf } from "./triage-machine";
 import type { PreviewState } from "./triage-machine";
 
 // The app's 13rem plot would push the answer buttons out of a window this short, and
@@ -55,11 +53,10 @@ const Panes = ({
       )}
     >
       <section
-        aria-label="Needs you"
+        aria-label="Inbox"
         data-has-selection={hasSelection}
         className="@2xl:border-hairline flex min-h-0 min-w-0 flex-col data-has-selection:hidden @2xl:border-e @2xl:data-has-selection:flex"
       >
-        <h3 className="sr-only">Needs you</h3>
         <div className="flex h-12 flex-none items-center gap-1 px-2">
           {showSidebar}
           {/* What stands for the sidebar where there is no room for it. */}
@@ -69,14 +66,7 @@ const Panes = ({
           >
             <MenuIcon className="size-4" />
           </span>
-          {/* Sample asks have no other views to open. */}
-          <div aria-hidden className="pointer-events-none min-w-0 flex-1">
-            <ViewTabs
-              current="needs"
-              counts={countsOf(state)}
-              renderTab={() => <span />}
-            />
-          </div>
+          <h3 className="text-sm font-medium @4xl/window:ps-2.5">Inbox</h3>
         </div>
         <ul
           className={cn(
@@ -123,7 +113,7 @@ const Panes = ({
                 <Button
                   size="icon-sm"
                   variant="ghost"
-                  aria-label="Back to Needs you"
+                  aria-label="Back to the inbox"
                   className="-ms-2 @2xl/window:hidden"
                   onClick={() => onOpen(undefined)}
                 >

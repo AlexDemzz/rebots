@@ -3,17 +3,19 @@ import { CheckCheckIcon, HourglassIcon, InboxIcon } from "lucide-react";
 
 import { SnoozeIcon } from "./snooze-icon";
 
-/** The inbox's views, in the order of their tabs. */
+export const VIEW_LABEL: Record<InboxView, string> = {
+  needs: "Inbox",
+  snoozed: "Snoozed",
+  waiting: "Waiting on bots",
+  done: "Done",
+};
+
+/** The inbox, then where its items go. In the order of the sidebar. */
 export const VIEWS = [
-  { view: "needs", label: "Needs you", short: "Needs you", icon: InboxIcon },
-  { view: "snoozed", label: "Snoozed", short: "Snoozed", icon: SnoozeIcon },
-  {
-    view: "waiting",
-    label: "Waiting on bots",
-    short: "Waiting",
-    icon: HourglassIcon,
-  },
-  { view: "done", label: "Done", short: "Done", icon: CheckCheckIcon },
+  { view: "needs", label: VIEW_LABEL.needs, icon: InboxIcon },
+  { view: "snoozed", label: VIEW_LABEL.snoozed, icon: SnoozeIcon },
+  { view: "waiting", label: VIEW_LABEL.waiting, icon: HourglassIcon },
+  { view: "done", label: VIEW_LABEL.done, icon: CheckCheckIcon },
 ] as const;
 
 /** What is done only piles up: its total asks nothing of anyone, so it is not shown. */

@@ -39,7 +39,9 @@ export const useNewItemNotifications = () => {
     if (!canNotify || !needs.data) {
       return;
     }
-    const ids = new Set(needs.data.map((item) => item.id));
+    // Updates wait to be read, and call nobody.
+    const asks = needs.data.filter((item) => !item.series);
+    const ids = new Set(asks.map((item) => item.id));
     const previous = known.current;
     known.current = ids;
     if (!previous) {
@@ -48,9 +50,7 @@ export const useNewItemNotifications = () => {
     if (document.visibilityState === "visible" && document.hasFocus()) {
       return;
     }
-    const arrived = needs.data
-      .filter((entry) => !previous.has(entry.id))
-      .slice(0, 3);
+    const arrived = asks.filter((entry) => !previous.has(entry.id)).slice(0, 3);
     if (arrived.length === 0) {
       return;
     }

@@ -1,9 +1,5 @@
 import { initials } from "@rebots/client/format";
-import type {
-  InboxCounts,
-  InboxView,
-  SourceListItem,
-} from "@rebots/client/types";
+import type { InboxCounts, SourceListItem } from "@rebots/client/types";
 import { Avatar, AvatarFallback } from "@rebots/ui/components/avatar";
 import { Button } from "@rebots/ui/components/button";
 import {
@@ -41,7 +37,7 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { createResizableController } from "@ui-sdk/react/resizable";
-import { LayersIcon, PlusIcon, SearchIcon, SettingsIcon } from "lucide-react";
+import { PlusIcon, SearchIcon, SettingsIcon } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import type { ReactNode } from "react";
 
@@ -53,8 +49,7 @@ import { useTRPC } from "@/utils/trpc";
 import { AccountMenuItems, useAccount } from "./account-menu";
 import { Wordmark } from "./brand/wordmark";
 import { GoTo, openGoTo } from "./go-to";
-import { useInboxPlace } from "./inbox/use-inbox-place";
-import { shownCount } from "./inbox/views";
+import { VIEWS, shownCount } from "./inbox/views";
 import { NavIcon } from "./nav-icon";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { ConnectDialog, openConnect } from "./sources/connect-dialog";
@@ -139,47 +134,58 @@ const AccountBar = () => (
   </div>
 );
 
+const ViewsNav = ({ counts }: { counts: InboxCounts | undefined }) => (
+  <nav aria-label="Inbox">
+    <SidebarGroup>
+      <SidebarMenu>
+        {VIEWS.map(({ view, label, icon: Icon }) => {
+          const count = shownCount(counts, view);
+          return (
+            <SidebarMenuItem key={view}>
+              <SidebarMenuButton
+                variant="muted"
+                render={
+                  <Link
+                    to="/inbox"
+                    search={{ view, source: undefined }}
+                    // Not current while a source is picked.
+                    activeOptions={{
+                      includeSearch: true,
+                      explicitUndefined: true,
+                    }}
+                    activeProps={ACTIVE}
+                  />
+                }
+              >
+                <NavIcon>
+                  <Icon />
+                </NavIcon>
+                <span>{label}</span>
+              </SidebarMenuButton>
+              {count ? <SidebarMenuBadge>{count}</SidebarMenuBadge> : null}
+            </SidebarMenuItem>
+          );
+        })}
+      </SidebarMenu>
+    </SidebarGroup>
+  </nav>
+);
+
 const SourcesNav = ({ counts }: { counts: InboxCounts | undefined }) => {
   const trpc = useTRPC();
-  const { view } = useInboxPlace();
-  const total = shownCount(counts, view);
   const sources = useQuery({
     ...trpc.sources.list.queryOptions(),
     refetchInterval: 15_000,
   });
   return (
-    <nav aria-label="Inboxes">
+    <nav aria-label="Sources">
       <SidebarGroup>
         <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              variant="muted"
-              render={
-                <Link
-                  to="/inbox"
-                  search={{ view, source: undefined }}
-                  // Not current while a source is picked.
-                  activeOptions={{
-                    includeSearch: true,
-                    explicitUndefined: true,
-                  }}
-                  activeProps={ACTIVE}
-                />
-              }
-            >
-              <NavIcon>
-                <LayersIcon />
-              </NavIcon>
-              <span>All inboxes</span>
-            </SidebarMenuButton>
-            {total ? <SidebarMenuBadge>{total}</SidebarMenuBadge> : null}
-          </SidebarMenuItem>
           {sources.data?.map((source) => (
             <SourceNavItem
               key={source.id}
               source={source}
-              view={view}
-              count={shownCount(counts?.bySource[source.id], view)}
+              count={counts?.bySource[source.id]?.needs}
             />
           ))}
           <SidebarMenuItem>
@@ -198,11 +204,9 @@ const SourcesNav = ({ counts }: { counts: InboxCounts | undefined }) => {
 
 const SourceNavItem = ({
   source,
-  view,
   count,
 }: {
   source: SourceListItem;
-  view: InboxView;
   count: number | undefined;
 }) => {
   const { sourceId } = useParams({ strict: false });
@@ -214,7 +218,7 @@ const SourceNavItem = ({
         render={
           <Link
             to="/inbox"
-            search={{ view, source: source.id }}
+            search={{ view: "needs", source: source.id }}
             activeOptions={{ includeSearch: true }}
             activeProps={ACTIVE}
           />
@@ -255,6 +259,7 @@ const AppSidebar = ({ counts }: { counts: InboxCounts | undefined }) => (
     </div>
 
     <SidebarContent>
+      <ViewsNav counts={counts} />
       <SourcesNav counts={counts} />
     </SidebarContent>
 

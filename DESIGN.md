@@ -102,7 +102,7 @@ The CSS is the source of truth: tokens and shared utilities live in `packages/ui
 
 **Creative North Star: "The Ticket Counter"**
 
-Every ask is a ticket: one question on its own slip, handed over a counter and stamped. The whole product shares that idea, the paper and the inks, in two registers. **Pick the register before you design anything.** Both use the same shadcn components from `packages/ui`; the register decides the variant:
+Every ask is a ticket: one question on its own slip, handed over a counter and stamped. An update, such as a daily recap, lies in the same pile, under the asks, and only has to be read. The whole product shares that idea, the paper and the inks, in two registers. **Pick the register before you design anything.** Both use the same shadcn components from `packages/ui`; the register decides the variant:
 
 - **App** (everything behind sign-in, plus sign-in and consent): the counter. Flat and quiet, because people answer from the keyboard dozens of times a day. Follows the system's light or dark scheme.
 - **Marketing** (landing, download, legal pages): the poster. Printed and loud. Always on light paper, which a route gets with `staticData: { scheme: "light" }`.
@@ -184,9 +184,9 @@ App:
 
 **App.** The page itself never scrolls. One sheet (`card`) with rounded corners and no outline lies 8px inside the window, on the sidebar's tone (`sidebar`). It holds the list and the item, with a `hairline` between them. Each pane scrolls alone, in a `PaneScroller`, which fades the edge where there is more. Panes collapse one at a time as the window narrows: first list and item become one pane with a back button, then the sidebar becomes a menu and the sheet fills the window. An item fills its pane, from its bar to its answers. Only the pages of settings and sources keep a centred column (`max-w-2xl`).
 
-Every page has the same 3rem top bar: the tabs and the item's bar in the inbox, a `PageHeader` elsewhere, with the page's title and its one action. The page of one thing, such as a source, has only "Back" in its bar. The thing opens the column below: its tile, its name at the size of an item's title, a line of gray facts, and the actions at the end of that line.
+Every page has the same 3rem top bar: the list's title and the item's bar in the inbox, a `PageHeader` elsewhere, with the page's title and its one action. The page of one thing, such as a source, has only "Back" in its bar. The thing opens the column below: its tile, its name at the size of an item's title, a line of gray facts, and the actions at the end of that line.
 
-The sidebar says whose asks are listed, the tabs above the list in what state. They are independent: picking a source keeps the tab, and the sidebar's counts follow the tab.
+The inbox is the page, and it has one name: "Inbox", or the source's while one is picked. The other views (Snoozed, Waiting on bots, Done) are where its items go, so they are entries of the sidebar and never tabs beside it. The sources come after them, and each opens its part of the inbox. The counts are of asks only. "Done" has none: its total only grows.
 
 **Shared edges.** What stands above a column starts and ends on it, measured on the glyphs and not on the buttons around them: the wordmark on the logos of the sidebar, its last button on the counts, the item's bar on the question. Icons beside source logos go in a `NavIcon`, which has a logo's width.
 
@@ -223,7 +223,7 @@ Buttons are the exception: `shadow-raised` is the calm version of the marketing 
 
 **The radius scale is custom.** `rounded-2xl` is 8px here, half of Tailwind's default, so read the scale above before you pick a class.
 
-- **App:** key caps `lg`, menu items and source tiles `xl` (tiles of 18px `md`), controls, menus, rows and nav items `2xl`, toolbars `3xl`, the sheet, cards and dialogs `4xl`. View tabs are pills (`full`).
+- **App:** key caps `lg`, menu items and source tiles `xl` (tiles of 18px `md`), controls, menus, rows and nav items `2xl`, toolbars `3xl`, the sheet, cards and dialogs `4xl`.
 - **Marketing:** controls and their hover fills are pills (`full`). Toasts and the footer ticket use `xl`; the inbox preview uses `window`, the sheet's radius plus the gap and the frame around it, so the two curves are concentric; download cards and menus use `3xl`.
 - **Tickets:** paper with notches bitten out of its edges, made with the `Card` variants `torn` (printed out of register) and `ticket` (with a perforated stub).
 
@@ -268,14 +268,11 @@ The header holds the wordmark, the GitHub repo, Sign in and Download; sections a
 
 `default` (yellow) for the main action, `secondary` (white) for every other one, `destructive` for a dangerous answer. These three are raised. `ghost` is for tools and stays flat, so a toolbar never competes with the answers; `ghost-muted` is the same in gray, for actions beside content that matters more, such as the tools of a `Toolbar`. A new raised variant sets its fill and its `--edge`, nothing else. A button with a shortcut shows its key in a `Kbd` after the label, or in its tooltip in a `Toolbar`. The exception is the "Send" of a written reply, which says only "Send": its ⌘/Ctrl+Enter is in `aria-keyshortcuts` and in the shortcuts dialog.
 
-### View Tabs
-
-`ViewTabs`, on `NavPills`: plain words, with a faint pill behind the open view that slides to the next. A count has the size and weight of its word, in a lighter gray. "Done" has none: its total only grows.
-
 ### Inbox Row
 
 - **Every row opens with its source's tile**, so every title starts on one edge.
 - **Unread:** an orange marker on the tile's corner and a medium title. **Read:** neither, and a lighter title. The marker never gets a column of its own: read rows would show a hole.
+- **An update** comes after the asks and says "Update" after its bot. Its unread marker is gray: nothing waits on it.
 - **Selected:** a `muted` fill, and the tile turns to ink. Never yellow, which would swallow the orange marker and take the color of the suggested answer.
 
 ### Source Tile
@@ -342,4 +339,4 @@ Marketing copy is in the present tense and covers macOS, Windows and Linux alike
 
 The iOS and Android apps are "in beta", beside what needs no beta, the browser. One whose beta is not open yet is "coming soon", without a date. The menu of builds leaves them out, because each of its rows downloads a file.
 
-In the app, the list of what a source's bots asked is an **inbox** ("All inboxes", "Open inbox"). "Source" is for the connection itself: its settings, its webhook.
+In the app, there is one **inbox**, and "Inbox" is its only name: no "All inboxes" beside it, and no "Needs you", which is false of an update. "Open inbox" on a source opens its part. An **ask** waits on an answer, an **update** is only to be read. "Source" is for the connection itself: its settings, its webhook.

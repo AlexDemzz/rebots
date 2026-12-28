@@ -12,6 +12,7 @@ import { MenuIcon } from "lucide-react";
 
 import { AccountMenuItems } from "./account-menu";
 import { openGoTo } from "./go-to";
+import { VIEWS } from "./inbox/views";
 import { openConnect } from "./sources/connect-dialog";
 import { UpdateMenuItem } from "./update-button";
 
@@ -33,14 +34,18 @@ export const MobileMenu = () => (
     <DropdownMenuContent className="w-56">
       <DropdownMenuGroup>
         <UpdateMenuItem />
-        <DropdownMenuItem
-          render={<Link to="/inbox" search={{ view: "needs" }} />}
-        >
-          Inbox
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => openGoTo()}>
-          Pick an inbox…
-        </DropdownMenuItem>
+        {VIEWS.map(({ view, label }) => (
+          <DropdownMenuItem
+            key={view}
+            render={<Link to="/inbox" search={{ view }} />}
+          >
+            {label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuGroup>
+      <DropdownMenuSeparator />
+      <DropdownMenuGroup>
+        <DropdownMenuItem onSelect={() => openGoTo()}>Go to…</DropdownMenuItem>
         <DropdownMenuItem render={<Link to="/sources" />}>
           Sources
         </DropdownMenuItem>

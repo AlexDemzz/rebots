@@ -15,6 +15,9 @@ const guarded = (run: () => unknown) => () => {
 const isAnswerable = (item: ItemDetailData | undefined) =>
   item?.status === "open" || item?.status === "snoozed";
 
+const isUpdate = (item: ItemDetailData | undefined) =>
+  item !== undefined && item.series !== null;
+
 const canClose = (item: ItemDetailData | undefined) =>
   item?.status === "answered" || item?.status === "delivered";
 
@@ -36,6 +39,8 @@ export const useInboxHotkeys = (input: {
   const on = !input.paused;
   const arrows = on && !input.withoutArrows;
   const answerable = on && isAnswerable(current);
+  // An update is read or replied to, and never put off.
+  const canPutOff = answerable && !isUpdate(current);
   const first = input.hasSelection ? null : 0;
 
   useHotkeys(
@@ -74,17 +79,30 @@ export const useInboxHotkeys = (input: {
       {
         hotkey: "H",
         callback: input.openSnooze,
-        options: { enabled: answerable },
+        options: { enabled: canPutOff },
       },
       {
         hotkey: "D",
         callback: guarded(() => current && triage.dismiss(targetOf(current))),
-        options: { enabled: answerable },
+        options: { enabled: canPutOff },
       },
       {
         hotkey: "E",
-        callback: guarded(() => current && triage.close(targetOf(current))),
-        options: { enabled: on && canClose(current) },
+        callback: guarded(() => {
+          if (!current) {
+            return;
+          }
+          const [gotIt] = current.actions;
+          if (isAnswerable(current) && gotIt) {
+            triage.answer(targetOf(current), gotIt.id, null);
+          } else {
+            triage.close(targetOf(current));
+          }
+        }),
+        options: {
+          enabled:
+            on && (canClose(current) || (answerable && isUpdate(current))),
+        },
       },
       {
         hotkey: "O",

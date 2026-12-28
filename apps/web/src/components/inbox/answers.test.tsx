@@ -20,6 +20,7 @@ import { Answers } from "./answers";
 const ITEM: ItemDetailData = {
   id: "launch",
   bot: "Scout",
+  series: null,
   title: "Which day do we launch?",
   body: null,
   blocks: null,

@@ -94,7 +94,7 @@ export const useTriage = (input: {
         onSuccess: async (result) => {
           unsentReplies.delete(target.id);
           const label =
-            result.item.answer?.actionLabel ?? (text ? "Reply" : "Answer");
+            result.item.answer?.actionLabel ?? (text ? "Reply" : "Got it");
           setUndoStack((stack) => [...stack, result.item.id]);
           // One slot: a new answer replaces the last one's toast, so no queued toast offers
           // an undo whose window has passed.
@@ -156,7 +156,7 @@ export const useTriage = (input: {
                 },
               });
             } else {
-              toast.info("Back in Needs you");
+              toast.info("Back in your inbox");
             }
             await refresh();
           },

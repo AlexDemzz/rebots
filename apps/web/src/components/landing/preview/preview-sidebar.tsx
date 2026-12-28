@@ -8,14 +8,16 @@ import {
   sidebarMenuButtonVariants,
 } from "@rebots/ui/components/sidebar";
 import { cn } from "@rebots/ui/lib/utils";
-import { LayersIcon, PanelLeftIcon, SettingsIcon } from "lucide-react";
+import { PanelLeftIcon, SettingsIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Wordmark } from "@/components/brand/wordmark";
+import { VIEWS, shownCount } from "@/components/inbox/views";
 import { NavIcon } from "@/components/nav-icon";
 import { SourceTile } from "@/components/sources/source-tile";
 
 import { SAMPLE_SOURCES } from "./sample-items";
+import { countsOf } from "./triage-machine";
 import type { PreviewState } from "./triage-machine";
 
 // The app's SidebarProvider would take the page's own ⌘B and save its state for the real inbox.
@@ -74,12 +76,22 @@ export const PreviewSidebar = ({
     >
       <SidebarGroup>
         <SidebarMenu>
-          <Row active badge={state.items.length || null}>
-            <NavIcon>
-              <LayersIcon />
-            </NavIcon>
-            <span>All inboxes</span>
-          </Row>
+          {VIEWS.map(({ view, label, icon: Icon }) => (
+            <Row
+              key={view}
+              active={view === "needs"}
+              badge={shownCount(countsOf(state), view) || null}
+            >
+              <NavIcon>
+                <Icon />
+              </NavIcon>
+              <span>{label}</span>
+            </Row>
+          ))}
+        </SidebarMenu>
+      </SidebarGroup>
+      <SidebarGroup>
+        <SidebarMenu>
           {SAMPLE_SOURCES.map((source) => {
             const open = state.items.filter(
               (item) => item.sourceName === source.name
