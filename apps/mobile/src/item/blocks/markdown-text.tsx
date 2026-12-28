@@ -1,30 +1,50 @@
 import { readMarkdown } from "@rebots/client/markdown";
 import type { Span } from "@rebots/client/markdown";
 import { cn } from "heroui-native/utils";
+import { useRef } from "react";
 import { Text, View } from "react-native";
+import type { GestureResponderEvent } from "react-native";
 
 import { openUrl } from "@/lib/open-url";
 
 /** A list in a list starts further in. Deeper than this, a phone has no room left. */
 const INDENT = ["", "", "ps-5", "ps-10"];
 
-const Run = ({ span }: { span: Span }) => {
-  const { href } = span;
-  return (
-    <Text
-      accessibilityRole={href ? "link" : undefined}
-      onPress={href ? () => openUrl(href) : undefined}
-      className={cn(
-        span.isBold && "font-semibold",
-        span.isItalic && "italic",
-        span.isCode && "bg-default font-machine text-sm",
-        href && "text-foreground underline"
-      )}
-    >
-      {span.text}
-    </Text>
-  );
+/** As far as a finger moves before a card takes it for a swipe. */
+const MOVED = 10;
+
+/** iOS still counts a swipe that starts on a link as a press of it, and would open its page over the next card. */
+const useLinkPress = (href: string | undefined) => {
+  const start = useRef(0);
+  if (!href) {
+    return;
+  }
+  return {
+    accessibilityRole: "link",
+    onPressIn: ({ nativeEvent }: GestureResponderEvent) => {
+      start.current = nativeEvent.pageX;
+    },
+    onPress: ({ nativeEvent }: GestureResponderEvent) => {
+      if (Math.abs(nativeEvent.pageX - start.current) < MOVED) {
+        openUrl(href);
+      }
+    },
+  } as const;
 };
+
+const Run = ({ span }: { span: Span }) => (
+  <Text
+    {...useLinkPress(span.href)}
+    className={cn(
+      span.isBold && "font-semibold",
+      span.isItalic && "italic",
+      span.isCode && "bg-default font-machine text-sm",
+      span.href && "text-foreground underline"
+    )}
+  >
+    {span.text}
+  </Text>
+);
 
 export const MarkdownText = ({ text }: { text: string }) => (
   <View className="gap-2">
