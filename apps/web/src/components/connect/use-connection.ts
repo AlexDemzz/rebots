@@ -1,9 +1,8 @@
+import { connectionSince } from "@rebots/client/connection";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { useTRPC } from "@/utils/trpc";
-
-import { connectionSince } from "./connection";
 
 /** Follows a bot that is being connected, to a new source or to one that was there. */
 export const useConnection = () => {

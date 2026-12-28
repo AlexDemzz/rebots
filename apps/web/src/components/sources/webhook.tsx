@@ -81,10 +81,12 @@ export const TurnOn = ({
   onStart,
   onTested,
   label,
+  autoFocus,
   children,
 }: {
   source: WebhookSource;
   label: string;
+  autoFocus?: boolean;
   onStart?: () => void;
   onTested?: (message: string) => void;
   children?: ReactNode;
@@ -132,6 +134,7 @@ export const TurnOn = ({
                 <Input
                   ref={urlField}
                   id="webhook-url"
+                  autoFocus={autoFocus}
                   type="url"
                   inputMode="url"
                   autoComplete="off"

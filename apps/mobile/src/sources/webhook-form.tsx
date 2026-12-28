@@ -62,7 +62,18 @@ const useWebhook = () => {
   };
 };
 
-const TurnOn = ({ source, label }: { source: SourceDetail; label: string }) => {
+export type WebhookSource = Pick<
+  SourceDetail,
+  "id" | "replyUrl" | "replyDisabledAt" | "replyDisabledReason"
+> & { hasReplySecret: boolean };
+
+export const TurnOn = ({
+  source,
+  label,
+}: {
+  source: WebhookSource;
+  label: string;
+}) => {
   const { save } = useWebhook();
   const form = useForm({
     defaultValues: { url: source.replyUrl ?? "", key: "" },

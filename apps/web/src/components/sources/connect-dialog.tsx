@@ -1,4 +1,4 @@
-import { webhookWorks } from "@rebots/client/webhook";
+import { connectionNews } from "@rebots/client/connection";
 import {
   Dialog,
   DialogContent,
@@ -6,6 +6,7 @@ import {
   DialogTitle,
 } from "@rebots/ui/components/dialog";
 import { CheckIcon } from "lucide-react";
+import { useEffect, useRef } from "react";
 
 import {
   Connected,
@@ -22,50 +23,64 @@ export const openConnect = () => setOpen(true);
 
 /** Mounted with the dialog, so each opening waits for a new connection. */
 const ConnectContent = () => {
-  const { state, source, takesWebhook } = useConnection();
-  const needsWebhook = takesWebhook === true && !webhookWorks(source);
-  const isConnected = state === "connected" && !needsWebhook;
+  const connection = useConnection();
+  const { step } = connection;
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    // What was pressed can be gone with the step it was in.
+    if (step !== "message" && document.activeElement === document.body) {
+      title.current?.focus();
+    }
+  }, [step]);
 
   const content = () => {
-    if (source && needsWebhook) {
-      return <WebhookStep key={source.id} source={source} />;
+    switch (connection.step) {
+      case "webhook": {
+        return (
+          <WebhookStep key={connection.source.id} source={connection.source} />
+        );
+      }
+      case "connected": {
+        return (
+          <Connected
+            source={connection.source}
+            takesWebhook={connection.takesWebhook}
+            onLeave={() => setOpen(false)}
+          />
+        );
+      }
+      default: {
+        return <ConnectSteps allowed={step === "finish"} />;
+      }
     }
-    return isConnected ? (
-      <Connected
-        source={source}
-        takesWebhook={takesWebhook}
-        onLeave={() => setOpen(false)}
-      />
-    ) : (
-      <ConnectSteps allowed={state === "allowed"} />
-    );
-  };
-  const news = () => {
-    if (needsWebhook) {
-      return "Your bot is ready for its webhook";
-    }
-    return isConnected ? `${source.name} is connected` : null;
   };
 
   return (
     <>
       <DialogHeader>
-        {isConnected ? (
+        {connection.step === "connected" ? (
           <div className="flex gap-2">
-            <CheckIcon aria-hidden className="text-success size-5 flex-none" />
-            <DialogTitle className="min-w-0 wrap-anywhere">
-              {source.name} is connected
+            <CheckIcon
+              aria-hidden
+              className="text-success motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-50 size-5 flex-none duration-200 ease-out"
+            />
+            <DialogTitle
+              ref={title}
+              tabIndex={-1}
+              className="min-w-0 wrap-anywhere"
+            >
+              {connection.source.name} is connected
             </DialogTitle>
           </div>
         ) : (
-          <DialogTitle>
-            {needsWebhook ? "One last step" : "Connect a bot"}
+          <DialogTitle ref={title} tabIndex={-1}>
+            {step === "webhook" ? "One last step" : "Connect a bot"}
           </DialogTitle>
         )}
       </DialogHeader>
       {content()}
       {/* The owner is often in another window by then: said aloud, since nothing here has the focus. */}
-      <output className="sr-only">{news()}</output>
+      <output className="sr-only">{connectionNews(connection)}</output>
     </>
   );
 };

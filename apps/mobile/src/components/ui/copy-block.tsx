@@ -19,6 +19,7 @@ export const CopyBlock = ({
   isLong = false,
   help,
   isMessage = false,
+  isNext = true,
 }: {
   label: string;
   /** What the buttons copy and share, for a screen reader. */
@@ -29,6 +30,8 @@ export const CopyBlock = ({
   help?: string;
   /** A sentence to send to someone, rather than something a machine reads. */
   isMessage?: boolean;
+  /** Whether this is the one to copy now, when a screen has several. */
+  isNext?: boolean;
 }) => {
   const [isCopied, setIsCopied] = useState(false);
   useEffect(() => {
@@ -67,6 +70,7 @@ export const CopyBlock = ({
         <View className="flex-row flex-wrap items-center gap-3">
           <Button
             className="min-w-22"
+            variant={isNext ? "default" : "secondary"}
             accessibilityLabel={isCopied ? "Copied" : `Copy ${name}`}
             onPress={async () => {
               try {

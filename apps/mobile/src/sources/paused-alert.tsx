@@ -5,8 +5,13 @@ import { Text, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 
 /** Why a webhook gets no answers, until a test arrives. */
-export const PausedAlert = ({ source }: { source: SourceDetail }) => {
-  const title = "The webhook is paused";
+export const PausedAlert = ({
+  source,
+  title = "The webhook is paused",
+}: {
+  source: Pick<SourceDetail, "replyDisabledReason">;
+  title?: string;
+}) => {
   const reason = source.replyDisabledReason ?? "The webhook said it is gone.";
   const fix = `Until it works, tell your bot “${READ_ANSWERS_MESSAGE}” to give it your answers.`;
   return (

@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 
-import { ConnectByMessage } from "@/sources/connect-lines";
+import { ConnectFlow } from "@/sources/connect-flow";
 import { SourceScreen } from "@/sources/source-screen";
 
 const ConnectAgentScreen = () => {
@@ -8,7 +8,7 @@ const ConnectAgentScreen = () => {
   return (
     <SourceScreen>
       {({ id, name }) => (
-        <ConnectByMessage
+        <ConnectFlow
           pick={name}
           onAddress={() =>
             router.navigate({

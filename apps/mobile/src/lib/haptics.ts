@@ -10,6 +10,9 @@ export const haptics = {
   select: () => {
     Haptics.selectionAsync();
   },
+  succeed: () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  },
   fail: () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
   },

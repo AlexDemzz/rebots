@@ -19,10 +19,11 @@ import {
   CollapsibleTrigger,
 } from "@rebots/ui/components/collapsible";
 import { Spinner } from "@rebots/ui/components/spinner";
+import { cn } from "@rebots/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
 import { CheckIcon, ChevronDownIcon, CopyIcon } from "lucide-react";
 import { useState } from "react";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { useAccount } from "@/components/account-menu";
 import { TurnOn, WebhookPaused } from "@/components/sources/webhook";
@@ -58,9 +59,11 @@ const CopyText = ({
   value,
   label,
   isNext,
+  autoFocus,
 }: {
   value: string;
   label: string;
+  autoFocus?: boolean;
   /** Whether this is the one to copy now. */
   isNext: boolean;
 }) => {
@@ -74,6 +77,7 @@ const CopyText = ({
       </CodeBlock>
       <Button
         variant={isNext ? "default" : "secondary"}
+        autoFocus={autoFocus}
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(value);
@@ -104,6 +108,17 @@ const Address = ({ url }: { url: string }) => (
   </CodeBlock>
 );
 
+/** What takes the place of the step before. */
+const Next = ({ className, ...props }: ComponentProps<"div">) => (
+  <div
+    className={cn(
+      "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 flex flex-col gap-4 text-sm duration-200 ease-out",
+      className
+    )}
+    {...props}
+  />
+);
+
 const Status = ({ children }: { children: ReactNode }) => (
   <output className="text-muted-foreground flex gap-2 text-sm">
     <Spinner aria-hidden className="h-lh flex-none" />
@@ -113,24 +128,24 @@ const Status = ({ children }: { children: ReactNode }) => (
 
 /** For a bot that said a webhook can wake it. Told otherwise by its owner, it says so to Re:bots, and this step goes. */
 export const WebhookStep = ({ source }: { source: WebhookSource }) => {
-  const [hasNone, setHasNone] = useState(false);
+  const [hasNone, setHasNone] = useState<boolean>();
   if (hasNone) {
     return (
-      <div className="flex flex-col items-start gap-4 text-sm">
+      <Next key="none" className="items-start">
         <p className="text-pretty">
           Send your bot this message. It checks for your answers 3 times a day
           instead.
         </p>
-        <CopyText value={CHECK_MESSAGE} label="Copy message" isNext />
+        <CopyText value={CHECK_MESSAGE} label="Copy message" isNext autoFocus />
         <Status>Waiting for your bot…</Status>
         <Button variant="secondary" onClick={() => setHasNone(false)}>
           Back to the webhook
         </Button>
-      </div>
+      </Next>
     );
   }
   return (
-    <div className="flex flex-col gap-4 text-sm">
+    <Next key="webhook">
       {source.replyDisabledAt ? (
         <WebhookPaused
           title="The webhook didn't work"
@@ -142,7 +157,8 @@ export const WebhookStep = ({ source }: { source: WebhookSource }) => {
           so that each answer reaches it at once.
         </p>
       )}
-      <TurnOn source={source} label="Turn on">
+      {/* Pressed to come back, the button is gone: the focus goes to what it brought. */}
+      <TurnOn source={source} label="Turn on" autoFocus={hasNone === false}>
         <Button
           type="button"
           variant="secondary"
@@ -151,7 +167,7 @@ export const WebhookStep = ({ source }: { source: WebhookSource }) => {
           My bot has no webhook
         </Button>
       </TurnOn>
-    </div>
+    </Next>
   );
 };
 
@@ -168,7 +184,7 @@ export const Connected = ({
 }) => {
   const works = webhookWorks(source);
   return (
-    <div className="flex flex-col items-start gap-4 text-sm">
+    <Next className="items-start">
       <p className="text-pretty">
         Its test question is in your inbox.{" "}
         {works
@@ -189,7 +205,7 @@ export const Connected = ({
             Set up a webhook{takesWebhook === null ? "" : " anyway"}
             <ChevronDownIcon
               data-icon="inline-end"
-              className="group-aria-expanded/button:rotate-180"
+              className="group-aria-expanded/button:rotate-180 motion-safe:transition-transform"
             />
           </CollapsibleTrigger>
           <CollapsibleContent>
@@ -204,7 +220,7 @@ export const Connected = ({
           </CollapsibleContent>
         </Collapsible>
       )}
-    </div>
+    </Next>
   );
 };
 
@@ -250,7 +266,7 @@ export const ConnectSteps = ({ allowed }: { allowed: boolean }) => {
           It didn&apos;t work?
           <ChevronDownIcon
             data-icon="inline-end"
-            className="group-aria-expanded/button:rotate-180"
+            className="group-aria-expanded/button:rotate-180 motion-safe:transition-transform"
           />
         </CollapsibleTrigger>
         <CollapsibleContent>
