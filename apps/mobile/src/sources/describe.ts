@@ -1,5 +1,5 @@
 import { countOf, relativeTime } from "@rebots/client/format";
-import type { SourceDetail, SourceListItem } from "@rebots/client/types";
+import type { SourceDetail } from "@rebots/client/types";
 
 const DAY_MS = 86_400_000;
 const STALE_AFTER_DAYS = 3;
@@ -9,15 +9,6 @@ export const lastCall = (lastSeenAt: Date, now: number) => {
   return days >= STALE_AFTER_DAYS
     ? { text: `No call in ${countOf(days, "day", "days")}`, isStale: true }
     : { text: `Last call ${relativeTime(lastSeenAt, now)}`, isStale: false };
-};
-
-export const replyMode = (
-  source: Pick<SourceListItem, "replyUrl" | "replyDisabledAt">
-) => {
-  if (!source.replyUrl) {
-    return "No webhook";
-  }
-  return source.replyDisabledAt ? "Webhook paused" : "Webhook on";
 };
 
 const listOf = (names: string[]) => {

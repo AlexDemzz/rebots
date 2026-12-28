@@ -122,12 +122,12 @@ export const sourceApi = (runtime: InboxRuntime, caller: SourceRow) => ({
   setUpAnswers: async (webhook: boolean) => {
     const sourceId = caller.id;
     await recordSetup(runtime.db, sourceId, { webhook, now: runtime.now() });
-    if (webhook && !canSendReplies(caller)) {
-      return webhookSteps(
-        `${runtime.baseUrl}/sources/${sourceId}#${WEBHOOK_ID}`
-      );
+    if (canSendReplies(caller)) {
+      return WEBHOOK_WORKS;
     }
-    return canSendReplies(caller) ? WEBHOOK_WORKS : CHECK_STEPS;
+    return webhook
+      ? webhookSteps(`${runtime.baseUrl}/sources/${sourceId}#${WEBHOOK_ID}`)
+      : CHECK_STEPS;
   },
 
   resolveItem: async (itemId: string) =>

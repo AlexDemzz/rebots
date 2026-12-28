@@ -1,3 +1,4 @@
+import { webhookWorks } from "@rebots/client/webhook";
 import {
   Dialog,
   DialogContent,
@@ -21,9 +22,8 @@ export const openConnect = () => setOpen(true);
 
 /** Mounted with the dialog, so each opening waits for a new connection. */
 const ConnectContent = () => {
-  const { state, source, webhook } = useConnection();
-  const works = Boolean(source?.replyUrl) && !source?.replyDisabledAt;
-  const needsWebhook = webhook === true && !works;
+  const { state, source, takesWebhook } = useConnection();
+  const needsWebhook = takesWebhook === true && !webhookWorks(source);
   const isConnected = state === "connected" && !needsWebhook;
 
   const content = () => {
@@ -33,7 +33,7 @@ const ConnectContent = () => {
     return isConnected ? (
       <Connected
         source={source}
-        webhook={webhook}
+        takesWebhook={takesWebhook}
         onLeave={() => setOpen(false)}
       />
     ) : (

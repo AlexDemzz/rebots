@@ -1,3 +1,4 @@
+import { READ_ANSWERS_MESSAGE } from "@rebots/client/install";
 import type { SourceDetail } from "@rebots/client/types";
 import { Text, View } from "react-native";
 
@@ -7,8 +8,7 @@ import { Icon } from "@/components/ui/icon";
 export const PausedAlert = ({ source }: { source: SourceDetail }) => {
   const title = "The webhook is paused";
   const reason = source.replyDisabledReason ?? "The webhook said it is gone.";
-  const fix =
-    "Until it works, your bot gets its answers the next time it checks Re:bots.";
+  const fix = `Until it works, tell your bot “${READ_ANSWERS_MESSAGE}” to give it your answers.`;
   return (
     <View
       accessible

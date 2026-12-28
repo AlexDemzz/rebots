@@ -17,7 +17,7 @@ import { activity } from "@/sources/describe";
 import { PausedAlert } from "@/sources/paused-alert";
 import { SourceScreen } from "@/sources/source-screen";
 
-const instantAnswers = (source: SourceDetail) => {
+const webhookState = (source: SourceDetail) => {
   if (!source.replyUrl) {
     return "Off";
   }
@@ -135,7 +135,7 @@ const SourceDetailContent = ({ source }: { source: SourceDetail }) => {
       >
         <GroupRow
           title="Webhook"
-          value={instantAnswers(source)}
+          value={webhookState(source)}
           valueTone={source.replyDisabledAt ? "danger" : "muted"}
           accessory="chevron"
           onPress={() =>

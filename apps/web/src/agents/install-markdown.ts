@@ -26,7 +26,7 @@ ${indented(REBOTS_SKILL)}
 
 2. Server. If you already have \`${mcp}\`, under any name, from a plugin or added by hand, keep it and don't add a second one. Otherwise add it to your own connections: name \`rebots\`, address \`${mcp}\`, type remote (Streamable HTTP), sign-in OAuth. There is no API key.
 3. Sign-in. If the Re:bots tools already work, tell the owner: "Re:bots is connected." Otherwise give the owner the sign-in link, unless your platform shows it to them itself, and say: "Sign in, then choose Allow."
-4. Answers. Once the owner has signed in, call \`${TOOLS.instantAnswers}\` on Re:bots and follow what it returns. It sets up the routine that brings you the owner's answers: without it, what they answer in Re:bots never reaches you.
+4. Answers. Once the owner has signed in, call \`${TOOLS.instantAnswers}\` on Re:bots and follow what it returns. It sets up the routine that brings you the owner's answers: without it, nothing tells you that they answered in Re:bots.
 
 When the owner says they signed in, check the four parts again and do what is still missing. Last, file one test question, and ask it in chat too.
 

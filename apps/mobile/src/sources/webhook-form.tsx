@@ -1,5 +1,5 @@
 import { countOf } from "@rebots/client/format";
-import { WEBHOOK_MESSAGE } from "@rebots/client/install";
+import { READ_ANSWERS_MESSAGE, WEBHOOK_MESSAGE } from "@rebots/client/install";
 import type { SourceDetail } from "@rebots/client/types";
 import { isWebhookUrl } from "@rebots/client/webhook";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
@@ -153,8 +153,7 @@ const RemoveRow = ({ source }: { source: SourceDetail }) => {
       onPress={() =>
         confirm({
           title: "Remove this webhook?",
-          message:
-            "Your bot then gets its answers the next time it checks Re:bots. To set it up again, you paste the URL and the key again.",
+          message: `Your bot then gets your answers when you tell it “${READ_ANSWERS_MESSAGE}” To set it up again, you paste the URL and the key again.`,
           cancel: "Keep it",
           action: "Remove webhook",
           isDestructive: true,

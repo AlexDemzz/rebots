@@ -127,7 +127,7 @@ describe("saving a webhook", () => {
     expect(page.items).toMatchObject([{ dedupe_key: "publish" }]);
   });
 
-  it("sends what was waiting once the test arrives, and ends the daily check", async () => {
+  it("sends what was waiting once the test arrives, and leaves nothing to check for", async () => {
     const { runtime, save, answers, fileAndAnswer, requests, respondWith } =
       await setup();
     respondWith(refuse);

@@ -722,7 +722,7 @@ describe("deadlines", () => {
     );
   });
 
-  it("keeps the routine alive while expired asks are left to pick up", async () => {
+  it("counts the expired asks that are left to pick up", async () => {
     const harness = await setup({ webhook: false });
     await expireAsks(harness, ["a", "b", "c"]);
 

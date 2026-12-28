@@ -154,7 +154,7 @@ Returns each item with its outcome: created, updated, reopened, or already_answe
       description: `Pick up the answers the owner gave in the inbox. With bot, only those to asks filed under that name. Without it, those of every bot on this connection.
 - items: the answers and expired asks nobody has picked up yet.
 - unfinished: those picked up over an hour ago and never resolved.
-Both are yours to finish in this run, down to a ${TOOLS.resolveItem} call for each.
+Finish both in this run, down to a ${TOOLS.resolveItem} call for each of your own asks.
 - waiting: how many asks still need a later check.
 A scheduled run that finds no items and nothing unfinished ends there, without a message.`,
       inputSchema: listAnswersQuerySchema,

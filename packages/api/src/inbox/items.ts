@@ -799,8 +799,8 @@ const worthACheck = (now: Date) =>
   );
 
 /**
- * Asks worth another scheduled check. Each check costs a run of the bot, so an ask left alone
- * stops asking for them, and so does a working webhook, but for what it didn't bring.
+ * Asks worth another check. Each one costs a run of the bot, so an ask left alone stops counting,
+ * and so does what a working webhook brings.
  */
 export const countWaiting = (
   db: InboxDatabase,

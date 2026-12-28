@@ -38,6 +38,15 @@ describe(connectionSince, () => {
     expect(connectionSince(before, now).state).toBe(state);
   });
 
+  it("notices a bot that already worked once it sets up its answers, then its test question", () => {
+    expect(
+      [source(1, 2), source(1, 6)].map(
+        (now) =>
+          connectionSince([source(1, 2)], [{ ...now, setUpAt: at(5) }]).state
+      )
+    ).toStrictEqual(["allowed", "connected"]);
+  });
+
   it("knows what the bot said of webhooks since, and nothing older", () => {
     const said = (minute: number, takesWebhook: boolean) => ({
       ...source(5, 6),
@@ -48,7 +57,7 @@ describe(connectionSince, () => {
 
     expect(
       [said(1, true), said(7, true), said(7, false)].map(
-        (now) => connectionSince(before, [now]).webhook
+        (now) => connectionSince(before, [now]).takesWebhook
       )
     ).toStrictEqual([null, true, false]);
   });

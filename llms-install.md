@@ -29,7 +29,9 @@ Re:bots is a hosted server. There is nothing to clone, build or run, and no API 
 
 3. Ask the user to sign in and choose Allow. In the IDE, the **Authenticate** button is on the server's row. In the CLI, run `cline mcp` and choose **Authorize OAuth**.
 
-4. Check the connection: once the user has signed in, file one test question with `file_items`, and ask it in chat too.
+4. Once the user has signed in, call `instant_answers` and follow what it returns: it settles how their answers get back to you.
+
+5. Check the connection: file one test question with `file_items`, and ask it in chat too.
 
 ## Other clients
 

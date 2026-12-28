@@ -1,5 +1,6 @@
 import { countOf, relativeTime } from "@rebots/client/format";
 import type { SourceListItem } from "@rebots/client/types";
+import { webhookLabel } from "@rebots/client/webhook";
 import { Button } from "@rebots/ui/components/button";
 import {
   Item,
@@ -22,13 +23,6 @@ import { useTRPC } from "@/utils/trpc";
 
 const DAY_MS = 86_400_000;
 const STALE_AFTER_DAYS = 3;
-
-const replyText = (source: SourceListItem) => {
-  if (!source.replyUrl) {
-    return "No webhook";
-  }
-  return source.replyDisabledAt ? "Webhook paused" : "Webhook on";
-};
 
 const LastCall = ({ lastSeenAt, now }: { lastSeenAt: Date; now: number }) => {
   const days = Math.floor((now - lastSeenAt.getTime()) / DAY_MS);
@@ -68,7 +62,7 @@ const SourceRow = ({
               data-paused={Boolean(source.replyDisabledAt) || undefined}
               className="data-paused:text-destructive"
             >
-              {replyText(source)}
+              {webhookLabel(source)}
             </span>
           </ItemDescription>
         ) : (

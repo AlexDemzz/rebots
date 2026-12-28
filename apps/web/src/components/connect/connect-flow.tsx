@@ -5,6 +5,7 @@ import {
   WEBHOOK_MESSAGE,
   installMessage,
 } from "@rebots/client/install";
+import { webhookWorks } from "@rebots/client/webhook";
 import { Button } from "@rebots/ui/components/button";
 import {
   CodeBlock,
@@ -157,15 +158,15 @@ export const WebhookStep = ({ source }: { source: WebhookSource }) => {
 /** After its first question. */
 export const Connected = ({
   source,
-  webhook,
+  takesWebhook,
   onLeave,
 }: {
   source: WebhookSource;
   /** What the bot said of its platform, or null when it said nothing. */
-  webhook: boolean | null;
+  takesWebhook: boolean | null;
   onLeave: () => void;
 }) => {
-  const works = source.replyUrl !== null && source.replyDisabledAt === null;
+  const works = webhookWorks(source);
   return (
     <div className="flex flex-col items-start gap-4 text-sm">
       <p className="text-pretty">
@@ -183,9 +184,9 @@ export const Connected = ({
         Answer it
       </Button>
       {works ? null : (
-        <Collapsible defaultOpen={webhook === null} className="w-full">
+        <Collapsible defaultOpen={takesWebhook === null} className="w-full">
           <CollapsibleTrigger render={<Button variant="secondary" />}>
-            Set up a webhook{webhook === null ? "" : " anyway"}
+            Set up a webhook{takesWebhook === null ? "" : " anyway"}
             <ChevronDownIcon
               data-icon="inline-end"
               className="group-aria-expanded/button:rotate-180"
@@ -194,8 +195,9 @@ export const Connected = ({
           <CollapsibleContent>
             <div className="flex flex-col gap-2.5 pt-4">
               <p className="text-pretty">
-                If a webhook can start a routine of your bot, each answer
-                reaches it at once. Send it this message:
+                {takesWebhook === null
+                  ? "Your bot didn't say how your answers reach it. Send it this message:"
+                  : "If a webhook can start a routine of your bot, each answer reaches it at once. Send it this message:"}
               </p>
               <MessageLine value={WEBHOOK_MESSAGE} />
             </div>

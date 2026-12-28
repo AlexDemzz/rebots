@@ -1,4 +1,4 @@
-import { WEBHOOK_MESSAGE } from "@rebots/client/install";
+import { READ_ANSWERS_MESSAGE, WEBHOOK_MESSAGE } from "@rebots/client/install";
 import type { SourceDetail } from "@rebots/client/types";
 import { isWebhookUrl, testLine } from "@rebots/client/webhook";
 import {
@@ -203,8 +203,8 @@ export const WebhookPaused = ({
     <TriangleAlertIcon />
     <AlertTitle>{title}</AlertTitle>
     <AlertDescription>
-      {reason ?? "The webhook said it is gone."} Until it works, your bot gets
-      its answers the next time it checks Re:bots.
+      {reason ?? "The webhook said it is gone."} Until it works, tell your bot “
+      {READ_ANSWERS_MESSAGE}” to give it your answers.
     </AlertDescription>
   </Alert>
 );
@@ -231,8 +231,9 @@ const RemoveWebhook = ({
           <AlertDialogHeader>
             <AlertDialogTitle>Remove this webhook?</AlertDialogTitle>
             <AlertDialogDescription>
-              Your bot then gets its answers the next time it checks Re:bots. To
-              set it up again, you paste the URL and the key again.
+              Your bot then gets your answers when you tell it “
+              {READ_ANSWERS_MESSAGE}” To set it up again, you paste the URL and
+              the key again.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

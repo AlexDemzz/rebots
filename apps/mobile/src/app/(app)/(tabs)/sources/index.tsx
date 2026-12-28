@@ -1,6 +1,7 @@
 import Add from "@expo/material-symbols/add.xml";
 import { countOf } from "@rebots/client/format";
 import type { SourceListItem } from "@rebots/client/types";
+import { webhookLabel } from "@rebots/client/webhook";
 import { useQuery } from "@tanstack/react-query";
 import { Stack, useRouter } from "expo-router";
 import { Text, View } from "react-native";
@@ -12,7 +13,7 @@ import { PullToRefresh } from "@/components/ui/pull-to-refresh";
 import { SourceTile } from "@/components/ui/source-tile";
 import { useTRPC } from "@/lib/trpc";
 import { useNow } from "@/lib/use-now";
-import { lastCall, replyMode } from "@/sources/describe";
+import { lastCall } from "@/sources/describe";
 
 const SourceRow = ({
   source,
@@ -24,7 +25,7 @@ const SourceRow = ({
   onPress: () => void;
 }) => {
   const call = source.lastSeenAt ? lastCall(source.lastSeenAt, now) : null;
-  const mode = replyMode(source);
+  const mode = webhookLabel(source);
   const facts = call ? [call.text, mode] : ["Not connected"];
   const needs = source.openCount;
   return (
