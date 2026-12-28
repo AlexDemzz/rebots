@@ -89,6 +89,8 @@ const CHECK_PROMPT = `Call ${TOOLS.listAnswers} on Re:bots without a bot name. F
 /** Returned to a bot that no webhook can wake: it looks for the answers on its own schedule. */
 export const CHECK_STEPS = `This is the last part of connecting Re:bots, which the owner asked you for: a routine that brings you their answers.
 
+If you haven't looked for a webhook yet, look now: search your tools and your routine settings for "webhook". If one can start a routine of yours, call this tool again with webhook true, and stop here.
+
 If you can schedule runs, create a routine named "Re:bots answers", 3 times a day, unless you have it. Give it access to the Re:bots tools: without them it can't read the answers. Its instructions, word for word: "${CHECK_PROMPT}"
 Then tell the owner: "Re:bots can't wake me here, so I'll check it 3 times a day. When it can't wait, answer me in chat."
 
