@@ -1,15 +1,37 @@
 import { Stack } from "expo-router";
+import { getFocusedRouteNameFromRoute } from "expo-router/react-navigation";
 
 import { useCountOpenings } from "@/analytics/openings";
 import { useInboxLayout } from "@/inbox/layout";
 import { PushBridge } from "@/push/push-bridge";
 import { SHEET } from "@/theme/screen-options";
+import { useGroupedOptions } from "@/theme/use-grouped-options";
 
 export const unstable_settings = { anchor: "(tabs)" };
+
+const TAB_TITLES: Record<string, string> = {
+  sources: "Sources",
+  settings: "Settings",
+};
+
+/** What opens from Sources and Settings. Here and not in their tabs, so that it covers the tab bar. */
+const GROUPED_PAGES = {
+  "sources/connect": "Connect a bot",
+  "sources/connect-address": "Add by address",
+  "sources/[sourceId]/index": "",
+  "sources/[sourceId]/identity": "Platform and name",
+  "sources/[sourceId]/connect": "Connect another bot",
+  "sources/[sourceId]/connect-address": "Add by address",
+  "sources/[sourceId]/no-webhook": "No webhook",
+  "sources/[sourceId]/answers": "Webhook",
+  "settings/theme": "Theme",
+  "settings/layout": "Inbox layout",
+};
 
 const AppLayout = () => {
   const layout = useInboxLayout();
   useCountOpenings(layout);
+  const groupedOptions = useGroupedOptions();
   return (
     <>
       <Stack screenOptions={{ headerBackButtonDisplayMode: "minimal" }}>
@@ -22,7 +44,13 @@ const AppLayout = () => {
         <Stack.Protected guard={layout !== null}>
           <Stack.Screen
             name="(tabs)"
-            options={{ headerShown: false, title: "Inbox" }}
+            // No header shows it: it names the back button of the page above.
+            options={({ route }) => ({
+              headerShown: false,
+              title:
+                TAB_TITLES[getFocusedRouteNameFromRoute(route) ?? ""] ??
+                "Inbox",
+            })}
           />
           <Stack.Screen
             name="item/[id]"
@@ -34,6 +62,13 @@ const AppLayout = () => {
               headerShadowVisible: process.env.EXPO_OS === "ios",
             }}
           />
+          {Object.entries(GROUPED_PAGES).map(([name, title]) => (
+            <Stack.Screen
+              key={name}
+              name={name}
+              options={{ ...groupedOptions, title }}
+            />
+          ))}
           <Stack.Screen
             name="snooze/[id]"
             options={{ ...SHEET, title: "Snooze until" }}

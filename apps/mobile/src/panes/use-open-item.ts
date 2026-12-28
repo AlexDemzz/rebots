@@ -10,7 +10,8 @@ export const useOpenItem = () => {
   return (id: string) => {
     if (isWide) {
       selectItem(id);
-      router.navigate("/");
+      // From a page over the tabs, `navigate` would lay a second set of tabs on it.
+      router.dismissTo("/");
     } else {
       router.push({ pathname: "/item/[id]", params: { id } });
     }

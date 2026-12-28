@@ -18,9 +18,6 @@ const SourceLink = ({
   children: ReactNode;
 }) => (
   <Link
-    // Back to the tabs and into the source: a push would lay a second set of tabs over the item.
-    dismissTo
-    withAnchor
     href={{ pathname: "/sources/[sourceId]", params: { sourceId } }}
     className="text-foreground font-medium underline"
   >

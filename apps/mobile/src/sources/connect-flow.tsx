@@ -116,8 +116,7 @@ const Connected = ({
           <Button
             onPress={() => {
               goToPlace({ view: "needs", sourceId: source.id });
-              router.dismissTo("/sources");
-              router.navigate("/");
+              router.dismissTo("/");
             }}
           >
             Answer it

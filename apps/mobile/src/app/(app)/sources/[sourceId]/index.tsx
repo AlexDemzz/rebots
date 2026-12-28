@@ -1,6 +1,6 @@
 import { countOf, pickupLine } from "@rebots/client/format";
 import type { SourceDetail } from "@rebots/client/types";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { matchQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Stack, useRouter } from "expo-router";
 import { Text, View } from "react-native";
 
@@ -40,7 +40,12 @@ const DisconnectRow = ({ source }: { source: SourceDetail }) => {
           queryClient.invalidateQueries({
             queryKey: trpc.sources.list.queryKey(),
           }),
-          queryClient.invalidateQueries({ queryKey: trpc.inbox.pathKey() }),
+          queryClient.invalidateQueries({
+            queryKey: trpc.inbox.pathKey(),
+            // An ask of this source can still be open under this page, and it is gone from the server.
+            predicate: (query) =>
+              !matchQuery({ queryKey: trpc.inbox.get.pathKey() }, query),
+          }),
         ]);
       },
       onError: (error) =>
@@ -97,7 +102,7 @@ const SourceDetailContent = ({ source }: { source: SourceDetail }) => {
           variant="secondary"
           onPress={() => {
             goToPlace({ view: "needs", sourceId: source.id });
-            router.navigate("/");
+            router.dismissTo("/");
           }}
         >
           Open inbox

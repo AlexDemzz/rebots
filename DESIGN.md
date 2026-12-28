@@ -314,6 +314,7 @@ The app's rules, with the system's own parts: tab bar, header and its title, men
 
 - **Titles.** The first page of each tab has the system's large title on iPhone, the cards included. A page starts on its title's edge.
 - **One inbox.** The first tab opens on it, with nothing between its title and its first ask. One button leads to what the web's sidebar holds: the other views, then the sources. The title says which one is open, and a back button returns. Since that button doesn't say what is behind it, an empty inbox lists what is snoozed and what waits on bots.
+- **Pages over the tabs.** The tab bar shows on the first page of each tab only. What opens from there covers it, and the back button returns to it. Its route sits beside `(tabs)`, never inside.
 - **One left edge.** What stands outside a card starts on the edge of the cards. Only the label and the note of a group are set in, on the text of its rows. A divider starts on the text and runs to the end of the card.
 - **A rarer way.** When a screen has one main way and one for fewer people, the second is a row with a chevron that opens its own screen, as in the system's Settings. No accordion, no tabs.
 - **Text to copy.** One yellow button, "Copy", on the text to copy now; the one that comes later is white. Share is a white icon button beside it, never yellow. A long text is cut after four lines, on a whole word, and ends with "… more", as in the App Store.
