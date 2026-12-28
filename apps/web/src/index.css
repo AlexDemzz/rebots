@@ -22,6 +22,16 @@
   scrollbar-gutter: auto;
 }
 
+/* What a link or the keyboard brings into view stops below the header that stays there. Its own
+   links undo that, or the page would scroll when one of them takes the focus. */
+:root:has([data-sticky-header]) {
+  scroll-padding-block-start: 5rem;
+}
+
+[data-sticky-header] a {
+  scroll-margin-block-start: -5rem;
+}
+
 /* The macOS app has no title bar: the page runs to the top of the window, under its
    close, minimize and zoom buttons. Everywhere else, and in full screen, these areas are 0. */
 [data-window-drag] {
