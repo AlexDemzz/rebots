@@ -132,7 +132,6 @@ export const useTriage = (input: {
   return {
     answer,
     dismiss: (target: TriageTarget) => answer(target, "dismissed", null),
-    markDone: (target: TriageTarget) => answer(target, "done", null),
     snooze: (target: TriageTarget, until: Date | null) => {
       const before = input.items.find((entry) => entry.id === target.id);
       const rollback = leave(target);

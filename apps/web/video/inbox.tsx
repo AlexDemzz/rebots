@@ -21,7 +21,6 @@ const settled = () => Promise.resolve();
 const INERT: Triage = {
   answer: settled,
   dismiss: settled,
-  markDone: settled,
   snooze: settled,
   close: settled,
   retry: settled,
@@ -60,7 +59,6 @@ const ITEMS: PreviewItem[] = [
   sample("refund", {
     id: "merge",
     bot: "dev",
-    kind: "approval",
     title: "Merge the login fix?",
     body: "All 214 tests pass. It closes the bug eight customers wrote about this week.",
     blocks: [
@@ -83,7 +81,6 @@ const ITEMS: PreviewItem[] = [
   }),
   sample("order-form", {
     id: "kickoff",
-    kind: "approval",
     title: "Send Northwind the kickoff email?",
     body: "They signed this morning. The email is drafted and offers three times for the onboarding call.",
     blocks: [],

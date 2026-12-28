@@ -15,7 +15,6 @@ export type ItemDetailData = Pick<
   InboxItemDetail,
   | "id"
   | "bot"
-  | "kind"
   | "title"
   | "body"
   | "blocks"

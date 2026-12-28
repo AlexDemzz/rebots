@@ -1,15 +1,11 @@
 import type { InboxItemDetail, InboxListItem, ItemDetailData } from "./types";
 
-export type TriageTarget = Pick<
-  InboxListItem,
-  "id" | "bot" | "sourceName" | "kind"
-> &
+export type TriageTarget = Pick<InboxListItem, "id" | "bot" | "sourceName"> &
   Pick<InboxItemDetail, "version">;
 
 export const targetOf = (item: ItemDetailData): TriageTarget => ({
   id: item.id,
   bot: item.bot,
-  kind: item.kind,
   sourceName: item.source.name,
   version: item.version,
 });
@@ -22,7 +18,6 @@ export interface Triage {
     text: string | null
   ) => Promise<unknown>;
   dismiss: (target: TriageTarget) => Promise<unknown>;
-  markDone: (target: TriageTarget) => Promise<unknown>;
   snooze: (target: TriageTarget, until: Date | null) => Promise<unknown>;
   close: (target: TriageTarget) => Promise<unknown>;
   retry: (deliveryId: string) => Promise<unknown>;

@@ -12,9 +12,6 @@ import { useTRPC } from "@/lib/trpc";
 
 import { hasLeaving, startLeaving, stopLeaving } from "./leaving";
 
-/** These take an ask off the list and tell its bot nothing, so they don't count as answers. */
-const OFF_THE_LIST = new Set<string | null>(["done", "dismissed"]);
-
 /**
  * What the owner does with an item. It leaves the lists at once, and comes back if the server
  * refuses. `reopen` shows an item again: after an undo, or when its answer did not go through.
@@ -172,7 +169,7 @@ export const useTriage = ({
         }),
       ({ item, undoUntil }) => {
         unsentReplies.delete(target.id);
-        if (method && !OFF_THE_LIST.has(action)) {
+        if (method && action !== "dismissed") {
           count("answer_sent", { method });
         }
         // Opened again before it is fetched, it must not ask for an answer it has.
@@ -253,7 +250,6 @@ export const useTriage = ({
   return {
     answer,
     dismiss: (target: TriageTarget) => answer(target, "dismissed", null),
-    markDone: (target: TriageTarget) => answer(target, "done", null),
     snooze,
     close: (target: TriageTarget) =>
       settle(

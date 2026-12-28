@@ -18,13 +18,7 @@ import { DeckCard } from "./deck-card";
 import { AnswerStamp, SnoozeStamp } from "./stamps";
 import { SwipeCard, usePile, useSwipeGesture } from "./swipe-card";
 import type { SwipeSide } from "./swipe-card";
-import {
-  choicesOf,
-  isAnswerable,
-  orderCards,
-  swipeAnswer,
-  swipeSnooze,
-} from "./swipes";
+import { isAnswerable, orderCards, swipeAnswer, swipeSnooze } from "./swipes";
 
 const CARDS_SHOWN = 3;
 
@@ -62,7 +56,7 @@ export const Deck = ({ sourceId }: { sourceId: string | undefined }) => {
   }
 
   const choose = (id: string) => {
-    const action = top && choicesOf(top).find((choice) => choice.id === id);
+    const action = top && top.actions.find((choice) => choice.id === id);
     if (action && detail && !chosen && !recentlyAdvanced()) {
       setChosen(action);
       pile.send(top.id, "right");
@@ -193,7 +187,7 @@ export const Deck = ({ sourceId }: { sourceId: string | undefined }) => {
                 // Its sheet belongs to one ask.
                 key={top.id}
                 question={top.title}
-                choices={choicesOf(top)}
+                choices={top.actions}
                 isDisabled={!detail || chosen !== null}
                 onChoose={choose}
                 onReply={top.allowText ? () => writeReply(top.id) : undefined}

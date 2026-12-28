@@ -60,7 +60,6 @@ const setup = async ({ webhook = true }: { webhook?: boolean } = {}) => {
 const ask = {
   bot: "seo",
   dedupe_key: "publish-post-42",
-  kind: "decision",
   title: "Publish the Q4 post today?",
   actions: [
     { id: "publish", label: "Publish", style: "primary" },

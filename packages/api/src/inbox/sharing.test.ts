@@ -38,7 +38,6 @@ const setUp = async () => {
       sourceId: owner.id,
       bot: "seo",
       dedupeKey: `key-${index}`,
-      kind: "question" as const,
       title: "Publish the post?",
       actions: [],
       expiresAt: new Date(dueAt + index),

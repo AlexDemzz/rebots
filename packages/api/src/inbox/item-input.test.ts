@@ -53,7 +53,6 @@ describe("item input validation", () => {
   it("rejects an item the owner cannot answer", () => {
     const result = itemInputSchema.safeParse({
       ...base,
-      kind: "decision",
       allow_text: false,
     });
 

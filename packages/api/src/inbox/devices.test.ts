@@ -110,7 +110,7 @@ describe("reaching the owner", () => {
     await register(IPHONE, "ios");
     await register(PIXEL, "android");
 
-    const [itemId] = await file({ kind: "approval", title: "Ship it?" });
+    const [itemId] = await file({ title: "Ship it?" });
 
     const common = {
       title: "seo · OpenBot",

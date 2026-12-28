@@ -16,7 +16,6 @@ const button = (id, label, style = "default") => ({ id, label, style });
 const WAITING = [
   {
     bot: "Support",
-    kind: "approval",
     dedupe_key: "review-refund",
     title: "Refund the lamp that arrived broken?",
     body: "The customer sent a photo and asks for their $48 back. The order is nine days old, inside the 30-day window.",
@@ -27,24 +26,22 @@ const WAITING = [
   },
   {
     bot: "Travel",
-    kind: "question",
     dedupe_key: "review-seat",
     title: "Window or aisle for the train on Friday?",
     actions: [button("window", "Window"), button("aisle", "Aisle")],
   },
   {
     bot: "Office",
-    kind: "todo",
     dedupe_key: "review-courier",
     title: "Sign the new courier contract",
     body: "It is in your documents. Deliveries go on as usual until then.",
+    actions: [button("done", "Done", "primary")],
   },
 ];
 
 const ANSWERED = [
   {
     bot: "Writer",
-    kind: "decision",
     dedupe_key: "review-subject",
     title: "Which subject line for the spring newsletter?",
     body: "It goes to 2,400 readers. The text is ready.",
@@ -56,7 +53,6 @@ const ANSWERED = [
   },
   {
     bot: "Ops",
-    kind: "approval",
     dedupe_key: "review-backups",
     title: "Delete the backups older than one year?",
     body: "They take 120 GB. The last twelve months are kept.",

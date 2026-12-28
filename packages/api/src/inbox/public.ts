@@ -24,7 +24,6 @@ export const toPublicItem = (row: ItemRow, baseUrl: string) => ({
   id: row.id,
   dedupe_key: row.dedupeKey,
   bot: row.bot,
-  kind: row.kind,
   title: row.title,
   body: row.body,
   blocks: row.blocks ?? [],

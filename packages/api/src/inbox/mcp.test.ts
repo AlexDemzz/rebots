@@ -95,7 +95,6 @@ const connect = async (
 const ask = {
   bot: "seo",
   dedupe_key: "weekly-goal",
-  kind: "decision",
   title: "Set a weekly SEO goal?",
   body: "Search traffic has been flat for a month.",
   blocks: [

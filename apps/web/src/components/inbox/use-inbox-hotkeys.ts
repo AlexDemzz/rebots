@@ -15,17 +15,8 @@ const guarded = (run: () => unknown) => () => {
 const isAnswerable = (item: ItemDetailData | undefined) =>
   item?.status === "open" || item?.status === "snoozed";
 
-export const canMarkDone = (item: ItemDetailData | undefined) => {
-  if (!item) {
-    return false;
-  }
-  if (item.status === "answered" || item.status === "delivered") {
-    return true;
-  }
-  return (
-    isAnswerable(item) && item.kind === "todo" && item.actions.length === 0
-  );
-};
+const canClose = (item: ItemDetailData | undefined) =>
+  item?.status === "answered" || item?.status === "delivered";
 
 export const useInboxHotkeys = (input: {
   current: ItemDetailData | undefined;
@@ -92,17 +83,8 @@ export const useInboxHotkeys = (input: {
       },
       {
         hotkey: "E",
-        callback: guarded(() => {
-          if (!current) {
-            return;
-          }
-          if (isAnswerable(current)) {
-            triage.markDone(targetOf(current));
-          } else {
-            triage.close(targetOf(current));
-          }
-        }),
-        options: { enabled: on && canMarkDone(current) },
+        callback: guarded(() => current && triage.close(targetOf(current))),
+        options: { enabled: on && canClose(current) },
       },
       {
         hotkey: "O",

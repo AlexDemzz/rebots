@@ -58,8 +58,6 @@ export const RESERVED_ACTIONS = {
   handled_elsewhere: "Done in the platform",
 } as const;
 
-const TODO_DONE = { id: "done", label: "Done" } as const;
-
 const CLOSING_ACTIONS = new Set<string>(Object.keys(RESERVED_ACTIONS));
 
 /** A later run may not write its bot name with the same capitals. */
@@ -83,7 +81,6 @@ const isOpen = (status: string) =>
 
 const contentFields = (input: NormalizedItem) => ({
   bot: input.bot,
-  kind: input.kind,
   title: input.title,
   body: input.body,
   blocks: input.blocks,
@@ -99,7 +96,6 @@ const contentFields = (input: NormalizedItem) => ({
 // renew them each time it asks again, and they don't change what an answer means.
 const READ_FIELDS = [
   "bot",
-  "kind",
   "title",
   "body",
   "blocks",
@@ -342,9 +338,6 @@ const resolveLabel = (row: ItemRow, action: string | null) => {
       known: true,
       label: RESERVED_ACTIONS[action as keyof typeof RESERVED_ACTIONS],
     };
-  }
-  if (action === TODO_DONE.id && row.kind === "todo") {
-    return { known: true, label: TODO_DONE.label };
   }
   return { known: false, label: null };
 };

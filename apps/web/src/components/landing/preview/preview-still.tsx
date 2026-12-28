@@ -14,7 +14,6 @@ const POSTER = { Chart: ChartPoster };
 const INERT: Triage = {
   answer: settled,
   dismiss: settled,
-  markDone: settled,
   snooze: settled,
   close: settled,
   retry: settled,

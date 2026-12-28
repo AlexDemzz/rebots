@@ -2,7 +2,6 @@ import type { ItemDetailData } from "@rebots/client/types";
 import type {
   ItemAction,
   ItemBlock,
-  ItemKind,
   SourceIdentity,
   SourceLogo,
 } from "@rebots/db/inbox-types";
@@ -23,7 +22,6 @@ interface Sample {
   bot: string;
   source: string;
   logo: SourceLogo;
-  kind: ItemKind;
   title: string;
   body: string;
   blocks: ItemBlock[];
@@ -42,7 +40,6 @@ const SAMPLES: Sample[] = [
     bot: LAUNCH.bot,
     source: LAUNCH.source,
     logo: "openbot",
-    kind: "decision",
     title: LAUNCH.title,
     body: "The changelog and the announcement are ready for both dates. The 14th lands before the conference. The 21st leaves a week to close the last beta bugs.",
     blocks: [
@@ -71,7 +68,6 @@ const SAMPLES: Sample[] = [
     bot: "sales",
     source: "Dots",
     logo: "openai",
-    kind: "todo",
     title: "Sign the Northwind order form",
     body: "Northwind accepted the quote this morning. The order form is waiting in your e-signature inbox, and I can’t sign for you.",
     blocks: [
@@ -80,7 +76,7 @@ const SAMPLES: Sample[] = [
         text: "- **Plan:** Team, 25 seats\n- **Term:** 12 months, billed yearly\n- **Total:** $7,500\n\nOnce you have signed, I send the kickoff email and book the onboarding call.",
       },
     ],
-    actions: [],
+    actions: [{ id: "done", label: "Done", style: "primary" }],
     age: 5 * HOUR + 30 * SECOND,
     seen: true,
   },
@@ -89,7 +85,6 @@ const SAMPLES: Sample[] = [
     bot: "ads",
     source: "Grok Bot",
     logo: "grok",
-    kind: "decision",
     title: "Pause the X ads campaign?",
     body: "X ads brought 10 signups for $640 this week. Each one costs over three times more than a signup from any other channel.",
     blocks: [
@@ -116,7 +111,6 @@ const SAMPLES: Sample[] = [
     bot: REFUND.bot,
     source: REFUND.source,
     logo: "claude",
-    kind: "approval",
     title: REFUND.title,
     body: "The customer says the lamp arrived cracked and sent a photo. It is their third order and their first complaint.",
     blocks: [
@@ -142,7 +136,6 @@ const SAMPLES: Sample[] = [
     bot: TITLES.bot,
     source: TITLES.source,
     logo: "muse",
-    kind: "question",
     title: TITLES.title,
     body: "Clicks on the pricing pages fell for a month while impressions held, so the titles are the suspect. The rewrites are staged and can go live today.",
     blocks: [
@@ -191,7 +184,6 @@ export const sampleItems = (now: Date): PreviewItem[] =>
     return {
       id: sample.id,
       bot: sample.bot,
-      kind: sample.kind,
       title: sample.title,
       body: sample.body,
       blocks: sample.blocks,

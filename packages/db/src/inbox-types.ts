@@ -27,9 +27,6 @@ export interface SourceIdentity {
   logo: SourceLogo | null;
 }
 
-export const ITEM_KINDS = ["question", "decision", "approval", "todo"] as const;
-export type ItemKind = (typeof ITEM_KINDS)[number];
-
 export const ITEM_STATUSES = [
   "open",
   "snoozed",

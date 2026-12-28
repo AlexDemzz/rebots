@@ -9,7 +9,6 @@ export interface OwnerMessage {
   /** Opened from the notification. Null when it is about several items. */
   itemId: string | null;
   sourceId: string;
-  priority: "high" | "default";
 }
 
 export type NotifyDeps = Pick<InboxRuntime, "db" | "fetch" | "now">;
@@ -51,6 +50,5 @@ export const notifyNewItems = async (
       : items.map((row) => `• ${row.title}`).join("\n"),
     itemId: single ? first.id : null,
     sourceId: first.sourceId,
-    priority: items.every(({ kind }) => kind === "todo") ? "default" : "high",
   });
 };

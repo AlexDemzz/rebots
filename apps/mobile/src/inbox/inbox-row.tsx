@@ -39,9 +39,6 @@ const RowContent = ({ row }: { row: RowData }) => (
           >
             {row.bot}
           </Text>
-          {row.kind ? (
-            <Text className="text-muted text-sm font-normal">{row.kind}</Text>
-          ) : null}
         </View>
         {row.due ? (
           <Text
@@ -71,7 +68,6 @@ const labelOf = (row: RowData) =>
     row.isUnread ? "Unread" : null,
     row.title,
     `${row.bot} via ${row.source.name}`,
-    row.kind,
     row.due?.text,
     row.outcome?.text,
     row.age,

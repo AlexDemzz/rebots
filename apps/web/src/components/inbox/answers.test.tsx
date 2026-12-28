@@ -20,7 +20,6 @@ import { Answers } from "./answers";
 const ITEM: ItemDetailData = {
   id: "launch",
   bot: "Scout",
-  kind: "question",
   title: "Which day do we launch?",
   body: null,
   blocks: null,
@@ -48,7 +47,6 @@ const writeReply = (text: string) => {
   const triage: Triage = {
     answer,
     dismiss: settled,
-    markDone: settled,
     snooze: settled,
     close: settled,
     retry: settled,

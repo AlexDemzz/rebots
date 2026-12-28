@@ -14,7 +14,6 @@ const messageFor = (row: ItemRow, title: string): OwnerMessage => ({
   body: row.title,
   itemId: row.id,
   sourceId: row.sourceId,
-  priority: "high",
 });
 
 const settledMessage = (

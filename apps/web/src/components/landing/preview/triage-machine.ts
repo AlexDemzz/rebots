@@ -7,7 +7,6 @@ import type { PreviewItem } from "./sample-items";
 export const UNDO_WINDOW_MS = 8000;
 const BUILT_IN_LABELS: Record<string, string> = {
   dismissed: "Dismissed",
-  done: "Done",
 };
 
 export interface AnsweredEntry {

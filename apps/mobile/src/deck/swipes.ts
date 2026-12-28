@@ -19,17 +19,11 @@ export interface SwipeSnooze extends Swipe {
 export const isAnswerable = (item: Pick<InboxListItem, "status">) =>
   item.status === "open" || item.status === "snoozed";
 
-/** A to-do without buttons has one answer, as on the web. */
-export const choicesOf = (item: Pick<InboxListItem, "kind" | "actions">) =>
-  item.kind === "todo" && item.actions.length === 0
-    ? [{ id: "done", label: "Done", style: "primary" as const }]
-    : item.actions;
-
 /** To the right: the answer the bot suggests. Without one a swipe would guess, so it does nothing. */
 export const swipeAnswer = (
-  item: Pick<InboxListItem, "kind" | "actions">
+  item: Pick<InboxListItem, "actions">
 ): SwipeAnswer | null => {
-  const suggested = choicesOf(item).find(({ style }) => style === "primary");
+  const suggested = item.actions.find(({ style }) => style === "primary");
   return suggested ? { action: suggested.id, label: suggested.label } : null;
 };
 

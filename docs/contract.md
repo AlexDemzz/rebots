@@ -55,11 +55,10 @@ Errors come back as tool errors the bot can act on: a schema error names the fie
 | --- | --- | --- |
 | `bot` | string, required | Who asks. |
 | `dedupe_key` | string, required | Stable id of the ask. Unique per `bot`: two bots on one source can use the same one. |
-| `kind` | `question` \| `decision` \| `approval` \| `todo` | Defaults to `question`. A label: a `todo` also notifies the owner with a lower priority. |
 | `title` | string ≤ 140, required | The ask itself. Two `?` in it is a 422. |
 | `body` | string ≤ 2000 | Context, plain text. Required with `blocks`. A list of several questions is a 422. |
 | `blocks` | `Block[]` ≤ 8 | Evidence for the ask: text, numbers, a chart, a table. See [Blocks](#blocks). |
-| `actions` | `[{id, label, style?}]` ≤ 6 | Buttons. `style`: `primary`, `danger`, `default`. Ids `dismissed`, `handled_elsewhere`, `text` are reserved. |
+| `actions` | `[{id, label, style?}]` ≤ 6 | Buttons. For something only the owner can do, send one: "Done". `style`: `primary`, `danger`, `default`. Ids `dismissed`, `handled_elsewhere`, `text` are reserved. |
 | `allow_text` | boolean, default `true` | Free-text reply allowed. |
 | `default_action` | action id | Applied when `expires_at` passes without an answer, with no time to undo. Pick only one that leaves things as they are. Does nothing without `expires_at`. |
 | `expires_at` | ISO 8601 | Deadline, for an ask an outside event makes useless after that time. It holds even if the owner snoozed the item, which comes back about 15 minutes before. Without `default_action`, the item expires and the bot is told: by webhook, or in `list_answers`. Expired is not a yes. |

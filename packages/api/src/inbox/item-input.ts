@@ -1,4 +1,3 @@
-import { ITEM_KINDS } from "@rebots/db/inbox-types";
 import type { ItemAction, ItemBlock } from "@rebots/db/inbox-types";
 import { z } from "zod";
 
@@ -33,11 +32,16 @@ export const itemInputSchema = z
   .object({
     bot: z.string().trim().min(1).max(LIMITS.bot),
     dedupe_key: z.string().trim().min(1).max(LIMITS.dedupeKey),
-    kind: z.enum(ITEM_KINDS).default("question"),
     title: z.string().trim().min(1).max(LIMITS.title),
     body: z.string().trim().max(LIMITS.body).optional(),
     blocks: blocksSchema.default([]),
-    actions: z.array(actionSchema).max(LIMITS.actions).default([]),
+    actions: z
+      .array(actionSchema)
+      .max(LIMITS.actions)
+      .default([])
+      .describe(
+        "The owner's answers, as buttons. For something only they can do, one action: Done."
+      ),
     allow_text: z.boolean().default(true),
     default_action: z
       .string()
@@ -92,11 +96,7 @@ export const itemInputSchema = z
           "Items with blocks need a body: a sentence or two saying what the blocks show",
       });
     }
-    if (
-      input.actions.length === 0 &&
-      !input.allow_text &&
-      input.kind !== "todo"
-    ) {
+    if (input.actions.length === 0 && !input.allow_text) {
       ctx.addIssue({
         code: "custom",
         path: ["actions"],
@@ -175,7 +175,6 @@ export const findBundledAsks = (
 export interface NormalizedItem {
   bot: string;
   dedupeKey: string;
-  kind: ItemInput["kind"];
   title: string;
   body: string | null;
   blocks: ItemBlock[] | null;
@@ -190,7 +189,6 @@ export interface NormalizedItem {
 export const normalizeItem = (input: ItemInput): NormalizedItem => ({
   bot: input.bot,
   dedupeKey: input.dedupe_key,
-  kind: input.kind,
   title: input.title,
   body: input.body || null,
   blocks: input.blocks.length > 0 ? input.blocks : null,

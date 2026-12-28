@@ -98,22 +98,11 @@ export const Answers = ({
   );
   const submitting = useStore(form.store, (state) => state.isSubmitting);
 
-  const choices =
-    item.kind === "todo" && item.actions.length === 0
-      ? [
-          {
-            id: "done",
-            label: "Done",
-            style: "primary" as const,
-            shortcut: "E",
-            handleChoose: () => triage.markDone(targetOf(item)),
-          },
-        ]
-      : item.actions.map((action, index) => ({
-          ...action,
-          shortcut: String(index + 1),
-          handleChoose: () => triage.answer(targetOf(item), action.id, null),
-        }));
+  const choices = item.actions.map((action, index) => ({
+    ...action,
+    shortcut: String(index + 1),
+    handleChoose: () => triage.answer(targetOf(item), action.id, null),
+  }));
   const hasDefault = item.actions.some(({ id }) => id === item.defaultAction);
 
   return (

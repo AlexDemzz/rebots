@@ -14,7 +14,6 @@ const ASKS = [
     source: "openbot",
     ago: 190,
     bot: "seo",
-    kind: "approval",
     title: "Publish the comparison post?",
     body: "The draft is ready, and the old version has climbed every week since the rewrite.",
     blocks: [
@@ -57,7 +56,6 @@ const ASKS = [
     source: "claude",
     ago: 160,
     bot: "release",
-    kind: "approval",
     title: "Ship version 2.4 tonight?",
     body: "All 214 tests pass, and the release notes are written.",
     actions: [
@@ -69,7 +67,6 @@ const ASKS = [
     source: "grok",
     ago: 135,
     bot: "sales",
-    kind: "approval",
     title: "Send the renewal offer to Acme?",
     body: "Same price as last year, for two years.",
     actions: [
@@ -81,7 +78,6 @@ const ASKS = [
     source: "home",
     ago: 110,
     bot: "heating",
-    kind: "decision",
     title: "Lower the heating while you are away?",
     body: "Nobody is home until Sunday evening.",
     actions: [
@@ -93,7 +89,6 @@ const ASKS = [
     source: "openbot",
     ago: 84,
     bot: "growth",
-    kind: "decision",
     title: "Which channel gets the budget?",
     body: "Search leads, and referral has doubled.",
     actions: [
@@ -107,7 +102,6 @@ const ASKS = [
     ago: 66,
     seen: true,
     bot: "support",
-    kind: "decision",
     title: "How should we settle order 1042?",
     body: "The parcel arrived ten days late, and the customer asks what we can do.",
     blocks: [
@@ -144,7 +138,6 @@ const ASKS = [
     ago: 52,
     seen: true,
     bot: "travel",
-    kind: "decision",
     title: "Book the 7:42 train?",
     body: "Two seats left at this price.",
     actions: [
@@ -157,7 +150,6 @@ const ASKS = [
     ago: 38,
     seen: true,
     bot: "groceries",
-    kind: "question",
     title: "Anything to add to Friday’s order?",
     body: "It leaves tomorrow at noon.",
   },
@@ -166,7 +158,6 @@ const ASKS = [
     ago: 25,
     seen: true,
     bot: "docs",
-    kind: "question",
     title: "What should the new feature be called?",
     body: "The guide is written, only the name is missing.",
   },
@@ -175,8 +166,8 @@ const ASKS = [
     ago: 12,
     seen: true,
     bot: "admin",
-    kind: "todo",
     title: "Sign the insurance form",
+    actions: [{ id: "done", label: "Done", style: "primary" }],
   },
 ];
 

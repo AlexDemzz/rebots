@@ -1,5 +1,5 @@
 import { findBundledAsks, itemInputSchema } from "@rebots/api/inbox/item-input";
-import { BLOCK_TYPES, ITEM_KINDS } from "@rebots/db/inbox-types";
+import { BLOCK_TYPES } from "@rebots/db/inbox-types";
 import { describe, expect, it } from "vitest";
 
 import { sampleItems } from "./sample-items";
@@ -43,7 +43,6 @@ describe("the sample asks", () => {
       const input = {
         bot: item.bot,
         dedupe_key: item.id,
-        kind: item.kind,
         title: item.title,
         body: item.body ?? undefined,
         blocks: item.blocks ?? undefined,
@@ -64,10 +63,7 @@ describe("the sample asks", () => {
     expect(refused).toStrictEqual([]);
   });
 
-  it("show every kind of ask and every block", () => {
-    expect(new Set(items.map((item) => item.kind))).toStrictEqual(
-      new Set(ITEM_KINDS)
-    );
+  it("show every kind of block", () => {
     expect(
       new Set(items.flatMap((item) => item.blocks ?? []).map((b) => b.type))
     ).toStrictEqual(new Set(BLOCK_TYPES));

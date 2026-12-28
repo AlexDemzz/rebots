@@ -17,7 +17,6 @@ export type ItemRowData = Pick<
   | "bot"
   | "sourceName"
   | "sourceLogo"
-  | "kind"
   | "createdAt"
   | "answer"
   | "deliveryState"
@@ -29,16 +28,6 @@ const DUE_CLASS = {
   soon: "text-warning",
   later: "text-muted-foreground",
 } as const;
-
-const Kind = ({ kind }: { kind: ItemRowData["kind"] }) => {
-  if (kind === "approval") {
-    return <span className="flex-none">Approval</span>;
-  }
-  if (kind === "todo") {
-    return <span className="flex-none">To-do</span>;
-  }
-  return null;
-};
 
 /** One row of the list. `render` is what opens the item: a link in the app, a button in the landing preview. */
 export const ItemRow = ({
@@ -107,7 +96,6 @@ export const ItemRow = ({
           <p className="flex min-w-0 flex-1 gap-2">
             <span className="text-foreground/80 truncate">{item.bot}</span>
             <span className="sr-only">via {item.sourceName}</span>
-            <Kind kind={item.kind} />
           </p>
           {due ? (
             <span

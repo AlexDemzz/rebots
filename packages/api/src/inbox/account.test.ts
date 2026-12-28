@@ -89,7 +89,6 @@ const fillInbox = async (
     itemInputSchema.parse({
       bot: "seo",
       dedupe_key: "publish",
-      kind: "decision",
       title: "Publish today?",
       actions: [{ id: "yes", label: "Yes" }],
     }),

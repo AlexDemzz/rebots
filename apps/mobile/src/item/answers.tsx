@@ -11,7 +11,6 @@ import {
   BallotChoices,
   BallotReply,
 } from "@/components/ui/ballot";
-import { choicesOf } from "@/deck/swipes";
 import { useNow } from "@/lib/use-now";
 
 const REPLY_MAX = 4000;
@@ -32,13 +31,7 @@ const DUE_CLASS = {
 
 type AnsweredItem = Pick<
   ItemDetailData,
-  | "id"
-  | "bot"
-  | "kind"
-  | "actions"
-  | "allowText"
-  | "defaultAction"
-  | "expiresAt"
+  "id" | "bot" | "actions" | "allowText" | "defaultAction" | "expiresAt"
 >;
 
 interface Reply {
@@ -102,7 +95,7 @@ export const Answers = ({
   const text = useRef(reply.draft);
   // While a reply is written on a phone on its side, only the reply is there.
   const hasRoom = useHasRoomForChoices();
-  const choices = hasRoom || !item.allowText ? choicesOf(item) : [];
+  const choices = hasRoom || !item.allowText ? item.actions : [];
   const hasDefault = item.actions.some(({ id }) => id === item.defaultAction);
 
   const answer = (action: string | null, words: string | null) => {

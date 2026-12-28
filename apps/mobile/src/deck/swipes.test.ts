@@ -9,7 +9,6 @@ describe(swipeAnswer, () => {
   it("never picks an answer the bot did not suggest", () => {
     expect(
       swipeAnswer({
-        kind: "approval",
         actions: [
           { id: "delete", label: "Delete", style: "danger" },
           { id: "keep", label: "Keep" },
@@ -18,8 +17,15 @@ describe(swipeAnswer, () => {
     ).toBeNull();
   });
 
-  it("marks a to-do without buttons as done", () => {
-    expect(swipeAnswer({ kind: "todo", actions: [] })?.action).toBe("done");
+  it("picks the answer the bot suggests, wherever it stands", () => {
+    expect(
+      swipeAnswer({
+        actions: [
+          { id: "keep", label: "Keep" },
+          { id: "send", label: "Send", style: "primary" },
+        ],
+      })?.action
+    ).toBe("send");
   });
 });
 

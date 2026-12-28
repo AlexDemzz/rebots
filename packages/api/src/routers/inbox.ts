@@ -61,7 +61,6 @@ export const inboxRouter = router({
       z.object({
         view: z.enum(INBOX_VIEWS).default("needs"),
         sourceId: z.string().optional(),
-        kind: z.enum(["question", "decision", "approval", "todo"]).optional(),
         limit: z.number().int().min(1).max(200).default(100),
       })
     )
@@ -72,9 +71,6 @@ export const inboxRouter = router({
       ];
       if (input.sourceId) {
         conditions.push(eq(item.sourceId, input.sourceId));
-      }
-      if (input.kind) {
-        conditions.push(eq(item.kind, input.kind));
       }
       const rows = await ctx.inbox.db
         .select({

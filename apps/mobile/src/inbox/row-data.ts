@@ -14,16 +14,10 @@ export interface RowData {
   source: SourceIdentity;
   isUnread: boolean;
   isOpen: boolean;
-  kind: string | null;
   age: string;
   due: { text: string; tone: RowTone } | null;
   outcome: { text: string; tone: RowTone } | null;
 }
-
-const KIND_WORD: Partial<Record<InboxListItem["kind"], string>> = {
-  approval: "Approval",
-  todo: "To-do",
-};
 
 const DUE_TONE = {
   overdue: "danger",
@@ -40,7 +34,6 @@ const toRow = (item: InboxListItem, now: number): RowData => {
     source: { name: item.sourceName, logo: item.sourceLogo },
     isUnread: isOpen && !item.seenAt,
     isOpen,
-    kind: KIND_WORD[item.kind] ?? null,
     age: compactAge(item.createdAt, now),
     due:
       isOpen && item.expiresAt
@@ -67,7 +60,6 @@ export const isSameRow = (a: RowData, b: RowData) =>
   a.source.logo === b.source.logo &&
   a.isUnread === b.isUnread &&
   a.isOpen === b.isOpen &&
-  a.kind === b.kind &&
   a.age === b.age &&
   isSameNote(a.due, b.due) &&
   isSameNote(a.outcome, b.outcome);
