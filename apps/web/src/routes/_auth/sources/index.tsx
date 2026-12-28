@@ -1,6 +1,15 @@
 import { countOf, relativeTime } from "@rebots/client/format";
 import type { SourceListItem } from "@rebots/client/types";
 import { Button } from "@rebots/ui/components/button";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from "@rebots/ui/components/item";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
@@ -40,36 +49,40 @@ const SourceRow = ({
   source: SourceListItem;
   now: number;
 }) => (
-  <li className="has-[a:focus-visible]:ring-ring/50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/50 relative flex items-center gap-3 py-3 ps-2 has-[a:focus-visible]:ring-3">
-    <SourceTile source={source} />
-    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-      <Link
-        to="/sources/$sourceId"
-        params={{ sourceId: source.id }}
-        className="truncate text-sm font-medium outline-none after:absolute after:inset-0"
-      >
-        {source.name}
-      </Link>
-      {source.lastSeenAt ? (
-        <p className="text-muted-foreground flex flex-wrap gap-x-2 text-xs">
-          <LastCall lastSeenAt={source.lastSeenAt} now={now} />
-          <span aria-hidden>·</span>
-          <span
-            data-paused={Boolean(source.replyDisabledAt) || undefined}
-            className="data-paused:text-destructive"
-          >
-            {replyText(source)}
+  <li>
+    <Item
+      variant="muted"
+      size="sm"
+      render={<Link to="/sources/$sourceId" params={{ sourceId: source.id }} />}
+    >
+      <ItemMedia>
+        <SourceTile source={source} />
+      </ItemMedia>
+      <ItemContent className="basis-32">
+        <ItemTitle>{source.name}</ItemTitle>
+        {source.lastSeenAt ? (
+          <ItemDescription>
+            <LastCall lastSeenAt={source.lastSeenAt} now={now} />
+            <span aria-hidden> · </span>
+            <span
+              data-paused={Boolean(source.replyDisabledAt) || undefined}
+              className="data-paused:text-destructive"
+            >
+              {replyText(source)}
+            </span>
+          </ItemDescription>
+        ) : (
+          <ItemDescription>Not connected</ItemDescription>
+        )}
+      </ItemContent>
+      {source.openCount > 0 ? (
+        <ItemActions>
+          <span className="text-xs tabular-nums">
+            {countOf(source.openCount, "item needs you", "items need you")}
           </span>
-        </p>
-      ) : (
-        <p className="text-muted-foreground text-xs">Not connected</p>
-      )}
-    </div>
-    {source.openCount > 0 ? (
-      <span className="pe-2 text-xs tabular-nums">
-        {countOf(source.openCount, "item needs you", "items need you")}
-      </span>
-    ) : null}
+        </ItemActions>
+      ) : null}
+    </Item>
   </li>
 );
 
@@ -89,11 +102,11 @@ const SourceList = ({
     );
   }
   return (
-    <ul className="flex flex-col divide-y border-y">
+    <ItemGroup>
       {sources.map((source) => (
         <SourceRow key={source.id} source={source} now={now} />
       ))}
-    </ul>
+    </ItemGroup>
   );
 };
 

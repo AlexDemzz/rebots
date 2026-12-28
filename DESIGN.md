@@ -209,6 +209,8 @@ A component that appears in both registers, such as the inbox preview, responds 
 
 **App.** Panes, rows and the sidebar are flat. Their tones tell them apart, and a `hairline` is barely there where two blocks share a tone. Only what floats (menus, dialogs, toasts) gets a soft shadow.
 
+A list of things, such as sources or connected bots, is an `ItemGroup` of `muted` items: each has its own tone and no line. Never rule a list above and below.
+
 Buttons are the exception: `shadow-raised` is the calm version of the marketing shadow, a 2px ledge straight down in the color of the button's 1px edge (`--edge`). The button rises a pixel on hover, and lies flat on the page when pressed, open or disabled.
 
 **Marketing.** `shadow-hard` is a second printing of ink, offset 4px with no blur. It goes on what the visitor can act on: the `brand` button and its menu, the inbox preview, the cookie toast. The footer ticket and the balloon use `drop-shadow-hard`, which follows their cut edge. A `torn` card already prints its own yellow and orange edge, which takes the place of a shadow. That button lifts off its shadow on hover (`shadow-hard-lifted`) and lands on it when pressed (`shadow-hard-pressed`).
