@@ -35,9 +35,6 @@ export const DefaultApplies = () => (
       <Card variant="torn" data-torn="foot">
         <div className="pb-3">
           <p className="px-7 pt-4 pb-3 font-bold text-balance @md:text-lg/snug">
-            <span className="text-muted-foreground mb-0.5 block text-xs font-normal @md:text-sm">
-              {LAUNCH.bot}
-            </span>
             {LAUNCH.title}
           </p>
           <p className={ROW}>The 14th</p>
