@@ -22,7 +22,7 @@ import { newId, toBase64 } from "./crypto";
 import { InboxError } from "./errors";
 import { inTurn } from "./in-turn";
 import type { NormalizedItem } from "./item-input";
-import { answerEvent, expiredEvent } from "./public";
+import { answerEvent, eventBody, expiredEvent } from "./public";
 import type { InboxEvent, ItemRow } from "./public";
 import { UNDO_WINDOW_MS } from "./retry";
 import { mapSequentially } from "./sequential";
@@ -287,7 +287,7 @@ export const enqueueEvent = async (
     sourceId: input.sourceId,
     itemId: input.itemId,
     eventType: input.event.type,
-    payload: JSON.stringify(input.event),
+    payload: eventBody(id, input.event),
     nextAttemptAt: input.notBefore,
   });
   return id;
@@ -773,28 +773,36 @@ export const countReady = async (
   )) +
   (await countWhere(db, inScope(owner.id, input.bot), unfinished(input.now)));
 
-/**
- * Asks worth another scheduled check: what nobody has picked up yet, and the open ones that
- * changed lately. Each check costs a run of the bot, so an ask left alone stops asking for them.
- */
-export const countWaiting = (
-  db: InboxDatabase,
-  sourceId: string,
-  input: Omit<PickupQuery, "limit">
-) =>
-  countWhere(
-    db,
-    inScope(sourceId, input.bot),
+/** What nobody has picked up yet, and the open asks that changed lately. */
+const worthACheck = (now: Date) =>
+  and(
     isNull(item.pickedUpAt),
     inArray(item.status, [...OPEN_STATUSES, "answered", "expired"]),
     or(
       eq(item.status, "answered"),
-      expiredLately(input.now),
+      expiredLately(now),
       and(
         inArray(item.status, [...OPEN_STATUSES]),
-        gt(item.updatedAt, new Date(input.now.getTime() - CHECKED_FOR_MS))
+        gt(item.updatedAt, new Date(now.getTime() - CHECKED_FOR_MS))
       )
     )
+  );
+
+/**
+ * Asks worth another scheduled check. Each check costs a run of the bot, so an ask left alone
+ * stops asking for them, and so does a working webhook, but for what it didn't bring.
+ */
+export const countWaiting = (
+  db: InboxDatabase,
+  owner: SourceRow,
+  input: Omit<PickupQuery, "limit">
+) =>
+  countWhere(
+    db,
+    inScope(owner.id, input.bot),
+    canSendReplies(owner)
+      ? unclaimed(db, owner, input.now)
+      : worthACheck(input.now)
   );
 
 export const requeueUnsent = async (

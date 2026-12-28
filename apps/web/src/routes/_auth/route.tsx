@@ -1,6 +1,7 @@
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/app-shell";
+import { loginHref } from "@/lib/after-login";
 import { userQuery } from "@/lib/user-query";
 
 const AuthLayout = () => (
@@ -13,12 +14,12 @@ export const Route = createFileRoute("/_auth")({
   // The page carries the inbox: Back must not bring it up again after signing out.
   headers: () => ({ "Cache-Control": "private, no-store" }),
   component: AuthLayout,
-  beforeLoad: async ({ context: { queryClient } }) => {
+  beforeLoad: async ({ context: { queryClient }, location }) => {
     const user = await queryClient.query(userQuery);
     if (!user) {
       // Forgotten, so signing in is noticed.
       queryClient.removeQueries({ queryKey: userQuery.queryKey });
-      throw redirect({ to: "/login" });
+      throw redirect({ href: loginHref(location.href) });
     }
     return { user };
   },

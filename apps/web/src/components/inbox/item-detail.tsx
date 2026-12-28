@@ -64,15 +64,15 @@ const DeliveryDetail = ({
   if (item.deliveryState === "not_sent") {
     return (
       <p className="text-destructive text-sm">
-        Answers to {item.source.name} are paused.{" "}
+        Instant answers are paused. {item.source.name} gets it the next time it
+        calls Re:bots.{" "}
         <Link
           to="/sources/$sourceId"
           params={{ sourceId: item.source.id }}
           className="underline underline-offset-2"
         >
-          Save its webhook again
-        </Link>{" "}
-        to send it.
+          Turn them on again
+        </Link>
       </p>
     );
   }

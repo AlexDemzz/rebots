@@ -10,14 +10,14 @@ import {
   oauthRefreshToken,
 } from "@rebots/db/schema/auth";
 import { source } from "@rebots/db/schema/inbox";
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 
 import { encryptSecret, newId } from "./crypto";
 import { InboxError } from "./errors";
 import type { SourceRow } from "./items";
 import { assertOutboundUrl } from "./outbound-url";
-import { isSigningSecret } from "./signing";
+import { isMarkedSigningSecret, isSigningSecret } from "./signing";
 
 const LAST_SEEN_THROTTLE_MS = 60 * 1000;
 export const MAX_SOURCES = 50;
@@ -41,7 +41,7 @@ export const createSource = async (
   if ((held?.value ?? 0) >= MAX_SOURCES) {
     throw new InboxError(
       "quota_exceeded",
-      `An account holds ${MAX_SOURCES} sources at most. Disconnect one first.`
+      `An account holds ${MAX_SOURCES} sources at most. Delete one first.`
     );
   }
   const [created] = await db
@@ -67,6 +67,25 @@ export const updateSourceIdentity = async (
     throw new InboxError("not_found", "Source not found");
   }
   return updated;
+};
+
+const AUTH_HEADER = /^(?:authorization:\s*)?bearer\s+/iu;
+
+/** The format a key goes with, so that its owner never has to pick one. */
+const readKey = (
+  current: SourceRow,
+  input: { replyUrl: string | null; key?: string | null }
+): { replyAuth: ReplyAuthFormat; replySecret?: string } => {
+  const key = input.key?.replace(AUTH_HEADER, "").trim();
+  if (key) {
+    return {
+      replyAuth: isMarkedSigningSecret(key) ? "standard-webhooks" : "bearer",
+      replySecret: key,
+    };
+  }
+  return {
+    replyAuth: input.replyUrl === current.replyUrl ? current.replyAuth : "none",
+  };
 };
 
 // A saved secret is never shown again, so it must not leave by another way: it only goes to
@@ -108,40 +127,68 @@ const replySecretFor = async (
   return current.replySecret;
 };
 
+/** This source, unless its webhook was changed or turned off since it was read. */
+export const sameWebhook = (row: SourceRow) =>
+  and(
+    eq(source.id, row.id),
+    row.replyUrl ? eq(source.replyUrl, row.replyUrl) : isNull(source.replyUrl),
+    row.replySecret
+      ? eq(source.replySecret, row.replySecret)
+      : isNull(source.replySecret)
+  );
+
+export const loadOwnedSource = async (
+  db: InboxDatabase,
+  { userId, sourceId }: { userId: string; sourceId: string }
+) => {
+  const [row] = await db
+    .select()
+    .from(source)
+    .where(and(eq(source.id, sourceId), eq(source.userId, userId)))
+    .limit(1);
+  if (!row) {
+    throw new InboxError("not_found", "Source not found");
+  }
+  return row;
+};
+
 export const updateSourceReply = async (
   db: InboxDatabase,
   input: {
     userId: string;
     sourceId: string;
     replyUrl: string | null;
-    replyAuth: ReplyAuthFormat;
+    /** Left out to read it from the key. Released phone apps still send it. */
+    replyAuth?: ReplyAuthFormat;
     /** Left out to keep the one that is saved. */
     replySecret?: string | null;
     masterSecret: string;
     baseUrl: string;
+    /** Saves the webhook paused, for this reason: the bots go on picking their answers up. */
+    paused?: { at: Date; reason: string };
   }
 ) => {
   if (input.replyUrl) {
     assertOutboundUrl(input.replyUrl, input.baseUrl);
   }
-  const owned = and(
-    eq(source.id, input.sourceId),
-    eq(source.userId, input.userId)
-  );
-  const [current] = await db.select().from(source).where(owned).limit(1);
-  if (!current) {
-    throw new InboxError("not_found", "Source not found");
-  }
+  const current = await loadOwnedSource(db, input);
+  const { replyAuth, replySecret } = input.replyAuth
+    ? { replyAuth: input.replyAuth, replySecret: input.replySecret }
+    : readKey(current, { replyUrl: input.replyUrl, key: input.replySecret });
   const [updated] = await db
     .update(source)
     .set({
       replyUrl: input.replyUrl,
-      replyAuth: input.replyAuth,
-      replySecret: await replySecretFor(current, input),
-      replyDisabledAt: null,
-      replyDisabledReason: null,
+      replyAuth,
+      replySecret: await replySecretFor(current, {
+        ...input,
+        replyAuth,
+        replySecret,
+      }),
+      replyDisabledAt: input.paused?.at ?? null,
+      replyDisabledReason: input.paused?.reason ?? null,
     })
-    .where(owned)
+    .where(eq(source.id, current.id))
     .returning();
   if (!updated) {
     throw new InboxError("not_found", "Source not found");

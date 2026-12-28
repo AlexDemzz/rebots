@@ -13,3 +13,6 @@ export const installMessage = (origin: string) =>
 /** What the owner says once they signed in. It has a bot that stopped there save the skill too, and proves that questions arrive. */
 export const FINISH_MESSAGE =
   "I signed in to Re:bots. Finish the setup, then ask me a test question.";
+
+/** What an owner says to a connected bot to get each answer to it at once. The instant_answers tool has the steps. */
+export const INSTANT_ANSWERS_MESSAGE = "Set up instant answers for Re:bots.";

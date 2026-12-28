@@ -45,13 +45,13 @@ export const DisconnectDialog = ({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Disconnect {source.name}?</AlertDialogTitle>
+          <AlertDialogTitle>Delete {source.name}?</AlertDialogTitle>
           <AlertDialogDescription>
             {source.itemCount === undefined
               ? "Its items"
               : `Its ${countOf(source.itemCount, "item", "items")}`}{" "}
-            and their history go too, and its agents lose access to the inbox.
-            This can&apos;t be undone.
+            and their history go too, and its bots lose access to Re:bots. This
+            can&apos;t be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -61,7 +61,7 @@ export const DisconnectDialog = ({
             disabled={remove.isPending}
             onClick={() => remove.mutate({ id: source.id })}
           >
-            Disconnect
+            Delete {source.name}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

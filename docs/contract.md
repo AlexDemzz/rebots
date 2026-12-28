@@ -21,7 +21,7 @@ Any bot on any platform plugs in through this contract: **MCP in, webhook out**.
 
 The server's `instructions` carry the rules every bot follows, and the tool schemas come from the same validation the inbox runs, so they never drift from this page. A bot that connects from the message saves a short skill too, and one added by hand gets it from its owner: some clients only show the model the names of the tools, so without it the bot never opens them. It files each ask with `file_items`, asks the same question in chat, and calls `withdraw_item` when the owner answers there. The inbox doesn't keep an answer given in chat. Some clients never show the `instructions` to the model, so the tool descriptions and the results of `file_items` and `withdraw_item` repeat that part.
 
-An answer given in the inbox doesn't wake a bot by itself. Without a webhook, a bot that can schedule its own runs keeps one routine while its asks wait. It calls `list_answers` once a day, and is deleted when nothing waits any more or nothing changed for 3 days: each check costs a run of the bot. The results of `file_items` and `withdraw_item` also say when answers are ready for the bot, so a bot at work hears of them without a check. The recipe is in the description of `file_items`. A bot that can't schedule runs calls `list_answers` whenever it runs. The source's page says when an agent last checked.
+An answer given in the inbox doesn't wake a bot by itself. Without a webhook, a bot that can schedule its own runs keeps one routine while its asks wait. It calls `list_answers` once a day, and is deleted when nothing waits any more or nothing changed for 3 days: each check costs a run of the bot. The results of `file_items` and `withdraw_item` also say when answers are ready for the bot, so a bot at work hears of them without a check. The recipe is in the description of `file_items`. A bot that can't schedule runs calls `list_answers` whenever it runs.
 
 | Tool | Does |
 | --- | --- |
@@ -30,7 +30,7 @@ An answer given in the inbox doesn't wake a bot by itself. Without a webhook, a 
 | `list_answers` | The pull route for sources without a webhook. The inbox remembers what was handed out, so there is no cursor to keep. `bot` keeps to one bot's asks. See [Pickup](#pickup-without-a-webhook). |
 | `resolve_item` | The bot acted on an answer given in the inbox. The item moves to Done. An expired ask stays expired, so it can be asked again. |
 | `withdraw_item` | The owner answered in chat, or the ask no longer matters. A pending answer delivery is cancelled. Returns the item, with its `answer` if the owner also answered in the inbox. |
-| `instant_answers` | When the owner asks for instant answers: the link to the help page that has them set up the webhook, and to the page of the source. Changes nothing. |
+| `instant_answers` | When the owner asks for instant answers: the steps to create the routine a webhook starts, its instructions, and the link where the owner pastes its URL and key. Changes nothing. |
 
 Each tool carries MCP annotations, so a client knows when to ask before a call. Only `list_items` and `instant_answers` are read-only: `list_answers` also marks the answers as picked up. `file_items`, `resolve_item` and `withdraw_item` are marked destructive, because they replace or close an ask that waits on the owner.
 
@@ -109,6 +109,7 @@ When a source has a reply URL, each answer is POSTed there:
 
 ```json
 {
+  "eventId": "msg_…",
   "type": "inbox.item.answered",
   "occurredAt": "2026-12-20T13:15:49.419Z",
   "data": {
@@ -130,21 +131,23 @@ When a source has a reply URL, each answer is POSTed there:
 
 Other event types: `inbox.item.expired` (deadline passed, no default) and `inbox.test` (sent from the UI).
 
-Auth is chosen per source, from a closed list of formats, not platforms:
+A request is authenticated in one of three formats, whatever the platform:
 
 - `standard-webhooks`: `webhook-id`, `webhook-timestamp`, `webhook-signature: v1,<base64 HMAC-SHA256 of id.timestamp.body>`, per the [Standard Webhooks spec](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md). Secrets look like `whsec_…`.
 - `bearer`: `Authorization: Bearer <token>`.
 - `none`: the secret lives in the URL.
 
-A saved secret is only ever sent to the address, and in the format, it was entered for. Changing either asks for it again.
+The owner pastes a URL and a key, and never picks a format: a key that starts with `whsec_` signs, any other one is a Bearer token, and without a key only the URL is used. A saved key is only ever sent to the URL it was entered for.
 
-Every request also carries `webhook-id` and `Idempotency-Key`, which stay the same across retries, so receivers that dedupe by delivery id see each answer once.
+Turning it on sends an `inbox.test` event. Until one is accepted, the webhook is paused and answers stay with `list_answers`. A later test that meets an outage changes nothing.
+
+Every request also carries `webhook-id` and `Idempotency-Key`, the same value as `eventId` in the body, which stay the same across retries, so receivers that dedupe by delivery id see each answer once.
 
 Delivery:
 
 - An owner's answer leaves about 8 seconds later. Until then it can be undone.
 - `2xx` is delivered. `408`, `425`, `429` and `5xx` are retried after 1 min, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, 24 h and 24 h (about three days, ±10% jitter). Other `4xx` codes, and a saved secret that can't be used, fail at once and show in the UI with a Retry button.
-- `410` pauses replies for the source until the owner saves the webhook again.
+- `401`, `403`, `404` and `410` pause the webhook until the owner turns it on again. Meanwhile answers go to `list_answers`.
 - After the retries run out, the answer stays readable through `list_answers`.
 
 ## Pickup without a webhook
@@ -153,7 +156,7 @@ Delivery:
 
 - `items`: answers and expired asks nobody has picked up yet, oldest first, up to `limit`. Each one is handed out once, even to two runs at the same time. An expired one has `status: "expired"` and no answer, and is listed for up to 7 days after its deadline. An answer shows up about 8 seconds after it was given, once it can no longer be undone.
 - `unfinished`: answers picked up, or taken by the webhook, more than an hour ago and never resolved, for up to 7 days. The run that took them may have died before it acted.
-- `waiting`: how many asks still need a later run: open and changed in the last 3 days, just answered, or left out of `items` by `limit`.
+- `waiting`: how many asks still need a later run: open and changed in the last 3 days, just answered, or left out of `items` by `limit`. With a working webhook, only the last ones count, so the bot drops its daily check.
 
 With a working webhook, `items` only holds what it didn't get. While it is paused, or once it is removed, `items` holds everything it was not done sending.
 

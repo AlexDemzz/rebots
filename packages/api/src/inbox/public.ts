@@ -55,6 +55,10 @@ export interface InboxEvent {
   data: unknown;
 }
 
+/** The id is in the body too: a routine that a webhook starts often sees nothing of the headers. */
+export const eventBody = (eventId: string, event: InboxEvent) =>
+  JSON.stringify({ eventId, ...event });
+
 export const answerEvent = (
   row: ItemRow,
   baseUrl: string,

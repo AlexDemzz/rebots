@@ -1,26 +1,12 @@
-import { ANSWERS_ROUTINE_RULES } from "@rebots/api/inbox/agent-rules";
-import {
-  countOf,
-  pickupLine,
-  relativeTime,
-  shortTime,
-} from "@rebots/client/format";
+import { INSTANT_ANSWERS_ID } from "@rebots/api/inbox/agent-rules";
+import { countOf, relativeTime } from "@rebots/client/format";
 import type { SourceDetail } from "@rebots/client/types";
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "@rebots/ui/components/alert";
 import { Button } from "@rebots/ui/components/button";
 import {
-  CodeBlock,
-  CodeBlockActions,
-  CodeBlockContent,
-  CodeBlockCopyButton,
-  CodeBlockHeader,
-  CodeBlockTitle,
-} from "@rebots/ui/components/code-block";
-import { Separator } from "@rebots/ui/components/separator";
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@rebots/ui/components/collapsible";
 import { Spinner } from "@rebots/ui/components/spinner";
 import {
   useMutation,
@@ -33,11 +19,10 @@ import {
   notFound,
   useNavigate,
 } from "@tanstack/react-router";
-import { ChevronLeftIcon, TriangleAlertIcon } from "lucide-react";
+import { ChevronDownIcon, ChevronLeftIcon } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { InstallLines } from "@/components/connect/install-lines";
 import {
   Heading,
   HeadingDescription,
@@ -45,38 +30,28 @@ import {
 } from "@/components/heading";
 import { PageHeader } from "@/components/page-header";
 import { GUTTERS, PaneScroller } from "@/components/pane";
+import { openConnect } from "@/components/sources/connect-dialog";
 import { DisconnectDialog } from "@/components/sources/disconnect-dialog";
 import { IdentityForm } from "@/components/sources/identity-form";
-import {
-  ReplyWebhookForm,
-  TestWebhookButton,
-} from "@/components/sources/reply-webhook-form";
+import { InstantAnswers } from "@/components/sources/instant-answers";
 import { SourceTile } from "@/components/sources/source-tile";
 import { redirectTarget } from "@/lib/redirect-target";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";
 import { trpcErrorCode } from "@/utils/trpc-error";
 
-type Delivery = SourceDetail["deliveries"][number];
-
-const DELIVERY_STATUS = {
-  delivered: "Delivered",
-  pending: "Retrying",
-  failed: "Failed",
-  abandoned: "Gave up",
-  cancelled: "Cancelled",
-} as const;
-
 const Section = ({
+  id,
   title,
   description,
   children,
 }: {
+  id?: string;
   title: string;
   description?: string;
   children: ReactNode;
 }) => (
-  <section className="flex flex-col gap-4">
+  <section id={id} className="flex scroll-mt-6 flex-col gap-4">
     <Heading>
       <HeadingTitle>{title}</HeadingTitle>
       {description ? (
@@ -86,99 +61,6 @@ const Section = ({
     {children}
   </section>
 );
-
-const deliveryMeta = (delivery: Delivery) => {
-  const parts = [
-    shortTime(delivery.createdAt),
-    countOf(delivery.attempts, "try", "tries"),
-  ];
-  if (delivery.lastStatusCode) {
-    parts.push(`HTTP ${delivery.lastStatusCode}`);
-  }
-  return parts.join(" · ");
-};
-
-const deliveryError = (delivery: Delivery) => {
-  if (!delivery.lastError || delivery.status === "delivered") {
-    return null;
-  }
-  return delivery.lastError === `HTTP ${delivery.lastStatusCode}`
-    ? null
-    : delivery.lastError;
-};
-
-const Deliveries = ({ source }: { source: SourceDetail }) => {
-  const trpc = useTRPC();
-  const queryClient = useQueryClient();
-  const retry = useMutation(
-    trpc.inbox.retryDelivery.mutationOptions({
-      onSuccess: async (result) => {
-        if (result.ok) {
-          toast.success(result.message);
-        } else {
-          toast.error(result.message);
-        }
-        await queryClient.invalidateQueries({
-          queryKey: trpc.sources.get.queryKey({ id: source.id }),
-        });
-      },
-      onError: (error) => {
-        toast.error(error.message);
-      },
-    })
-  );
-
-  if (source.deliveries.length === 0) {
-    return <p className="text-muted-foreground text-sm">Nothing sent yet.</p>;
-  }
-  return (
-    <ul className="grid grid-cols-[minmax(0,1fr)_auto] divide-y border-y text-sm">
-      {source.deliveries.map((delivery) => {
-        const error = deliveryError(delivery);
-        const failed =
-          delivery.status === "failed" || delivery.status === "abandoned";
-        return (
-          <li
-            key={delivery.id}
-            className="col-span-2 grid grid-cols-subgrid items-center gap-x-4 py-2"
-          >
-            <div className="flex min-w-0 flex-col">
-              <p className="flex flex-wrap gap-x-2">
-                <span
-                  data-failed={failed || undefined}
-                  className="data-failed:text-destructive font-medium"
-                >
-                  {DELIVERY_STATUS[delivery.status]}
-                </span>
-                <span className="font-mono">{delivery.eventType}</span>
-                <span className="text-muted-foreground">
-                  {deliveryMeta(delivery)}
-                </span>
-              </p>
-              {error ? (
-                <p className="text-muted-foreground [overflow-wrap:anywhere]">
-                  {error}
-                </p>
-              ) : null}
-            </div>
-            {failed ? (
-              <Button
-                size="sm"
-                variant="secondary"
-                disabled={retry.isPending}
-                onClick={() => retry.mutate({ id: delivery.id })}
-              >
-                Retry
-              </Button>
-            ) : (
-              <span />
-            )}
-          </li>
-        );
-      })}
-    </ul>
-  );
-};
 
 type Agent = SourceDetail["agents"][number];
 
@@ -232,7 +114,7 @@ const Agents = ({ source }: { source: SourceDetail }) => {
             <Button
               size="sm"
               variant="secondary"
-              aria-label={`Disconnect the agent ${name}`}
+              aria-label={`Disconnect ${name}`}
               disabled={disconnect.isPending}
               onClick={() =>
                 disconnect.mutate(
@@ -254,16 +136,6 @@ const Agents = ({ source }: { source: SourceDetail }) => {
   );
 };
 
-const describeAnswers = (source: SourceDetail) => {
-  if (source.replyUrl && !source.replyDisabledAt) {
-    return "Each answer is sent to your webhook.";
-  }
-  const pickup = pickupLine(source.answersCheckedAt);
-  return source.replyUrl
-    ? pickup
-    : `${pickup} Add a webhook to send them each answer at once.`;
-};
-
 /** What came from this source, and when it last called. */
 const activity = (source: SourceDetail) => {
   const filed = `${countOf(source.itemCount, "item", "items")} filed`;
@@ -276,20 +148,20 @@ const activity = (source: SourceDetail) => {
   return `${filed}${by}. ${call}`;
 };
 
-const DisconnectSection = ({ source }: { source: SourceDetail }) => {
+const DeleteSection = ({ source }: { source: SourceDetail }) => {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   return (
     <Section
-      title="Disconnect"
-      description="Deletes the source and its items. Its agents lose access to the inbox."
+      title="Delete"
+      description="Its questions and answers go too, and its bots lose access to Re:bots."
     >
       <Button
         variant="destructive"
         className="self-start"
         onClick={() => setOpen(true)}
       >
-        Disconnect {source.name}
+        Delete {source.name}
       </Button>
       <DisconnectDialog
         source={source}
@@ -362,79 +234,39 @@ const SourcePage = () => {
             </div>
           </header>
 
-          {data.replyDisabledAt ? (
-            <Alert variant="destructive">
-              <TriangleAlertIcon />
-              <AlertTitle>Answers to {data.name} are paused</AlertTitle>
-              <AlertDescription>
-                {data.replyDisabledReason ?? "The webhook said it is gone."} Fix
-                the webhook on {data.name}, check the URL below, then save it.
-                Answers that didn&apos;t arrive are sent again.
-              </AlertDescription>
-            </Alert>
-          ) : null}
-
-          <IdentityForm key={data.id} source={data} />
-
-          <Section
-            title="Connect"
-            description={`To connect another bot here, send it this message. Sign in when it asks, and pick ${data.name}.`}
-          >
-            <InstallLines />
+          <Section id={INSTANT_ANSWERS_ID} title="Instant answers">
+            <InstantAnswers key={data.id} source={data} />
           </Section>
 
-          {data.agents.length > 0 ? (
-            <Section
-              title="Connected agents"
-              description="Disconnect one and it is out at once. What it filed stays here."
+          <Section title="Connected bots">
+            {data.agents.length > 0 ? <Agents source={data} /> : null}
+            <Button
+              variant="secondary"
+              className="self-start"
+              onClick={openConnect}
             >
-              <Agents source={data} />
-            </Section>
-          ) : null}
-
-          <Section title="Answers" description={describeAnswers(data)}>
-            <ReplyWebhookForm
-              key={`${data.id} ${data.replyUrl} ${data.replyAuth}`}
-              source={data}
-              renderAfter={({ unsaved, savedAt }) =>
-                data.replyUrl ? (
-                  <TestWebhookButton
-                    key={savedAt}
-                    sourceId={data.id}
-                    disabled={unsaved}
-                  />
-                ) : null
-              }
-            />
-            {data.replyUrl ? (
-              <CodeBlock size="sm">
-                <CodeBlockHeader>
-                  <CodeBlockTitle>
-                    Instructions for the routine that receives the webhook
-                  </CodeBlockTitle>
-                  <CodeBlockActions>
-                    <CodeBlockCopyButton
-                      value={ANSWERS_ROUTINE_RULES}
-                      aria-label="Copy the routine instructions"
-                    />
-                  </CodeBlockActions>
-                </CodeBlockHeader>
-                <CodeBlockContent wrap className="max-h-96">
-                  {ANSWERS_ROUTINE_RULES}
-                </CodeBlockContent>
-              </CodeBlock>
-            ) : null}
+              Connect {data.agents.length > 0 ? "another" : "a"} bot
+            </Button>
           </Section>
 
-          {data.replyUrl ? (
-            <Section title="Recent deliveries">
-              <Deliveries source={data} />
-            </Section>
-          ) : null}
+          <Section title="Platform and name">
+            <Collapsible>
+              <CollapsibleTrigger render={<Button variant="secondary" />}>
+                Change
+                <ChevronDownIcon
+                  data-icon="inline-end"
+                  className="group-aria-expanded/button:rotate-180"
+                />
+              </CollapsibleTrigger>
+              <CollapsibleContent>
+                <div className="pt-4">
+                  <IdentityForm key={data.id} source={data} />
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
+          </Section>
 
-          <Separator />
-
-          <DisconnectSection source={data} />
+          <DeleteSection source={data} />
         </div>
       </PaneScroller>
     </>
@@ -442,7 +274,7 @@ const SourcePage = () => {
 };
 
 export const Route = createFileRoute("/_auth/sources/$sourceId")({
-  // Deliveries are dated in local time, which only the browser can write.
+  // The page tells how long ago things happened, by the clock of the browser.
   ssr: "data-only",
   loader: async ({ context: { queryClient, trpc }, params: { sourceId } }) => {
     try {

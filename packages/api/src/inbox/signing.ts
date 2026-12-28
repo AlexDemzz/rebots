@@ -6,8 +6,12 @@ const encoder = new TextEncoder();
 
 const STANDARD_WEBHOOKS_PREFIX = "whsec_";
 
+/** Whether a key says itself that it is for signing. */
+export const isMarkedSigningSecret = (key: string): boolean =>
+  key.startsWith(STANDARD_WEBHOOKS_PREFIX);
+
 const standardWebhooksKey = (secret: string): Uint8Array<ArrayBuffer> => {
-  if (secret.startsWith(STANDARD_WEBHOOKS_PREFIX)) {
+  if (isMarkedSigningSecret(secret)) {
     return fromBase64(secret.slice(STANDARD_WEBHOOKS_PREFIX.length));
   }
   return encoder.encode(secret);

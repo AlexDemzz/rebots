@@ -1,0 +1,325 @@
+import { INSTANT_ANSWERS_MESSAGE } from "@rebots/client/install";
+import type { SourceDetail } from "@rebots/client/types";
+import { isWebhookUrl, testLine } from "@rebots/client/webhook";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@rebots/ui/components/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@rebots/ui/components/alert-dialog";
+import { Button } from "@rebots/ui/components/button";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@rebots/ui/components/field";
+import { Input } from "@rebots/ui/components/input";
+import { useForm } from "@tanstack/react-form";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { TriangleAlertIcon } from "lucide-react";
+import { useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { z } from "zod";
+
+import { MessageLine } from "@/components/connect/message-line";
+import { useTrackModal } from "@/lib/modal-open";
+import { toast } from "@/lib/toast";
+import { useTRPC } from "@/utils/trpc";
+
+type WebhookSource = Pick<
+  SourceDetail,
+  "id" | "replyUrl" | "replyDisabledAt" | "replyDisabledReason"
+> & { hasReplySecret: boolean };
+
+const webhookSchema = z.object({
+  url: z
+    .string()
+    .trim()
+    .refine(isWebhookUrl, "Paste the full https:// URL of the webhook"),
+  key: z.string(),
+});
+
+/** The alert of a paused webhook says why. */
+const TEST_FAILED = "The test failed.";
+
+const useWebhook = () => {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const options = {
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: trpc.sources.pathKey() }),
+    onError: (error: { message: string }) => {
+      toast.error(error.message);
+    },
+  };
+  return {
+    save: useMutation(trpc.sources.updateReply.mutationOptions(options)),
+    test: useMutation(trpc.sources.testReply.mutationOptions(options)),
+  };
+};
+
+const TurnOn = ({
+  source,
+  onStart,
+  onTested,
+  children,
+}: {
+  source: WebhookSource;
+  onStart: () => void;
+  onTested: (message: string) => void;
+  children?: ReactNode;
+}) => {
+  const { save } = useWebhook();
+  const urlField = useRef<HTMLInputElement>(null);
+  const form = useForm({
+    defaultValues: { url: source.replyUrl ?? "", key: "" },
+    validators: { onSubmit: webhookSchema },
+    onSubmitInvalid: () => urlField.current?.focus(),
+    onSubmit: async ({ value }) => {
+      onStart();
+      const saved = await save
+        .mutateAsync({
+          id: source.id,
+          replyUrl: value.url.trim(),
+          replySecret: value.key.trim() || undefined,
+        })
+        .catch(() => null);
+      if (saved?.test) {
+        onTested(
+          saved.test.ok
+            ? testLine({ ...saved.test, requeued: saved.requeued })
+            : TEST_FAILED
+        );
+      }
+    },
+  });
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        form.handleSubmit();
+      }}
+      className="flex flex-col gap-6"
+    >
+      <FieldGroup>
+        <form.Field name="url">
+          {(field) => {
+            const invalid = field.state.meta.errors.length > 0 || undefined;
+            return (
+              <Field data-invalid={invalid}>
+                <FieldLabel htmlFor="webhook-url">Webhook URL</FieldLabel>
+                <Input
+                  ref={urlField}
+                  id="webhook-url"
+                  type="url"
+                  inputMode="url"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="https://…"
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(event) => field.handleChange(event.target.value)}
+                  aria-invalid={invalid}
+                  aria-describedby={invalid ? "webhook-url-error" : undefined}
+                />
+                <FieldError
+                  id="webhook-url-error"
+                  errors={field.state.meta.errors}
+                />
+              </Field>
+            );
+          }}
+        </form.Field>
+        <form.Subscribe
+          selector={({ values }) =>
+            source.hasReplySecret && values.url.trim() === source.replyUrl
+          }
+        >
+          {(isKeySaved) => (
+            <form.Field name="key">
+              {(field) => (
+                <Field>
+                  <FieldLabel htmlFor="webhook-key">Key</FieldLabel>
+                  <Input
+                    id="webhook-key"
+                    type="password"
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={field.state.value}
+                    onBlur={field.handleBlur}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                    aria-describedby="webhook-key-help"
+                  />
+                  <FieldDescription id="webhook-key-help">
+                    {isKeySaved
+                      ? "Leave it empty to keep the saved one."
+                      : "Leave it empty if there is none."}
+                  </FieldDescription>
+                </Field>
+              )}
+            </form.Field>
+          )}
+        </form.Subscribe>
+      </FieldGroup>
+      <div className="flex gap-2">
+        <Button type="submit" disabled={save.isPending}>
+          {save.isPending ? "Testing…" : "Turn on"}
+        </Button>
+        {children}
+      </div>
+    </form>
+  );
+};
+
+const TurnOff = ({
+  source,
+  onDone,
+}: {
+  source: WebhookSource;
+  onDone: (message: string) => void;
+}) => {
+  const { save } = useWebhook();
+  const [open, setOpen] = useState(false);
+  useTrackModal(open);
+  return (
+    <>
+      <Button type="button" variant="ghost" onClick={() => setOpen(true)}>
+        Turn off
+      </Button>
+      <AlertDialog open={open} onOpenChange={setOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Turn off instant answers?</AlertDialogTitle>
+            <AlertDialogDescription>
+              To turn them on again, you paste the URL and the key again.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep them</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={save.isPending}
+              onClick={() =>
+                save.mutate(
+                  { id: source.id, replyUrl: null },
+                  {
+                    onSuccess: () => {
+                      setOpen(false);
+                      onDone("Instant answers are off.");
+                    },
+                  }
+                )
+              }
+            >
+              Turn off
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+};
+
+/** Each answer sent to a webhook of the bot: off, on, or paused until the webhook takes a test. */
+export const InstantAnswers = ({ source }: { source: WebhookSource }) => {
+  const { test } = useWebhook();
+  const status = useRef<HTMLOutputElement>(null);
+  const [said, setSaid] = useState("");
+
+  // What was pressed is gone by then, so the focus goes to what came of it.
+  const say = (message: string) => {
+    setSaid(message);
+    status.current?.focus();
+  };
+
+  const turnOff = <TurnOff source={source} onDone={say} />;
+  const turnOn = (
+    <TurnOn source={source} onStart={() => setSaid("")} onTested={say}>
+      {source.replyUrl ? turnOff : null}
+    </TurnOn>
+  );
+
+  const content = () => {
+    if (!source.replyUrl) {
+      return (
+        <>
+          <p className="text-muted-foreground text-sm">
+            Get each answer to your bot at once. Send it this message:
+          </p>
+          <MessageLine value={INSTANT_ANSWERS_MESSAGE} />
+          <p className="text-muted-foreground text-sm">
+            It tells you where to find these two:
+          </p>
+          {turnOn}
+        </>
+      );
+    }
+    if (source.replyDisabledAt) {
+      return (
+        <>
+          <Alert variant="destructive">
+            <TriangleAlertIcon />
+            <AlertTitle>Instant answers are paused</AlertTitle>
+            <AlertDescription>
+              {source.replyDisabledReason ?? "The webhook said it is gone."}{" "}
+              Until it works, your bot gets its answers the next time it uses
+              Re:bots.
+            </AlertDescription>
+          </Alert>
+          {turnOn}
+        </>
+      );
+    }
+    return (
+      <>
+        <p className="text-sm">
+          On. Each answer goes at once to{" "}
+          <span className="wrap-anywhere">{new URL(source.replyUrl).host}</span>
+          .
+        </p>
+        <div className="flex gap-2">
+          <Button
+            variant="secondary"
+            disabled={test.isPending}
+            onClick={() =>
+              test.mutate(
+                { id: source.id },
+                {
+                  onSuccess: (result) =>
+                    say(
+                      result.outcome === "refused"
+                        ? TEST_FAILED
+                        : testLine(result)
+                    ),
+                }
+              )
+            }
+          >
+            {test.isPending ? "Sending…" : "Send a test"}
+          </Button>
+          {turnOff}
+        </div>
+      </>
+    );
+  };
+
+  return (
+    <div className="flex flex-col">
+      <div className="flex flex-col gap-4">{content()}</div>
+      <output ref={status} tabIndex={-1} className="text-sm not-empty:mt-3">
+        {said}
+      </output>
+    </div>
+  );
+};

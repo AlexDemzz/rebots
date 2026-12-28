@@ -37,7 +37,7 @@ const Rest = ({
   if (trpcErrorCode(detail.error) === "NOT_FOUND") {
     return (
       <ItemMissing title="This ask no longer exists">
-        Its source may have been disconnected.
+        Its source may have been deleted.
       </ItemMissing>
     );
   }

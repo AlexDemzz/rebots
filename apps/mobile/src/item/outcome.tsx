@@ -54,11 +54,9 @@ const DeliveryDetail = ({
   if (item.deliveryState === "not_sent") {
     return (
       <Text className="text-danger text-base font-normal">
-        Answers to {item.source.name} are paused.{" "}
-        <SourceLink sourceId={item.source.id}>
-          Save its webhook again
-        </SourceLink>{" "}
-        to send it.
+        Instant answers are paused. {item.source.name} gets it the next time it
+        calls Re:bots.{" "}
+        <SourceLink sourceId={item.source.id}>Turn them on again</SourceLink>
       </Text>
     );
   }

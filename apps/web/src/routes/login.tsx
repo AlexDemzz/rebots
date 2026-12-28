@@ -29,9 +29,9 @@ import {
   SplitScreenPicture,
 } from "@/components/split-screen";
 import { getSocialProviders } from "@/functions/get-social-providers";
+import { afterLogin } from "@/lib/after-login";
 import { authClient, oauthRedirect } from "@/lib/auth-client";
 
-const INBOX_URL = "/inbox?view=needs";
 const CODE_LENGTH = 6;
 const RESEND_AFTER_SECONDS = 30;
 
@@ -67,6 +67,7 @@ interface SentTo {
 
 const useEnter = () => {
   const navigate = useNavigate();
+  const search = Route.useSearch();
   const queryClient = useQueryClient();
   return (signedIn: unknown) => {
     const next = oauthRedirect(signedIn);
@@ -76,7 +77,7 @@ const useEnter = () => {
     }
     // A session that expired in this tab may have been someone else's.
     queryClient.clear();
-    navigate({ to: "/inbox", search: { view: "needs" } });
+    navigate({ href: afterLogin(search) });
   };
 };
 
@@ -368,6 +369,7 @@ const PasswordStep = ({
 
 const LoginPage = () => {
   const { providers, isDesktop } = Route.useLoaderData();
+  const search = Route.useSearch();
   const [sentTo, setSentTo] = useState<SentTo | null>(null);
   const [request, setRequest] = useState<BrowserRequest | null>(null);
   const browser = useMutation({
@@ -415,7 +417,10 @@ const LoginPage = () => {
                     onPick={(provider) => browser.mutate(provider)}
                   />
                 ) : (
-                  <SocialSignIn providers={providers} callbackURL={INBOX_URL} />
+                  <SocialSignIn
+                    providers={providers}
+                    callbackURL={afterLogin(search)}
+                  />
                 )}
                 <FieldSeparator>or</FieldSeparator>
               </>

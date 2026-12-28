@@ -1,7 +1,5 @@
-import { countOf, relativeTime, shortTime } from "@rebots/client/format";
+import { countOf, relativeTime } from "@rebots/client/format";
 import type { SourceDetail, SourceListItem } from "@rebots/client/types";
-
-export type SourceDelivery = SourceDetail["deliveries"][number];
 
 const DAY_MS = 86_400_000;
 const STALE_AFTER_DAYS = 3;
@@ -17,9 +15,9 @@ export const replyMode = (
   source: Pick<SourceListItem, "replyUrl" | "replyDisabledAt">
 ) => {
   if (!source.replyUrl) {
-    return "Bots pull answers";
+    return "Bots pick up answers";
   }
-  return source.replyDisabledAt ? "Webhook paused" : "Webhook";
+  return source.replyDisabledAt ? "Instant answers paused" : "Instant answers";
 };
 
 const listOf = (names: string[]) => {
@@ -40,31 +38,4 @@ export const activity = (source: SourceDetail, now: number) => {
       ? `Last call ${relativeTime(source.lastSeenAt, now)}`
       : "No call yet",
   };
-};
-
-export const DELIVERY_STATUS: Record<SourceDelivery["status"], string> = {
-  delivered: "Delivered",
-  pending: "Retrying",
-  failed: "Failed",
-  abandoned: "Gave up",
-  cancelled: "Cancelled",
-};
-
-export const hasFailed = (delivery: SourceDelivery) =>
-  delivery.status === "failed" || delivery.status === "abandoned";
-
-export const deliveryFacts = (delivery: SourceDelivery) =>
-  [
-    shortTime(delivery.createdAt),
-    countOf(delivery.attempts, "try", "tries"),
-    delivery.lastStatusCode ? `HTTP ${delivery.lastStatusCode}` : null,
-  ].filter((fact) => fact !== null);
-
-export const deliveryError = (delivery: SourceDelivery) => {
-  if (!delivery.lastError || delivery.status === "delivered") {
-    return null;
-  }
-  return delivery.lastError === `HTTP ${delivery.lastStatusCode}`
-    ? null
-    : delivery.lastError;
 };

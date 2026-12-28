@@ -31,14 +31,17 @@ export const nextAttemptAt = (
   return new Date(now.getTime() + delay + jitter);
 };
 
-export type ResponseOutcome = "delivered" | "retry" | "failed" | "gone";
+export type ResponseOutcome = "delivered" | "retry" | "failed" | "refused";
+
+/** Nothing will arrive until the owner changes the URL or the key. */
+const REFUSED = new Set([401, 403, 404, 410]);
 
 export const classifyResponse = (status: number): ResponseOutcome => {
   if (status >= 200 && status < 300) {
     return "delivered";
   }
-  if (status === 410) {
-    return "gone";
+  if (REFUSED.has(status)) {
+    return "refused";
   }
   if (status === 408 || status === 425 || status === 429 || status >= 500) {
     return "retry";
@@ -53,13 +56,13 @@ export const describeStatus = (status: number): string => {
     }
     case 401:
     case 403: {
-      return "The endpoint refused the credentials. Check the auth format and the secret.";
+      return "The webhook refused the key. Copy the URL and the key again.";
     }
     case 404: {
       return "Nothing at that URL. The webhook may have been deleted or its URL changed.";
     }
     case 410: {
-      return "The endpoint says it is gone. Replies to this source are paused.";
+      return "The webhook no longer exists. Create it again.";
     }
     case 413: {
       return "The body is too large for the endpoint.";
@@ -68,18 +71,18 @@ export const describeStatus = (status: number): string => {
       return "The endpoint wants another content type.";
     }
     case 429: {
-      return "Rate limited. The inbox will retry later.";
+      return "Rate limited.";
     }
     case 503: {
-      return "The host is offline or busy. The inbox will retry later.";
+      return "The host is offline or busy.";
     }
     case 504: {
-      return "The host did not answer in time. The inbox will retry later.";
+      return "The host did not answer in time.";
     }
     default: {
       return status >= 500
-        ? "The endpoint had an error. The inbox will retry later."
-        : `HTTP ${status}`;
+        ? "The endpoint had an error."
+        : `The endpoint answered with HTTP ${status}.`;
     }
   }
 };

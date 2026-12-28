@@ -1,24 +1,13 @@
-import {
-  ANSWERS_ROUTINE_RULES,
-  HELP_PATH,
-  INSTANT_ANSWERS_ID,
-} from "@rebots/api/inbox/agent-rules";
+import { HELP_PATH, INSTANT_ANSWERS_ID } from "@rebots/api/inbox/agent-rules";
 import { TOOLS } from "@rebots/api/inbox/tools";
+import { INSTANT_ANSWERS_MESSAGE } from "@rebots/client/install";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import { FoldedBlock } from "@/components/connect/folded-block";
-import {
-  LegalList,
-  LegalSection,
-  LegalSteps,
-} from "@/components/landing/legal-page";
+import { CopyLine } from "@/components/landing/copy-line";
+import { LegalList, LegalSection } from "@/components/landing/legal-page";
 import { ProsePage } from "@/components/landing/prose-page";
 import { marketingHead } from "@/lib/marketing-head";
 import { repoStarsQuery } from "@/lib/repo-stars-query";
-
-const ROUTINE_MESSAGE = `Create a routine that a webhook starts, named "Re:bots instant answers", with the instructions below. Then tell me where I find its URL and its key. Don't write the key in this chat.
-
-${ANSWERS_ROUTINE_RULES}`;
 
 const TOOL_NOTES = [
   {
@@ -43,7 +32,7 @@ const TOOL_NOTES = [
   },
   {
     name: TOOLS.instantAnswers,
-    does: "gives you the link to set up answers at once, by webhook. It changes nothing.",
+    does: "gives the bot the steps to get your answers at once, by webhook. It changes nothing.",
   },
 ] as const;
 
@@ -64,35 +53,19 @@ const HelpPage = () => {
       </p>
       <LegalSection id={INSTANT_ANSWERS_ID} title="Set up instant answers">
         <p>
-          Each answer can start a routine of your bot by webhook. You set it up
-          once:
+          Your answers can reach your bot the moment you give them. Send it this
+          message:
         </p>
-        <LegalSteps>
-          <li>
-            <div className="flex flex-col gap-3">
-              <p>
-                Send your bot this message. If it says that it can&apos;t start
-                a routine by webhook, stop here: it still picks your answers up
-                by itself.
-              </p>
-              <FoldedBlock
-                title="Message to your bot"
-                value={ROUTINE_MESSAGE}
-                copyLabel="Copy the message for the routine"
-                variant="outline"
-              />
-            </div>
-          </li>
-          <li>
-            In Re:bots, open your bot under “Sources” and choose “Send them to a
-            webhook”. Paste the routine&apos;s URL and key there, then save.
-          </li>
-          <li>Press “Send a test event” on the same page.</li>
-          <li>
-            Once it is delivered, tell your bot to delete its “Re:bots answers”
-            routine, the one that checks once a day.
-          </li>
-        </LegalSteps>
+        <CopyLine
+          kind="message"
+          value={INSTANT_ANSWERS_MESSAGE}
+          copyLabel="Copy the message"
+        />
+        <p>
+          It creates the routine, then tells you which URL and key to paste in
+          Re:bots. If it can&apos;t start a routine by webhook, nothing changes:
+          it still picks your answers up by itself.
+        </p>
       </LegalSection>
       <LegalSection
         id="developers"

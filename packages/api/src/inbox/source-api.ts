@@ -1,7 +1,7 @@
 import { ITEM_STATUSES } from "@rebots/db/inbox-types";
 import { z } from "zod";
 
-import { instantAnswers } from "./agent-rules";
+import { INSTANT_ANSWERS_ID, instantAnswers } from "./agent-rules";
 import { InboxError } from "./errors";
 import { findBundledAsks, normalizeItem } from "./item-input";
 import type { ItemInput } from "./item-input";
@@ -96,7 +96,7 @@ export const sourceApi = (runtime: InboxRuntime, caller: SourceRow) => ({
     return {
       items: items.map((row) => toPublicItem(row, runtime.baseUrl)),
       unfinished: unfinished.map((row) => toPublicItem(row, runtime.baseUrl)),
-      waiting: await countWaiting(runtime.db, caller.id, { ...query, now }),
+      waiting: await countWaiting(runtime.db, caller, { ...query, now }),
     };
   },
 
@@ -110,7 +110,9 @@ export const sourceApi = (runtime: InboxRuntime, caller: SourceRow) => ({
   },
 
   instantAnswers: () =>
-    instantAnswers(runtime.baseUrl, `${runtime.baseUrl}/sources/${caller.id}`),
+    instantAnswers(
+      `${runtime.baseUrl}/sources/${caller.id}#${INSTANT_ANSWERS_ID}`
+    ),
 
   resolveItem: async (itemId: string) =>
     toPublicItem(

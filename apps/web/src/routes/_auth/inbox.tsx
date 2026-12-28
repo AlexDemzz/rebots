@@ -503,7 +503,7 @@ const InboxPage = () => {
         }
       >
         <Hint>
-          This item no longer exists. Its source may have been disconnected.
+          This item no longer exists. Its source may have been deleted.
         </Hint>
       </ItemPane>
     );

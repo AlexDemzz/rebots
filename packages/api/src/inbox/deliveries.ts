@@ -6,11 +6,12 @@ import { decryptSecret, newId } from "./crypto";
 import { inTurn } from "./in-turn";
 import { statusAfterArrival } from "./items";
 import { notifyOwner } from "./notify";
-import { testEvent } from "./public";
+import { eventBody, testEvent } from "./public";
 import { classifyResponse, describeStatus, nextAttemptAt } from "./retry";
 import type { ResponseOutcome } from "./retry";
 import type { InboxRuntime } from "./runtime";
 import { buildReplyHeaders } from "./signing";
+import { sameWebhook } from "./sources";
 
 export interface DeliveryDeps {
   db: InboxDatabase;
@@ -100,8 +101,8 @@ const post = async (
       ok: false,
       status: null,
       message: timedOut
-        ? "The endpoint did not answer within 10 seconds"
-        : "Could not reach the endpoint",
+        ? "The endpoint did not answer within 10 seconds."
+        : "Could not reach the endpoint.",
       responseSnippet:
         error instanceof Error ? error.message.slice(0, 300) : null,
       outcome: "retry",
@@ -156,7 +157,7 @@ const markArrived = async (deps: DeliveryDeps, row: DeliveryRow, at: Date) => {
 const markUnsent = async (
   deps: DeliveryDeps,
   row: DeliveryRow,
-  retryAt: Date | null
+  deliveryState: "retrying" | "failed" | "not_sent"
 ) => {
   const itemId = answerItemId(row);
   if (!itemId) {
@@ -164,10 +165,10 @@ const markUnsent = async (
   }
   const [updated] = await deps.db
     .update(item)
-    .set({ deliveryState: retryAt ? "retrying" : "failed" })
+    .set({ deliveryState })
     .where(and(eq(item.id, itemId), eq(item.status, "answered")))
     .returning();
-  if (updated && !retryAt) {
+  if (updated && deliveryState !== "retrying") {
     await notifyOwner(deps, updated.userId, {
       title: `Not delivered to ${updated.bot}`,
       body: updated.title,
@@ -261,14 +262,20 @@ export const attemptDelivery = async (
     })
     .where(eq(delivery.id, claimed.id));
 
-  await markUnsent(deps, claimed, retryAt);
-
-  if (outcome === "gone") {
-    await deps.db
-      .update(source)
-      .set({ replyDisabledAt: finishedAt, replyDisabledReason: result.message })
-      .where(eq(source.id, target.id));
-  }
+  const paused =
+    outcome === "refused"
+      ? await deps.db
+          .update(source)
+          .set({
+            replyDisabledAt: finishedAt,
+            replyDisabledReason: result.message,
+          })
+          .where(sameWebhook(target))
+          .returning({ id: source.id })
+      : [];
+  // Sending it again only helps while the webhook is on.
+  const unsent = paused.length > 0 ? "not_sent" : "failed";
+  await markUnsent(deps, claimed, retryAt ? "retrying" : unsent);
   return result;
 };
 
@@ -354,7 +361,7 @@ export const sendTestEvent = async (
   const now = deps.now();
   const event = testEvent(target.name, now);
   const id = newId("msg");
-  const body = JSON.stringify(event);
+  const body = eventBody(id, event);
   const result = await post(deps, target, id, body);
   await deps.db.insert(delivery).values({
     id,

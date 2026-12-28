@@ -2,6 +2,7 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 
 import type { Context } from "./context";
+import type { InboxRuntime } from "./inbox/runtime";
 
 export const t = initTRPC.context<Context>().create({ transformer: superjson });
 
@@ -33,11 +34,15 @@ export const protectedProcedure = t.procedure.use(async ({ ctx, next }) => {
 });
 
 /** For what makes the inbox call another server on demand. */
+export const spendOutbound = async (inbox: InboxRuntime, userId: string) => {
+  if (!(await inbox.allow("outbound", userId))) {
+    throw tooManyRequests("Too many tries in a row. Wait a minute.");
+  }
+};
+
 export const outboundProcedure = protectedProcedure.use(
   async ({ ctx, next }) => {
-    if (!(await ctx.inbox.allow("outbound", ctx.session.user.id))) {
-      throw tooManyRequests("Too many tries in a row. Wait a minute.");
-    }
+    await spendOutbound(ctx.inbox, ctx.session.user.id);
     return next();
   }
 );

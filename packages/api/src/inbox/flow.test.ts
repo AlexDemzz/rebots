@@ -577,7 +577,7 @@ describe("pull-only sources", () => {
 
     const page = await harness.api.listAnswers({ limit: 50 });
 
-    expect(page).toStrictEqual({ items: [], unfinished: [], waiting: 1 });
+    expect(page).toStrictEqual({ items: [], unfinished: [], waiting: 0 });
   });
 
   it("asks for no more checks once an open ask was left alone for three days", async () => {
@@ -863,18 +863,21 @@ const itemRow = async (
 };
 
 describe("answers that don't arrive", () => {
-  it("marks an answer as failed when the webhook rejects it for good", async () => {
+  it.each([
+    ["failed when the webhook rejects it", 400, "failed"],
+    ["not sent when the webhook refuses the key", 401, "not_sent"],
+  ])("are marked as %s", async (_name, status, deliveryState) => {
     const harness = await setup();
     const filed = await harness.fileOne(ask);
     await answerAs(harness, filed.item.id);
-    harness.respondWith(() => new Response(null, { status: 401 }));
+    harness.respondWith(() => new Response(null, { status }));
     harness.advance(10_000);
     await runDueDeliveries(harness.runtime);
 
     const row = await itemRow(harness, filed.item.id);
 
     expect(row?.status).toBe("answered");
-    expect(row?.deliveryState).toBe("failed");
+    expect(row?.deliveryState).toBe(deliveryState);
   });
 
   it("fail at the first try when the saved secret can't be used", async () => {

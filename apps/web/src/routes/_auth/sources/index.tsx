@@ -16,9 +16,9 @@ const STALE_AFTER_DAYS = 3;
 
 const replyText = (source: SourceListItem) => {
   if (!source.replyUrl) {
-    return "Bots pull answers";
+    return "Bots pick up answers";
   }
-  return source.replyDisabledAt ? "Webhook paused" : "Webhook";
+  return source.replyDisabledAt ? "Instant answers paused" : "Instant answers";
 };
 
 const LastCall = ({ lastSeenAt, now }: { lastSeenAt: Date; now: number }) => {

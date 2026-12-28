@@ -14,17 +14,20 @@ import {
   listAgents,
   lastAllowed,
 } from "../inbox/agents";
-import { sendTestEvent } from "../inbox/deliveries";
 import { LIMITS } from "../inbox/item-input";
-import { requeueUnsent } from "../inbox/items";
+import { saveWebhook, testWebhook } from "../inbox/save-webhook";
 import {
   createSource,
   deleteSource,
   updateSourceIdentity,
-  updateSourceReply,
 } from "../inbox/sources";
 import { viewCondition } from "../inbox/views";
-import { outboundProcedure, protectedProcedure, router } from "../index";
+import {
+  outboundProcedure,
+  protectedProcedure,
+  router,
+  spendOutbound,
+} from "../index";
 import { toTrpcError } from "./inbox";
 
 const idInput = z.object({ id: z.string().min(1) });
@@ -41,12 +44,14 @@ const replyInput = z
       .url({ protocol: /^https?$/u })
       .max(LIMITS.url)
       .nullable(),
-    replyAuth: z.enum(REPLY_AUTH_FORMATS),
+    // Released phone apps send it. Without it, the key says which one it is.
+    replyAuth: z.enum(REPLY_AUTH_FORMATS).optional(),
     replySecret: z.string().trim().min(1).max(500).nullable().optional(),
   })
   .refine(
     (input) =>
       !input.replyUrl ||
+      !input.replyAuth ||
       input.replyAuth === "none" ||
       input.replySecret !== null,
     {
@@ -169,28 +174,25 @@ export const sourcesRouter = router({
   updateReply: protectedProcedure
     .input(replyInput)
     .mutation(async ({ ctx, input }) => {
-      const updated = await updateSourceReply(ctx.inbox.db, {
+      if (input.replyUrl) {
+        await spendOutbound(ctx.inbox, ctx.session.user.id);
+      }
+      const { source: saved, ...result } = await saveWebhook(ctx.inbox, {
         userId: ctx.session.user.id,
         sourceId: input.id,
         replyUrl: input.replyUrl,
         replyAuth: input.replyAuth,
         replySecret: input.replyUrl ? input.replySecret : null,
-        masterSecret: ctx.inbox.masterSecret,
-        baseUrl: ctx.inbox.baseUrl,
       }).catch(toTrpcError);
-      const requeued = await requeueUnsent(ctx.inbox.db, {
-        sourceId: updated.id,
-        baseUrl: ctx.inbox.baseUrl,
-        now: ctx.inbox.now(),
-      });
-      return { ...publicSource(updated), requeued };
+      return { ...publicSource(saved), ...result };
     }),
 
   testReply: outboundProcedure
     .input(idInput)
     .mutation(async ({ ctx, input }) => {
       const row = await loadOwned(ctx, ctx.session.user.id, input.id);
-      return sendTestEvent(ctx.inbox, row);
+      const { test, requeued } = await testWebhook(ctx.inbox, row);
+      return { ...test, requeued };
     }),
 
   create: protectedProcedure

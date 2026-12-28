@@ -26,14 +26,9 @@ const SourcesLayout = () => (
       name="[sourceId]/connect-address"
       options={{ title: "Add by address" }}
     />
-    <Stack.Screen name="[sourceId]/answers" options={{ title: "Answers" }} />
     <Stack.Screen
-      name="[sourceId]/routine"
-      options={{ title: "Routine instructions" }}
-    />
-    <Stack.Screen
-      name="[sourceId]/deliveries"
-      options={{ title: "Recent deliveries" }}
+      name="[sourceId]/answers"
+      options={{ title: "Instant answers" }}
     />
   </Stack>
 );

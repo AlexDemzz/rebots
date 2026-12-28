@@ -1,298 +1,208 @@
-import { countOf } from "@rebots/client/format";
+import { INSTANT_ANSWERS_MESSAGE } from "@rebots/client/install";
 import type { SourceDetail } from "@rebots/client/types";
-import { REPLY_AUTH_FORMATS } from "@rebots/db/inbox-types";
-import type { ReplyAuthFormat } from "@rebots/db/inbox-types";
+import { isWebhookUrl, testLine } from "@rebots/client/webhook";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { Keyboard, Text, View } from "react-native";
+import { Keyboard, View } from "react-native";
 
 import { Button } from "@/components/ui/button";
+import { confirm } from "@/components/ui/confirm";
+import { CopyBlock } from "@/components/ui/copy-block";
 import { Group, GroupRow } from "@/components/ui/group";
 import { GroupedField } from "@/components/ui/grouped-field";
 import { haptics } from "@/lib/haptics";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/lib/trpc";
 
-import { AUTH_HELP } from "./instructions";
+const check = ({ value }: { value: { url: string; key: string } }) =>
+  isWebhookUrl(value.url.trim())
+    ? undefined
+    : { fields: { url: "Paste the full https:// URL of the webhook" } };
 
-type Mode = "webhook" | "pull";
-
-interface Values {
-  mode: Mode;
-  replyUrl: string;
-  replyAuth: ReplyAuthFormat;
-  replySecret: string;
-  keepSecret: boolean;
-}
-
-const isWebUrl = (text: string) =>
-  /^https?:\/\//iu.test(text) && URL.canParse(text);
-
-/** The rules of the web's form, in apps/web/src/components/sources/reply-webhook-form.tsx. */
-const check = ({ value }: { value: Values }) => {
-  if (value.mode === "pull") {
-    return;
-  }
-  const fields: { replyUrl?: string; replySecret?: string } = {};
-  if (!isWebUrl(value.replyUrl.trim())) {
-    fields.replyUrl = "Paste the full https:// URL of the webhook";
-  }
-  if (
-    value.replyAuth !== "none" &&
-    !value.keepSecret &&
-    !value.replySecret.trim()
-  ) {
-    fields.replySecret = "This auth format needs a secret";
-  }
-  return Object.keys(fields).length > 0 ? { fields } : undefined;
-};
-
-const savedMessage = (webhook: boolean, requeued: number) => {
-  if (requeued > 0) {
-    return `Re-sent ${countOf(requeued, "answer", "answers")} that hadn't arrived`;
-  }
-  return webhook ? "Webhook saved" : "Saved. Bots pull their answers.";
-};
-
-/** Nothing for a format without a secret, and `undefined` to keep the stored one. */
-const secretToSend = (value: Values) => {
-  if (value.mode === "pull" || value.replyAuth === "none") {
-    return null;
-  }
-  const secret = value.replySecret.trim();
-  return !secret && value.keepSecret ? undefined : secret;
-};
-
-const TestWebhook = ({
-  sourceId,
-  isDisabled,
-}: {
-  sourceId: string;
-  isDisabled: boolean;
-}) => {
+const useWebhook = () => {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const test = useMutation(
-    trpc.sources.testReply.mutationOptions({
-      onSuccess: async () => {
-        await queryClient.invalidateQueries({
-          queryKey: trpc.sources.get.queryKey({ id: sourceId }),
-        });
-      },
-      onError: (error) => toast.error({ title: error.message }),
-    })
-  );
-  return (
-    <View className="gap-2">
-      <Button
-        variant="secondary"
-        size="lg"
-        isDisabled={isDisabled || test.isPending}
-        onPress={() => test.mutate({ id: sourceId })}
-      >
-        {test.isPending ? "Sending…" : "Send a test event"}
-      </Button>
-      {test.data ? (
-        <View accessibilityLiveRegion="polite" className="gap-1">
-          <Text
-            className={
-              test.data.ok
-                ? "text-success text-sm font-normal"
-                : "text-danger text-sm font-normal"
-            }
-          >
-            {test.data.message}
-          </Text>
-          {test.data.responseSnippet ? (
-            <Text className="text-muted text-sm font-normal">
-              {test.data.responseSnippet}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
-    </View>
-  );
-};
-
-/** How answers reach the bots. Its fields only make sense together, so they have a Save. */
-export const WebhookForm = ({ source }: { source: SourceDetail }) => {
-  const trpc = useTRPC();
-  const queryClient = useQueryClient();
-  const save = useMutation(trpc.sources.updateReply.mutationOptions());
-  // Text fields keep their own text: a new key empties the secret once it is stored.
-  const [saves, setSaves] = useState(0);
-  const mode: Mode = source.replyUrl ? "webhook" : "pull";
-
-  // Saving starts a paused webhook again, even with nothing changed.
-  const isPaused = source.replyDisabledAt !== null;
-
-  const form = useForm({
-    defaultValues: {
-      mode,
-      replyUrl: source.replyUrl ?? "",
-      replyAuth: source.replyAuth,
-      replySecret: "",
-      keepSecret: source.hasReplySecret,
+  const options = {
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: trpc.sources.pathKey() }),
+    onError: (error: { message: string }) => {
+      haptics.fail();
+      toast.error({ title: error.message });
     },
+  };
+  return {
+    save: useMutation(trpc.sources.updateReply.mutationOptions(options)),
+    test: useMutation(trpc.sources.testReply.mutationOptions(options)),
+  };
+};
+
+const TurnOn = ({ source }: { source: SourceDetail }) => {
+  const { save } = useWebhook();
+  const form = useForm({
+    defaultValues: { url: source.replyUrl ?? "", key: "" },
     validationLogic: revalidateLogic(),
     validators: { onDynamic: check },
     onSubmitInvalid: () => haptics.fail(),
     onSubmit: async ({ value }) => {
       Keyboard.dismiss();
-      const isWebhook = value.mode === "webhook";
-      try {
-        const saved = await save.mutateAsync({
+      const saved = await save
+        .mutateAsync({
           id: source.id,
-          replyUrl: isWebhook ? value.replyUrl.trim() : null,
-          replyAuth: value.replyAuth,
-          replySecret: secretToSend(value),
-        });
-        toast.info({ title: savedMessage(isWebhook, saved.requeued) });
-        await queryClient.invalidateQueries({
-          queryKey: trpc.sources.pathKey(),
-        });
-        form.reset({
-          ...value,
-          replySecret: "",
-          keepSecret: saved.hasReplySecret,
-        });
-        setSaves((count) => count + 1);
-      } catch (error) {
-        haptics.fail();
-        toast.error({
-          title: "The webhook wasn't saved",
-          description: error instanceof Error ? error.message : undefined,
-        });
+          replyUrl: value.url.trim(),
+          replySecret: value.key.trim() || undefined,
+        })
+        .catch(() => null);
+      if (!saved?.test) {
+        return;
       }
+      if (saved.test.ok) {
+        toast.info({
+          title: testLine({ ...saved.test, requeued: saved.requeued }),
+        });
+        return;
+      }
+      haptics.fail();
+      toast.error({ title: saved.test.message });
     },
   });
 
   return (
     <>
-      <form.Field name="mode">
+      <form.Field name="url">
         {(field) => (
-          <Group title="How should answers reach your bots?">
-            <GroupRow
-              kind="radio"
-              title="Send them to a webhook"
-              description="Each answer reaches your bot at once. Set up once, with your bot."
-              isSelected={field.state.value === "webhook"}
-              accessory={field.state.value === "webhook" ? "check" : undefined}
-              onPress={() => field.handleChange("webhook")}
-            />
-            <GroupRow
-              kind="radio"
-              title="Bots pick them up"
-              description="Bots check for them, once a day if they can. Nothing to expose."
-              isSelected={field.state.value === "pull"}
-              accessory={field.state.value === "pull" ? "check" : undefined}
-              onPress={() => field.handleChange("pull")}
-            />
-          </Group>
+          <GroupedField
+            label="Webhook URL"
+            error={field.state.meta.errors[0]}
+            defaultValue={field.state.value}
+            autoCapitalize="none"
+            autoCorrect={false}
+            inputMode="url"
+            placeholder="https://…"
+            onBlur={field.handleBlur}
+            onChangeText={field.handleChange}
+          />
         )}
       </form.Field>
 
       <form.Subscribe
-        selector={({ values }) => [values.mode, values.replyAuth] as const}
-      >
-        {([shownMode, replyAuth]) =>
-          shownMode === "webhook" ? (
-            <>
-              <form.Field name="replyUrl">
-                {(field) => (
-                  <GroupedField
-                    label="Webhook URL"
-                    help="The URL of a routine that a webhook starts. rebots.app/help says how to create one."
-                    error={field.state.meta.errors[0]}
-                    defaultValue={field.state.value}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    inputMode="url"
-                    placeholder="https://example.com/hooks/answers"
-                    onBlur={field.handleBlur}
-                    onChangeText={field.handleChange}
-                  />
-                )}
-              </form.Field>
-
-              <form.Field name="replyAuth">
-                {(field) => (
-                  <Group
-                    title="How the webhook checks the sender"
-                    footer={AUTH_HELP[field.state.value].help}
-                  >
-                    {REPLY_AUTH_FORMATS.map((format) => (
-                      <GroupRow
-                        key={format}
-                        kind="radio"
-                        title={AUTH_HELP[format].label}
-                        isSelected={format === field.state.value}
-                        accessory={
-                          format === field.state.value ? "check" : undefined
-                        }
-                        onPress={() => field.handleChange(format)}
-                      />
-                    ))}
-                  </Group>
-                )}
-              </form.Field>
-
-              {replyAuth === "none" ? null : (
-                <form.Field name="replySecret">
-                  {(field) => (
-                    <GroupedField
-                      key={saves}
-                      label={AUTH_HELP[replyAuth].secretLabel}
-                      help="Stored encrypted. The inbox never shows it again."
-                      error={field.state.meta.errors[0]}
-                      defaultValue={field.state.value}
-                      secureTextEntry
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      placeholder={
-                        source.hasReplySecret
-                          ? "Saved. Paste a new one to replace it."
-                          : undefined
-                      }
-                      onBlur={field.handleBlur}
-                      onChangeText={field.handleChange}
-                    />
-                  )}
-                </form.Field>
-              )}
-            </>
-          ) : null
-        }
-      </form.Subscribe>
-
-      <form.Subscribe
-        selector={(state) =>
-          [state.isSubmitting, !state.isDefaultValue] as const
+        selector={({ values }) =>
+          source.hasReplySecret && values.url.trim() === source.replyUrl
         }
       >
-        {([isSubmitting, isUnsaved]) => (
-          <View className="gap-3">
-            <Button
-              size="lg"
-              variant={isUnsaved || isPaused ? "default" : "secondary"}
-              isDisabled={isSubmitting}
-              onPress={() => {
-                form.handleSubmit();
-              }}
-            >
-              {isSubmitting ? "Saving…" : "Save"}
-            </Button>
-            {source.replyUrl ? (
-              <TestWebhook
-                key={saves}
-                sourceId={source.id}
-                isDisabled={isUnsaved || isSubmitting}
+        {(isKeySaved) => (
+          <form.Field name="key">
+            {(field) => (
+              <GroupedField
+                label="Key"
+                help={
+                  isKeySaved
+                    ? "Leave it empty to keep the saved one."
+                    : "Leave it empty if there is none."
+                }
+                defaultValue={field.state.value}
+                secureTextEntry
+                autoCapitalize="none"
+                autoCorrect={false}
+                onBlur={field.handleBlur}
+                onChangeText={field.handleChange}
               />
-            ) : null}
-          </View>
+            )}
+          </form.Field>
         )}
       </form.Subscribe>
+
+      <Button
+        size="lg"
+        isDisabled={save.isPending}
+        onPress={() => {
+          form.handleSubmit();
+        }}
+      >
+        {save.isPending ? "Testing…" : "Turn on"}
+      </Button>
+    </>
+  );
+};
+
+const TurnOff = ({ source }: { source: SourceDetail }) => {
+  const { save } = useWebhook();
+  return (
+    <Button
+      variant="secondary"
+      size="lg"
+      isDisabled={save.isPending}
+      onPress={() =>
+        confirm({
+          title: "Turn off instant answers?",
+          message:
+            "To turn them on again, you paste the URL and the key again.",
+          cancel: "Keep them",
+          action: "Turn off",
+          onConfirm: () => save.mutate({ id: source.id, replyUrl: null }),
+        })
+      }
+    >
+      Turn off
+    </Button>
+  );
+};
+
+const TurnedOn = ({ source, url }: { source: SourceDetail; url: string }) => {
+  const { test } = useWebhook();
+  return (
+    <>
+      <Group>
+        <GroupRow title="Sent at once to" value={new URL(url).host} />
+      </Group>
+      <View className="gap-3">
+        <Button
+          variant="secondary"
+          size="lg"
+          isDisabled={test.isPending}
+          onPress={() =>
+            test.mutate(
+              { id: source.id },
+              {
+                onSuccess: (result) => {
+                  const title = testLine(result);
+                  if (result.ok) {
+                    toast.info({ title });
+                    return;
+                  }
+                  haptics.fail();
+                  toast.error({ title });
+                },
+              }
+            )
+          }
+        >
+          {test.isPending ? "Sending…" : "Send a test"}
+        </Button>
+        <TurnOff source={source} />
+      </View>
+    </>
+  );
+};
+
+/** Each answer sent to a webhook of the bot: off, on, or paused until the webhook takes a test. */
+export const WebhookForm = ({ source }: { source: SourceDetail }) => {
+  if (source.replyUrl && !source.replyDisabledAt) {
+    return <TurnedOn source={source} url={source.replyUrl} />;
+  }
+  return (
+    <>
+      {source.replyUrl ? null : (
+        <CopyBlock
+          label="Send this message to your bot"
+          name="message"
+          value={INSTANT_ANSWERS_MESSAGE}
+          isMessage
+          help="It tells you where to find the URL and the key."
+        />
+      )}
+      {/* Native fields keep their text: another URL starts them over. */}
+      <TurnOn key={source.replyUrl} source={source} />
+      {source.replyUrl ? <TurnOff source={source} /> : null}
     </>
   );
 };

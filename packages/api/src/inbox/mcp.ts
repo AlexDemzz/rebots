@@ -230,7 +230,7 @@ A scheduled run that finds no items and nothing unfinished ends there, without a
     {
       title: "Set up instant answers",
       description:
-        "Call when the owner asks for instant answers from Re:bots. Returns the link to the help page where they set them up by webhook.",
+        "Call when the owner asks for instant answers from Re:bots. Returns the steps to have each answer start a routine of yours by webhook, instead of a check once a day.",
       inputSchema: z.object({}),
       annotations: {
         title: "Set up instant answers",

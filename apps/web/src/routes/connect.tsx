@@ -149,8 +149,8 @@ const ConnectPage = () => {
           </li>
           <li>
             <strong>You want to disconnect:</strong> open it under “Sources” in
-            Re:bots. “Disconnect” beside one agent cuts it off and keeps what it
-            filed. Disconnecting the whole source erases that too.
+            Re:bots. “Disconnect” beside one bot cuts it off and keeps what it
+            filed. “Delete” erases that too.
           </li>
         </LegalList>
         <p>
