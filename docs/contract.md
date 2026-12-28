@@ -62,7 +62,7 @@ What `file_items` takes.
 | `bot` | string, required | Who asks. |
 | `dedupe_key` | string, required | Stable id of the ask. Unique per `bot`: two bots on one source can use the same one. |
 | `title` | string ≤ 140, required | The ask itself. Two `?` in it is a 422. |
-| `body` | string ≤ 2000 | Context, plain text. Required with `blocks`. A list of several questions is a 422. |
+| `body` | string ≤ 2000 | Context, in the same [Markdown](#markdown) as a `markdown` block. Required with `blocks`. A list of several questions is a 422. |
 | `blocks` | `Block[]` ≤ 8 | Evidence for the ask: text, numbers, a chart, a table. See [Blocks](#blocks). |
 | `actions` | `[{id, label, style?}]` ≤ 6 | Buttons. For something only the owner can do, send one: "Done". `style`: `primary`, `danger`, `default`. Ids `dismissed`, `handled_elsewhere`, `text` are reserved. |
 | `allow_text` | boolean, default `true` | Free-text reply allowed. |
@@ -87,18 +87,22 @@ What `post_update` takes: `bot`, `title` (the news itself), `body` and `blocks` 
 - The owner can reply. The reply takes the way of any answer, with the `series` and a null `dedupe_key`, and that edition is kept: the next one is a new item.
 - It can't be snoozed, and `resolve_item` leaves it: only the owner says it is read. `withdraw_item` takes it back.
 
+## Markdown
+
+`body` and the `markdown` block read the same way: bold, italic, code, lists and links. Plain text is fine too: line breaks, list numbers and `+`/`-` signs are kept, and HTML shows as written. A heading is a plain line, an image is a link, and a table goes in a `table` block. `title` is plain text.
+
 ## Blocks
 
 `blocks` shows the owner the numbers behind an ask, or those of an update, rendered by the inbox. It's a closed catalog: anything outside it is an error naming the field, so a bot can fix it and retry. The inbox draws your numbers exactly as sent. It never smooths, interpolates, adds trends or invents targets.
 
-- `body` stays plain text and is always shown above the blocks. Say in it what the blocks show.
+- `body` is always shown above the blocks. Say in it what the blocks show. A `markdown` block is for words between two blocks or after them.
 - In an ask, blocks are evidence. The answer buttons stay in `actions`.
 - At most 8 blocks, 2 charts and 16,000 characters of JSON per item. Unknown fields are rejected, not ignored.
 - Asking again with the same `dedupe_key` replaces the blocks. Leaving `blocks` out clears them.
 
 | `type` | Fields |
 | --- | --- |
-| `markdown` | `text` ≤ 2000. Bold, italic, inline code, lists and `https` links. Headings, images and HTML are dropped. |
+| `markdown` | `text` ≤ 2000, in [Markdown](#markdown). |
 | `stats` | `items`: 1 to 4 `{value ≤ 32, label ≤ 48, note? ≤ 64, tone?: "good" \| "bad" \| "neutral"}`. Labels are unique. |
 | `chart` | `chart`: `line` \| `bar`, `title` ≤ 80, `unit` ≤ 24, `x`: 1 to 60 labels (2 for a line), `series`: 1 to 4 `{name, values}`, `target?`: `{value, label?}`, `better?`: `higher` \| `lower`. |
 | `table` | `columns`: 1 to 6 unique names, one of which can be empty, `rows`: 1 to 20 rows of strings ≤ 120, numbers or `null`, one cell per column. |

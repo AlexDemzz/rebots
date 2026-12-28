@@ -18,6 +18,21 @@ describe(findBundledAsks, () => {
     ).toContain("3 questions");
   });
 
+  it("sees listed questions in bold", () => {
+    expect(
+      findBundledAsks({
+        title: "Before launch",
+        body: "- **Pause the ads?**\n+ **Post the thread?**",
+      })?.path
+    ).toBe("body");
+  });
+
+  it("accepts questions that are quoted", () => {
+    const body = '- Anna: "Where is my refund?"\n- Tom: "Is the site down?"';
+
+    expect(findBundledAsks({ title: "Send both replies?", body })).toBeNull();
+  });
+
   it("accepts a single ask with bullet-point context", () => {
     const body =
       "Context:\n- CTR dropped 30% this week\n- CPC is up to $1.20\nThe campaign is still under budget.";

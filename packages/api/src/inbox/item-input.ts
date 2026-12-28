@@ -151,7 +151,7 @@ export const updateInputSchema = z.object({
 
 export type UpdateInput = z.infer<typeof updateInputSchema>;
 
-const LIST_MARKER = /^\s*(?:\d+[.)]|[-*•])\s+/u;
+const LIST_MARKER = /^\s*(?:\d+[.)]|[-*+•])\s+/u;
 
 export interface BundleProblem {
   path: string;
@@ -162,10 +162,13 @@ const QUOTED = /"[^"]*"|“[^”]*”|'[^']*'|‘[^’]*’/gu;
 
 const withoutQuotes = (value: string) => value.replaceAll(QUOTED, "");
 
+/** Whether it ends with a question mark, even inside bold. A quoted question is someone else's. */
+const ENDS_AS_QUESTION = /\?[*_]*\s*$/u;
+
 const countListedQuestions = (text: string) =>
   text
     .split("\n")
-    .filter((line) => LIST_MARKER.test(line) && line.trim().endsWith("?"))
+    .filter((line) => LIST_MARKER.test(line) && ENDS_AS_QUESTION.test(line))
     .length;
 
 export const findBundledAsks = (

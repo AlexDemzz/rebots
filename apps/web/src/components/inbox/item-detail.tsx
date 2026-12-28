@@ -14,6 +14,7 @@ import { useNow } from "@/lib/use-now";
 
 import { Answers } from "./answers";
 import { ItemBlocks } from "./blocks/item-blocks";
+import { MarkdownText } from "./blocks/markdown-text";
 
 export const ItemDetailSkeleton = () => (
   <div className="flex flex-col gap-3 px-6 pt-3">
@@ -200,11 +201,7 @@ export const ItemDetail = ({
           ) : null}
         </header>
 
-        {item.body ? (
-          <p className="text-foreground/90 text-sm/relaxed whitespace-pre-wrap">
-            {item.body}
-          </p>
-        ) : null}
+        {item.body ? <MarkdownText text={item.body} /> : null}
       </div>
 
       {item.blocks?.length ? <ItemBlocks blocks={item.blocks} /> : null}

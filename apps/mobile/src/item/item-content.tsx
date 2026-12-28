@@ -5,6 +5,7 @@ import { Text, View } from "react-native";
 import type { HostInstance } from "react-native";
 
 import { ItemBlocks } from "./blocks/item-blocks";
+import { MarkdownText } from "./blocks/markdown-text";
 
 /** What a bot asks: the question, its context and the evidence. It brings no margin of its own. */
 export const ItemContent = ({
@@ -33,11 +34,7 @@ export const ItemContent = ({
           Snoozed until {wakeLabel(item.snoozedUntil)}
         </Text>
       ) : null}
-      {item.body ? (
-        <Text className="text-foreground/90 text-base leading-6 font-normal">
-          {item.body}
-        </Text>
-      ) : null}
+      {item.body ? <MarkdownText text={item.body} /> : null}
     </View>
     {item.blocks?.length ? (
       <ItemBlocks blocks={item.blocks} onOpen={onOpen} />

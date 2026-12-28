@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { ChartBlock } from "./chart-block";
 import { DataTable } from "./data-table";
 import { Later } from "./later";
-import { MarkdownBlock } from "./markdown-block";
+import { MarkdownText } from "./markdown-text";
 import { StatsBlock } from "./stats-block";
 
 const ROW_HEIGHT = 37;
@@ -18,7 +18,7 @@ const Block = ({
 }) => {
   switch (block.type) {
     case "markdown": {
-      return <MarkdownBlock block={block} />;
+      return <MarkdownText text={block.text} />;
     }
     case "stats": {
       return <StatsBlock block={block} />;

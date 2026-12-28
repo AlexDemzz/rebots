@@ -1,11 +1,9 @@
-import type { MarkdownBlock as MarkdownBlockData } from "@rebots/db/inbox-types";
+import { readMarkdown } from "@rebots/client/markdown";
+import type { Span } from "@rebots/client/markdown";
 import { cn } from "heroui-native/utils";
 import { Text, View } from "react-native";
 
 import { openUrl } from "@/lib/open-url";
-
-import { readMarkdown } from "./markdown";
-import type { Span } from "./markdown";
 
 /** A list in a list starts further in. Deeper than this, a phone has no room left. */
 const INDENT = ["", "", "ps-5", "ps-10"];
@@ -28,9 +26,9 @@ const Run = ({ span }: { span: Span }) => {
   );
 };
 
-export const MarkdownBlock = ({ block }: { block: MarkdownBlockData }) => (
+export const MarkdownText = ({ text }: { text: string }) => (
   <View className="gap-2">
-    {readMarkdown(block.text).map(({ spans, depth, marker }, position) => (
+    {readMarkdown(text).map(({ spans, depth, marker }, position) => (
       // Lines have no identity of their own and never reorder.
       <View
         key={position}

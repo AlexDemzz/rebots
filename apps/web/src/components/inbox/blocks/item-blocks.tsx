@@ -3,7 +3,7 @@ import { Skeleton } from "@rebots/ui/components/skeleton";
 import { Suspense, lazy, use } from "react";
 
 import { ChartRenderer } from "./chart-renderer";
-import { MarkdownBlock } from "./markdown-block";
+import { MarkdownText } from "./markdown-text";
 import { StatsBlock } from "./stats-block";
 import { TableBlock } from "./table-block";
 
@@ -15,7 +15,7 @@ const Block = ({ block }: { block: ItemBlock }) => {
   const renderer = use(ChartRenderer);
   switch (block.type) {
     case "markdown": {
-      return <MarkdownBlock block={block} />;
+      return <MarkdownText text={block.text} />;
     }
     case "stats": {
       return <StatsBlock block={block} />;
