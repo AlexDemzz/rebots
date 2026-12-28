@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rebots",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "File questions, decisions, approvals and to-dos to your Re:bots inbox, and pick up your answers.",
   "author": {
     "name": "Re:bots",
