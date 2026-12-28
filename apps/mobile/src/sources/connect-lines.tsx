@@ -15,7 +15,7 @@ import { API_URL } from "@/lib/env";
 const useAllow = (pick?: string) => {
   const { data } = authClient.useSession();
   const as = data ? `as ${data.user.email}` : "with the same email as here";
-  return `sign in ${as},${pick ? ` pick ${pick},` : ""} then choose “Allow”.`;
+  return `${as},${pick ? ` pick ${pick},` : ""} then choose “Allow”.`;
 };
 
 /** Most bots connect themselves when they are told to. */
@@ -37,10 +37,15 @@ export const ConnectByMessage = ({
         value={installMessage(API_URL)}
         isMessage
         isNext={!isAllowed}
-        help={`When it asks, ${allow}`}
       />
+      <Group>
+        <GroupRow
+          title="Sign in when your bot asks"
+          description={`${allow.charAt(0).toUpperCase()}${allow.slice(1)}`}
+        />
+      </Group>
       <CopyBlock
-        label="Then send it this one"
+        label="Then send it this message"
         name="last message"
         value={FINISH_MESSAGE}
         isMessage
@@ -72,7 +77,7 @@ export const ConnectByAddress = ({ pick }: { pick?: string }) => {
         label="Re:bots address"
         name="address"
         value={`${API_URL}/mcp`}
-        help={`Add this address in your bot's settings. Then ${allow}`}
+        help={`Add this address in your bot's settings. Then sign in ${allow}`}
       />
       <CopyBlock
         label="Then add this skill"

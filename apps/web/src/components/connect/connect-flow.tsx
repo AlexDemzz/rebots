@@ -2,6 +2,7 @@ import { mcpResource } from "@rebots/auth/mcp-grant";
 import {
   CHECK_MESSAGE,
   FINISH_MESSAGE,
+  READ_ANSWERS_MESSAGE,
   WEBHOOK_MESSAGE,
   installMessage,
 } from "@rebots/client/install";
@@ -120,10 +121,10 @@ const Next = ({ className, ...props }: ComponentProps<"div">) => (
 );
 
 const Status = ({ children }: { children: ReactNode }) => (
-  <output className="text-muted-foreground flex gap-2 text-sm">
+  <p className="text-muted-foreground flex gap-2 text-sm">
     <Spinner aria-hidden className="h-lh flex-none" />
     {children}
-  </output>
+  </p>
 );
 
 /** For a bot that said a webhook can wake it. Told otherwise by its owner, it says so to Re:bots, and this step goes. */
@@ -132,10 +133,7 @@ export const WebhookStep = ({ source }: { source: WebhookSource }) => {
   if (hasNone) {
     return (
       <Next key="none" className="items-start">
-        <p className="text-pretty">
-          Send your bot this message. It checks for your answers 3 times a day
-          instead.
-        </p>
+        <p className="text-pretty">Send your bot this message.</p>
         <CopyText value={CHECK_MESSAGE} label="Copy message" isNext autoFocus />
         <Status>Waiting for your bot…</Status>
         <Button variant="secondary" onClick={() => setHasNone(false)}>
@@ -150,15 +148,21 @@ export const WebhookStep = ({ source }: { source: WebhookSource }) => {
         <WebhookPaused
           title="The webhook didn't work"
           reason={source.replyDisabledReason}
+          fix={null}
         />
       ) : (
         <p className="text-pretty">
-          Your bot told you where its webhook URL and key are. Paste both here,
-          so that each answer reaches it at once.
+          Your bot tells you where to find its webhook URL and key. Paste both
+          here, so that each answer reaches it at once.
         </p>
       )}
       {/* Pressed to come back, the button is gone: the focus goes to what it brought. */}
-      <TurnOn source={source} label="Turn on" autoFocus={hasNone === false}>
+      <TurnOn
+        source={source}
+        label="Turn on"
+        fields="outline"
+        autoFocus={hasNone === false}
+      >
         <Button
           type="button"
           variant="secondary"
@@ -170,6 +174,15 @@ export const WebhookStep = ({ source }: { source: WebhookSource }) => {
     </Next>
   );
 };
+
+/** Its answers are settled, and its question is on its way: most often for a few seconds. */
+export const QuestionStep = () => (
+  <Next className="items-start">
+    <Status>Waiting for its test question…</Status>
+    <p className="text-pretty">If it doesn&apos;t come, send this message:</p>
+    <CopyText value={FINISH_MESSAGE} label="Copy last message" isNext={false} />
+  </Next>
+);
 
 /** After its first question. */
 export const Connected = ({
@@ -189,7 +202,7 @@ export const Connected = ({
         Its test question is in your inbox.{" "}
         {works
           ? "Your answer reaches it at once."
-          : "Your answer waits there until your bot checks for it."}
+          : `After you answer, tell your bot “${READ_ANSWERS_MESSAGE}”`}
       </p>
       <Button
         render={

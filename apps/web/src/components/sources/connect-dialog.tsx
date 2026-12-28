@@ -11,6 +11,7 @@ import { useEffect, useRef } from "react";
 import {
   Connected,
   ConnectSteps,
+  QuestionStep,
   WebhookStep,
 } from "@/components/connect/connect-flow";
 import { useConnection } from "@/components/connect/use-connection";
@@ -20,6 +21,13 @@ import { useTrackModal } from "@/lib/modal-open";
 const { setOpen, useOpen } = createDialogStore();
 
 export const openConnect = () => setOpen(true);
+
+const TITLES = {
+  message: "Connect a bot",
+  finish: "Connect a bot",
+  webhook: "One last step",
+  question: "Almost there",
+};
 
 /** Mounted with the dialog, so each opening waits for a new connection. */
 const ConnectContent = () => {
@@ -39,6 +47,9 @@ const ConnectContent = () => {
         return (
           <WebhookStep key={connection.source.id} source={connection.source} />
         );
+      }
+      case "question": {
+        return <QuestionStep />;
       }
       case "connected": {
         return (
@@ -74,7 +85,7 @@ const ConnectContent = () => {
           </div>
         ) : (
           <DialogTitle ref={title} tabIndex={-1}>
-            {step === "webhook" ? "One last step" : "Connect a bot"}
+            {TITLES[connection.step]}
           </DialogTitle>
         )}
       </DialogHeader>
@@ -89,7 +100,8 @@ export const ConnectDialog = () => {
   const open = useOpen();
   useTrackModal(open);
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    // The owner comes back to it from another window: a press beside it must not end what they started.
+    <Dialog open={open} onOpenChange={setOpen} closeOnOutsidePress={false}>
       <DialogContent className="sm:max-w-lg">
         <ConnectContent />
       </DialogContent>

@@ -46,7 +46,7 @@ describe(connectionSince, () => {
         (now) =>
           connectionSince([source(1, 2)], [{ ...now, setUpAt: at(5) }]).step
       )
-    ).toStrictEqual(["finish", "connected"]);
+    ).toStrictEqual(["question", "connected"]);
   });
 
   it.each([

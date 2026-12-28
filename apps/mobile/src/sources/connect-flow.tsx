@@ -1,9 +1,9 @@
 import { connectionNews } from "@rebots/client/connection";
-import { CHECK_MESSAGE } from "@rebots/client/install";
+import { FINISH_MESSAGE, READ_ANSWERS_MESSAGE } from "@rebots/client/install";
 import type { SourceListItem } from "@rebots/client/types";
 import { webhookWorks } from "@rebots/client/webhook";
 import { Stack, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { AccessibilityInfo, Text, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
@@ -28,51 +28,57 @@ const Next = ({ children }: { children: ReactNode }) => (
   </Animated.View>
 );
 
-/** For a bot that said a webhook can wake it. Told otherwise by its owner, it says so to Re:bots, and this step goes. */
+/** For a bot that said a webhook can wake it. */
 const WebhookStep = ({ source }: { source: SourceListItem }) => {
-  const [hasNone, setHasNone] = useState(false);
-  if (hasNone) {
-    return (
-      <GroupedScreen>
-        <Next>
-          <CopyBlock
-            label="Send this message to your bot"
-            name="message"
-            value={CHECK_MESSAGE}
-            isMessage
-            help="It checks for your answers 3 times a day instead."
-          />
-          <Waiting>Waiting for your bot…</Waiting>
-          <Button
-            size="lg"
-            variant="secondary"
-            onPress={() => setHasNone(false)}
-          >
-            Back to the webhook
-          </Button>
-        </Next>
-      </GroupedScreen>
-    );
-  }
+  const router = useRouter();
   return (
     <GroupedForm>
       <Next>
         {source.replyDisabledAt ? (
-          <PausedAlert source={source} title="The webhook didn't work" />
+          <PausedAlert
+            source={source}
+            title="The webhook didn't work"
+            fix={null}
+          />
         ) : (
           <Text className="text-foreground text-base font-normal">
-            Your bot told you where its webhook URL and key are. Paste both
+            Your bot tells you where to find its webhook URL and key. Paste both
             here, so that each answer reaches it at once.
           </Text>
         )}
         <TurnOn source={source} label="Turn on" />
-        <Button size="lg" variant="secondary" onPress={() => setHasNone(true)}>
-          My bot has no webhook
-        </Button>
+        <Group>
+          <GroupRow
+            title="My bot has no webhook"
+            accessory="chevron"
+            onPress={() =>
+              router.navigate({
+                pathname: "/sources/[sourceId]/no-webhook",
+                params: { sourceId: source.id },
+              })
+            }
+          />
+        </Group>
       </Next>
     </GroupedForm>
   );
 };
+
+/** Its answers are settled, and its question is on its way: most often for a few seconds. */
+const QuestionStep = () => (
+  <GroupedScreen>
+    <Next>
+      <Waiting>Waiting for its test question…</Waiting>
+      <CopyBlock
+        label="If it doesn't come, send this message"
+        name="last message"
+        value={FINISH_MESSAGE}
+        isMessage
+        isNext={false}
+      />
+    </Next>
+  </GroupedScreen>
+);
 
 /** After its first question. */
 const Connected = ({
@@ -100,7 +106,7 @@ const Connected = ({
               Its test question is in your inbox.{" "}
               {works
                 ? "Your answer reaches it at once."
-                : "Your answer waits there until your bot checks for it."}
+                : `After you answer, tell your bot “${READ_ANSWERS_MESSAGE}”`}
             </Text>
           </View>
           <Button
@@ -170,6 +176,14 @@ export const ConnectFlow = ({
         <>
           <Stack.Screen options={{ title: "One last step" }} />
           <WebhookStep key={connection.source.id} source={connection.source} />
+        </>
+      );
+    }
+    case "question": {
+      return (
+        <>
+          <Stack.Screen options={{ title: "Almost there" }} />
+          <QuestionStep />
         </>
       );
     }

@@ -52,9 +52,15 @@ export const connectionSince = <Source extends FollowedSource>(
     lastFiledAt &&
     isNew(source, "lastFiledAt") &&
     (!allowedAt || lastFiledAt > allowedAt);
-  return hasAsked
-    ? { step: "connected" as const, source, takesWebhook }
-    : { step: "finish" as const };
+  if (hasAsked) {
+    return { step: "connected" as const, source, takesWebhook };
+  }
+  // Its answers are settled: nothing sends the owner back to the messages.
+  return {
+    step: isNew(source, "setUpAt")
+      ? ("question" as const)
+      : ("finish" as const),
+  };
 };
 
 export type Connection<Source extends FollowedSource> = ReturnType<
@@ -64,6 +70,12 @@ export type Connection<Source extends FollowedSource> = ReturnType<
 /** Said aloud when the step changes: the owner is often in another app by then. */
 export const connectionNews = (connection: Connection<SourceListItem>) => {
   switch (connection.step) {
+    case "finish": {
+      return "Almost there. Now send your bot the last message.";
+    }
+    case "question": {
+      return "Waiting for its test question…";
+    }
     case "webhook": {
       return "Your bot is ready for its webhook";
     }

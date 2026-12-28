@@ -1,5 +1,5 @@
 import { connectionSince } from "@rebots/client/connection";
-import { useQuery } from "@tanstack/react-query";
+import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router";
 import { useState } from "react";
 
@@ -9,9 +9,12 @@ import { useTRPC } from "@/lib/trpc";
 export const useConnection = () => {
   const trpc = useTRPC();
   const isFocused = useIsFocused();
+  // A webhook is saved paused, then tested: until the test ends, that is not news.
+  const isTesting =
+    useIsMutating({ mutationKey: trpc.sources.updateReply.mutationKey() }) > 0;
   const { data, isFetchedAfterMount } = useQuery({
     ...trpc.sources.list.queryOptions(),
-    refetchInterval: isFocused ? 3000 : false,
+    refetchInterval: isFocused && !isTesting ? 3000 : false,
     refetchOnMount: "always",
   });
   // The copy kept on the phone can be days old.

@@ -124,7 +124,7 @@ function DialogTitle({
   return (
     <DialogPrimitive.DialogTitle
       className={cn(
-        "font-heading text-base leading-tight font-medium",
+        "font-heading text-base leading-tight font-medium outline-none",
         className
       )}
       {...props}

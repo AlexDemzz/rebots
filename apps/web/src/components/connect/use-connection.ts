@@ -1,5 +1,5 @@
 import { connectionSince } from "@rebots/client/connection";
-import { useQuery } from "@tanstack/react-query";
+import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { useTRPC } from "@/utils/trpc";
@@ -7,9 +7,12 @@ import { useTRPC } from "@/utils/trpc";
 /** Follows a bot that is being connected, to a new source or to one that was there. */
 export const useConnection = () => {
   const trpc = useTRPC();
+  // A webhook is saved paused, then tested: until the test ends, that is not news.
+  const isTesting =
+    useIsMutating({ mutationKey: trpc.sources.updateReply.mutationKey() }) > 0;
   const { data, isFetchedAfterMount } = useQuery({
     ...trpc.sources.list.queryOptions(),
-    refetchInterval: 3000,
+    refetchInterval: isTesting ? false : 3000,
     refetchOnMount: "always",
   });
   const sources = isFetchedAfterMount ? data : undefined;

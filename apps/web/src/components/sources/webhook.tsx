@@ -36,7 +36,7 @@ import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { TriangleAlertIcon } from "lucide-react";
 import { useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { z } from "zod";
 
 import { MessageLine } from "@/components/connect/message-line";
@@ -82,11 +82,13 @@ export const TurnOn = ({
   onTested,
   label,
   autoFocus,
+  fields,
   children,
 }: {
   source: WebhookSource;
   label: string;
   autoFocus?: boolean;
+  fields?: ComponentProps<typeof Input>["variant"];
   onStart?: () => void;
   onTested?: (message: string) => void;
   children?: ReactNode;
@@ -118,6 +120,7 @@ export const TurnOn = ({
 
   return (
     <form
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
         form.handleSubmit();
@@ -134,6 +137,7 @@ export const TurnOn = ({
                 <Input
                   ref={urlField}
                   id="webhook-url"
+                  variant={fields}
                   autoFocus={autoFocus}
                   type="url"
                   inputMode="url"
@@ -166,6 +170,7 @@ export const TurnOn = ({
                   <FieldLabel htmlFor="webhook-key">Key</FieldLabel>
                   <Input
                     id="webhook-key"
+                    variant={fields}
                     type="password"
                     autoComplete="off"
                     spellCheck={false}
@@ -195,19 +200,23 @@ export const TurnOn = ({
   );
 };
 
+const UNTIL_IT_WORKS = `Until it works, tell your bot “${READ_ANSWERS_MESSAGE}” to give it your answers.`;
+
 export const WebhookPaused = ({
   title = "The webhook is paused",
   reason,
+  fix = UNTIL_IT_WORKS,
 }: {
   title?: string;
   reason: string | null;
+  /** What to do until it works. */
+  fix?: string | null;
 }) => (
   <Alert variant="destructive">
     <TriangleAlertIcon />
     <AlertTitle>{title}</AlertTitle>
     <AlertDescription>
-      {reason ?? "The webhook said it is gone."} Until it works, tell your bot “
-      {READ_ANSWERS_MESSAGE}” to give it your answers.
+      {reason ?? "The webhook said it is gone."} {fix}
     </AlertDescription>
   </Alert>
 );

@@ -26,6 +26,10 @@ const SourcesLayout = () => (
       name="[sourceId]/connect-address"
       options={{ title: "Add by address" }}
     />
+    <Stack.Screen
+      name="[sourceId]/no-webhook"
+      options={{ title: "No webhook" }}
+    />
     <Stack.Screen name="[sourceId]/answers" options={{ title: "Webhook" }} />
   </Stack>
 );

@@ -4,21 +4,25 @@ import { Text, View } from "react-native";
 
 import { Icon } from "@/components/ui/icon";
 
+const UNTIL_IT_WORKS = `Until it works, tell your bot “${READ_ANSWERS_MESSAGE}” to give it your answers.`;
+
 /** Why a webhook gets no answers, until a test arrives. */
 export const PausedAlert = ({
   source,
   title = "The webhook is paused",
+  fix = UNTIL_IT_WORKS,
 }: {
   source: Pick<SourceDetail, "replyDisabledReason">;
   title?: string;
+  /** What to do until it works. */
+  fix?: string | null;
 }) => {
   const reason = source.replyDisabledReason ?? "The webhook said it is gone.";
-  const fix = `Until it works, tell your bot “${READ_ANSWERS_MESSAGE}” to give it your answers.`;
   return (
     <View
       accessible
       accessibilityRole="alert"
-      accessibilityLabel={`${title}. ${reason} ${fix}`}
+      accessibilityLabel={[`${title}.`, reason, fix].filter(Boolean).join(" ")}
       className="bg-danger-fill border-danger-edge flex-row gap-3 rounded-4xl border p-4"
     >
       {/* As high as a line of the title, to stand on its middle. */}
@@ -30,9 +34,11 @@ export const PausedAlert = ({
         <Text className="text-foreground text-sm leading-5 font-normal">
           {reason}
         </Text>
-        <Text className="text-foreground text-sm leading-5 font-normal">
-          {fix}
-        </Text>
+        {fix ? (
+          <Text className="text-foreground text-sm leading-5 font-normal">
+            {fix}
+          </Text>
+        ) : null}
       </View>
     </View>
   );

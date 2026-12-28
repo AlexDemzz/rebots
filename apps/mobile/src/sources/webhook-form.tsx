@@ -28,7 +28,7 @@ const tellTest = ({
   requeued,
 }: {
   ok: boolean;
-  message: string;
+  message?: string;
   requeued: number;
 }) => {
   if (!ok) {
@@ -90,7 +90,12 @@ export const TurnOn = ({
         })
         .catch(() => null);
       if (saved?.test) {
-        tellTest({ ...saved.test, requeued: saved.requeued });
+        // The alert above the fields says why it failed.
+        tellTest({
+          ...saved.test,
+          message: saved.test.ok ? saved.test.message : undefined,
+          requeued: saved.requeued,
+        });
       }
     },
   });
