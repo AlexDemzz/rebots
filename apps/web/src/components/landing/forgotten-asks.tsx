@@ -5,12 +5,12 @@ import { REFUND } from "./asks";
 
 /** One turn of the loop. The robot answers the first and the fourth, and the rest go by. */
 const FEED = [
-  { bot: "travel", question: "Take the 7:40 train?", turn: "-rotate-2" },
-  { bot: "legal", question: "Accept their terms?", turn: "rotate-3" },
-  { bot: "dev", question: "Merge the login fix?", turn: "-rotate-1" },
-  { bot: "hiring", question: "Book the interview?", turn: "rotate-2" },
-  { bot: "data", question: "Drop the old table?", turn: "-rotate-3" },
-  { bot: "ads", question: "Pause the X ads?", turn: "rotate-1" },
+  { question: "Take the 7:40 train?", turn: "-rotate-2" },
+  { question: "Accept their terms?", turn: "rotate-3" },
+  { question: "Merge the login fix?", turn: "-rotate-1" },
+  { question: "Book the interview?", turn: "rotate-2" },
+  { question: "Drop the old table?", turn: "-rotate-3" },
+  { question: "Pause the X ads?", turn: "rotate-1" },
 ] as const;
 
 /**
@@ -88,16 +88,11 @@ export const ForgottenAsks = () => (
     <StampInk />
     <div aria-hidden className="ask-feed">
       <ul className="motion-safe:animate-feed-climb">
-        {TICKETS.map(({ bot, question, turn, position }) => (
+        {TICKETS.map(({ question, turn, position }) => (
           <li key={position} className={cn("h-(--feed-slot)", turn)}>
             <Card variant="torn">
-              <div className="flex items-center justify-between gap-3 py-3 ps-7 pe-6 @md:text-lg/snug">
-                <p>
-                  <span className="text-muted-foreground block text-xs font-normal @md:text-sm">
-                    {bot}
-                  </span>
-                  {question}
-                </p>
+              <div className="flex min-h-17 items-center justify-between gap-3 py-3 ps-7 pe-6 @md:text-lg/snug">
+                <p>{question}</p>
                 <AskMark stamped={STAMPED[position]} />
               </div>
             </Card>
@@ -119,9 +114,6 @@ export const ForgottenAsks = () => (
       <Card variant="torn">
         <div className="flex items-start justify-between gap-3 py-5 ps-8 pe-7 text-xl/snug @md:text-2xl/snug">
           <p>
-            <span className="text-muted-foreground block text-sm font-normal @md:text-base">
-              {REFUND.bot}
-            </span>
             {REFUND.title}
             <strong className="text-waiting-text block">Still waiting.</strong>
           </p>
