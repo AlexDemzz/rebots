@@ -14,6 +14,7 @@ export const useConnection = () => {
     ...trpc.sources.list.queryOptions(),
     refetchInterval: isTesting ? false : 3000,
     refetchOnMount: "always",
+    refetchOnWindowFocus: !isTesting,
   });
   const sources = isFetchedAfterMount ? data : undefined;
   const [before, setBefore] = useState<typeof sources>();

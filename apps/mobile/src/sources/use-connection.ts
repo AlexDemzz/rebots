@@ -16,6 +16,7 @@ export const useConnection = () => {
     ...trpc.sources.list.queryOptions(),
     refetchInterval: isFocused && !isTesting ? 3000 : false,
     refetchOnMount: "always",
+    refetchOnWindowFocus: !isTesting,
   });
   // The copy kept on the phone can be days old.
   const sources = isFetchedAfterMount ? data : undefined;

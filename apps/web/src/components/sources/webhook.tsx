@@ -36,7 +36,7 @@ import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { TriangleAlertIcon } from "lucide-react";
 import { useRef, useState } from "react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { z } from "zod";
 
 import { MessageLine } from "@/components/connect/message-line";
@@ -82,13 +82,11 @@ export const TurnOn = ({
   onTested,
   label,
   autoFocus,
-  fields,
   children,
 }: {
   source: WebhookSource;
   label: string;
   autoFocus?: boolean;
-  fields?: ComponentProps<typeof Input>["variant"];
   onStart?: () => void;
   onTested?: (message: string) => void;
   children?: ReactNode;
@@ -137,7 +135,7 @@ export const TurnOn = ({
                 <Input
                   ref={urlField}
                   id="webhook-url"
-                  variant={fields}
+                  variant="outline"
                   autoFocus={autoFocus}
                   type="url"
                   inputMode="url"
@@ -170,7 +168,7 @@ export const TurnOn = ({
                   <FieldLabel htmlFor="webhook-key">Key</FieldLabel>
                   <Input
                     id="webhook-key"
-                    variant={fields}
+                    variant="outline"
                     type="password"
                     autoComplete="off"
                     spellCheck={false}

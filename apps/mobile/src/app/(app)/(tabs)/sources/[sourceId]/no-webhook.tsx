@@ -22,10 +22,11 @@ const NoWebhookScreen = () => {
   const hasSaidSo =
     data?.find(({ id }) => id === sourceId)?.takesWebhook === false;
   useEffect(() => {
-    if (hasSaidSo) {
+    // Going back acts on the screen in front, which can be the question that just came.
+    if (hasSaidSo && isFocused) {
       router.back();
     }
-  }, [hasSaidSo, router]);
+  }, [hasSaidSo, isFocused, router]);
 
   return (
     <GroupedScreen>

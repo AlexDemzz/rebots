@@ -133,7 +133,7 @@ export const WebhookStep = ({ source }: { source: WebhookSource }) => {
   if (hasNone) {
     return (
       <Next key="none" className="items-start">
-        <p className="text-pretty">Send your bot this message.</p>
+        <p className="text-pretty">Send this message to your bot.</p>
         <CopyText value={CHECK_MESSAGE} label="Copy message" isNext autoFocus />
         <Status>Waiting for your bot…</Status>
         <Button variant="secondary" onClick={() => setHasNone(false)}>
@@ -146,6 +146,8 @@ export const WebhookStep = ({ source }: { source: WebhookSource }) => {
     <Next key="webhook">
       {source.replyDisabledAt ? (
         <WebhookPaused
+          // Another failure is said again.
+          key={source.replyDisabledAt.getTime()}
           title="The webhook didn't work"
           reason={source.replyDisabledReason}
           fix={null}
@@ -157,12 +159,7 @@ export const WebhookStep = ({ source }: { source: WebhookSource }) => {
         </p>
       )}
       {/* Pressed to come back, the button is gone: the focus goes to what it brought. */}
-      <TurnOn
-        source={source}
-        label="Turn on"
-        fields="outline"
-        autoFocus={hasNone === false}
-      >
+      <TurnOn source={source} label="Turn on" autoFocus={hasNone === false}>
         <Button
           type="button"
           variant="secondary"
