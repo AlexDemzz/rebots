@@ -29,7 +29,7 @@ const config: ExpoConfig = {
   name: isDevelopment ? "Re:bots Dev" : "Re:bots",
   owner: "rebots",
   slug: "rebots",
-  version: "0.1.0",
+  version: "1.0",
   scheme: isDevelopment ? "rebots-dev" : "rebots",
   platforms: ["ios", "android"],
   orientation: "portrait",
