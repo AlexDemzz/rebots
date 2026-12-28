@@ -35,7 +35,7 @@ describe("counting items", () => {
       now,
     });
 
-    const none = { needs: 0, snoozed: 0, waiting: 0, done: 0 };
+    const none = { needs: 0, updates: 0, snoozed: 0, waiting: 0, done: 0 };
 
     await expect(countItems(db, "usr_1", now)).resolves.toStrictEqual({
       ...none,

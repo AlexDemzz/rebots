@@ -1,3 +1,4 @@
+import { listInput } from "@rebots/client/paging";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
@@ -19,7 +20,7 @@ export const useNewItemNotifications = () => {
   const access = useNotificationAccess();
   const canNotify = access === "desktop-app" || access === "granted";
   const needs = useQuery({
-    ...trpc.inbox.list.queryOptions({ view: "needs" }),
+    ...trpc.inbox.list.queryOptions(listInput({ view: "needs" })),
     enabled: canNotify,
     refetchInterval: 15_000,
     refetchIntervalInBackground: true,

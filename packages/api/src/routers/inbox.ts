@@ -66,7 +66,7 @@ export const inboxRouter = router({
       z.object({
         view: z.enum(INBOX_VIEWS).default("needs"),
         sourceId: z.string().optional(),
-        limit: z.number().int().min(1).max(200).default(100),
+        limit: z.number().int().min(1).max(1000).default(100),
       })
     )
     .query(async ({ ctx, input }) => {

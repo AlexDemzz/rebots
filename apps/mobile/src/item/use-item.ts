@@ -1,8 +1,9 @@
+import { listInput } from "@rebots/client/paging";
 import type { InboxListItem } from "@rebots/client/types";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
-import { listInput, useInboxPlace } from "@/inbox/place";
+import { useInboxPlace } from "@/inbox/place";
 import { useTRPC } from "@/lib/trpc";
 
 const NO_ITEMS: InboxListItem[] = [];

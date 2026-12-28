@@ -1,3 +1,4 @@
+import { PAGE_SIZE, cutLine, listInput, nextRows } from "@rebots/client/paging";
 import type { InboxListItem, InboxView } from "@rebots/client/types";
 import { Button } from "@rebots/ui/components/button";
 import { Kbd } from "@rebots/ui/components/kbd";
@@ -17,8 +18,8 @@ import {
 } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeftIcon } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import type { ReactNode, Ref } from "react";
 import { z } from "zod";
 
 import { ItemBar } from "@/components/inbox/item-bar";
@@ -27,6 +28,8 @@ import { ItemRow } from "@/components/inbox/item-row";
 import { useInboxHotkeys } from "@/components/inbox/use-inbox-hotkeys";
 import { useTriage } from "@/components/inbox/use-triage";
 import { VIEW_LABEL } from "@/components/inbox/views";
+import type { RowsHandle } from "@/components/inbox/virtual-rows";
+import { VirtualRows } from "@/components/inbox/virtual-rows";
 import { MobileMenu } from "@/components/mobile-menu";
 import { PageTitle } from "@/components/page-header";
 import { PaneScroller } from "@/components/pane";
@@ -35,6 +38,7 @@ import { openConnect } from "@/components/sources/connect-dialog";
 import { SourceTile } from "@/components/sources/source-tile";
 import { useModalOpen } from "@/lib/modal-open";
 import { paneSize, savePaneSize } from "@/lib/pane-layout";
+import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";
 import { trpcErrorCode } from "@/utils/trpc-error";
 
@@ -106,29 +110,50 @@ const ItemList = ({
   selectedId,
   items,
   noSources,
+  more,
+  rowsRef,
 }: {
   view: InboxView;
   source: string | undefined;
   selectedId: string | undefined;
   items: InboxListItem[];
   noSources: boolean;
+  more: ReturnType<typeof useLongList>;
+  rowsRef: Ref<RowsHandle>;
 }) => {
   if (items.length === 0) {
     return <EmptyList view={view} noSources={noSources} />;
   }
   return (
-    <ul className="flex flex-col gap-px">
-      {items.map((entry) => (
-        <ItemRow
-          key={entry.id}
-          item={entry}
-          selected={entry.id === selectedId}
-          render={
-            <Link to="/inbox" search={{ view, source, item: entry.id }} />
-          }
-        />
-      ))}
-    </ul>
+    <>
+      <VirtualRows ref={rowsRef} items={items} selectedId={selectedId}>
+        {(entry, place) => (
+          <ItemRow
+            key={entry.id}
+            place={place}
+            item={entry}
+            selected={entry.id === selectedId}
+            render={
+              <Link to="/inbox" search={{ view, source, item: entry.id }} />
+            }
+          />
+        )}
+      </VirtualRows>
+      {more.next > 0 ? (
+        <Button
+          variant="ghost-muted"
+          size="sm"
+          className="mt-1"
+          aria-disabled={more.isLoading || undefined}
+          onClick={more.handleShow}
+        >
+          Show {more.next} more
+        </Button>
+      ) : null}
+      {more.cut ? (
+        <p className="text-muted-foreground px-2.5 py-2 text-xs">{more.cut}</p>
+      ) : null}
+    </>
   );
 };
 
@@ -364,16 +389,59 @@ const InboxPending = () => {
   );
 };
 
+/** How much of a list is shown. Another view or source starts again from its first page. */
+const useLongList = (view: InboxView, source: string | undefined) => {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const counts = useQuery(trpc.inbox.counts.queryOptions());
+  const [grown, setGrown] = useState({ view, source, limit: PAGE_SIZE });
+  const [isLoading, startLoading] = useTransition();
+  const isSame = grown.view === view && grown.source === source;
+  if (!isSame) {
+    setGrown({ view, source, limit: PAGE_SIZE });
+  }
+  const input = listInput({
+    view,
+    sourceId: source,
+    limit: isSame ? grown.limit : PAGE_SIZE,
+  });
+  return {
+    input,
+    next: nextRows(counts.data, input),
+    cut: cutLine(counts.data, input),
+    isLoading,
+    handleShow: () => {
+      if (isLoading) {
+        return;
+      }
+      const limit = input.limit + PAGE_SIZE;
+      startLoading(async () => {
+        try {
+          // Fetched first, so the rows on screen stay until the longer list is there.
+          await queryClient.query(
+            trpc.inbox.list.queryOptions({ ...input, limit })
+          );
+          setGrown({ view, source, limit });
+        } catch {
+          toast.error("Couldn’t load more. Try again.");
+        }
+      });
+    },
+  };
+};
+
 const InboxPage = () => {
   const { view, source, item: selectedId } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const replyRef = useRef<HTMLTextAreaElement>(null);
+  const rowsRef = useRef<RowsHandle>(null);
   const [snoozeOpen, setSnoozeOpen] = useState(false);
   const modalOpen = useModalOpen();
+  const more = useLongList(view, source);
   const list = useSuspenseQuery({
-    ...trpc.inbox.list.queryOptions({ view, sourceId: source }),
+    ...trpc.inbox.list.queryOptions(more.input),
     refetchInterval: 15_000,
   });
   const sources = useQuery(trpc.sources.list.queryOptions());
@@ -389,17 +457,19 @@ const InboxPage = () => {
   });
 
   const select = (id: string | undefined) => {
-    navigate({ search: (prev) => ({ ...prev, item: id }), replace: true });
+    navigate({
+      search: (prev) => ({ ...prev, item: id }),
+      replace: true,
+      // The router would put the list back where it was, away from the row shown below.
+      resetScroll: false,
+    });
     if (id) {
-      document
-        .querySelector(`#row-${CSS.escape(id)}`)
-        ?.scrollIntoView({ block: "nearest" });
+      rowsRef.current?.reveal(id);
     }
   };
 
   const triage = useTriage({
-    view,
-    sourceId: source,
+    list: more.input,
     items,
     selectedId,
     select,
@@ -511,6 +581,8 @@ const InboxPage = () => {
           selectedId={selectedId}
           items={items}
           noSources={sources.data?.length === 0}
+          more={more}
+          rowsRef={rowsRef}
         />
       }
     >
@@ -533,7 +605,9 @@ export const Route = createFileRoute("/_auth/inbox")({
     const detail = item
       ? queryClient.query(trpc.inbox.get.queryOptions({ id: item })).catch(noop)
       : undefined;
-    const list = trpc.inbox.list.queryOptions({ view, sourceId: source });
+    const list = trpc.inbox.list.queryOptions(
+      listInput({ view, sourceId: source })
+    );
     // Hovering refreshes a list that an answer changed. A click settles for the cached one.
     await queryClient.query(preload ? list : { ...list, staleTime: "static" });
     // Within the inbox the selection moves at once, and a skeleton stands in for the item.

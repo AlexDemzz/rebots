@@ -61,7 +61,7 @@ export const isUnreadUpdate = and(
 export const needsAnswer = (now: Date) =>
   and(viewCondition("needs", now), sql`not (${isUnreadUpdate})`);
 
-/** How many items each view holds, in all and by source. A source without items is left out. */
+/** How many items each view holds, in all and by source. The inbox's updates are counted apart. A source without items is left out. */
 export const countItems = async (
   db: InboxDatabase,
   userId: string,
@@ -73,6 +73,7 @@ export const countItems = async (
     .select({
       sourceId: item.sourceId,
       needs: count(sql`case when ${needsAnswer(now)} then 1 end`),
+      updates: count(sql`case when ${isUnreadUpdate} then 1 end`),
       snoozed: countIn("snoozed"),
       waiting: countIn("waiting"),
       done: countIn("done"),
@@ -80,13 +81,15 @@ export const countItems = async (
     .from(item)
     .where(eq(item.userId, userId))
     .groupBy(item.sourceId);
-  const total = { needs: 0, snoozed: 0, waiting: 0, done: 0 };
+  const total = { needs: 0, updates: 0, snoozed: 0, waiting: 0, done: 0 };
   const bySource: Record<string, typeof total> = {};
   for (const { sourceId, ...counts } of rows) {
     bySource[sourceId] = counts;
-    for (const view of INBOX_VIEWS) {
-      total[view] += counts[view];
-    }
+    total.needs += counts.needs;
+    total.updates += counts.updates;
+    total.snoozed += counts.snoozed;
+    total.waiting += counts.waiting;
+    total.done += counts.done;
   }
   return { ...total, bySource };
 };

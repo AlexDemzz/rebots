@@ -273,6 +273,7 @@ The header holds the wordmark, the GitHub repo, Sign in and Download; sections a
 - **Every row opens with its source's tile**, so every title starts on one edge.
 - **Unread:** an orange marker on the tile's corner and a medium title. **Read:** neither, and a lighter title. The marker never gets a column of its own: read rows would show a hole.
 - **An update** comes after the asks and says "Update" after its bot. Its unread marker is gray: nothing waits on it.
+- **A long list** opens with 100 rows and ends with "Show 100 more", or how many are left. It stops at 1,000 and says so.
 - **Selected:** a `muted` fill, and the tile turns to ink. Never yellow, which would swallow the orange marker and take the color of the suggested answer.
 
 ### Source Tile

@@ -7,6 +7,8 @@ import type { RenderProp } from "@ui-sdk/react/primitive";
 
 import { SourceTile } from "@/components/sources/source-tile";
 
+import type { RowPlace } from "./virtual-rows";
+
 export type ItemRowData = Pick<
   InboxListItem,
   | "id"
@@ -35,10 +37,13 @@ export const ItemRow = ({
   item,
   selected,
   render,
+  place,
 }: {
   item: ItemRowData;
   selected: boolean;
   render: RenderProp;
+  /** In a list that only draws the rows in sight. */
+  place?: RowPlace;
 }) => {
   const open = item.status === "open" || item.status === "snoozed";
   const unread = open && !item.seenAt;
@@ -47,9 +52,13 @@ export const ItemRow = ({
 
   return (
     <li
+      {...place}
       id={`row-${item.id}`}
       data-selected={selected || undefined}
-      className="fine-hover:not-data-selected:bg-muted/50 data-selected:bg-muted has-[:focus-visible]:ring-ring/60 forced-colors:data-selected:outline-highlight relative flex gap-2.5 rounded-2xl px-2.5 py-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset forced-colors:data-selected:outline-2 forced-colors:data-selected:-outline-offset-2"
+      className={cn(
+        "fine-hover:not-data-selected:bg-muted/50 data-selected:bg-muted has-[:focus-visible]:ring-ring/60 forced-colors:data-selected:outline-highlight relative flex gap-2.5 rounded-2xl px-2.5 py-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset forced-colors:data-selected:outline-2 forced-colors:data-selected:-outline-offset-2",
+        place && "absolute inset-x-0 top-(--row-top)"
+      )}
     >
       {/* Every row has a logo, so every text starts on one edge. What is new is a dot on its corner, which takes no room. */}
       <span className="relative mt-1.25 h-fit flex-none">

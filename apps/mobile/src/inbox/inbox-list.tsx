@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Button } from "@/components/ui/button";
 import { PullToRefresh } from "@/components/ui/pull-to-refresh";
 import { haptics } from "@/lib/haptics";
 import { hideSplash } from "@/lib/splash";
@@ -30,6 +31,27 @@ import { EMPTY_COPY } from "./views";
 const isAndroid = process.env.EXPO_OS === "android";
 
 const keyOf = (row: RowData) => row.id;
+
+/** After the last row, the way to more of them. */
+const ListEnd = ({
+  next,
+  cut,
+  isLoading,
+  show,
+}: ReturnType<typeof useInboxList>["more"]) => {
+  if (cut) {
+    return (
+      <Text className="text-muted px-4 py-3 text-sm font-normal">{cut}</Text>
+    );
+  }
+  return next > 0 ? (
+    <View className="p-4">
+      <Button variant="secondary" isDisabled={isLoading} onPress={show}>
+        {isLoading ? "Loading…" : `Show ${next} more`}
+      </Button>
+    </View>
+  ) : null;
+};
 
 /** One view of the inbox as rows. */
 export const InboxList = ({
@@ -123,6 +145,7 @@ export const InboxList = ({
             </View>
           )
         }
+        ListFooterComponent={<ListEnd {...list.more} />}
         renderItem={({ item }: { item: RowData }) => (
           <InboxRow
             row={item}

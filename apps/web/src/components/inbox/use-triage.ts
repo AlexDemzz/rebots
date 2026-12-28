@@ -1,7 +1,8 @@
 import { wakeLabel } from "@rebots/client/format";
+import type { listInput } from "@rebots/client/paging";
 import { markAdvanced, routeLine, unsentReplies } from "@rebots/client/triage";
 import type { Triage, TriageTarget } from "@rebots/client/triage";
-import type { InboxListItem, InboxView } from "@rebots/client/types";
+import type { InboxListItem } from "@rebots/client/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -14,8 +15,8 @@ const fail = (rollback: () => void) => (error: { message: string }) => {
 };
 
 export const useTriage = (input: {
-  view: InboxView;
-  sourceId: string | undefined;
+  /** What the list on screen was asked with. */
+  list: ReturnType<typeof listInput>;
   items: InboxListItem[];
   selectedId: string | undefined;
   select: (id: string | undefined) => void;
@@ -23,10 +24,7 @@ export const useTriage = (input: {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [undoStack, setUndoStack] = useState<string[]>([]);
-  const listKey = trpc.inbox.list.queryKey({
-    view: input.view,
-    sourceId: input.sourceId,
-  });
+  const listKey = trpc.inbox.list.queryKey(input.list);
 
   const refresh = () =>
     Promise.all([
