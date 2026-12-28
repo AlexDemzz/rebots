@@ -6,7 +6,7 @@ import type { ItemTools } from "./use-item-tools";
 /** What can be done with an ask besides answering it, where the system draws no buttons of its own. */
 export const ItemButtons = ({
   item,
-  isAnswerable,
+  canPutOff,
   onOpen,
   onPickTime,
   onDismiss,
@@ -22,7 +22,7 @@ export const ItemButtons = ({
         <Icon name="open" />
       </Button>
     ) : null}
-    {isAnswerable ? (
+    {canPutOff ? (
       <>
         <Button
           isIconOnly

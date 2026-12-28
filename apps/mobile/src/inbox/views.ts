@@ -1,17 +1,39 @@
-import type { InboxView } from "@rebots/client/types";
+import { countOf } from "@rebots/client/format";
+import type { InboxCounts, InboxView } from "@rebots/client/types";
 
-/** The inbox's views, in the order of their tabs. */
+/** The inbox, then where its items go. In the order of the menu, as in the web's sidebar. */
 export const VIEWS = [
-  { view: "needs", label: "Needs you" },
-  { view: "snoozed", label: "Snoozed" },
-  { view: "waiting", label: "Waiting" },
-  { view: "done", label: "Done" },
-] as const satisfies { view: InboxView; label: string }[];
+  { view: "needs", label: "Inbox", icon: "inbox", symbol: "tray" },
+  { view: "snoozed", label: "Snoozed", icon: "snooze", symbol: "moon.zzz" },
+  {
+    view: "waiting",
+    label: "Waiting on bots",
+    icon: "waiting",
+    symbol: "hourglass",
+  },
+  { view: "done", label: "Done", icon: "done", symbol: "checkmark.circle" },
+] as const satisfies {
+  view: InboxView;
+  label: string;
+  icon: string;
+  symbol: string;
+}[];
+
+/** What a view holds, in words. What is done only piles up, so its total is left out. */
+export const holds = (counts: InboxCounts | undefined, view: InboxView) => {
+  const count = counts?.[view] ?? 0;
+  if (count === 0 || view === "done") {
+    return;
+  }
+  return view === "waiting"
+    ? countOf(count, "answer", "answers")
+    : countOf(count, "ask", "asks");
+};
 
 export const EMPTY_COPY: Record<InboxView, { title: string; body: string }> = {
   needs: {
-    title: "Nothing needs you",
-    body: "New asks from your bots land here.",
+    title: "All clear",
+    body: "New asks and updates from your bots land here.",
   },
   snoozed: {
     title: "Nothing snoozed",

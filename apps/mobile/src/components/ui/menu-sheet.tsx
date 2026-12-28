@@ -34,12 +34,15 @@ export const MenuSheet = ({
 
 export const MenuSheetItem = ({
   icon,
+  value,
   isSelected,
   children,
   onPress,
 }: {
   icon: ReactNode;
   /** Given when the rows are one choice among several. */
+  /** What it holds, at the end of the row. */
+  value?: string;
   isSelected?: boolean;
   children: string;
   onPress: () => void;
@@ -56,6 +59,11 @@ export const MenuSheetItem = ({
     <Text className="text-foreground flex-1 text-base font-normal">
       {children}
     </Text>
+    {value ? (
+      <Text className="text-muted text-sm font-normal tabular-nums">
+        {value}
+      </Text>
+    ) : null}
     {isSelected ? <Icon name="check" size={20} /> : null}
   </Pressable>
 );

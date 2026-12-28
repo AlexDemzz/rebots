@@ -9,7 +9,7 @@ import type { ItemTools } from "./use-item-tools";
 /** What can be done with an item besides answering it, at the end of its bar. */
 export const ItemToolbar = ({
   item,
-  isAnswerable,
+  canPutOff,
   onOpen,
   onSnooze,
   onPickTime,
@@ -28,7 +28,7 @@ export const ItemToolbar = ({
       <Stack.Toolbar.Menu
         accessibilityLabel="Snooze"
         icon="moon.zzz"
-        hidden={!isAnswerable}
+        hidden={!canPutOff}
       >
         {presets.map(({ label, at }) => (
           <Stack.Toolbar.MenuAction
@@ -66,7 +66,7 @@ export const ItemToolbar = ({
       <Stack.Toolbar.Button
         accessibilityLabel="Dismiss"
         icon="xmark"
-        hidden={!isAnswerable}
+        hidden={!canPutOff}
         disabled={!onDismiss}
         onPress={onDismiss}
       />

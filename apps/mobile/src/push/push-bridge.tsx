@@ -5,7 +5,7 @@ import { useEffect, useEffectEvent } from "react";
 
 import { noteNotificationTap } from "@/analytics/openings";
 import { hasLeaving } from "@/inbox/leaving";
-import { goToPlace } from "@/inbox/place";
+import { goHome } from "@/inbox/place";
 import { useTRPC } from "@/lib/trpc";
 import { getSelected } from "@/panes/selected";
 import { useOpenItem } from "@/panes/use-open-item";
@@ -117,7 +117,7 @@ const useIncoming = () => {
       if (isOnScreen(itemId)) {
         return;
       }
-      goToPlace({ view: "needs", sourceId: undefined });
+      goHome();
       router.dismissTo("/");
       if (itemId) {
         openItem(itemId);

@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 
 import { selectItem } from "@/panes/selected";
 
-/** Which list the inbox shows. The item screen walks through the same one. */
+/** Which list the inbox shows. The item screen walks through the same one. Only the inbox itself is shown by source. */
 export interface InboxPlace {
   view: InboxView;
   sourceId: string | undefined;
@@ -17,7 +17,9 @@ export const listInput = ({ view, sourceId }: InboxPlace) => ({
   limit: 200,
 });
 
-let place: InboxPlace = { view: "needs", sourceId: undefined };
+const HOME: InboxPlace = { view: "needs", sourceId: undefined };
+
+let place = HOME;
 const listeners = new Set<() => void>();
 
 const subscribe = (listener: () => void) => {
@@ -29,9 +31,12 @@ const getPlace = () => place;
 
 export const useInboxPlace = () => useSyncExternalStore(subscribe, getPlace);
 
-export const goToPlace = (next: Partial<InboxPlace>) => {
+export const isHome = ({ view, sourceId }: InboxPlace) =>
+  view === HOME.view && sourceId === HOME.sourceId;
+
+export const goToPlace = (next: InboxPlace) => {
   const previous = place;
-  place = { ...place, ...next };
+  place = next;
   if (place.view === previous.view && place.sourceId === previous.sourceId) {
     return;
   }
@@ -41,3 +46,5 @@ export const goToPlace = (next: Partial<InboxPlace>) => {
     listener();
   }
 };
+
+export const goHome = () => goToPlace(HOME);

@@ -1,6 +1,6 @@
 import { relativeTime, shortTime } from "@rebots/client/format";
 import { READ_ANSWERS_MESSAGE } from "@rebots/client/install";
-import { outcomeLine } from "@rebots/client/outcome";
+import { isReadUpdate, outcomeLine } from "@rebots/client/outcome";
 import type { ItemDetailData } from "@rebots/client/types";
 import { Link } from "expo-router";
 import type { ReactNode } from "react";
@@ -95,7 +95,8 @@ export const Outcome = ({
 }) => {
   const canStillUndo = useIsAhead(item.undoUntil);
   const line = outcomeLine({ ...item, sourceName: item.source.name });
-  const canUndo = item.status === "answered" && canStillUndo;
+  const canUndo =
+    (item.status === "answered" || isReadUpdate(item)) && canStillUndo;
   const canClose = item.status === "answered" || item.status === "delivered";
 
   return (

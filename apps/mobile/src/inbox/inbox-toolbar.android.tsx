@@ -1,58 +1,92 @@
-import FilterList from "@expo/material-symbols/filter_list.xml";
-import type { SourceListItem } from "@rebots/client/types";
+import ArrowBack from "@expo/material-symbols/arrow_back.xml";
+import Menu from "@expo/material-symbols/menu.xml";
+import type { InboxCounts, SourceListItem } from "@rebots/client/types";
 import { Stack } from "expo-router";
 import type { BottomSheetRef } from "heroui-native/bottom-sheet";
-import { useRef } from "react";
-import { View } from "react-native";
+import { useEffect, useRef } from "react";
+import { BackHandler, View } from "react-native";
 
 import { Icon } from "@/components/ui/icon";
 import { MenuSheet, MenuSheetItem } from "@/components/ui/menu-sheet";
 import { SourceTile } from "@/components/ui/source-tile";
 
-/** Picks whose asks are listed. */
+import { goHome, goToPlace, isHome } from "./place";
+import type { InboxPlace } from "./place";
+import { VIEWS, holds } from "./views";
+
+/** Leads to the other views and to the inbox of one source, and back. */
 export const InboxToolbar = ({
   sources,
-  selected,
-  onSelect,
+  counts,
+  place,
 }: {
   sources: SourceListItem[];
-  selected: string | undefined;
-  onSelect: (id: string | undefined) => void;
+  counts: InboxCounts | undefined;
+  place: InboxPlace;
 }) => {
   const sheet = useRef<BottomSheetRef>(null);
-  const pick = (id: string | undefined) => () => {
+  const isAway = !isHome(place);
+  const go = (next: InboxPlace) => () => {
     sheet.current?.dismiss();
-    onSelect(id);
+    goToPlace(next);
   };
+
+  // The system's back gesture leaves the view first, and the app after it.
+  useEffect(() => {
+    if (!isAway) {
+      return;
+    }
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      () => {
+        goHome();
+        return true;
+      }
+    );
+    return () => subscription.remove();
+  }, [isAway]);
+
   return (
     <>
+      <Stack.Toolbar placement="left">
+        <Stack.Toolbar.Button
+          accessibilityLabel="Back to the inbox"
+          icon={ArrowBack}
+          hidden={!isAway}
+          onPress={goHome}
+        />
+      </Stack.Toolbar>
       <Stack.Toolbar placement="right">
         <Stack.Toolbar.Button
-          accessibilityLabel="Filter by source"
-          icon={FilterList}
+          accessibilityLabel="Views and sources"
+          icon={Menu}
           onPress={() => {
             sheet.current?.present();
           }}
         />
       </Stack.Toolbar>
-      <MenuSheet ref={sheet} title="Show asks from">
-        <MenuSheetItem
-          icon={
-            <View className="size-9 items-center justify-center">
-              <Icon name="inbox" size={22} color="muted" />
-            </View>
-          }
-          isSelected={selected === undefined}
-          onPress={pick(undefined)}
-        >
-          All inboxes
-        </MenuSheetItem>
+      <MenuSheet ref={sheet} title="Go to">
+        {VIEWS.map(({ view, label, icon }) => (
+          <MenuSheetItem
+            key={view}
+            icon={
+              <View className="size-9 items-center justify-center">
+                <Icon name={icon} size={22} color="muted" />
+              </View>
+            }
+            value={holds(counts, view)}
+            isSelected={place.view === view && !place.sourceId}
+            onPress={go({ view, sourceId: undefined })}
+          >
+            {label}
+          </MenuSheetItem>
+        ))}
         {sources.map((source) => (
           <MenuSheetItem
             key={source.id}
             icon={<SourceTile source={source} />}
-            isSelected={selected === source.id}
-            onPress={pick(source.id)}
+            isSelected={place.sourceId === source.id}
+            onPress={go({ view: "needs", sourceId: source.id })}
           >
             {source.name}
           </MenuSheetItem>

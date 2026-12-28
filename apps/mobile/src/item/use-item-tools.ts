@@ -20,7 +20,8 @@ export const useItemTools = (id: string) => {
   const page = known.openUrl;
   return {
     item: known,
-    isAnswerable: isAnswerable(known),
+    /** An update is read or replied to, and never put off. */
+    canPutOff: isAnswerable(known) && !known.series,
     /** Missing when the bot gave no page. */
     onOpen: page ? () => openUrl(page) : undefined,
     onSnooze: (until: Date | null) => {

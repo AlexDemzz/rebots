@@ -31,20 +31,33 @@ describe(swipeAnswer, () => {
 
 describe(swipeSnooze, () => {
   it("waits until tomorrow morning", () => {
-    expect(swipeSnooze({ expiresAt: null }, NOW)?.until).toStrictEqual(
-      new Date(2026, 11, 24, 9)
-    );
+    expect(
+      swipeSnooze({ series: null, expiresAt: null }, NOW)?.until
+    ).toStrictEqual(new Date(2026, 11, 24, 9));
   });
 
   it("comes back before a deadline that falls earlier", () => {
-    const until = swipeSnooze({ expiresAt: inHours(3) }, NOW)?.until;
+    const until = swipeSnooze(
+      { series: null, expiresAt: inHours(3) },
+      NOW
+    )?.until;
 
     expect(until?.getTime()).toBeLessThan(inHours(3).getTime());
   });
 
+  it("never puts off an update", () => {
+    expect(
+      swipeSnooze({ series: "daily-recap", expiresAt: null }, NOW)
+    ).toBeNull();
+  });
+
   it("refuses when the deadline is too close or already past", () => {
-    expect(swipeSnooze({ expiresAt: inHours(0.05) }, NOW)).toBeNull();
-    expect(swipeSnooze({ expiresAt: inHours(-1) }, NOW)).toBeNull();
+    expect(
+      swipeSnooze({ series: null, expiresAt: inHours(0.05) }, NOW)
+    ).toBeNull();
+    expect(
+      swipeSnooze({ series: null, expiresAt: inHours(-1) }, NOW)
+    ).toBeNull();
   });
 });
 

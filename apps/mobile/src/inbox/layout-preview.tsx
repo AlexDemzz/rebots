@@ -50,7 +50,7 @@ const Tiny = ({ children, isBot }: { children: string; isBot?: boolean }) => (
 
 const Row = ({ ask }: { ask: Ask }) => (
   <View className="flex-row items-center gap-2 px-2.5 py-1.5">
-    <SourceTile source={{ name: ask.bot, logo: ask.logo }} size="sm" isUnread />
+    <SourceTile source={{ name: ask.bot, logo: ask.logo }} size="sm" unread="ask" />
     <View className="flex-1">
       <Tiny>{ask.question}</Tiny>
       <Tiny isBot>{ask.bot}</Tiny>

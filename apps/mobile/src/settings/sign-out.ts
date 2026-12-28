@@ -1,6 +1,6 @@
 import * as Notifications from "expo-notifications";
 
-import { goToPlace } from "@/inbox/place";
+import { goHome } from "@/inbox/place";
 import { authClient } from "@/lib/auth-client";
 import { defer } from "@/lib/defer";
 import { clearQueryCache } from "@/lib/query-client";
@@ -17,7 +17,7 @@ const withinLimit = async (work: Promise<void>) => {
 
 /** Leaves nothing of the account on the phone, once its session is gone. */
 export const forgetAccount = async () => {
-  goToPlace({ view: "needs", sourceId: undefined });
+  goHome();
   Notifications.clearLastNotificationResponse();
   await Promise.allSettled([
     clearQueryCache(),

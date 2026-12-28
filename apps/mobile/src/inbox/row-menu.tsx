@@ -26,17 +26,25 @@ export const RowMenu = ({
   };
   return (
     <MenuSheet ref={ref} title={row?.title}>
+      {row?.isUpdate ? null : (
+        <MenuSheetItem
+          icon={<Icon name="snooze" size={22} color="muted" />}
+          onPress={choose(onSnooze)}
+        >
+          Snooze
+        </MenuSheetItem>
+      )}
       <MenuSheetItem
-        icon={<Icon name="snooze" size={22} color="muted" />}
-        onPress={choose(onSnooze)}
-      >
-        Snooze
-      </MenuSheetItem>
-      <MenuSheetItem
-        icon={<Icon name="dismiss" size={22} color="muted" />}
+        icon={
+          <Icon
+            name={row?.isUpdate ? "check" : "dismiss"}
+            size={22}
+            color="muted"
+          />
+        }
         onPress={choose(onDismiss)}
       >
-        Dismiss
+        {row?.isUpdate ? "Got it" : "Dismiss"}
       </MenuSheetItem>
     </MenuSheet>
   );

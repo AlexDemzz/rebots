@@ -67,7 +67,7 @@ export const DeckCard = ({
             </Text>
           ) : (
             <Text numberOfLines={1} className="text-muted text-sm font-normal">
-              {item.sourceName}
+              {item.series ? `Update via ${item.sourceName}` : item.sourceName}
             </Text>
           )}
         </View>
@@ -83,14 +83,16 @@ export const DeckCard = ({
               <Icon name="write" size={18} color="muted" />
             </Button>
           ) : null}
-          <Button
-            isIconOnly
-            variant="ghost-muted"
-            accessibilityLabel="Snooze"
-            onPress={() => onSnooze(item.id)}
-          >
-            <Icon name="snooze" size={19} color="muted" />
-          </Button>
+          {item.series ? null : (
+            <Button
+              isIconOnly
+              variant="ghost-muted"
+              accessibilityLabel="Snooze"
+              onPress={() => onSnooze(item.id)}
+            >
+              <Icon name="snooze" size={19} color="muted" />
+            </Button>
+          )}
         </View>
       </View>
       {settled && item.expiresAt ? (

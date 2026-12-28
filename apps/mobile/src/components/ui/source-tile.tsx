@@ -43,12 +43,12 @@ const SIZE = {
 export const SourceTile = ({
   source,
   size = "md",
-  isUnread = false,
+  unread,
 }: {
   source: SourceIdentity;
   size?: keyof typeof SIZE;
-  /** The orange marker sits on the tile's corner, never in a column of its own. */
-  isUnread?: boolean;
+  /** The marker of what is new, on the tile's corner and never in a column of its own. Orange for an ask, gray for an update, which nothing waits on. */
+  unread?: "ask" | "update";
 }) => {
   const logo = source.logo ? LOGOS[source.logo] : undefined;
   return (
@@ -78,8 +78,15 @@ export const SourceTile = ({
           </Text>
         )}
       </View>
-      {isUnread ? (
-        <View className="waiting-marker absolute -end-1 -top-1 size-3" />
+      {unread ? (
+        <View
+          className={cn(
+            "absolute -end-1 -top-1 size-3",
+            unread === "ask"
+              ? "waiting-marker"
+              : "border-surface bg-muted rounded-full border-2"
+          )}
+        />
       ) : null}
     </View>
   );

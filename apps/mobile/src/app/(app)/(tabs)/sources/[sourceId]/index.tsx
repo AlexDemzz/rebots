@@ -9,7 +9,7 @@ import { confirm } from "@/components/ui/confirm";
 import { Group, GroupRow } from "@/components/ui/group";
 import { GroupedScreen } from "@/components/ui/grouped-screen";
 import { SourceTile } from "@/components/ui/source-tile";
-import { goToPlace } from "@/inbox/place";
+import { goHome, goToPlace } from "@/inbox/place";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/lib/trpc";
 import { useNow } from "@/lib/use-now";
@@ -31,7 +31,7 @@ const DisconnectRow = ({ source }: { source: SourceDetail }) => {
   const remove = useMutation(
     trpc.sources.delete.mutationOptions({
       onSuccess: async () => {
-        goToPlace({ sourceId: undefined });
+        goHome();
         router.dismissTo("/sources");
         queryClient.setQueryData(trpc.sources.list.queryKey(), (sources) =>
           sources?.filter(({ id }) => id !== source.id)

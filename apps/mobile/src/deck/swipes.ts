@@ -27,11 +27,14 @@ export const swipeAnswer = (
   return suggested ? { action: suggested.id, label: suggested.label } : null;
 };
 
-/** To the left: tomorrow morning, or just before the deadline when that comes first. */
+/** To the left: tomorrow morning, or just before the deadline when that comes first. An update is read or replied to, and never put off. */
 export const swipeSnooze = (
-  item: Pick<InboxListItem, "expiresAt">,
+  item: Pick<InboxListItem, "expiresAt" | "series">,
   now: Date
 ): SwipeSnooze | null => {
+  if (item.series) {
+    return null;
+  }
   const tomorrow = tomorrowMorning(now);
   const latest = item.expiresAt ? latestSnooze(item.expiresAt, now) : tomorrow;
   if (!latest) {

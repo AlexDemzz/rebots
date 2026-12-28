@@ -4,7 +4,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import type { BottomSheetRef } from "heroui-native/bottom-sheet";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ReactElement } from "react";
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -18,6 +17,7 @@ import { selectItem, useSelectedItem } from "@/panes/selected";
 import { useOpenItem } from "@/panes/use-open-item";
 import { usePanes } from "@/panes/use-panes";
 
+import { Elsewhere } from "./elsewhere";
 import { InboxRow } from "./inbox-row";
 import { useInboxPlace } from "./place";
 import { toRows } from "./row-data";
@@ -32,7 +32,7 @@ const isAndroid = process.env.EXPO_OS === "android";
 const keyOf = (row: RowData) => row.id;
 
 /** One view of the inbox as rows. */
-export const InboxList = ({ header }: { header: ReactElement }) => {
+export const InboxList = () => {
   const trpc = useTRPC();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -93,16 +93,18 @@ export const InboxList = ({ header }: { header: ReactElement }) => {
         contentInsetAdjustmentBehavior="automatic"
         onLoad={hideSplash}
         refreshControl={<PullToRefresh onPull={() => list.refetch()} />}
-        ListHeaderComponent={header}
         ListEmptyComponent={
           list.isPending ? null : (
-            <View className="gap-1 px-4 py-6">
-              <Text className="text-foreground text-base font-medium">
-                {empty.title}
-              </Text>
-              <Text className="text-muted text-base font-normal">
-                {empty.body}
-              </Text>
+            <View className="gap-6 px-4 py-6">
+              <View className="gap-1">
+                <Text className="text-foreground text-base font-medium">
+                  {empty.title}
+                </Text>
+                <Text className="text-muted text-base font-normal">
+                  {empty.body}
+                </Text>
+              </View>
+              {place.view === "needs" ? <Elsewhere /> : null}
             </View>
           )
         }

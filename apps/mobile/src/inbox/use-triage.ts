@@ -53,7 +53,7 @@ export const useTriage = ({
     }
     const counts = queryClient.getQueryData(countsKey);
     const row = places[0]?.row;
-    if (counts && row?.status === "open") {
+    if (counts && row?.status === "open" && !row.series) {
       queryClient.setQueryData(countsKey, {
         ...counts,
         needs: Math.max(0, counts.needs - 1),
@@ -169,7 +169,7 @@ export const useTriage = ({
         }),
       ({ item, undoUntil }) => {
         unsentReplies.delete(target.id);
-        if (method && action !== "dismissed") {
+        if (method && action !== "dismissed" && item.answer) {
           count("answer_sent", { method });
         }
         // Opened again before it is fetched, it must not ask for an answer it has.
@@ -177,7 +177,7 @@ export const useTriage = ({
           trpc.inbox.get.queryKey({ id: target.id }),
           (detail) => detail && { ...detail, ...item, undoUntil }
         );
-        const label = item.answer?.actionLabel ?? (text ? "Reply" : "Answer");
+        const label = item.answer?.actionLabel ?? (text ? "Reply" : "Got it");
         toast.info({
           title: `${label} · ${target.bot}`,
           // One line, as tall as the header it covers: the next question is right under it. Where
@@ -216,7 +216,7 @@ export const useTriage = ({
       () => sendSnooze({ id: target.id, until }),
       (row) => {
         if (!row.snoozedUntil) {
-          toast.info({ title: "Back in Needs you" });
+          toast.info({ title: "Back in your inbox" });
           return;
         }
         count("snoozed", {});

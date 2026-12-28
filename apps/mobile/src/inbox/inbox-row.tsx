@@ -9,10 +9,17 @@ import { TONE_CLASS } from "@/theme/tones";
 import { isSameRow } from "./row-data";
 import type { RowData } from "./row-data";
 
+const unreadOf = (row: RowData) => {
+  if (!row.isUnread) {
+    return;
+  }
+  return row.isUpdate ? "update" : "ask";
+};
+
 const RowContent = ({ row }: { row: RowData }) => (
   <>
     <View className="pt-0.5">
-      <SourceTile source={row.source} isUnread={row.isUnread} />
+      <SourceTile source={row.source} unread={unreadOf(row)} />
     </View>
     <View className="flex-1 gap-0.5">
       <View className="flex-row items-baseline gap-3">
@@ -39,6 +46,9 @@ const RowContent = ({ row }: { row: RowData }) => (
           >
             {row.bot}
           </Text>
+          {row.isUpdate ? (
+            <Text className="text-muted text-sm font-normal">Update</Text>
+          ) : null}
         </View>
         {row.due ? (
           <Text
@@ -68,6 +78,7 @@ const labelOf = (row: RowData) =>
     row.isUnread ? "Unread" : null,
     row.title,
     `${row.bot} via ${row.source.name}`,
+    row.isUpdate ? "Update" : null,
     row.due?.text,
     row.outcome?.text,
     row.age,
@@ -128,14 +139,22 @@ const Row = ({
   return (
     <Link href={href} onPress={open} asChild>
       <Link.Trigger>{press}</Link.Trigger>
-      <Link.Menu>
-        <Link.MenuAction icon="moon.zzz" onPress={() => onSnooze(row.id)}>
-          Snooze
-        </Link.MenuAction>
-        <Link.MenuAction icon="xmark" onPress={() => onDismiss(row.id)}>
-          Dismiss
-        </Link.MenuAction>
-      </Link.Menu>
+      {row.isUpdate ? (
+        <Link.Menu>
+          <Link.MenuAction icon="checkmark" onPress={() => onDismiss(row.id)}>
+            Got it
+          </Link.MenuAction>
+        </Link.Menu>
+      ) : (
+        <Link.Menu>
+          <Link.MenuAction icon="moon.zzz" onPress={() => onSnooze(row.id)}>
+            Snooze
+          </Link.MenuAction>
+          <Link.MenuAction icon="xmark" onPress={() => onDismiss(row.id)}>
+            Dismiss
+          </Link.MenuAction>
+        </Link.Menu>
+      )}
     </Link>
   );
 };

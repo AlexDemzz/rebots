@@ -11,9 +11,9 @@ import { Deck } from "@/deck/deck";
 import { InboxList } from "@/inbox/inbox-list";
 import { InboxToolbar } from "@/inbox/inbox-toolbar";
 import { useInboxLayout } from "@/inbox/layout";
-import { goToPlace, useInboxPlace } from "@/inbox/place";
+import { useInboxPlace } from "@/inbox/place";
 import { useInboxList } from "@/inbox/use-inbox-list";
-import { ViewSwitch } from "@/inbox/view-switch";
+import { VIEWS } from "@/inbox/views";
 import { hideSplash } from "@/lib/splash";
 import { useTRPC } from "@/lib/trpc";
 import { usePanes } from "@/panes/use-panes";
@@ -25,7 +25,7 @@ import { CARDS_HEADER, TAB_ROOT } from "@/theme/screen-options";
 const BOTTOM = { bottom: process.env.EXPO_OS === "ios" };
 const FILL = { flex: 1 };
 
-/** What needs the owner, as a pile of cards. The other views have nothing to answer: they stay lists. */
+/** The inbox as a pile of cards. The other views have nothing to go through: they stay lists. */
 const CardsInbox = ({ sourceId }: { sourceId: string | undefined }) => {
   const list = useInboxList({ view: "needs", sourceId });
   const isReady = Boolean(list.data) || list.isError;
@@ -43,7 +43,6 @@ const CardsInbox = ({ sourceId }: { sourceId: string | undefined }) => {
           !isTitleLeading && "max-w-160"
         )}
       >
-        <ViewSwitch />
         {/* The one that counts the tab bar, which lies over the page on iOS. */}
         <SafeAreaView edges={BOTTOM} style={FILL}>
           {list.data ? <Deck sourceId={sourceId} /> : null}
@@ -66,16 +65,13 @@ const InboxScreen = () => {
     isSuccess,
     isFetchedAfterMount,
   } = useQuery(trpc.sources.list.queryOptions());
+  const { data: counts } = useQuery(trpc.inbox.counts.queryOptions());
   useAskConsent(isSuccess && isFetchedAfterMount);
   const paper = String(useCSSVariable("--color-background"));
   const source = sources.find(({ id }) => id === place.sourceId);
   return (
     <>
-      {isPile ? (
-        <CardsInbox sourceId={place.sourceId} />
-      ) : (
-        <InboxList header={<ViewSwitch />} />
-      )}
+      {isPile ? <CardsInbox sourceId={place.sourceId} /> : <InboxList />}
       <Stack.Screen
         options={{
           ...(isPile ? CARDS_HEADER : TAB_ROOT),
@@ -86,14 +82,12 @@ const InboxScreen = () => {
           headerLargeStyle: isPile ? { backgroundColor: paper } : undefined,
           // On an iPhone Duo the header starts below the top, and this shows above it.
           contentStyle: isPile ? { backgroundColor: paper } : undefined,
-          title: source?.name ?? "Inbox",
+          title:
+            source?.name ??
+            VIEWS.find(({ view }) => view === place.view)?.label,
         }}
       />
-      <InboxToolbar
-        sources={sources}
-        selected={place.sourceId}
-        onSelect={(sourceId) => goToPlace({ sourceId })}
-      />
+      <InboxToolbar sources={sources} counts={counts} place={place} />
     </>
   );
 };
