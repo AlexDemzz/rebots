@@ -1,1 +1,1 @@
-agent,assistant,approval,approve,notification,mcp,automation,workflow,todo,decision,triage,coding
+mcp,coding,notification,agentic,approve,human,loop,remote,task,alert,workflow,decision,hub,todo
