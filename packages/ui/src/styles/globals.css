@@ -596,11 +596,11 @@
 }
 /* --- Agent marquee: end --- */
 
-/* --- Landing tickets: start (apps/web/src/components/landing/torn-asks.tsx and
-   refused-bundle.tsx) ---
+/* --- Landing tickets: start (apps/web/src/components/landing/forgotten-asks.tsx,
+   default-applies.tsx and refused-bundle.tsx) ---
    Paper drawn to sit beside the riso illustrations. A ticket is a shape of ink with the
    same shape in paper inside it, both bitten by the same notches, so the outline follows
-   the bites. `data-torn` tears its head or its foot; the teeth are sized from the nearest
+   the bites. `data-torn="foot"` tears its foot; the teeth are sized from the nearest
    container, which the ticket spans. */
 @utility ticket-paper {
   --ticket-bite: 11px;
@@ -651,51 +651,15 @@
       )
       50% 100% / calc(100cqi / 26) 100% repeat-x;
   }
-
-  &[data-torn="head"] {
-    --ticket-bite: 9px;
-  }
-
-  &[data-torn="head"]::before,
-  &[data-torn="head"]::after {
-    --teeth: conic-gradient(
-        from 135deg at top,
-        transparent,
-        #000 1deg 89deg,
-        transparent 90deg
-      )
-      50% 0 / calc(100cqi / 26) 100% repeat-x;
-  }
 }
 
-/* A numbered ask on a ticket: the question, then its mark. The number is the list's own,
-   drawn here so it hangs beside the first line. */
-@utility ask-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 0.75rem;
-  min-block-size: 3.75rem;
-  margin-inline: 1.75rem 1.5rem;
-  padding-block: 0.5rem;
-  counter-increment: list-item;
-
-  [data-torn="foot"] & {
-    border-block-start: 2px dashed oklch(0 0 none / 0.3);
-  }
-
-  & > :first-child {
-    position: relative;
-    padding-inline-start: 1.625rem;
-
-    &::before {
-      content: counter(list-item) ".";
-      position: absolute;
-      inset: 0 auto auto 0;
-      font-variant-numeric: tabular-nums;
-    }
-  }
+/* The window on the feed of questions: five of them, fading in and out at its ends. The
+   padding keeps their tilted corners inside the mask. */
+@utility ask-feed {
+  block-size: calc(var(--feed-slot) * 5);
+  padding-inline: 0.5rem;
+  overflow: clip;
+  mask-image: linear-gradient(transparent, #000 18% 86%, transparent);
 }
 
 @utility stamp-mark {
@@ -713,8 +677,15 @@
 
 /* The loops hold each position and jump to the next, like the stop-motion scenes. */
 @theme inline {
-  --animate-stamp: stamp 1.2s step-end infinite;
-  --animate-stamp-hit: stamp-hit 1.2s step-end infinite;
+  /* The feed climbs one question a second. Its list is written twice, so after six the
+     loop starts over unseen. Two of the six are stamped, one every three seconds. */
+  --animate-feed-climb:
+    feed-climb 6s steps(6) infinite, feed-push 1s step-end infinite;
+  --animate-feed-stamper: feed-stamper 3s step-end infinite;
+  --animate-feed-stamped: feed-stamped 6s step-end infinite;
+  --animate-feed-stamped-second: feed-stamped 6s step-end -3s infinite;
+  --animate-feed-unstamped: feed-unstamped 6s step-end infinite;
+  --animate-feed-unstamped-second: feed-unstamped 6s step-end -3s infinite;
   --animate-ticket-sway: ticket-sway 1.8s step-end infinite;
   --animate-bundle-push: bundle-push 1.6s step-end infinite;
   --animate-doorman-refuse: doorman-refuse 1.6s step-end infinite;
@@ -794,36 +765,86 @@
   }
 }
 
-@keyframes stamp {
-  0% {
-    transform: scale(1.06, 0.92);
-  }
-  14% {
-    transform: none;
-  }
-  28% {
-    transform: translateY(-12px) rotate(-3deg);
-  }
-  44% {
-    transform: translateY(-20px) rotate(-5deg);
-  }
-  62% {
-    transform: translateY(-15px) rotate(3deg);
-  }
-  80% {
-    transform: translateY(-6px);
+@keyframes feed-climb {
+  to {
+    translate: 0 -50%;
   }
 }
 
-@keyframes stamp-hit {
+/* Within each second: the list is not there yet, goes too far, and settles. */
+@keyframes feed-push {
   0% {
+    transform: translateY(calc(var(--feed-slot) * 0.45));
+  }
+  8% {
+    transform: translateY(calc(var(--feed-slot) * -0.08));
+  }
+  16% {
+    transform: none;
+  }
+}
+
+/* It comes down once the list has settled, then hops while the next ones go by. */
+@keyframes feed-stamper {
+  0% {
+    transform: translateY(-3.5rem) rotate(-5deg);
+  }
+  10% {
+    transform: scale(1.06, 0.92);
+  }
+  15% {
+    transform: none;
+  }
+  24% {
+    transform: translateY(-1.25rem) rotate(-3deg);
+  }
+  33% {
+    transform: translateY(-2.25rem) rotate(4deg);
+  }
+  45% {
+    transform: translateY(-1.75rem) rotate(-4deg);
+  }
+  57% {
+    transform: translateY(-2.25rem) rotate(5deg);
+  }
+  69% {
+    transform: translateY(-1.75rem) rotate(-4deg);
+  }
+  81% {
+    transform: translateY(-2.5rem) rotate(4deg);
+  }
+  92% {
+    transform: translateY(-3rem) rotate(-2deg);
+  }
+}
+
+/* Stamped as the robot lands, 0.3s in, and until the ticket has left the feed. */
+@keyframes feed-stamped {
+  0% {
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
     scale: 1.12;
   }
-  14% {
-    scale: 1.04;
-  }
-  28% {
+  7.5% {
+    opacity: 1;
     scale: 1;
+  }
+  75% {
+    opacity: 0;
+  }
+}
+
+@keyframes feed-unstamped {
+  0% {
+    opacity: 1;
+  }
+  5% {
+    opacity: 0;
+  }
+  75% {
+    opacity: 1;
   }
 }
 

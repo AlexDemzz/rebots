@@ -32,7 +32,7 @@ Four shapes:
    - every cast member present was named in the subject, and each matches its look in `CAST`;
    - the set is unlike every set from step 1;
    - lettering appears only where the subject asked for it.
-5. **Use it** from `apps/web` as `/illustrations/<slug>.webp`, with `width`, `height` and alt text that says what happens. A scene that stands alone renders at 240px wide or more; a spot icon fills a 96 by 64px box or larger. A single figure attached to a drawn object, such as the robot stamping a ticket in `torn-asks.tsx`, can be smaller. For anything the size of a UI icon, use the flat `Mark`.
+5. **Use it** from `apps/web` as `/illustrations/<slug>.webp`, with `width`, `height` and alt text that says what happens. A scene that stands alone renders at 240px wide or more; a spot icon fills a 96 by 64px box or larger. A single figure attached to a drawn object, such as the robot stamping a ticket in `forgotten-asks.tsx`, can be smaller. For anything the size of a UI icon, use the flat `Mark`.
 
 ## Files
 

@@ -21,7 +21,7 @@ const Layer = ({ name, className }: { name: string; className?: string }) => (
 
 /**
  * Step 4: nobody answers, so the clock runs out and the ticket gets its default stamped on.
- * Where motion is reduced it is already stamped. The ink of the stamp is defined in TornAsks.
+ * Where motion is reduced it is already stamped. The ink of the stamp is defined in ForgottenAsks.
  */
 export const DefaultApplies = () => (
   <figure

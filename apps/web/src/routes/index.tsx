@@ -5,7 +5,7 @@ import { DownloadBand } from "@/components/landing/download-band";
 import { Hero } from "@/components/landing/hero";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { LandingShell } from "@/components/landing/landing-shell";
-import { OriginStory } from "@/components/landing/origin-story";
+import { Overload } from "@/components/landing/overload";
 import { TryTheInbox } from "@/components/landing/try-the-inbox";
 import { appStructuredData } from "@/lib/app-structured-data";
 import { marketingHead } from "@/lib/marketing-head";
@@ -24,7 +24,7 @@ const LandingPage = () => {
     <LandingShell stars={stars} footerTone="brand">
       <Hero platform={platform} />
       <TryTheInbox now={now} />
-      <OriginStory />
+      <Overload />
       <HowItWorks origin={origin} />
       <Dependable />
       <DownloadBand platform={platform} />

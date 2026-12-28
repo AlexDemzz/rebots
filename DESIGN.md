@@ -255,7 +255,7 @@ The header holds the wordmark, the GitHub repo, Sign in and Download; sections a
 
 - **`outline`:** an ink frame, for one choice among several, such as a download. `CodeBlock` has the same variant, for a line to copy.
 - **`hard`:** an ink frame on a hard shadow, for a window or a toast. Size `flush` lets the content reach the frame.
-- **`torn`:** drawn paper beside the illustrations, with `data-torn` set to `head` or `foot`.
+- **`torn`:** drawn paper beside the illustrations, with `data-torn="foot"` when its foot is torn off.
 - **`ticket`:** a ticket whose `CardContent` is the main part and `CardFooter` the perforated stub.
 
 ### Marketing Blocks

@@ -1,4 +1,4 @@
-/** The three asks the page follows from the lost chat message to the inbox preview. */
+/** The asks that come back from one drawing of the page to the next, and in the inbox preview. */
 export const ASKS = [
   {
     title: "Publish the 12 rewritten titles?",

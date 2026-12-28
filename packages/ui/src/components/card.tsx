@@ -27,7 +27,7 @@ const cardVariants = cva("group/card text-card-foreground", {
         PADDED,
         "border-ink dark:border-border shadow-hard rounded-window border-2"
       ),
-      /** Drawn paper beside the illustrations. Set `data-torn` to `head` or `foot`. */
+      /** Drawn paper beside the illustrations. `data-torn="foot"` tears its foot. */
       torn: "ticket-paper",
       /** Printed on a ticket: CardContent is its main part, CardFooter its perforated stub. */
       ticket:
