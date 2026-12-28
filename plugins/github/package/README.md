@@ -40,6 +40,7 @@ The first sign-in creates your free Re:bots account. On the consent page, check 
 ## Links
 
 - Documentation: https://rebots.app/connect
+- Operator: the author of this plugin runs the Re:bots service. Contact: https://rebots.app/contact
 - Help: https://rebots.app/connect#help or contact@rebots.app
 - Terms: https://rebots.app/terms
 - Source of the server: https://github.com/AlexDemzz/rebots

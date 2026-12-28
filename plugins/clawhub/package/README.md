@@ -34,6 +34,7 @@ There is no API key. The plugin connects to the hosted MCP server at `https://re
 ## Links
 
 - Documentation: https://rebots.app/connect
+- Operator: the author of this plugin runs the Re:bots service. Contact: https://rebots.app/contact
 - Help: https://rebots.app/connect#help or contact@rebots.app
 - Privacy: https://rebots.app/privacy
 - Terms: https://rebots.app/terms
