@@ -5,6 +5,7 @@ import {
   and,
   asc,
   count,
+  countDistinct,
   eq,
   gt,
   inArray,
@@ -756,6 +757,15 @@ const countWhere = async (
     .select({ value: count() })
     .from(item)
     .where(and(...conditions));
+  return row?.value ?? 0;
+};
+
+/** The names asks were ever filed under in a source, whatever their case. */
+export const countBots = async (db: InboxDatabase, sourceId: string) => {
+  const [row] = await db
+    .select({ value: countDistinct(sql`lower(${item.bot})`) })
+    .from(item)
+    .where(eq(item.sourceId, sourceId));
   return row?.value ?? 0;
 };
 

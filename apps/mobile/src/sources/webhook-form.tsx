@@ -1,5 +1,5 @@
 import { countOf } from "@rebots/client/format";
-import { INSTANT_ANSWERS_MESSAGE } from "@rebots/client/install";
+import { WEBHOOK_MESSAGE } from "@rebots/client/install";
 import type { SourceDetail } from "@rebots/client/types";
 import { isWebhookUrl } from "@rebots/client/webhook";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
@@ -154,7 +154,7 @@ const RemoveRow = ({ source }: { source: SourceDetail }) => {
         confirm({
           title: "Remove this webhook?",
           message:
-            "Your bot then gets its answers the next time it uses Re:bots. For instant answers again, you paste the URL and the key again.",
+            "Your bot then gets its answers the next time it checks Re:bots. To set it up again, you paste the URL and the key again.",
           cancel: "Keep it",
           action: "Remove webhook",
           isDestructive: true,
@@ -189,7 +189,7 @@ const TurnedOn = ({ source, url }: { source: SourceDetail; url: string }) => {
   );
 };
 
-/** Each answer sent to a webhook of the bot: off, on, or paused until the webhook takes a test. */
+/** The webhook that takes each answer to the bot: none, on, or paused until the webhook takes a test. */
 export const WebhookForm = ({ source }: { source: SourceDetail }) => {
   if (source.replyUrl && !source.replyDisabledAt) {
     return <TurnedOn source={source} url={source.replyUrl} />;
@@ -202,7 +202,7 @@ export const WebhookForm = ({ source }: { source: SourceDetail }) => {
         <CopyBlock
           label="Send this message to your bot"
           name="message"
-          value={INSTANT_ANSWERS_MESSAGE}
+          value={WEBHOOK_MESSAGE}
           isMessage
           help="It tells you where to find the URL and the key."
         />

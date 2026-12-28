@@ -21,18 +21,18 @@ Any bot on any platform plugs in through this contract: **MCP in, webhook out**.
 
 The server's `instructions` carry the rules every bot follows, and the tool schemas come from the same validation the inbox runs, so they never drift from this page. A bot that connects from the message saves a short skill too, and one added by hand gets it from its owner: some clients only show the model the names of the tools, so without it the bot never opens them. It files each ask with `file_items`, asks the same question in chat, and calls `withdraw_item` when the owner answers there. The inbox doesn't keep an answer given in chat. Some clients never show the `instructions` to the model, so the tool descriptions and the results of `file_items` and `withdraw_item` repeat that part.
 
-An answer given in the inbox doesn't wake a bot by itself. Without a webhook, a bot that can schedule its own runs keeps one routine while its asks wait. It calls `list_answers` once a day, and is deleted when nothing waits any more or nothing changed for 3 days: each check costs a run of the bot. The results of `file_items` and `withdraw_item` also say when answers are ready for the bot, so a bot at work hears of them without a check. The recipe is in the description of `file_items`. A bot that can't schedule runs calls `list_answers` whenever it runs.
+An answer given in the inbox doesn't wake a bot by itself. A webhook sends it at once. Without one, the bot reads it with `list_answers`. Which of the two a bot gets is settled while it connects: `/install` has it call `instant_answers` before its test question and say whether a webhook can start a routine of it. If one can, it creates that routine and the owner pastes the URL and the key. If not, and it can schedule its own runs, it creates a routine that calls `list_answers` 3 times a day, until someone deletes it: each check costs a run of the bot. If it can do neither, the owner tells it "Check my Re:bots answers." The results of `file_items` and `withdraw_item` also say when answers are ready for the bot, so a bot at work hears of them without a check.
 
 | Tool | Does |
 | --- | --- |
 | `file_items` | Files one ask (`item`) or up to 25 asks (`items`). Returns each with its `outcome`, as JSON in the first content block. While one still waits, two more blocks remind the bot to ask in chat too, and say whether the source has a working webhook. |
 | `list_items` | This source's items, oldest first. Filter by `status`, `bot`, `limit`. |
-| `list_answers` | The pull route for sources without a webhook. The inbox remembers what was handed out, so there is no cursor to keep. `bot` keeps to one bot's asks. See [Pickup](#pickup-without-a-webhook). |
+| `list_answers` | The pull route for sources without a webhook. The inbox remembers what was handed out, so there is no cursor to keep. `bot` keeps to one bot's asks: without it, they are those of every bot on the source. See [Pickup](#pickup-without-a-webhook). |
 | `resolve_item` | The bot acted on an answer given in the inbox. The item moves to Done. An expired ask stays expired, so it can be asked again. |
 | `withdraw_item` | The owner answered in chat, or the ask no longer matters. A pending answer delivery is cancelled. Returns the item, with its `answer` if the owner also answered in the inbox. |
-| `instant_answers` | When the owner asks for instant answers: the steps to create the routine a webhook starts, its instructions, and the link where the owner pastes its URL and key. Changes nothing. |
+| `instant_answers` | Sets up how answers reach the bot. `webhook` says whether a webhook can start a routine of it. Returns the steps for that: the routine a webhook starts and where the owner pastes its URL and key, or the routine that checks. The source keeps what the bot said, for the window that connects it. |
 
-Each tool carries MCP annotations, so a client knows when to ask before a call. Only `list_items` and `instant_answers` are read-only: `list_answers` also marks the answers as picked up. `file_items`, `resolve_item` and `withdraw_item` are marked destructive, because they replace or close an ask that waits on the owner.
+Each tool carries MCP annotations, so a client knows when to ask before a call. Only `list_items` is read-only: `list_answers` also marks the answers as picked up, and `instant_answers` keeps what the bot said. `file_items`, `resolve_item` and `withdraw_item` are marked destructive, because they replace or close an ask that waits on the owner.
 
 Outcomes of `file_items`:
 
@@ -152,11 +152,11 @@ Delivery:
 
 ## Pickup without a webhook
 
-`list_answers` returns this, with a reminder to act on it in the same run:
+`list_answers` returns this, with a reminder to act on it in the same run. When several bots file on the connection and `bot` is left out, it also says to act only on one's own asks, and to hand over or leave another bot's:
 
 - `items`: answers and expired asks nobody has picked up yet, oldest first, up to `limit`. Each one is handed out once, even to two runs at the same time. An expired one has `status: "expired"` and no answer, and is listed for up to 7 days after its deadline. An answer shows up about 8 seconds after it was given, once it can no longer be undone.
 - `unfinished`: answers picked up, or taken by the webhook, more than an hour ago and never resolved, for up to 7 days. The run that took them may have died before it acted.
-- `waiting`: how many asks still need a later run: open and changed in the last 3 days, just answered, or left out of `items` by `limit`. With a working webhook, only the last ones count, so the bot drops its daily check.
+- `waiting`: how many asks still need a later run: open and changed in the last 3 days, just answered, or left out of `items` by `limit`. With a working webhook, only the last ones count.
 
 With a working webhook, `items` only holds what it didn't get. While it is paused, or once it is removed, `items` holds everything it was not done sending.
 

@@ -5,10 +5,10 @@ import { Icon } from "@/components/ui/icon";
 
 /** Why a webhook gets no answers, until a test arrives. */
 export const PausedAlert = ({ source }: { source: SourceDetail }) => {
-  const title = "Instant answers are paused";
+  const title = "The webhook is paused";
   const reason = source.replyDisabledReason ?? "The webhook said it is gone.";
   const fix =
-    "Until it works, your bot gets its answers the next time it uses Re:bots.";
+    "Until it works, your bot gets its answers the next time it checks Re:bots.";
   return (
     <View
       accessible

@@ -134,7 +134,7 @@ const SourceDetailContent = ({ source }: { source: SourceDetail }) => {
         }
       >
         <GroupRow
-          title="Instant answers"
+          title="Webhook"
           value={instantAnswers(source)}
           valueTone={source.replyDisabledAt ? "danger" : "muted"}
           accessory="chevron"

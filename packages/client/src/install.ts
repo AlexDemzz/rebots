@@ -14,5 +14,12 @@ export const installMessage = (origin: string) =>
 export const FINISH_MESSAGE =
   "I signed in to Re:bots. Finish the setup, then ask me a test question.";
 
-/** What an owner says to a connected bot to get each answer to it at once. The instant_answers tool has the steps. */
-export const INSTANT_ANSWERS_MESSAGE = "Set up instant answers for Re:bots.";
+/** Has a connected bot set up its webhook, when it didn't while it was being connected. */
+export const WEBHOOK_MESSAGE = "Set up the webhook for Re:bots.";
+
+/** For a bot that said it has a webhook when there is none to find. */
+export const CHECK_MESSAGE =
+  "There is no webhook to paste. Call instant_answers on Re:bots again, with webhook false.";
+
+/** Has a bot read at once the answers that wait for it. */
+export const READ_ANSWERS_MESSAGE = "Check my Re:bots answers.";

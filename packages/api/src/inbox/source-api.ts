@@ -1,13 +1,20 @@
 import { ITEM_STATUSES } from "@rebots/db/inbox-types";
 import { z } from "zod";
 
-import { INSTANT_ANSWERS_ID, instantAnswers } from "./agent-rules";
+import {
+  CHECK_STEPS,
+  WEBHOOK_ID,
+  WEBHOOK_WORKS,
+  webhookSteps,
+} from "./agent-rules";
 import { InboxError } from "./errors";
 import { findBundledAsks, normalizeItem } from "./item-input";
 import type { ItemInput } from "./item-input";
 import {
   assertRoomFor,
+  canSendReplies,
   claimAnswers,
+  countBots,
   countReady,
   countWaiting,
   fileItem,
@@ -21,7 +28,7 @@ import { notifyNewItems } from "./notify";
 import { toPublicItem } from "./public";
 import type { InboxRuntime } from "./runtime";
 import { mapSequentially } from "./sequential";
-import { recordAnswersCheck, recordFiling } from "./sources";
+import { recordAnswersCheck, recordFiling, recordSetup } from "./sources";
 
 export const listItemsQuerySchema = z.object({
   status: z
@@ -100,6 +107,8 @@ export const sourceApi = (runtime: InboxRuntime, caller: SourceRow) => ({
     };
   },
 
+  hasSeveralBots: async () => (await countBots(runtime.db, caller.id)) > 1,
+
   /** The bots among these that have answers to pick up, and how many. */
   answersReady: async (bots: string[]) => {
     const counted = await mapSequentially([...new Set(bots)], async (bot) => ({
@@ -109,10 +118,17 @@ export const sourceApi = (runtime: InboxRuntime, caller: SourceRow) => ({
     return counted.filter(({ ready }) => ready > 0);
   },
 
-  instantAnswers: () =>
-    instantAnswers(
-      `${runtime.baseUrl}/sources/${caller.id}#${INSTANT_ANSWERS_ID}`
-    ),
+  /** The steps for what the bot says of its platform, kept for the window that connects it. */
+  setUpAnswers: async (webhook: boolean) => {
+    const sourceId = caller.id;
+    await recordSetup(runtime.db, sourceId, { webhook, now: runtime.now() });
+    if (webhook && !canSendReplies(caller)) {
+      return webhookSteps(
+        `${runtime.baseUrl}/sources/${sourceId}#${WEBHOOK_ID}`
+      );
+    }
+    return canSendReplies(caller) ? WEBHOOK_WORKS : CHECK_STEPS;
+  },
 
   resolveItem: async (itemId: string) =>
     toPublicItem(

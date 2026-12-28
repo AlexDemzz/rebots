@@ -13,6 +13,7 @@ import {
   ANSWERS_WAIT,
   ASK_IN_CHAT,
   answersReady,
+  SEVERAL_BOTS,
 } from "./agent-rules";
 import { answerItem } from "./items";
 import { handleMcp } from "./mcp";
@@ -247,6 +248,33 @@ describe("MCP", () => {
     expect(nothing.content).toHaveLength(1);
   });
 
+  it.each([
+    ["alone, under another case of its name", "SEO", undefined, false],
+    ["next to another bot", "support", undefined, true],
+    ["next to another bot, asking for its own", "support", "seo", false],
+  ])(
+    "says whose answers are whose to a bot %s",
+    async (_who, other, bot, isSaid) => {
+      const { runtime, client, call, advance } = await connect();
+      await call(TOOLS.fileItems, {
+        items: [{ ...ask, bot: other, dedupe_key: "other" }],
+      });
+      await answerYes(runtime, itemIdOf(await fileAsk(client)));
+      advance(MINUTE);
+
+      const { content } = await client.callTool({
+        name: TOOLS.listAnswers,
+        arguments: { bot },
+      });
+
+      expect(
+        content.some(
+          (part) => part.type === "text" && part.text === SEVERAL_BOTS
+        )
+      ).toBe(isSaid);
+    }
+  );
+
   it("titles each tool in its annotations too, where some clients look for it", async () => {
     const { client } = await connect();
 
@@ -274,7 +302,7 @@ describe("MCP", () => {
       [TOOLS.listAnswers]: [false, false],
       [TOOLS.resolveItem]: [false, true],
       [TOOLS.withdrawItem]: [false, true],
-      [TOOLS.instantAnswers]: [true, false],
+      [TOOLS.instantAnswers]: [false, false],
     });
   });
 

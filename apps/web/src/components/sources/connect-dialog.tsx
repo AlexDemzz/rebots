@@ -6,7 +6,11 @@ import {
 } from "@rebots/ui/components/dialog";
 import { CheckIcon } from "lucide-react";
 
-import { Connected, ConnectSteps } from "@/components/connect/connect-flow";
+import {
+  Connected,
+  ConnectSteps,
+  WebhookStep,
+} from "@/components/connect/connect-flow";
 import { useConnection } from "@/components/connect/use-connection";
 import { createDialogStore } from "@/lib/dialog-store";
 import { useTrackModal } from "@/lib/modal-open";
@@ -17,8 +21,32 @@ export const openConnect = () => setOpen(true);
 
 /** Mounted with the dialog, so each opening waits for a new connection. */
 const ConnectContent = () => {
-  const { state, source } = useConnection();
-  const isConnected = state === "connected";
+  const { state, source, webhook } = useConnection();
+  const works = Boolean(source?.replyUrl) && !source?.replyDisabledAt;
+  const needsWebhook = webhook === true && !works;
+  const isConnected = state === "connected" && !needsWebhook;
+
+  const content = () => {
+    if (source && needsWebhook) {
+      return <WebhookStep key={source.id} source={source} />;
+    }
+    return isConnected ? (
+      <Connected
+        source={source}
+        webhook={webhook}
+        onLeave={() => setOpen(false)}
+      />
+    ) : (
+      <ConnectSteps allowed={state === "allowed"} />
+    );
+  };
+  const news = () => {
+    if (needsWebhook) {
+      return "Your bot is ready for its webhook";
+    }
+    return isConnected ? `${source.name} is connected` : null;
+  };
+
   return (
     <>
       <DialogHeader>
@@ -30,18 +58,14 @@ const ConnectContent = () => {
             </DialogTitle>
           </div>
         ) : (
-          <DialogTitle>Connect a bot</DialogTitle>
+          <DialogTitle>
+            {needsWebhook ? "One last step" : "Connect a bot"}
+          </DialogTitle>
         )}
       </DialogHeader>
-      {isConnected ? (
-        <Connected />
-      ) : (
-        <ConnectSteps allowed={state === "allowed"} />
-      )}
+      {content()}
       {/* The owner is often in another window by then: said aloud, since nothing here has the focus. */}
-      <output className="sr-only">
-        {isConnected ? `${source.name} is connected` : null}
-      </output>
+      <output className="sr-only">{news()}</output>
     </>
   );
 };

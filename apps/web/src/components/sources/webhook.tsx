@@ -1,4 +1,4 @@
-import { INSTANT_ANSWERS_MESSAGE } from "@rebots/client/install";
+import { WEBHOOK_MESSAGE } from "@rebots/client/install";
 import type { SourceDetail } from "@rebots/client/types";
 import { isWebhookUrl, testLine } from "@rebots/client/webhook";
 import {
@@ -44,7 +44,7 @@ import { useTrackModal } from "@/lib/modal-open";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";
 
-type WebhookSource = Pick<
+export type WebhookSource = Pick<
   SourceDetail,
   "id" | "replyUrl" | "replyDisabledAt" | "replyDisabledReason"
 > & { hasReplySecret: boolean };
@@ -76,7 +76,7 @@ const useWebhook = () => {
   };
 };
 
-const TurnOn = ({
+export const TurnOn = ({
   source,
   onStart,
   onTested,
@@ -85,8 +85,8 @@ const TurnOn = ({
 }: {
   source: WebhookSource;
   label: string;
-  onStart: () => void;
-  onTested: (message: string) => void;
+  onStart?: () => void;
+  onTested?: (message: string) => void;
   children?: ReactNode;
 }) => {
   const { save } = useWebhook();
@@ -96,7 +96,7 @@ const TurnOn = ({
     validators: { onSubmit: webhookSchema },
     onSubmitInvalid: () => urlField.current?.focus(),
     onSubmit: async ({ value }) => {
-      onStart();
+      onStart?.();
       const saved = await save
         .mutateAsync({
           id: source.id,
@@ -105,7 +105,7 @@ const TurnOn = ({
         })
         .catch(() => null);
       if (saved?.test) {
-        onTested(
+        onTested?.(
           saved.test.ok
             ? testLine({ ...saved.test, requeued: saved.requeued })
             : TEST_FAILED
@@ -192,6 +192,23 @@ const TurnOn = ({
   );
 };
 
+export const WebhookPaused = ({
+  title = "The webhook is paused",
+  reason,
+}: {
+  title?: string;
+  reason: string | null;
+}) => (
+  <Alert variant="destructive">
+    <TriangleAlertIcon />
+    <AlertTitle>{title}</AlertTitle>
+    <AlertDescription>
+      {reason ?? "The webhook said it is gone."} Until it works, your bot gets
+      its answers the next time it checks Re:bots.
+    </AlertDescription>
+  </Alert>
+);
+
 /** Forgets the URL and the key, so it says "Remove" and not "Turn off". */
 const RemoveWebhook = ({
   source,
@@ -214,8 +231,8 @@ const RemoveWebhook = ({
           <AlertDialogHeader>
             <AlertDialogTitle>Remove this webhook?</AlertDialogTitle>
             <AlertDialogDescription>
-              Your bot then gets its answers the next time it uses Re:bots. For
-              instant answers again, you paste the URL and the key again.
+              Your bot then gets its answers the next time it checks Re:bots. To
+              set it up again, you paste the URL and the key again.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -229,7 +246,7 @@ const RemoveWebhook = ({
                   {
                     onSuccess: () => {
                       setOpen(false);
-                      onDone("Webhook removed. Instant answers are off.");
+                      onDone("Webhook removed.");
                     },
                   }
                 )
@@ -244,8 +261,8 @@ const RemoveWebhook = ({
   );
 };
 
-/** Each answer sent to a webhook of the bot: off, on, or paused until the webhook takes a test. */
-export const InstantAnswers = ({ source }: { source: WebhookSource }) => {
+/** The webhook that takes each answer to the bot: none, on, or paused until the webhook takes a test. */
+export const Webhook = ({ source }: { source: WebhookSource }) => {
   const { test } = useWebhook();
   const status = useRef<HTMLOutputElement>(null);
   const [said, setSaid] = useState("");
@@ -263,7 +280,7 @@ export const InstantAnswers = ({ source }: { source: WebhookSource }) => {
           <p className="text-muted-foreground text-sm">
             Get each answer to your bot at once. Send it this message:
           </p>
-          <MessageLine value={INSTANT_ANSWERS_MESSAGE} />
+          <MessageLine value={WEBHOOK_MESSAGE} />
           <p className="text-muted-foreground text-sm">
             It tells you where to find these two:
           </p>
@@ -279,15 +296,7 @@ export const InstantAnswers = ({ source }: { source: WebhookSource }) => {
     if (source.replyDisabledAt) {
       return (
         <>
-          <Alert variant="destructive">
-            <TriangleAlertIcon />
-            <AlertTitle>Instant answers are paused</AlertTitle>
-            <AlertDescription>
-              {source.replyDisabledReason ?? "The webhook said it is gone."}{" "}
-              Until it works, your bot gets its answers the next time it uses
-              Re:bots.
-            </AlertDescription>
-          </Alert>
+          <WebhookPaused reason={source.replyDisabledReason} />
           <TurnOn
             source={source}
             label="Turn on again"

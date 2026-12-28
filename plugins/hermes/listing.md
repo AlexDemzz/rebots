@@ -12,8 +12,10 @@ The plugin is an Agent Plugins v1 package (`plugin.json` + `mcp.json` + `skills/
 ## Disclosures (rule 13)
 
 - Every tool call goes to `rebots.app`, which stores the asks agents file and the answers the user gives. Privacy page: https://rebots.app/privacy
-- **The skill** holds all of its instructions. It has the agent file every ask in Re:bots, then ask the user the same in chat. It tells the agent never to put passwords, keys, tokens or sensitive personal data in an ask. An agent that can schedule its own runs keeps one daily cron job that picks up answers while asks wait, unless the answers go to a webhook. It stops when nothing waits, or after 3 days without a change. The skill has the agent tell the user when it creates the cron job.
-- The server has six tools. `file_items`, `resolve_item` and `withdraw_item` change the signed-in user's own Re:bots inbox. `list_answers` marks answers as picked up. `list_items` and `instant_answers` are read-only. None spends money or messages anyone else.
+- **The skill** is a few lines. It has the agent file every ask in Re:bots, then ask the user the same in chat. It tells the agent never to put passwords, keys, tokens or sensitive personal data in an ask, and to ask in chat only when the user says to stop. It asks for no cron job.
+- **Answers.** One given in the inbox reaches the agent at once if the user sets up a webhook. Otherwise, while it connects or when the user asks for it, the server's `instant_answers` tool has the agent create one cron job that looks for answers 3 times a day, and tell the user. Nothing ends that job but the user or the agent deleting it.
+- **Operator:** Re:bots is a hosted service run by the author of this plugin. Contact: https://rebots.app/contact
+- The server has six tools. `file_items`, `resolve_item` and `withdraw_item` change the signed-in user's own Re:bots inbox. `list_answers` marks answers as picked up. `list_items` is read-only, and `instant_answers` keeps whether the agent's platform has webhooks. None spends money or messages anyone else.
 - **Trust:** the package leaves the server at the default trust, so Hermes does not ask before each call. This is deliberate: `untrusted` fails closed in cron and unattended runs, which is when an agent most needs to file an ask. If you prefer `untrusted` for this listing, I will change it.
 - An answer from Re:bots does not replace a Hermes approval.
 - Hermes stores the OAuth token. The package holds no key, runs no process and has no telemetry.

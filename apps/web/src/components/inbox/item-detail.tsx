@@ -1,4 +1,5 @@
 import { relativeTime, shortTime, wakeLabel } from "@rebots/client/format";
+import { READ_ANSWERS_MESSAGE } from "@rebots/client/install";
 import { TONE_CLASS, outcomeLine } from "@rebots/client/outcome";
 import { targetOf } from "@rebots/client/triage";
 import type { Triage } from "@rebots/client/triage";
@@ -64,14 +65,14 @@ const DeliveryDetail = ({
   if (item.deliveryState === "not_sent") {
     return (
       <p className="text-destructive text-sm">
-        Instant answers are paused. {item.source.name} gets it the next time it
-        calls Re:bots.{" "}
+        The webhook is paused. {item.source.name} gets it the next time it
+        checks Re:bots.{" "}
         <Link
           to="/sources/$sourceId"
           params={{ sourceId: item.source.id }}
           className="underline underline-offset-2"
         >
-          Turn them on again
+          Turn it on again
         </Link>
       </p>
     );
@@ -79,13 +80,14 @@ const DeliveryDetail = ({
   if (item.deliveryState === "awaiting_pickup") {
     return (
       <p className="text-muted-foreground text-sm">
-        {item.source.name} gets it the next time it calls Re:bots.{" "}
+        {item.source.name} gets it the next time it checks Re:bots. To have it
+        check now, tell it “{READ_ANSWERS_MESSAGE}”{" "}
         <Link
           to="/sources/$sourceId"
           params={{ sourceId: item.source.id }}
           className="underline underline-offset-2"
         >
-          Get answers instantly
+          Set up a webhook
         </Link>
       </p>
     );

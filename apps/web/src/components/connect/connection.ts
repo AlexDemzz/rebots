@@ -2,6 +2,8 @@ interface FollowedSource {
   id: string;
   allowedAt: Date | null;
   lastFiledAt: Date | null;
+  setUpAt: Date | null;
+  takesWebhook: boolean | null;
 }
 
 /**
@@ -23,11 +25,16 @@ export const connectionSince = <Source extends FollowedSource>(
     );
   });
   if (!source) {
-    return { state: "waiting" as const, source: undefined };
+    return { state: "waiting" as const, source: undefined, webhook: null };
   }
   const { allowedAt, lastFiledAt } = source;
   const isConnected = lastFiledAt && (!allowedAt || lastFiledAt > allowedAt);
+  const hasSaid =
+    source.setUpAt &&
+    source.setUpAt.getTime() !== earlier.get(source.id)?.setUpAt?.getTime();
   return {
+    /** Whether a webhook can wake it, once it said so. */
+    webhook: hasSaid ? source.takesWebhook : null,
     state: isConnected ? ("connected" as const) : ("allowed" as const),
     source,
   };

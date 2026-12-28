@@ -21,12 +21,12 @@ There is no API key. The plugin connects to the hosted MCP server at `https://re
 | `list_answers` | Returns your answers and marks them as picked up. |
 | `resolve_item` | Moves an ask to Done. |
 | `withdraw_item` | Takes an ask out of the inbox and cancels a pending answer delivery. |
-| `instant_answers` | Gives the agent the steps to get your answers at once, by webhook. Changes nothing. |
+| `instant_answers` | Sets up how your answers reach the agent: gives it the steps for a webhook, or for a check on a schedule. |
 
 ## Good to know
 
 - Your agent files every ask in Re:bots, then asks you the same in chat. The skill tells it never to put passwords, keys, tokens or sensitive personal data in an ask.
-- An agent that can schedule its own runs keeps one routine, "Re:bots answers", that picks up your answers once a day while an ask waits. It stops when nothing waits, or after 3 days without a change. It needs none when you have your answers sent to a webhook. The skill has the agent tell you when it creates the routine. Tell your agent if you don't want it.
+- An answer you give in the inbox reaches the agent at once if a webhook can start a routine of it: while it connects, it tells you which URL and key to paste in Re:bots. Otherwise the server has it create a routine, "Re:bots answers", that looks for your answers 3 times a day until you delete it, and tell you so. An agent that can't schedule runs reads them when you tell it "Check my Re:bots answers."
 - An agent only sees what was filed under the name you connect it to.
 - An answer tells the agent what you decided. It does not replace the approval its platform asks for before a payment, a message or a post.
 - Keep passwords, health data and other sensitive details out of your asks.

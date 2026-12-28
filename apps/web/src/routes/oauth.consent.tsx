@@ -210,8 +210,8 @@ const ConsentPage = () => {
               Let “{clientName}” send you questions?
             </HeadingTitle>
             <HeadingDescription>
-              Its questions arrive in your Re:bots inbox, and it reads your
-              answers to them.
+              It files every question it has for you in your Re:bots inbox, even
+              a yes or no, and reads your answers there.
             </HeadingDescription>
           </Heading>
           <Destination target={target} />

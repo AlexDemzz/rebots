@@ -33,7 +33,7 @@ export const ConnectByMessage = ({
       name="last message"
       value={FINISH_MESSAGE}
       isMessage
-      help="Its question arrives in your inbox."
+      help="Its question arrives in your inbox. If it gives you a webhook URL and a key, paste both on its page here, under Webhook."
     />
     <Group>
       <GroupRow

@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { Webhook } from "standardwebhooks";
 import { describe, expect, it } from "vitest";
 
+import { CHECK_STEPS, WEBHOOK_WORKS, webhookSteps } from "./agent-rules";
 import { decryptSecret, encryptSecret } from "./crypto";
 import {
   purgeOldDeliveryPayloads,
@@ -628,6 +629,37 @@ describe("pull-only sources", () => {
 
     expect(keys(page.items)).toStrictEqual([ask.dedupe_key]);
     expect(harness.requests).toHaveLength(1);
+  });
+});
+
+describe("setting up how answers get back", () => {
+  it("gives the webhook steps or the check, and keeps what the bot said", async () => {
+    const { runtime, api, sourceId } = await setup({ webhook: false });
+    const setUp = async (webhook: boolean) => {
+      const steps = await api.setUpAnswers(webhook);
+      const [row] = await runtime.db
+        .select({ said: source.takesWebhook })
+        .from(source)
+        .where(eq(source.id, sourceId));
+      return { steps, said: row?.said };
+    };
+
+    await expect(setUp(true)).resolves.toStrictEqual({
+      steps: webhookSteps(`${runtime.baseUrl}/sources/${sourceId}#webhook`),
+      said: true,
+    });
+    await expect(setUp(false)).resolves.toStrictEqual({
+      steps: CHECK_STEPS,
+      said: false,
+    });
+  });
+
+  it("has the bot create nothing while a webhook is on", async () => {
+    const { api } = await setup();
+
+    await expect(
+      Promise.all([api.setUpAnswers(true), api.setUpAnswers(false)])
+    ).resolves.toStrictEqual([WEBHOOK_WORKS, WEBHOOK_WORKS]);
   });
 });
 

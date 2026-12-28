@@ -1,4 +1,4 @@
-import { INSTANT_ANSWERS_ID } from "@rebots/api/inbox/agent-rules";
+import { WEBHOOK_ID } from "@rebots/api/inbox/agent-rules";
 import { countOf, relativeTime } from "@rebots/client/format";
 import type { SourceDetail } from "@rebots/client/types";
 import { Button } from "@rebots/ui/components/button";
@@ -41,8 +41,8 @@ import { GUTTERS, PaneScroller } from "@/components/pane";
 import { openConnect } from "@/components/sources/connect-dialog";
 import { DisconnectDialog } from "@/components/sources/disconnect-dialog";
 import { IdentityForm } from "@/components/sources/identity-form";
-import { InstantAnswers } from "@/components/sources/instant-answers";
 import { SourceTile } from "@/components/sources/source-tile";
+import { Webhook } from "@/components/sources/webhook";
 import { redirectTarget } from "@/lib/redirect-target";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";
@@ -239,8 +239,8 @@ const SourcePage = () => {
             </div>
           </header>
 
-          <Section id={INSTANT_ANSWERS_ID} title="Instant answers">
-            <InstantAnswers key={data.id} source={data} />
+          <Section id={WEBHOOK_ID} title="Webhook">
+            <Webhook key={data.id} source={data} />
           </Section>
 
           <Section title="Connected bots">

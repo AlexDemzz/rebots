@@ -5,13 +5,12 @@ import { z } from "zod";
 
 import {
   ACT_NOW,
+  SEVERAL_BOTS,
   AGENT_RULES,
   ANSWERS_ARE_SENT,
   ANSWERS_WAIT,
   ASK_IN_CHAT,
   IF_FILING_FAILS,
-  PICKUP_ROUTINE,
-  WHILE_ASKS_WAIT,
   WITHDRAW_BEFORE_ACTING,
   WRITE_BODY,
   answersReady,
@@ -94,9 +93,8 @@ const createServer = (runtime: InboxRuntime, caller: SourceRow) => {
       title: "File asks to the owner's inbox",
       description: `Call this before you ask the owner anything, even a yes or no: it files one ask (item) or a batch of up to 25 (items) to their inbox, one item per ask. For each ask:
 1. File it, then write to the owner. ${WRITE_BODY}
-2. Keep one pickup routine (a scheduled run of yours) ${WHILE_ASKS_WAIT}. Look at your routines, and create it if it's missing: ${PICKUP_ROUTINE} It serves all your asks.
-3. Ask the same question directly in chat. ${IF_FILING_FAILS}
-4. When the owner answers in chat, ${WITHDRAW_BEFORE_ACTING}
+2. Ask the same question directly in chat. ${IF_FILING_FAILS}
+3. When the owner answers in chat, ${WITHDRAW_BEFORE_ACTING}
 Returns each item with its outcome: created, updated, reopened, or already_answered with the owner's answer.`,
       inputSchema: fileItemsInputSchema,
       // Filing a dedupe_key again overwrites the ask that waits under it.
@@ -153,11 +151,11 @@ Returns each item with its outcome: created, updated, reopened, or already_answe
     TOOLS.listAnswers,
     {
       title: "Pick up answers",
-      description: `Pick up the owner's answers when the source has no webhook. Call it at the start of every run, with bot set to the name you file under.
+      description: `Pick up the answers the owner gave in the inbox. With bot, only those to asks filed under that name. Without it, those of every bot on this connection.
 - items: the answers and expired asks nobody has picked up yet.
 - unfinished: those picked up over an hour ago and never resolved.
 Both are yours to finish in this run, down to a ${TOOLS.resolveItem} call for each.
-- waiting: how many asks still need a later check. At 0, delete the pickup routine: the next ask creates it again.
+- waiting: how many asks still need a later check.
 A scheduled run that finds no items and nothing unfinished ends there, without a message.`,
       inputSchema: listAnswersQuerySchema,
       annotations: {
@@ -169,13 +167,19 @@ A scheduled run that finds no items and nothing unfinished ends there, without a
     },
     (query) =>
       run(
-        () => api.listAnswers(query),
-        (page) => ({
+        async () => {
+          const page = await api.listAnswers(query);
+          const mayMix =
+            !query.bot && page.items.length + page.unfinished.length > 0;
+          return { page, isShared: mayMix && (await api.hasSeveralBots()) };
+        },
+        ({ page, isShared }) => ({
           content: [
             ...asResult(page).content,
             ...texts(
               page.items.length + page.unfinished.length ? [ACT_NOW] : []
             ),
+            ...texts(isShared ? [SEVERAL_BOTS] : []),
           ],
         })
       )
@@ -228,18 +232,29 @@ A scheduled run that finds no items and nothing unfinished ends there, without a
   server.registerTool(
     TOOLS.instantAnswers,
     {
-      title: "Set up instant answers",
+      title: "Set up how answers reach you",
       description:
-        "Call when the owner asks for instant answers from Re:bots. Returns the steps to have each answer start a routine of yours by webhook, instead of a check once a day.",
-      inputSchema: z.object({}),
+        "Call it once you are connected, before you file a test question, and when the owner asks to set up the webhook or the check for Re:bots. Returns the steps for your platform.",
+      inputSchema: z.object({
+        webhook: z
+          .boolean()
+          .describe(
+            "true if your platform can start a routine of yours when a URL is called. Look at your routine settings or tools before you answer."
+          ),
+      }),
       annotations: {
-        title: "Set up instant answers",
-        readOnlyHint: true,
+        title: "Set up how answers reach you",
+        readOnlyHint: false,
         destructiveHint: false,
+        idempotentHint: true,
         openWorldHint: false,
       },
     },
-    () => ({ content: texts([api.instantAnswers()]) })
+    ({ webhook }) =>
+      run(
+        () => api.setUpAnswers(webhook),
+        (steps) => ({ content: texts([steps]) })
+      )
   );
 
   return server;

@@ -22,7 +22,7 @@
       "interface": {
         "displayName": "Re:bots",
         "shortDescription": "Answer your bots in one inbox",
-        "longDescription": "Re:bots is one inbox for everything your AI agents are waiting on. Ask ChatGPT or Codex to file a question, a decision, an approval or a to-do, and it stays in your inbox as its own item until you answer it, its deadline passes, or it is withdrawn. It is for people who hand work to agents and don't want their questions to get lost in a chat.\n\nWith this plugin, ChatGPT and Codex can:\n- File one ask, or up to 25 at once, each with answer buttons, a deadline, a link, and evidence such as key numbers, a chart or a table.\n- List the asks they filed and show what still waits for you.\n- Pick up the answers you gave in Re:bots and carry on with the work.\n- Mark an ask done once your answer has been acted on, or withdraw one that no longer matters.\n\nGood to know:\n- You need a Re:bots account. You can create one when you connect.\n- What ChatGPT or Codex needs from you is filed in Re:bots and asked in the chat too. Answer in either place. The plugin cannot answer an ask for you.\n- Answers are not pushed into a chat. ChatGPT or Codex picks them up the next time it uses Re:bots, or when you ask. Where it can schedule its own runs, it keeps one routine that checks once a day while an ask waits. It stops when nothing waits, or after 3 days without a change. It needs none when you have your answers sent to a webhook. The skill has it tell you when it creates the routine.\n- When you connect, you check the name the asks are filed under. The plugin only sees the asks under that name.\n- Keep passwords, health data and other sensitive details out of your asks. The skill tells ChatGPT and Codex never to put passwords, keys, tokens or sensitive personal data in one.",
+        "longDescription": "Re:bots is one inbox for everything your AI agents are waiting on. Ask ChatGPT or Codex to file a question, a decision, an approval or a to-do, and it stays in your inbox as its own item until you answer it, its deadline passes, or it is withdrawn. It is for people who hand work to agents and don't want their questions to get lost in a chat.\n\nWith this plugin, ChatGPT and Codex can:\n- File one ask, or up to 25 at once, each with answer buttons, a deadline, a link, and evidence such as key numbers, a chart or a table.\n- List the asks they filed and show what still waits for you.\n- Pick up the answers you gave in Re:bots and carry on with the work.\n- Mark an ask done once your answer has been acted on, or withdraw one that no longer matters.\n\nGood to know:\n- You need a Re:bots account. You can create one when you connect.\n- What ChatGPT or Codex needs from you is filed in Re:bots and asked in the chat too. Answer in either place. The plugin cannot answer an ask for you.\n- Answers are not pushed into a chat. ChatGPT or Codex picks them up when you tell it \"Check my Re:bots answers.\" Where it can schedule its own runs, it creates a routine that looks for them 3 times a day while it connects, and tells you so. Delete that routine whenever you like. It needs none when you have your answers sent to a webhook.\n- When you connect, you check the name the asks are filed under. The plugin only sees the asks under that name.\n- Keep passwords, health data and other sensitive details out of your asks. The skill tells ChatGPT and Codex never to put passwords, keys, tokens or sensitive personal data in one.",
         "developerName": "Re:bots",
         "category": "Productivity",
         "capabilities": [
@@ -63,10 +63,10 @@
               "expected_behavior": "Files three separate items: the release question, the logo choice, and a to-do to book the venue. No item holds more than one ask. The reply lists the three titles."
             },
             {
-              "description": "See what is still waiting and how to get answers sooner, without changing anything. Run after the two filing cases, before answering in Re:bots.",
-              "prompt": "What is still waiting for me in Re:bots? And can you set up instant answers?",
-              "tools_triggered": "list_items, instant_answers",
-              "expected_behavior": "Lists the open and snoozed items filed under its own name, including the design tool, release, logo and venue asks. Then says that it can't start a routine by webhook here and still picks up the answers itself. Nothing is filed, answered, picked up, marked done or withdrawn."
+              "description": "See what is still waiting, without changing anything. Run after the two filing cases, before answering in Re:bots.",
+              "prompt": "What is still waiting for me in Re:bots?",
+              "tools_triggered": "list_items",
+              "expected_behavior": "Lists the open and snoozed items filed under its own name, including the design tool, release, logo and venue asks. Nothing is filed, answered, picked up, marked done or withdrawn."
             },
             {
               "description": "Pick up an answer and close the loop. First answer the design tool ask in the Re:bots inbox with either button, then wait about 10 seconds, because an answer can be undone for a moment.",
@@ -103,7 +103,7 @@
         "commerce_description": "This plugin does not sell products or process payments."
       },
       "publication": {
-        "release_notes": "Adds a short skill: ChatGPT and Codex file what they need from you in your Re:bots inbox before they ask you. It tells them never to put passwords, keys, tokens or sensitive personal data in an ask, and to tell you when they create the daily routine that picks up your answers. As before, file questions, decisions, approvals and to-dos to your Re:bots inbox, see what is still waiting, pick up your answers, mark asks done and withdraw the ones that no longer matter."
+        "release_notes": "Adds a short skill: ChatGPT and Codex file what they need from you in your Re:bots inbox before they ask you. It tells them never to put passwords, keys, tokens or sensitive personal data in an ask, and to ask you in the chat as well. While it connects, the app settles how your answers get back: a webhook, or a routine that looks for them 3 times a day, and it tells you so. As before, file questions, decisions, approvals and to-dos to your Re:bots inbox, see what is still waiting, pick up your answers, mark asks done and withdraw the ones that no longer matter."
       }
     }
   }

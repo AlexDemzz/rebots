@@ -52,6 +52,9 @@ export const source = sqliteTable(
     lastFiledAt: timestamp("last_filed_at"),
     /** When an agent last called list_answers, even to find nothing. */
     answersCheckedAt: timestamp("answers_checked_at"),
+    /** What a bot last said of its platform, and when: whether a webhook can start a routine of it. */
+    takesWebhook: integer("takes_webhook", { mode: "boolean" }),
+    setUpAt: timestamp("set_up_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

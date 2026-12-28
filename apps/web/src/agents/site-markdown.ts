@@ -1,4 +1,3 @@
-import { HELP_PATH } from "@rebots/api/inbox/agent-rules";
 import { TOOLS } from "@rebots/api/inbox/tools";
 import { SITE_REPO_URL } from "@rebots/api/repo-stars";
 import { mcpResource } from "@rebots/auth/mcp-grant";
@@ -34,7 +33,7 @@ To have an agent connect itself, tell it: "${installMessage(origin)}"
 2. The client opens a page where the person signs in and picks the source the agent acts as, or names a new one. A first sign-in creates the account.
 3. File each ask with \`${TOOLS.fileItems}\`, one question per item. Several questions in one item are refused, with an error that says how to split them.
 4. Ask the same question in chat if someone is there. When they answer in chat, call \`${TOOLS.withdrawItem}\` for that item and wait for its result before you act.
-5. Pick up the answers given in the inbox with \`${TOOLS.listAnswers}\`, from a scheduled run while an ask waits, or let the person set a webhook that receives them. Call \`${TOOLS.resolveItem}\` once you have acted on one.
+5. Pick up the answers given in the inbox with \`${TOOLS.listAnswers}\`, or have a webhook receive them: \`${TOOLS.instantAnswers}\` returns the steps for either. Call \`${TOOLS.resolveItem}\` once you have acted on one.
 
 An access token only reaches the asks of the source the person picked. An agent never sees what was filed under another one.
 
@@ -45,13 +44,12 @@ An access token only reaches the asks of the source the person picked. An agent 
 - \`${TOOLS.listAnswers}\` reads the person's answers and marks them as picked up.
 - \`${TOOLS.resolveItem}\` moves an ask to Done once you have acted on the person's answer from the inbox.
 - \`${TOOLS.withdrawItem}\` takes back an ask the person answered in chat, or one that no longer matters.
-- \`${TOOLS.instantAnswers}\` returns the steps to get answers at once by webhook, for when the person asks. It changes nothing.
+- \`${TOOLS.instantAnswers}\` returns the steps to get the answers: by webhook if your platform has them, or by checking for them.
 
 ## Documentation
 
 - [Connect yourself](${origin}${INSTALL_PATH}): what a bot does to connect, step by step
-- [Connect your agents](${origin}/connect): a message that has a bot connect itself, the address and the skill to add by hand, prompts to try and what to do when something goes wrong
-- [Help](${origin}${HELP_PATH}): the message that has a bot set up instant answers, and what each tool does
+- [Connect your agents](${origin}/connect): a message that has a bot connect itself, the address and the skill to add by hand, prompts to try, what to do when something goes wrong, and what each tool does
 - [The contract](${CONTRACT_URL}): every field, limit, error and webhook event
 - [OpenAPI description](${origin}${OPENAPI_PATH}): the MCP endpoint, its OAuth flow and its errors
 - [API catalog](${origin}${API_CATALOG_PATH}): where the descriptions of the API are

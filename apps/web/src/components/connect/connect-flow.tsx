@@ -1,5 +1,10 @@
 import { mcpResource } from "@rebots/auth/mcp-grant";
-import { FINISH_MESSAGE, installMessage } from "@rebots/client/install";
+import {
+  CHECK_MESSAGE,
+  FINISH_MESSAGE,
+  WEBHOOK_MESSAGE,
+  installMessage,
+} from "@rebots/client/install";
 import { Button } from "@rebots/ui/components/button";
 import {
   CodeBlock,
@@ -13,14 +18,18 @@ import {
   CollapsibleTrigger,
 } from "@rebots/ui/components/collapsible";
 import { Spinner } from "@rebots/ui/components/spinner";
+import { Link } from "@tanstack/react-router";
 import { CheckIcon, ChevronDownIcon, CopyIcon } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { useAccount } from "@/components/account-menu";
+import { TurnOn, WebhookPaused } from "@/components/sources/webhook";
+import type { WebhookSource } from "@/components/sources/webhook";
 import { toast } from "@/lib/toast";
 import { useOrigin } from "@/lib/use-origin";
 
+import { MessageLine } from "./message-line";
 import { SkillBlock } from "./skill-block";
 
 const Step = ({
@@ -94,21 +103,108 @@ const Address = ({ url }: { url: string }) => (
   </CodeBlock>
 );
 
-const Status = ({ allowed }: { allowed: boolean }) => (
+const Status = ({ children }: { children: ReactNode }) => (
   <output className="text-muted-foreground flex gap-2 text-sm">
     <Spinner aria-hidden className="h-lh flex-none" />
-    {allowed
-      ? "Almost there. Now send your bot the last message."
-      : "Waiting for your bot…"}
+    {children}
   </output>
 );
 
+/** For a bot that said a webhook can wake it. Told otherwise by its owner, it says so to Re:bots, and this step goes. */
+export const WebhookStep = ({ source }: { source: WebhookSource }) => {
+  const [hasNone, setHasNone] = useState(false);
+  if (hasNone) {
+    return (
+      <div className="flex flex-col items-start gap-4 text-sm">
+        <p className="text-pretty">
+          Send your bot this message. It checks for your answers 3 times a day
+          instead.
+        </p>
+        <CopyText value={CHECK_MESSAGE} label="Copy message" isNext />
+        <Status>Waiting for your bot…</Status>
+        <Button variant="secondary" onClick={() => setHasNone(false)}>
+          Back to the webhook
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-4 text-sm">
+      {source.replyDisabledAt ? (
+        <WebhookPaused
+          title="The webhook didn't work"
+          reason={source.replyDisabledReason}
+        />
+      ) : (
+        <p className="text-pretty">
+          Your bot told you where its webhook URL and key are. Paste both here,
+          so that each answer reaches it at once.
+        </p>
+      )}
+      <TurnOn source={source} label="Turn on">
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => setHasNone(true)}
+        >
+          My bot has no webhook
+        </Button>
+      </TurnOn>
+    </div>
+  );
+};
+
 /** After its first question. */
-export const Connected = () => (
-  <p className="text-sm text-pretty">
-    Its questions now arrive in your inbox. You can answer there or in its chat.
-  </p>
-);
+export const Connected = ({
+  source,
+  webhook,
+  onLeave,
+}: {
+  source: WebhookSource;
+  /** What the bot said of its platform, or null when it said nothing. */
+  webhook: boolean | null;
+  onLeave: () => void;
+}) => {
+  const works = source.replyUrl !== null && source.replyDisabledAt === null;
+  return (
+    <div className="flex flex-col items-start gap-4 text-sm">
+      <p className="text-pretty">
+        Its test question is in your inbox.{" "}
+        {works
+          ? "Your answer reaches it at once."
+          : "Your answer waits there until your bot checks for it."}
+      </p>
+      <Button
+        render={
+          <Link to="/inbox" search={{ view: "needs", source: source.id }} />
+        }
+        onClick={onLeave}
+      >
+        Answer it
+      </Button>
+      {works ? null : (
+        <Collapsible defaultOpen={webhook === null} className="w-full">
+          <CollapsibleTrigger render={<Button variant="secondary" />}>
+            Set up a webhook{webhook === null ? "" : " anyway"}
+            <ChevronDownIcon
+              data-icon="inline-end"
+              className="group-aria-expanded/button:rotate-180"
+            />
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <div className="flex flex-col gap-2.5 pt-4">
+              <p className="text-pretty">
+                If a webhook can start a routine of your bot, each answer
+                reaches it at once. Send it this message:
+              </p>
+              <MessageLine value={WEBHOOK_MESSAGE} />
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
+      )}
+    </div>
+  );
+};
 
 /** The same for every bot: `/install` tells the bot the rest, or what to tell its owner if it can't. */
 export const ConnectSteps = ({ allowed }: { allowed: boolean }) => {
@@ -142,7 +238,11 @@ export const ConnectSteps = ({ allowed }: { allowed: boolean }) => {
           />
         </Step>
       </ol>
-      <Status allowed={allowed} />
+      <Status>
+        {allowed
+          ? "Almost there. Now send your bot the last message."
+          : "Waiting for your bot…"}
+      </Status>
       <Collapsible>
         <CollapsibleTrigger render={<Button variant="secondary" />}>
           It didn&apos;t work?

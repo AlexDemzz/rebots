@@ -11,6 +11,8 @@ const source = (
   id,
   allowedAt: allowed === null ? null : at(allowed),
   lastFiledAt: filed === null ? null : at(filed),
+  setUpAt: null,
+  takesWebhook: null,
 });
 
 describe(connectionSince, () => {
@@ -34,6 +36,21 @@ describe(connectionSince, () => {
     ],
   ])("when %s", (_, before, now, state) => {
     expect(connectionSince(before, now).state).toBe(state);
+  });
+
+  it("knows what the bot said of webhooks since, and nothing older", () => {
+    const said = (minute: number, takesWebhook: boolean) => ({
+      ...source(5, 6),
+      setUpAt: at(minute),
+      takesWebhook,
+    });
+    const before = [{ ...said(1, true), allowedAt: at(0) }];
+
+    expect(
+      [said(1, true), said(7, true), said(7, false)].map(
+        (now) => connectionSince(before, [now]).webhook
+      )
+    ).toStrictEqual([null, true, false]);
   });
 
   it("follows the source that changed", () => {

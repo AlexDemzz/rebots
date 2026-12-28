@@ -15,9 +15,9 @@ export const replyMode = (
   source: Pick<SourceListItem, "replyUrl" | "replyDisabledAt">
 ) => {
   if (!source.replyUrl) {
-    return "Bots pick up answers";
+    return "No webhook";
   }
-  return source.replyDisabledAt ? "Instant answers paused" : "Instant answers";
+  return source.replyDisabledAt ? "Webhook paused" : "Webhook on";
 };
 
 const listOf = (names: string[]) => {

@@ -12,7 +12,7 @@ const DELIVERY_WORDS: Record<string, { text: string; tone: Tone }> = {
   sending: { text: "sending", tone: "muted" },
   retrying: { text: "retrying", tone: "warning" },
   failed: { text: "not delivered", tone: "danger" },
-  not_sent: { text: "not sent, instant answers paused", tone: "danger" },
+  not_sent: { text: "not sent, webhook paused", tone: "danger" },
   awaiting_pickup: { text: "waiting for pickup", tone: "muted" },
   delivered: { text: "delivered", tone: "muted" },
   picked_up: { text: "picked up", tone: "muted" },

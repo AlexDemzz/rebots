@@ -1,4 +1,5 @@
 import { relativeTime, shortTime } from "@rebots/client/format";
+import { READ_ANSWERS_MESSAGE } from "@rebots/client/install";
 import { outcomeLine } from "@rebots/client/outcome";
 import type { ItemDetailData } from "@rebots/client/types";
 import { Link } from "expo-router";
@@ -54,17 +55,18 @@ const DeliveryDetail = ({
   if (item.deliveryState === "not_sent") {
     return (
       <Text className="text-danger text-base font-normal">
-        Instant answers are paused. {item.source.name} gets it the next time it
-        calls Re:bots.{" "}
-        <SourceLink sourceId={item.source.id}>Turn them on again</SourceLink>
+        The webhook is paused. {item.source.name} gets it the next time it
+        checks Re:bots.{" "}
+        <SourceLink sourceId={item.source.id}>Turn it on again</SourceLink>
       </Text>
     );
   }
   if (item.deliveryState === "awaiting_pickup") {
     return (
       <Text className="text-muted text-base font-normal">
-        {item.source.name} gets it the next time it calls Re:bots.{" "}
-        <SourceLink sourceId={item.source.id}>Get answers instantly</SourceLink>
+        {item.source.name} gets it the next time it checks Re:bots. To have it
+        check now, tell it “{READ_ANSWERS_MESSAGE}”{" "}
+        <SourceLink sourceId={item.source.id}>Set up a webhook</SourceLink>
       </Text>
     );
   }
