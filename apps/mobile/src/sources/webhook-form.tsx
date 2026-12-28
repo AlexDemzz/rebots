@@ -1,6 +1,7 @@
+import { countOf } from "@rebots/client/format";
 import { INSTANT_ANSWERS_MESSAGE } from "@rebots/client/install";
 import type { SourceDetail } from "@rebots/client/types";
-import { isWebhookUrl, testLine } from "@rebots/client/webhook";
+import { isWebhookUrl } from "@rebots/client/webhook";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Keyboard, View } from "react-native";
@@ -13,11 +14,36 @@ import { GroupedField } from "@/components/ui/grouped-field";
 import { haptics } from "@/lib/haptics";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/lib/trpc";
+import { PausedAlert } from "@/sources/paused-alert";
 
 const check = ({ value }: { value: { url: string; key: string } }) =>
   isWebhookUrl(value.url.trim())
     ? undefined
     : { fields: { url: "Paste the full https:// URL of the webhook" } };
+
+/** The title of a notice is one line on a phone, so the details go under it. */
+const tellTest = ({
+  ok,
+  message,
+  requeued,
+}: {
+  ok: boolean;
+  message: string;
+  requeued: number;
+}) => {
+  if (!ok) {
+    haptics.fail();
+    toast.error({ title: "The test failed", description: message });
+    return;
+  }
+  toast.info({
+    title: "Test delivered",
+    description:
+      requeued > 0
+        ? `With ${countOf(requeued, "answer", "answers")} that waited.`
+        : undefined,
+  });
+};
 
 const useWebhook = () => {
   const trpc = useTRPC();
@@ -52,17 +78,9 @@ const TurnOn = ({ source }: { source: SourceDetail }) => {
           replySecret: value.key.trim() || undefined,
         })
         .catch(() => null);
-      if (!saved?.test) {
-        return;
+      if (saved?.test) {
+        tellTest({ ...saved.test, requeued: saved.requeued });
       }
-      if (saved.test.ok) {
-        toast.info({
-          title: testLine({ ...saved.test, requeued: saved.requeued }),
-        });
-        return;
-      }
-      haptics.fail();
-      toast.error({ title: saved.test.message });
     },
   });
 
@@ -160,20 +178,7 @@ const TurnedOn = ({ source, url }: { source: SourceDetail; url: string }) => {
           size="lg"
           isDisabled={test.isPending}
           onPress={() =>
-            test.mutate(
-              { id: source.id },
-              {
-                onSuccess: (result) => {
-                  const title = testLine(result);
-                  if (result.ok) {
-                    toast.info({ title });
-                    return;
-                  }
-                  haptics.fail();
-                  toast.error({ title });
-                },
-              }
-            )
+            test.mutate({ id: source.id }, { onSuccess: tellTest })
           }
         >
           {test.isPending ? "Sending…" : "Send a test"}
@@ -191,7 +196,9 @@ export const WebhookForm = ({ source }: { source: SourceDetail }) => {
   }
   return (
     <>
-      {source.replyUrl ? null : (
+      {source.replyUrl ? (
+        <PausedAlert source={source} />
+      ) : (
         <CopyBlock
           label="Send this message to your bot"
           name="message"

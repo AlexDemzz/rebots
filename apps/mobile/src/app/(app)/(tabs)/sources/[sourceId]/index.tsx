@@ -8,13 +8,13 @@ import { Button } from "@/components/ui/button";
 import { confirm } from "@/components/ui/confirm";
 import { Group, GroupRow } from "@/components/ui/group";
 import { GroupedScreen } from "@/components/ui/grouped-screen";
-import { Icon } from "@/components/ui/icon";
 import { SourceTile } from "@/components/ui/source-tile";
 import { goToPlace } from "@/inbox/place";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/lib/trpc";
 import { useNow } from "@/lib/use-now";
 import { activity } from "@/sources/describe";
+import { PausedAlert } from "@/sources/paused-alert";
 import { SourceScreen } from "@/sources/source-screen";
 
 const instantAnswers = (source: SourceDetail) => {
@@ -22,35 +22,6 @@ const instantAnswers = (source: SourceDetail) => {
     return "Off";
   }
   return source.replyDisabledAt ? "Paused" : "On";
-};
-
-const PausedAlert = ({ source }: { source: SourceDetail }) => {
-  const title = "Instant answers are paused";
-  const reason = source.replyDisabledReason ?? "The webhook said it is gone.";
-  const fix =
-    "Until it works, your bot gets its answers the next time it uses Re:bots.";
-  return (
-    <View
-      accessible
-      accessibilityRole="alert"
-      accessibilityLabel={`${title}. ${reason}. ${fix}`}
-      className="bg-danger-fill border-danger-edge flex-row gap-3 rounded-4xl border p-4"
-    >
-      {/* As high as a line of the title, to stand on its middle. */}
-      <View className="h-6 justify-center">
-        <Icon name="warning" color="danger" />
-      </View>
-      <View className="flex-1 gap-1">
-        <Text className="text-danger text-base font-medium">{title}</Text>
-        <Text className="text-foreground text-sm leading-5 font-normal">
-          {reason}
-        </Text>
-        <Text className="text-foreground text-sm leading-5 font-normal">
-          {fix}
-        </Text>
-      </View>
-    </View>
-  );
 };
 
 const DisconnectRow = ({ source }: { source: SourceDetail }) => {
