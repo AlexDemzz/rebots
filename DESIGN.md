@@ -247,7 +247,7 @@ Use size `2xl` in a page, and `xl` (44px, the smallest touch target) in a header
 
 **The download is the main action of every marketing page.** `GetStartedActions` (`apps/web/src/components/landing/get-started-actions.tsx`) puts "Free and open source" under it, a small link to the GitHub repo. The link to the browser inbox is on `/download`. The download is a split button: "Download for" the detected system, and a menu with every build. Until the system is known it reads "Download" and links to `/download`, as the header's button always does. In a tight spot, use `PrimaryAction`.
 
-The header holds the wordmark, GitHub stars, Sign in and Download; sections are reached by scrolling, so it has no in-page links.
+The header holds the wordmark, the GitHub repo, Sign in and Download; sections are reached by scrolling, so it has no in-page links.
 
 ### Cards (marketing)
 

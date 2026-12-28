@@ -7,14 +7,9 @@ import { Wordmark } from "@/components/brand/wordmark";
 import { DownloadPageLink } from "./get-started-actions";
 import { GithubLogo } from "./github-logo";
 
-// GitHub's own style: 1k, 12.3k.
-const compactCount = new Intl.NumberFormat("en", {
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
-
-// No count means GitHub can't be read, as for a private repo: the link would be a 404.
-const GithubStars = ({ stars }: { stars: number | null }) => {
+// The count itself is still too low to show. Without one, GitHub can't be read, as for a private
+// repo: the link would be a 404.
+const GithubRepoLink = ({ stars }: { stars: number | null }) => {
   if (stars === null) {
     return null;
   }
@@ -29,14 +24,12 @@ const GithubStars = ({ stars }: { stars: number | null }) => {
           href={SITE_REPO_URL}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Re:bots on GitHub, ${stars} ${stars === 1 ? "star" : "stars"}`}
+          aria-label="Re:bots repo on GitHub"
         />
       }
     >
       <GithubLogo />
-      <span className="tabular-nums max-sm:hidden">
-        {compactCount.format(stars).toLowerCase()}
-      </span>
+      <span className="max-sm:hidden">Repo</span>
     </Button>
   );
 };
@@ -56,7 +49,7 @@ export const LandingHeader = ({
       >
         <Wordmark className="text-2xl" />
       </Link>
-      <GithubStars stars={stars} />
+      <GithubRepoLink stars={stars} />
       <Button variant="brand-ghost" size="xl" render={<Link to="/login" />}>
         Sign in
       </Button>
