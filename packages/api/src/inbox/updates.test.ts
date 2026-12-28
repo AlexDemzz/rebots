@@ -213,6 +213,18 @@ describe("updates", () => {
     await expect(statusOf(id)).resolves.toBe("open");
   });
 
+  it("are never overwritten by an ask filed with their id as its key", async () => {
+    const { api, post, row } = await setup();
+    const { id } = await post(recap);
+    const ask = { bot: recap.bot, dedupe_key: id, title: "Refund Mara?" };
+
+    await expect(
+      api.fileItems([itemInputSchema.parse(ask)])
+    ).rejects.toMatchObject({ code: "conflict" });
+
+    await expect(row(id)).resolves.toMatchObject({ title: recap.title });
+  });
+
   it("keep two bots with the same series apart", async () => {
     const { post } = await setup();
     const growth = await post(recap);

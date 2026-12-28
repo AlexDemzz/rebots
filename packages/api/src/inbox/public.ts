@@ -22,7 +22,8 @@ export const publicAnswer = (answer: ItemAnswer | null) => {
 
 export const toPublicItem = (row: ItemRow, baseUrl: string) => ({
   id: row.id,
-  dedupe_key: row.dedupeKey,
+  /** Null on an update: an ask filed with its key would take its place. */
+  dedupe_key: row.series ? null : row.dedupeKey,
   /** Names an update. Null on an ask. */
   series: row.series,
   bot: row.bot,
@@ -69,7 +70,7 @@ export const answerEvent = (
   occurredAt: now.toISOString(),
   data: {
     item_id: row.id,
-    dedupe_key: row.dedupeKey,
+    dedupe_key: row.series ? null : row.dedupeKey,
     series: row.series,
     bot: row.bot,
     title: row.title,

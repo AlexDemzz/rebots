@@ -1,7 +1,7 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "990f56a2-cf15-444b-ac60-279f59e03549",
+  "id": "f0734017-fc34-4572-b324-15b0a968f006",
   "prevIds": [
     "4719adc0-a339-4880-976a-345633c4f3dd"
   ],
@@ -1820,6 +1820,26 @@
     },
     {
       "table": "item",
+      "name": "series",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "item",
+      "name": "kind",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "item",
       "name": "title",
       "type": "text",
       "notNull": true,
@@ -2605,6 +2625,28 @@
       ],
       "isUnique": true,
       "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "item",
+      "name": "item_series_idx",
+      "columns": [
+        {
+          "value": "source_id",
+          "isExpression": false
+        },
+        {
+          "value": "series",
+          "isExpression": false
+        },
+        {
+          "value": "lower(\"bot\")",
+          "isExpression": true
+        }
+      ],
+      "isUnique": true,
+      "where": "\"item\".\"series\" is not null and \"item\".\"answer\" is null",
       "origin": "manual",
       "entityType": "indexes"
     },

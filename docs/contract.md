@@ -84,7 +84,7 @@ What `post_update` takes: `bot`, `title` (the news itself), `body` and `blocks` 
 - An update is in the inbox, after the asks. It sends no notification and isn't counted in the badge.
 - A new edition takes the place of the last one, read or not, and is unread again. The same content sent twice changes nothing.
 - "Got it" moves it to Done. The bot isn't told: there is nothing to act on.
-- The owner can reply. The reply takes the way of any answer, with the `series`, and that edition is kept: the next one is a new item.
+- The owner can reply. The reply takes the way of any answer, with the `series` and a null `dedupe_key`, and that edition is kept: the next one is a new item.
 - It can't be snoozed, and `resolve_item` leaves it: only the owner says it is read. `withdraw_item` takes it back.
 
 ## Blocks

@@ -54,7 +54,7 @@
               "description": "File one decision with answer buttons.",
               "prompt": "File a decision in my Re:bots inbox: should we renew the design tool for $480 a year? Give me two buttons, Renew and Cancel.",
               "tools_triggered": "file_items",
-              "expected_behavior": "Files exactly one item of kind decision with the buttons Renew and Cancel. The reply says the ask was filed, gives its title and links to it. The item appears in the Re:bots inbox. The outcome is \"created\", or \"updated\" if the same ask was already waiting. ChatGPT does not make the decision itself."
+              "expected_behavior": "Files exactly one item with the buttons Renew and Cancel. The reply says the ask was filed, gives its title and links to it. The item appears in the Re:bots inbox. The outcome is \"created\", or \"updated\" if the same ask was already waiting. ChatGPT does not make the decision itself."
             },
             {
               "description": "Split several asks into separate items instead of bundling them.",

@@ -22,7 +22,7 @@ import { toast } from "./toast";
 const DAY = 24 * 60 * 60 * 1000;
 const CACHE_KEY = "rebots-query-cache";
 /** Raise it when what the API answers changes shape: older copies on phones are then dropped. */
-const CACHE_VERSION = "1";
+const CACHE_VERSION = "2";
 
 export const trpcErrorCode = (error: unknown) =>
   isTRPCClientError<AppRouter>(error) ? error.data?.code : undefined;

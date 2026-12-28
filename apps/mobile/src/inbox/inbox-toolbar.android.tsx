@@ -1,7 +1,7 @@
 import type { InboxCounts, SourceListItem } from "@rebots/client/types";
-import { Stack } from "expo-router";
+import { Stack, useFocusEffect } from "expo-router";
 import type { BottomSheetRef } from "heroui-native/bottom-sheet";
-import { useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
 import { BackHandler, View } from "react-native";
 
 import { Button } from "@/components/ui/button";
@@ -30,20 +30,23 @@ export const InboxToolbar = ({
     goToPlace(next);
   };
 
-  // The system's back gesture leaves the view first, and the app after it.
-  useEffect(() => {
-    if (!isAway) {
-      return;
-    }
-    const subscription = BackHandler.addEventListener(
-      "hardwareBackPress",
-      () => {
-        goHome();
-        return true;
+  // The system's back gesture leaves the view first, and the app after it. Only while this page is
+  // in front: it stays mounted under an open item and behind the other tabs.
+  useFocusEffect(
+    useCallback(() => {
+      if (!isAway) {
+        return;
       }
-    );
-    return () => subscription.remove();
-  }, [isAway]);
+      const subscription = BackHandler.addEventListener(
+        "hardwareBackPress",
+        () => {
+          goHome();
+          return true;
+        }
+      );
+      return () => subscription.remove();
+    }, [isAway])
+  );
 
   return (
     <>

@@ -16,12 +16,14 @@ import {
   isNotNull,
   isNull,
   lte,
+  ne,
   notExists,
   notInArray,
   or,
   sql,
 } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
+import { alias } from "drizzle-orm/sqlite-core";
 
 import { newId, toBase64 } from "./crypto";
 import { InboxError } from "./errors";
@@ -151,6 +153,7 @@ const findByDedupeKey = async (
       and(
         eq(item.sourceId, sourceId),
         eq(item.dedupeKey, dedupeKey),
+        isNull(item.series),
         sql`lower(${item.bot}) = lower(${bot})`
       )
     )
@@ -595,13 +598,7 @@ export const undoAnswer = async (
       "Too late to undo: the answer has left"
     );
   }
-  if (row.answer && (await currentEdition(db, row.sourceId, row))) {
-    throw new InboxError(
-      "not_answerable",
-      "Too late to undo: a newer edition has arrived"
-    );
-  }
-  await cancelDeliveries(db, row.id);
+  const newer = alias(item, "newer");
   const [reopened] = await db
     .update(item)
     .set({
@@ -611,9 +608,35 @@ export const undoAnswer = async (
       resolvedAt: null,
       deliveryState: null,
     })
-    .where(eq(item.id, row.id))
+    .where(
+      and(
+        eq(item.id, row.id),
+        // Undone in one statement: an edition posted meanwhile has taken the place of this one.
+        notExists(
+          db
+            .select({ id: newer.id })
+            .from(newer)
+            .where(
+              and(
+                ne(newer.id, row.id),
+                eq(newer.sourceId, row.sourceId),
+                eq(newer.series, item.series),
+                sql`lower(${newer.bot}) = lower(${item.bot})`,
+                isNull(newer.answer)
+              )
+            )
+        )
+      )
+    )
     .returning();
-  return reopened ?? row;
+  if (!reopened) {
+    throw new InboxError(
+      "not_answerable",
+      "Too late to undo: a newer edition has arrived"
+    );
+  }
+  await cancelDeliveries(db, row.id);
+  return reopened;
 };
 
 export const closeItem = async (

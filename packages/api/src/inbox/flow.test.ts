@@ -498,7 +498,7 @@ const setupAnswered = async (inputs: Record<string, unknown>[]) => {
   return harness;
 };
 
-const keys = (rows: { dedupe_key: string }[]) =>
+const keys = (rows: { dedupe_key: string | null }[]) =>
   rows.map((row) => row.dedupe_key);
 
 describe("pull-only sources", () => {

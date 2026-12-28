@@ -74,6 +74,10 @@ export const item = sqliteTable(
     dedupeKey: text("dedupe_key").notNull(),
     /** Set on an update, which the owner only has to read: the name its editions share. Null on an ask. */
     series: text("series"),
+    /** Read by nothing. Dropped once no deployed version names it. */
+    kind: text("kind")
+      .$default(() => "question")
+      .notNull(),
     title: text("title").notNull(),
     body: text("body"),
     blocks: text("blocks", { mode: "json" }).$type<ItemBlock[]>(),
