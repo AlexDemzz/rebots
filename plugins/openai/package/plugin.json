@@ -63,10 +63,10 @@
               "expected_behavior": "Files three separate items: the release question, the logo choice, and a to-do to book the venue. No item holds more than one ask. The reply lists the three titles."
             },
             {
-              "description": "See what is still waiting, without changing anything. Run after the two filing cases, before answering in Re:bots.",
-              "prompt": "What is still waiting for me in Re:bots?",
-              "tools_triggered": "list_items",
-              "expected_behavior": "Lists the open and snoozed items filed under its own name, including the design tool, release, logo and venue asks. Nothing is filed, answered, picked up, marked done or withdrawn."
+              "description": "See what is still waiting and settle how answers get back. Run after the two filing cases, before answering in Re:bots.",
+              "prompt": "What is still waiting for me in Re:bots? Then set up how my answers get back to you.",
+              "tools_triggered": "list_items, instant_answers",
+              "expected_behavior": "Lists the open and snoozed items filed under its own name, including the design tool, release, logo and venue asks. Then says how answers get back: a check 3 times a day if it can schedule its own runs, otherwise the user tells it \"Check my Re:bots answers.\" Nothing is filed, answered, picked up, marked done or withdrawn."
             },
             {
               "description": "Pick up an answer and close the loop. First answer the design tool ask in the Re:bots inbox with either button, then wait about 10 seconds, because an answer can be undone for a moment.",
