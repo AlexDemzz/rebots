@@ -4,7 +4,7 @@ import type { SourceDetail } from "@rebots/client/types";
 import { isWebhookUrl } from "@rebots/client/webhook";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Keyboard, View } from "react-native";
+import { Keyboard } from "react-native";
 
 import { Button } from "@/components/ui/button";
 import { confirm } from "@/components/ui/confirm";
@@ -62,7 +62,7 @@ const useWebhook = () => {
   };
 };
 
-const TurnOn = ({ source }: { source: SourceDetail }) => {
+const TurnOn = ({ source, label }: { source: SourceDetail; label: string }) => {
   const { save } = useWebhook();
   const form = useForm({
     defaultValues: { url: source.replyUrl ?? "", key: "" },
@@ -136,32 +136,32 @@ const TurnOn = ({ source }: { source: SourceDetail }) => {
           form.handleSubmit();
         }}
       >
-        {save.isPending ? "Testing…" : "Turn on"}
+        {save.isPending ? "Testing…" : label}
       </Button>
     </>
   );
 };
 
-const TurnOff = ({ source }: { source: SourceDetail }) => {
+/** Forgets the URL and the key, so it says "Remove" and not "Turn off". */
+const RemoveRow = ({ source }: { source: SourceDetail }) => {
   const { save } = useWebhook();
   return (
-    <Button
-      variant="secondary"
-      size="lg"
+    <GroupRow
+      tone="danger"
+      title={save.isPending ? "Removing…" : "Remove webhook"}
       isDisabled={save.isPending}
       onPress={() =>
         confirm({
-          title: "Turn off instant answers?",
+          title: "Remove this webhook?",
           message:
-            "To turn them on again, you paste the URL and the key again.",
-          cancel: "Keep them",
-          action: "Turn off",
+            "Your bot then gets its answers the next time it uses Re:bots. For instant answers again, you paste the URL and the key again.",
+          cancel: "Keep it",
+          action: "Remove webhook",
+          isDestructive: true,
           onConfirm: () => save.mutate({ id: source.id, replyUrl: null }),
         })
       }
-    >
-      Turn off
-    </Button>
+    />
   );
 };
 
@@ -170,21 +170,21 @@ const TurnedOn = ({ source, url }: { source: SourceDetail; url: string }) => {
   return (
     <>
       <Group>
-        <GroupRow title="Sent at once to" value={new URL(url).host} />
-      </Group>
-      <View className="gap-3">
-        <Button
-          variant="secondary"
-          size="lg"
+        <GroupRow
+          title="On"
+          description={`Each answer goes at once to ${new URL(url).host}`}
+        />
+        <GroupRow
+          title={test.isPending ? "Sending…" : "Send a test"}
           isDisabled={test.isPending}
           onPress={() =>
             test.mutate({ id: source.id }, { onSuccess: tellTest })
           }
-        >
-          {test.isPending ? "Sending…" : "Send a test"}
-        </Button>
-        <TurnOff source={source} />
-      </View>
+        />
+      </Group>
+      <Group>
+        <RemoveRow source={source} />
+      </Group>
     </>
   );
 };
@@ -208,8 +208,16 @@ export const WebhookForm = ({ source }: { source: SourceDetail }) => {
         />
       )}
       {/* Native fields keep their text: another URL starts them over. */}
-      <TurnOn key={source.replyUrl} source={source} />
-      {source.replyUrl ? <TurnOff source={source} /> : null}
+      <TurnOn
+        key={source.replyUrl}
+        source={source}
+        label={source.replyUrl ? "Turn on again" : "Turn on"}
+      />
+      {source.replyUrl ? (
+        <Group>
+          <RemoveRow source={source} />
+        </Group>
+      ) : null}
     </>
   );
 };

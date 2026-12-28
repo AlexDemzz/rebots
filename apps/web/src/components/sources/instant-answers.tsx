@@ -25,6 +25,13 @@ import {
   FieldLabel,
 } from "@rebots/ui/components/field";
 import { Input } from "@rebots/ui/components/input";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+} from "@rebots/ui/components/item";
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { TriangleAlertIcon } from "lucide-react";
@@ -73,9 +80,11 @@ const TurnOn = ({
   source,
   onStart,
   onTested,
+  label,
   children,
 }: {
   source: WebhookSource;
+  label: string;
   onStart: () => void;
   onTested: (message: string) => void;
   children?: ReactNode;
@@ -173,9 +182,9 @@ const TurnOn = ({
           )}
         </form.Subscribe>
       </FieldGroup>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={save.isPending}>
-          {save.isPending ? "Testing…" : "Turn on"}
+          {save.isPending ? "Testing…" : label}
         </Button>
         {children}
       </div>
@@ -183,32 +192,36 @@ const TurnOn = ({
   );
 };
 
-const TurnOff = ({
+/** Forgets the URL and the key, so it says "Remove" and not "Turn off". */
+const RemoveWebhook = ({
   source,
   onDone,
+  children,
 }: {
   source: WebhookSource;
   onDone: (message: string) => void;
+  /** The button that asks. */
+  children: (ask: () => void) => ReactNode;
 }) => {
   const { save } = useWebhook();
   const [open, setOpen] = useState(false);
   useTrackModal(open);
   return (
     <>
-      <Button type="button" variant="ghost" onClick={() => setOpen(true)}>
-        Turn off
-      </Button>
+      {children(() => setOpen(true))}
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Turn off instant answers?</AlertDialogTitle>
+            <AlertDialogTitle>Remove this webhook?</AlertDialogTitle>
             <AlertDialogDescription>
-              To turn them on again, you paste the URL and the key again.
+              Your bot then gets its answers the next time it uses Re:bots. For
+              instant answers again, you paste the URL and the key again.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep them</AlertDialogCancel>
+            <AlertDialogCancel>Keep it</AlertDialogCancel>
             <AlertDialogAction
+              variant="destructive"
               disabled={save.isPending}
               onClick={() =>
                 save.mutate(
@@ -216,13 +229,13 @@ const TurnOff = ({
                   {
                     onSuccess: () => {
                       setOpen(false);
-                      onDone("Instant answers are off.");
+                      onDone("Webhook removed. Instant answers are off.");
                     },
                   }
                 )
               }
             >
-              Turn off
+              Remove webhook
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -243,13 +256,6 @@ export const InstantAnswers = ({ source }: { source: WebhookSource }) => {
     status.current?.focus();
   };
 
-  const turnOff = <TurnOff source={source} onDone={say} />;
-  const turnOn = (
-    <TurnOn source={source} onStart={() => setSaid("")} onTested={say}>
-      {source.replyUrl ? turnOff : null}
-    </TurnOn>
-  );
-
   const content = () => {
     if (!source.replyUrl) {
       return (
@@ -261,7 +267,12 @@ export const InstantAnswers = ({ source }: { source: WebhookSource }) => {
           <p className="text-muted-foreground text-sm">
             It tells you where to find these two:
           </p>
-          {turnOn}
+          <TurnOn
+            source={source}
+            label="Turn on"
+            onStart={() => setSaid("")}
+            onTested={say}
+          />
         </>
       );
     }
@@ -277,19 +288,35 @@ export const InstantAnswers = ({ source }: { source: WebhookSource }) => {
               Re:bots.
             </AlertDescription>
           </Alert>
-          {turnOn}
+          <TurnOn
+            source={source}
+            label="Turn on again"
+            onStart={() => setSaid("")}
+            onTested={say}
+          >
+            <RemoveWebhook source={source} onDone={say}>
+              {(ask) => (
+                <Button type="button" variant="secondary" onClick={ask}>
+                  Remove webhook
+                </Button>
+              )}
+            </RemoveWebhook>
+          </TurnOn>
         </>
       );
     }
     return (
-      <>
-        <p className="text-sm">
-          On. Each answer goes at once to{" "}
-          <span className="wrap-anywhere">{new URL(source.replyUrl).host}</span>
-          .
-        </p>
-        <div className="flex gap-2">
+      <Item variant="muted" size="sm">
+        {/* The actions go under it once it would be narrower than this. */}
+        <ItemContent className="min-w-48">
+          <ItemTitle>On</ItemTitle>
+          <ItemDescription>
+            Each answer goes at once to {new URL(source.replyUrl).host}
+          </ItemDescription>
+        </ItemContent>
+        <ItemActions>
           <Button
+            size="sm"
             variant="secondary"
             disabled={test.isPending}
             onClick={() =>
@@ -308,9 +335,20 @@ export const InstantAnswers = ({ source }: { source: WebhookSource }) => {
           >
             {test.isPending ? "Sending…" : "Send a test"}
           </Button>
-          {turnOff}
-        </div>
-      </>
+          <RemoveWebhook source={source} onDone={say}>
+            {(ask) => (
+              <Button
+                size="sm"
+                variant="secondary"
+                aria-label="Remove webhook"
+                onClick={ask}
+              >
+                Remove
+              </Button>
+            )}
+          </RemoveWebhook>
+        </ItemActions>
+      </Item>
     );
   };
 
