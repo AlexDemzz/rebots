@@ -14,7 +14,7 @@ import {
   assertRoomFor,
   canSendReplies,
   claimAnswers,
-  countBots,
+  countNames,
   countReady,
   countWaiting,
   fileItem,
@@ -107,7 +107,7 @@ export const sourceApi = (runtime: InboxRuntime, caller: SourceRow) => ({
     };
   },
 
-  hasSeveralBots: async () => (await countBots(runtime.db, caller.id)) > 1,
+  hasSeveralNames: async () => (await countNames(runtime.db, caller.id)) > 1,
 
   /** The bots among these that have answers to pick up, and how many. */
   answersReady: async (bots: string[]) => {

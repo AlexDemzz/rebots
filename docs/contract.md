@@ -152,7 +152,7 @@ Delivery:
 
 ## Pickup without a webhook
 
-`list_answers` returns this, with a reminder to act on it in the same run. When several bots file on the connection and `bot` is left out, it also says to act only on one's own asks, and to hand over or leave another bot's:
+`list_answers` returns this, with a reminder to act on it in the same run. When asks were filed under several names and `bot` is left out, it also says how to tell another bot's from one's own, and to hand it over or leave it:
 
 - `items`: answers and expired asks nobody has picked up yet, oldest first, up to `limit`. Each one is handed out once, even to two runs at the same time. An expired one has `status: "expired"` and no answer, and is listed for up to 7 days after its deadline. An answer shows up about 8 seconds after it was given, once it can no longer be undone.
 - `unfinished`: answers picked up, or taken by the webhook, more than an hour ago and never resolved, for up to 7 days. The run that took them may have died before it acted.

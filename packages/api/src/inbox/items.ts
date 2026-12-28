@@ -761,7 +761,7 @@ const countWhere = async (
 };
 
 /** The names asks were ever filed under in a source, whatever their case. */
-export const countBots = async (db: InboxDatabase, sourceId: string) => {
+export const countNames = async (db: InboxDatabase, sourceId: string) => {
   const [row] = await db
     .select({ value: countDistinct(sql`lower(${item.bot})`) })
     .from(item)

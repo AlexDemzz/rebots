@@ -13,7 +13,7 @@ import {
   ANSWERS_WAIT,
   ASK_IN_CHAT,
   answersReady,
-  SEVERAL_BOTS,
+  SEVERAL_NAMES,
 } from "./agent-rules";
 import { answerItem } from "./items";
 import { handleMcp } from "./mcp";
@@ -253,7 +253,7 @@ describe("MCP", () => {
     ["next to another bot", "support", undefined, true],
     ["next to another bot, asking for its own", "support", "seo", false],
   ])(
-    "says whose answers are whose to a bot %s",
+    "says that names can be one bot's or several to a bot %s",
     async (_who, other, bot, isSaid) => {
       const { runtime, client, call, advance } = await connect();
       await call(TOOLS.fileItems, {
@@ -269,7 +269,7 @@ describe("MCP", () => {
 
       expect(
         content.some(
-          (part) => part.type === "text" && part.text === SEVERAL_BOTS
+          (part) => part.type === "text" && part.text === SEVERAL_NAMES
         )
       ).toBe(isSaid);
     }

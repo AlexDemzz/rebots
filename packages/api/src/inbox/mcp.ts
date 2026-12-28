@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import {
   ACT_NOW,
-  SEVERAL_BOTS,
+  SEVERAL_NAMES,
   AGENT_RULES,
   ANSWERS_ARE_SENT,
   ANSWERS_WAIT,
@@ -154,7 +154,7 @@ Returns each item with its outcome: created, updated, reopened, or already_answe
       description: `Pick up the answers the owner gave in the inbox. With bot, only those to asks filed under that name. Without it, those of every bot on this connection.
 - items: the answers and expired asks nobody has picked up yet.
 - unfinished: those picked up over an hour ago and never resolved.
-Finish both in this run, down to a ${TOOLS.resolveItem} call for each of your own asks.
+Finish both in this run, down to a ${TOOLS.resolveItem} call for each that is yours.
 - waiting: how many asks still need a later check.
 A scheduled run that finds no items and nothing unfinished ends there, without a message.`,
       inputSchema: listAnswersQuerySchema,
@@ -171,15 +171,15 @@ A scheduled run that finds no items and nothing unfinished ends there, without a
           const page = await api.listAnswers(query);
           const mayMix =
             !query.bot && page.items.length + page.unfinished.length > 0;
-          return { page, isShared: mayMix && (await api.hasSeveralBots()) };
+          return { page, hasSeveral: mayMix && (await api.hasSeveralNames()) };
         },
-        ({ page, isShared }) => ({
+        ({ page, hasSeveral }) => ({
           content: [
             ...asResult(page).content,
             ...texts(
               page.items.length + page.unfinished.length ? [ACT_NOW] : []
             ),
-            ...texts(isShared ? [SEVERAL_BOTS] : []),
+            ...texts(hasSeveral ? [SEVERAL_NAMES] : []),
           ],
         })
       )
