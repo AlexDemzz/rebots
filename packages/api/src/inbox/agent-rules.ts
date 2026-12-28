@@ -57,7 +57,7 @@ const ANOTHER_BOTS =
   "if you know another bot of the owner's by that name, or if the ask is outside your job";
 
 /** A bot alone often files under more than one name, so a name by itself doesn't make an ask another bot's. */
-export const SEVERAL_NAMES = `Asks on this connection were filed under several names, and they can all be yours. An ask is another bot's only ${ANOTHER_BOTS}: hand it over if you can reach that bot, otherwise leave it and tell the owner which bot it waits for. Act on all the others.`;
+export const SEVERAL_NAMES = `Asks on this connection were filed under several names, and they can all be yours. An ask is another bot's only ${ANOTHER_BOTS}: hand it over if you can reach that bot, otherwise leave it and, if it is in items, tell the owner which bot it waits for. Act on all the others.`;
 
 /** What the routine a webhook starts has to do with each event. */
 const ANSWERS_ROUTINE_RULES = `## Inbox answers routine (Re:bots)

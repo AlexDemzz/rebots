@@ -1,3 +1,4 @@
+import { SEND_LAST_MESSAGE } from "@rebots/client/connection";
 import {
   FINISH_MESSAGE,
   REBOTS_SKILL,
@@ -14,8 +15,8 @@ import { API_URL } from "@/lib/env";
 /** What to do on the page the bot sends its owner to. `pick` is the source the bot joins. */
 const useAllow = (pick?: string) => {
   const { data } = authClient.useSession();
-  const as = data ? `as ${data.user.email}` : "with the same email as here";
-  return `${as},${pick ? ` pick ${pick},` : ""} then choose “Allow”.`;
+  const email = data?.user.email ?? "the same email as here";
+  return `Use ${email}${pick ? `, pick ${pick}` : ""}, then choose “Allow”.`;
 };
 
 /** Most bots connect themselves when they are told to. */
@@ -39,10 +40,7 @@ export const ConnectByMessage = ({
         isNext={!isAllowed}
       />
       <Group>
-        <GroupRow
-          title="Sign in when your bot asks"
-          description={`${allow.charAt(0).toUpperCase()}${allow.slice(1)}`}
-        />
+        <GroupRow title="Sign in when your bot asks" description={allow} />
       </Group>
       <CopyBlock
         label="Then send it this message"
@@ -52,9 +50,7 @@ export const ConnectByMessage = ({
         isNext={isAllowed}
       />
       <Waiting>
-        {isAllowed
-          ? "Almost there. Now send your bot the last message."
-          : "Waiting for your bot…"}
+        {isAllowed ? SEND_LAST_MESSAGE : "Waiting for your bot…"}
       </Waiting>
       <Group>
         <GroupRow
@@ -77,7 +73,7 @@ export const ConnectByAddress = ({ pick }: { pick?: string }) => {
         label="Re:bots address"
         name="address"
         value={`${API_URL}/mcp`}
-        help={`Add this address in your bot's settings. Then sign in ${allow}`}
+        help={`Add this address in your bot's settings. Then sign in. ${allow}`}
       />
       <CopyBlock
         label="Then add this skill"

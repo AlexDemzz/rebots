@@ -3,14 +3,10 @@ import { webhookWorks } from "./webhook";
 
 type FollowedSource = Pick<
   SourceListItem,
-  | "id"
-  | "allowedAt"
-  | "lastFiledAt"
-  | "setUpAt"
-  | "takesWebhook"
-  | "replyUrl"
-  | "replyDisabledAt"
->;
+  "id" | "allowedAt" | "lastFiledAt" | "replyUrl" | "replyDisabledAt"
+> &
+  // A server older than the phone app leaves these out.
+  Partial<Pick<SourceListItem, "setUpAt" | "takesWebhook">>;
 
 type Moment = "allowedAt" | "lastFiledAt" | "setUpAt";
 
@@ -28,9 +24,8 @@ export const connectionSince = <Source extends FollowedSource>(
   const earlier = new Map(before.map((source) => [source.id, source]));
   const isNew = (source: FollowedSource, moment: Moment) => {
     const at = source[moment];
-    return (
-      at !== null &&
-      at.getTime() !== earlier.get(source.id)?.[moment]?.getTime()
+    return Boolean(
+      at && at.getTime() !== earlier.get(source.id)?.[moment]?.getTime()
     );
   };
   const source = now.find(
@@ -43,7 +38,9 @@ export const connectionSince = <Source extends FollowedSource>(
     return { step: "message" as const };
   }
   /** What it said of its platform, or null when it said nothing. */
-  const takesWebhook = isNew(source, "setUpAt") ? source.takesWebhook : null;
+  const takesWebhook = isNew(source, "setUpAt")
+    ? (source.takesWebhook ?? null)
+    : null;
   if (takesWebhook && !webhookWorks(source)) {
     return { step: "webhook" as const, source };
   }
@@ -63,18 +60,27 @@ export const connectionSince = <Source extends FollowedSource>(
   };
 };
 
-export type Connection<Source extends FollowedSource> = ReturnType<
-  typeof connectionSince<Source>
->;
+export const CONNECT_TITLES = {
+  message: "Connect a bot",
+  finish: "Connect a bot",
+  webhook: "One last step",
+  question: "Almost there",
+};
+
+export const SEND_LAST_MESSAGE =
+  "Almost there. Now send your bot the last message.";
+export const WAITING_FOR_QUESTION = "Waiting for its test question…";
 
 /** Said aloud when the step changes: the owner is often in another app by then. */
-export const connectionNews = (connection: Connection<SourceListItem>) => {
+export const connectionNews = (
+  connection: ReturnType<typeof connectionSince<SourceListItem>>
+) => {
   switch (connection.step) {
     case "finish": {
-      return "Almost there. Now send your bot the last message.";
+      return SEND_LAST_MESSAGE;
     }
     case "question": {
-      return "Waiting for its test question…";
+      return WAITING_FOR_QUESTION;
     }
     case "webhook": {
       return "Your bot is ready for its webhook";

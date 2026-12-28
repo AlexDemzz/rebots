@@ -1,4 +1,4 @@
-import { connectionNews } from "@rebots/client/connection";
+import { CONNECT_TITLES, connectionNews } from "@rebots/client/connection";
 import {
   Dialog,
   DialogContent,
@@ -21,13 +21,6 @@ import { useTrackModal } from "@/lib/modal-open";
 const { setOpen, useOpen } = createDialogStore();
 
 export const openConnect = () => setOpen(true);
-
-const TITLES = {
-  message: "Connect a bot",
-  finish: "Connect a bot",
-  webhook: "One last step",
-  question: "Almost there",
-};
 
 /** Mounted with the dialog, so each opening waits for a new connection. */
 const ConnectContent = () => {
@@ -71,10 +64,7 @@ const ConnectContent = () => {
       <DialogHeader>
         {connection.step === "connected" ? (
           <div className="flex gap-2">
-            <CheckIcon
-              aria-hidden
-              className="text-success motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-50 size-5 flex-none duration-200 ease-out"
-            />
+            <CheckIcon aria-hidden className="text-success size-5 flex-none" />
             <DialogTitle
               ref={title}
               tabIndex={-1}
@@ -85,7 +75,7 @@ const ConnectContent = () => {
           </div>
         ) : (
           <DialogTitle ref={title} tabIndex={-1}>
-            {TITLES[connection.step]}
+            {CONNECT_TITLES[connection.step]}
           </DialogTitle>
         )}
       </DialogHeader>

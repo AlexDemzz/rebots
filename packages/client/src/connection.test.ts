@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { connectionSince } from "./connection";
 
 const at = (minute: number) => new Date(Date.UTC(2026, 0, 1, 12, minute));
+const WEBHOOK = "https://hooks.example.test/answers";
 const source = (
   allowed: number | null,
   filed: number | null,
@@ -50,34 +51,40 @@ describe(connectionSince, () => {
   });
 
   it.each([
-    ["said so before", 1, true, {}, "connected"],
-    ["says so now", 7, true, {}, "webhook"],
-    [
-      "says so, and it is paused",
-      7,
-      true,
-      { replyDisabledAt: at(8) },
-      "webhook",
-    ],
-    ["says so, and it works", 7, true, { replyDisabledAt: null }, "connected"],
-    ["says it has none", 7, false, {}, "connected"],
+    ["said so earlier", 1, true, null, null, "connected"],
+    ["says so now", 7, true, null, null, "webhook"],
+    ["says so, with one that is paused", 7, true, WEBHOOK, at(8), "webhook"],
+    ["says so, with one that works", 7, true, WEBHOOK, null, "connected"],
+    ["says it has none", 7, false, null, null, "connected"],
   ])(
-    "asks for the webhook of a bot that %s",
-    (_, minute, takesWebhook, webhook, step) => {
-      const before = { ...source(0, null), setUpAt: at(1), takesWebhook };
+    "asks for a webhook only when it is missing: a bot that %s",
+    (_, minute, takesWebhook, replyUrl, replyDisabledAt, step) => {
+      const before = { ...source(0, null), setUpAt: at(1) };
       const now = {
         ...source(5, 6),
         setUpAt: at(minute),
         takesWebhook,
-        ...("replyDisabledAt" in webhook && {
-          replyUrl: "https://hooks.example.test/answers",
-          ...webhook,
-        }),
+        replyUrl,
+        replyDisabledAt,
       };
 
       expect(connectionSince([before], [now]).step).toBe(step);
     }
   );
+
+  it("still follows a bot when the server is too old to say what it set up", () => {
+    const old = ({
+      setUpAt: _setUpAt,
+      takesWebhook: _takesWebhook,
+      ...rest
+    }: ReturnType<typeof source>) => rest;
+
+    expect(
+      [source(1, 2), source(5, 2), source(5, 6)].map(
+        (now) => connectionSince([old(source(1, 2))], [old(now)]).step
+      )
+    ).toStrictEqual(["message", "finish", "connected"]);
+  });
 
   it("follows the source that changed", () => {
     const other = source(1, 2, "src_2");

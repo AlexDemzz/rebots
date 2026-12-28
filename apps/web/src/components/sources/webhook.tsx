@@ -1,6 +1,11 @@
 import { READ_ANSWERS_MESSAGE, WEBHOOK_MESSAGE } from "@rebots/client/install";
-import type { SourceDetail } from "@rebots/client/types";
-import { isWebhookUrl, testLine } from "@rebots/client/webhook";
+import {
+  UNTIL_IT_WORKS,
+  isWebhookUrl,
+  pauseReason,
+  testLine,
+} from "@rebots/client/webhook";
+import type { WebhookSource } from "@rebots/client/webhook";
 import {
   Alert,
   AlertDescription,
@@ -43,11 +48,6 @@ import { MessageLine } from "@/components/connect/message-line";
 import { useTrackModal } from "@/lib/modal-open";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";
-
-export type WebhookSource = Pick<
-  SourceDetail,
-  "id" | "replyUrl" | "replyDisabledAt" | "replyDisabledReason"
-> & { hasReplySecret: boolean };
 
 const webhookSchema = z.object({
   url: z
@@ -198,15 +198,13 @@ export const TurnOn = ({
   );
 };
 
-const UNTIL_IT_WORKS = `Until it works, tell your bot “${READ_ANSWERS_MESSAGE}” to give it your answers.`;
-
 export const WebhookPaused = ({
   title = "The webhook is paused",
-  reason,
+  source,
   fix = UNTIL_IT_WORKS,
 }: {
   title?: string;
-  reason: string | null;
+  source: Pick<WebhookSource, "replyDisabledReason">;
   /** What to do until it works. */
   fix?: string | null;
 }) => (
@@ -214,7 +212,7 @@ export const WebhookPaused = ({
     <TriangleAlertIcon />
     <AlertTitle>{title}</AlertTitle>
     <AlertDescription>
-      {reason ?? "The webhook said it is gone."} {fix}
+      {pauseReason(source)} {fix}
     </AlertDescription>
   </Alert>
 );
@@ -307,7 +305,7 @@ export const Webhook = ({ source }: { source: WebhookSource }) => {
     if (source.replyDisabledAt) {
       return (
         <>
-          <WebhookPaused reason={source.replyDisabledReason} />
+          <WebhookPaused source={source} />
           <TurnOn
             source={source}
             label="Turn on again"

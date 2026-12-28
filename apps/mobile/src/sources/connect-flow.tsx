@@ -1,4 +1,8 @@
-import { connectionNews } from "@rebots/client/connection";
+import {
+  CONNECT_TITLES,
+  WAITING_FOR_QUESTION,
+  connectionNews,
+} from "@rebots/client/connection";
 import { FINISH_MESSAGE, READ_ANSWERS_MESSAGE } from "@rebots/client/install";
 import type { SourceListItem } from "@rebots/client/types";
 import { webhookWorks } from "@rebots/client/webhook";
@@ -22,7 +26,7 @@ import { useConnection } from "@/sources/use-connection";
 import { TurnOn } from "@/sources/webhook-form";
 
 /** What takes the place of the step before, on the same screen. */
-const Next = ({ children }: { children: ReactNode }) => (
+const NextStep = ({ children }: { children: ReactNode }) => (
   <Animated.View entering={FadeIn.duration(200)} className="gap-6">
     {children}
   </Animated.View>
@@ -33,7 +37,7 @@ const WebhookStep = ({ source }: { source: SourceListItem }) => {
   const router = useRouter();
   return (
     <GroupedForm>
-      <Next>
+      <NextStep>
         {source.replyDisabledAt ? (
           <PausedAlert
             source={source}
@@ -59,7 +63,7 @@ const WebhookStep = ({ source }: { source: SourceListItem }) => {
             }
           />
         </Group>
-      </Next>
+      </NextStep>
     </GroupedForm>
   );
 };
@@ -67,8 +71,8 @@ const WebhookStep = ({ source }: { source: SourceListItem }) => {
 /** Its answers are settled, and its question is on its way: most often for a few seconds. */
 const QuestionStep = () => (
   <GroupedScreen>
-    <Next>
-      <Waiting>Waiting for its test question…</Waiting>
+    <NextStep>
+      <Waiting>{WAITING_FOR_QUESTION}</Waiting>
       <CopyBlock
         label="If it doesn't come, send this message"
         name="last message"
@@ -76,7 +80,7 @@ const QuestionStep = () => (
         isMessage
         isNext={false}
       />
-    </Next>
+    </NextStep>
   </GroupedScreen>
 );
 
@@ -92,7 +96,7 @@ const Connected = ({
   const works = webhookWorks(source);
   return (
     <GroupedScreen>
-      <Next>
+      <NextStep>
         <View className="items-start gap-4">
           <SourceTile source={source} size="lg" />
           <View className="gap-1">
@@ -143,7 +147,7 @@ const Connected = ({
             />
           </Group>
         )}
-      </Next>
+      </NextStep>
     </GroupedScreen>
   );
 };
@@ -174,7 +178,7 @@ export const ConnectFlow = ({
     case "webhook": {
       return (
         <>
-          <Stack.Screen options={{ title: "One last step" }} />
+          <Stack.Screen options={{ title: CONNECT_TITLES.webhook }} />
           <WebhookStep key={connection.source.id} source={connection.source} />
         </>
       );
@@ -182,7 +186,7 @@ export const ConnectFlow = ({
     case "question": {
       return (
         <>
-          <Stack.Screen options={{ title: "Almost there" }} />
+          <Stack.Screen options={{ title: CONNECT_TITLES.question }} />
           <QuestionStep />
         </>
       );

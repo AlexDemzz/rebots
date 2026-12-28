@@ -2,6 +2,7 @@ import { countOf } from "@rebots/client/format";
 import { READ_ANSWERS_MESSAGE, WEBHOOK_MESSAGE } from "@rebots/client/install";
 import type { SourceDetail } from "@rebots/client/types";
 import { isWebhookUrl } from "@rebots/client/webhook";
+import type { WebhookSource } from "@rebots/client/webhook";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Keyboard } from "react-native";
@@ -61,11 +62,6 @@ const useWebhook = () => {
     test: useMutation(trpc.sources.testReply.mutationOptions(options)),
   };
 };
-
-export type WebhookSource = Pick<
-  SourceDetail,
-  "id" | "replyUrl" | "replyDisabledAt" | "replyDisabledReason"
-> & { hasReplySecret: boolean };
 
 export const TurnOn = ({
   source,

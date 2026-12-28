@@ -1,10 +1,8 @@
-import { READ_ANSWERS_MESSAGE } from "@rebots/client/install";
-import type { SourceDetail } from "@rebots/client/types";
+import { UNTIL_IT_WORKS, pauseReason } from "@rebots/client/webhook";
+import type { WebhookSource } from "@rebots/client/webhook";
 import { Text, View } from "react-native";
 
 import { Icon } from "@/components/ui/icon";
-
-const UNTIL_IT_WORKS = `Until it works, tell your bot “${READ_ANSWERS_MESSAGE}” to give it your answers.`;
 
 /** Why a webhook gets no answers, until a test arrives. */
 export const PausedAlert = ({
@@ -12,12 +10,12 @@ export const PausedAlert = ({
   title = "The webhook is paused",
   fix = UNTIL_IT_WORKS,
 }: {
-  source: Pick<SourceDetail, "replyDisabledReason">;
+  source: Pick<WebhookSource, "replyDisabledReason">;
   title?: string;
   /** What to do until it works. */
   fix?: string | null;
 }) => {
-  const reason = source.replyDisabledReason ?? "The webhook said it is gone.";
+  const reason = pauseReason(source);
   return (
     <View
       accessible

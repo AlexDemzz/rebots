@@ -171,15 +171,18 @@ A scheduled run that finds no items and nothing unfinished ends there, without a
           const page = await api.listAnswers(query);
           const mayMix =
             !query.bot && page.items.length + page.unfinished.length > 0;
-          return { page, hasSeveral: mayMix && (await api.hasSeveralNames()) };
+          return {
+            page,
+            hasSeveralNames: mayMix && (await api.hasSeveralNames()),
+          };
         },
-        ({ page, hasSeveral }) => ({
+        ({ page, hasSeveralNames }) => ({
           content: [
             ...asResult(page).content,
             ...texts(
               page.items.length + page.unfinished.length ? [ACT_NOW] : []
             ),
-            ...texts(hasSeveral ? [SEVERAL_NAMES] : []),
+            ...texts(hasSeveralNames ? [SEVERAL_NAMES] : []),
           ],
         })
       )

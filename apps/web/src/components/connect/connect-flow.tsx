@@ -1,5 +1,9 @@
 import { mcpResource } from "@rebots/auth/mcp-grant";
 import {
+  SEND_LAST_MESSAGE,
+  WAITING_FOR_QUESTION,
+} from "@rebots/client/connection";
+import {
   CHECK_MESSAGE,
   FINISH_MESSAGE,
   READ_ANSWERS_MESSAGE,
@@ -7,6 +11,7 @@ import {
   installMessage,
 } from "@rebots/client/install";
 import { webhookWorks } from "@rebots/client/webhook";
+import type { WebhookSource } from "@rebots/client/webhook";
 import { Button } from "@rebots/ui/components/button";
 import {
   CodeBlock,
@@ -28,7 +33,6 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { useAccount } from "@/components/account-menu";
 import { TurnOn, WebhookPaused } from "@/components/sources/webhook";
-import type { WebhookSource } from "@/components/sources/webhook";
 import { toast } from "@/lib/toast";
 import { useOrigin } from "@/lib/use-origin";
 
@@ -110,10 +114,10 @@ const Address = ({ url }: { url: string }) => (
 );
 
 /** What takes the place of the step before. */
-const Next = ({ className, ...props }: ComponentProps<"div">) => (
+const NextStep = ({ className, ...props }: ComponentProps<"div">) => (
   <div
     className={cn(
-      "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 flex flex-col gap-4 text-sm duration-200 ease-out",
+      "motion-safe:animate-in motion-safe:fade-in-0 flex flex-col gap-4 text-sm duration-200 ease-out",
       className
     )}
     {...props}
@@ -129,27 +133,27 @@ const Status = ({ children }: { children: ReactNode }) => (
 
 /** For a bot that said a webhook can wake it. Told otherwise by its owner, it says so to Re:bots, and this step goes. */
 export const WebhookStep = ({ source }: { source: WebhookSource }) => {
-  const [hasNone, setHasNone] = useState<boolean>();
-  if (hasNone) {
+  const [shown, setShown] = useState<"form" | "none" | "form again">("form");
+  if (shown === "none") {
     return (
-      <Next key="none" className="items-start">
+      <NextStep key="none" className="items-start">
         <p className="text-pretty">Send this message to your bot.</p>
         <CopyText value={CHECK_MESSAGE} label="Copy message" isNext autoFocus />
         <Status>Waiting for your bot…</Status>
-        <Button variant="secondary" onClick={() => setHasNone(false)}>
+        <Button variant="secondary" onClick={() => setShown("form again")}>
           Back to the webhook
         </Button>
-      </Next>
+      </NextStep>
     );
   }
   return (
-    <Next key="webhook">
+    <NextStep key="webhook">
       {source.replyDisabledAt ? (
         <WebhookPaused
           // Another failure is said again.
           key={source.replyDisabledAt.getTime()}
           title="The webhook didn't work"
-          reason={source.replyDisabledReason}
+          source={source}
           fix={null}
         />
       ) : (
@@ -159,26 +163,30 @@ export const WebhookStep = ({ source }: { source: WebhookSource }) => {
         </p>
       )}
       {/* Pressed to come back, the button is gone: the focus goes to what it brought. */}
-      <TurnOn source={source} label="Turn on" autoFocus={hasNone === false}>
+      <TurnOn
+        source={source}
+        label="Turn on"
+        autoFocus={shown === "form again"}
+      >
         <Button
           type="button"
           variant="secondary"
-          onClick={() => setHasNone(true)}
+          onClick={() => setShown("none")}
         >
           My bot has no webhook
         </Button>
       </TurnOn>
-    </Next>
+    </NextStep>
   );
 };
 
 /** Its answers are settled, and its question is on its way: most often for a few seconds. */
 export const QuestionStep = () => (
-  <Next className="items-start">
-    <Status>Waiting for its test question…</Status>
+  <NextStep className="items-start">
+    <Status>{WAITING_FOR_QUESTION}</Status>
     <p className="text-pretty">If it doesn&apos;t come, send this message:</p>
     <CopyText value={FINISH_MESSAGE} label="Copy last message" isNext={false} />
-  </Next>
+  </NextStep>
 );
 
 /** After its first question. */
@@ -194,7 +202,7 @@ export const Connected = ({
 }) => {
   const works = webhookWorks(source);
   return (
-    <Next className="items-start">
+    <NextStep className="items-start">
       <p className="text-pretty">
         Its test question is in your inbox.{" "}
         {works
@@ -215,7 +223,7 @@ export const Connected = ({
             Set up a webhook{takesWebhook === null ? "" : " anyway"}
             <ChevronDownIcon
               data-icon="inline-end"
-              className="group-aria-expanded/button:rotate-180 motion-safe:transition-transform"
+              className="group-aria-expanded/button:rotate-180"
             />
           </CollapsibleTrigger>
           <CollapsibleContent>
@@ -230,7 +238,7 @@ export const Connected = ({
           </CollapsibleContent>
         </Collapsible>
       )}
-    </Next>
+    </NextStep>
   );
 };
 
@@ -266,17 +274,13 @@ export const ConnectSteps = ({ allowed }: { allowed: boolean }) => {
           />
         </Step>
       </ol>
-      <Status>
-        {allowed
-          ? "Almost there. Now send your bot the last message."
-          : "Waiting for your bot…"}
-      </Status>
+      <Status>{allowed ? SEND_LAST_MESSAGE : "Waiting for your bot…"}</Status>
       <Collapsible>
         <CollapsibleTrigger render={<Button variant="secondary" />}>
           It didn&apos;t work?
           <ChevronDownIcon
             data-icon="inline-end"
-            className="group-aria-expanded/button:rotate-180 motion-safe:transition-transform"
+            className="group-aria-expanded/button:rotate-180"
           />
         </CollapsibleTrigger>
         <CollapsibleContent>
