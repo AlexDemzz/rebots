@@ -18,7 +18,7 @@ const SWIPE: readonly Point[] = [
 
 /** What the finger does in each clip, in the order it was filmed. */
 const GESTURES = {
-  list: [[[170, 568]], [[110, 799]]],
+  list: [[[170, 522]], [[110, 799]]],
   pile: [SWIPE, [[325, 838]], SWIPE],
 } satisfies Record<string, readonly (readonly Point[])[]>;
 
