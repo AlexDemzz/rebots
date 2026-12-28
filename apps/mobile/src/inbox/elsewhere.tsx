@@ -7,7 +7,7 @@ import { goToPlace } from "./place";
 import { VIEWS, holds } from "./views";
 
 /** What an empty inbox still has in its other views. The menu holds them too, behind an icon that doesn't say so. */
-export const Elsewhere = () => {
+export const Elsewhere = ({ isTinted }: { isTinted?: boolean }) => {
   const trpc = useTRPC();
   const { data: counts } = useQuery(trpc.inbox.counts.queryOptions());
   const others = VIEWS.flatMap(({ view, label }) => {
@@ -18,7 +18,7 @@ export const Elsewhere = () => {
     return null;
   }
   return (
-    <Group>
+    <Group isTinted={isTinted}>
       {others.map(({ view, label, value }) => (
         <GroupRow
           key={view}

@@ -20,47 +20,54 @@ export const InboxToolbar = ({
 }) => {
   // Beside an ask the list is narrow, and its end lies under the tab bar of an iPad.
   const { isWide } = usePanes();
-  const placement =
-    isWide && Platform.OS === "ios" && Platform.isPad ? "left" : "right";
-  return (
-    <>
-      <Stack.Toolbar placement="left">
-        <Stack.Toolbar.Button
-          accessibilityLabel="Back to the inbox"
-          icon="chevron.backward"
-          hidden={isHome(place)}
-          onPress={goHome}
-        />
-      </Stack.Toolbar>
-      <Stack.Toolbar placement={placement}>
-        <Stack.Toolbar.Menu
-          accessibilityLabel="Views and sources"
-          icon="line.3.horizontal"
+  const isAtStart = isWide && Platform.OS === "ios" && Platform.isPad;
+  const back = (
+    <Stack.Toolbar.Button
+      accessibilityLabel="Back to the inbox"
+      icon="chevron.backward"
+      hidden={isHome(place)}
+      onPress={goHome}
+    />
+  );
+  const menu = (
+    <Stack.Toolbar.Menu
+      accessibilityLabel="Views and sources"
+      icon="line.3.horizontal"
+    >
+      {VIEWS.map(({ view, label, symbol }) => (
+        <Stack.Toolbar.MenuAction
+          key={view}
+          icon={symbol}
+          isOn={place.view === view && !place.sourceId}
+          subtitle={holds(counts, view)}
+          onPress={() => goToPlace({ view, sourceId: undefined })}
         >
-          {VIEWS.map(({ view, label, symbol }) => (
-            <Stack.Toolbar.MenuAction
-              key={view}
-              icon={symbol}
-              isOn={place.view === view && !place.sourceId}
-              subtitle={holds(counts, view)}
-              onPress={() => goToPlace({ view, sourceId: undefined })}
-            >
-              {label}
-            </Stack.Toolbar.MenuAction>
-          ))}
-          <Stack.Toolbar.Menu inline title="Sources">
-            {sources.map(({ id, name }) => (
-              <Stack.Toolbar.MenuAction
-                key={id}
-                isOn={place.sourceId === id}
-                onPress={() => goToPlace({ view: "needs", sourceId: id })}
-              >
-                {name}
-              </Stack.Toolbar.MenuAction>
-            ))}
-          </Stack.Toolbar.Menu>
-        </Stack.Toolbar.Menu>
-      </Stack.Toolbar>
+          {label}
+        </Stack.Toolbar.MenuAction>
+      ))}
+      <Stack.Toolbar.Menu inline title="Sources">
+        {sources.map(({ id, name }) => (
+          <Stack.Toolbar.MenuAction
+            key={id}
+            isOn={place.sourceId === id}
+            onPress={() => goToPlace({ view: "needs", sourceId: id })}
+          >
+            {name}
+          </Stack.Toolbar.MenuAction>
+        ))}
+      </Stack.Toolbar.Menu>
+    </Stack.Toolbar.Menu>
+  );
+  // One toolbar per side: a second one on the same side replaces the first.
+  return isAtStart ? (
+    <Stack.Toolbar placement="left">
+      {back}
+      {menu}
+    </Stack.Toolbar>
+  ) : (
+    <>
+      <Stack.Toolbar placement="left">{back}</Stack.Toolbar>
+      <Stack.Toolbar placement="right">{menu}</Stack.Toolbar>
     </>
   );
 };

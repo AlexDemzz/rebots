@@ -62,7 +62,7 @@ export const ItemPane = () => {
           ) : (
             <View className="flex-1 items-center justify-center p-6">
               <Text className="text-muted text-center text-base font-normal">
-                Pick an ask to answer it here.
+                Pick one from the list to open it here.
               </Text>
             </View>
           )}

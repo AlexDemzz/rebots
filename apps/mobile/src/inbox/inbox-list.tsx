@@ -32,7 +32,12 @@ const isAndroid = process.env.EXPO_OS === "android";
 const keyOf = (row: RowData) => row.id;
 
 /** One view of the inbox as rows. */
-export const InboxList = () => {
+export const InboxList = ({
+  heading,
+}: {
+  /** The page's title, where the header has no room for it. */
+  heading: string | undefined;
+}) => {
   const trpc = useTRPC();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -93,6 +98,16 @@ export const InboxList = () => {
         contentInsetAdjustmentBehavior="automatic"
         onLoad={hideSplash}
         refreshControl={<PullToRefresh onPull={() => list.refetch()} />}
+        ListHeaderComponent={
+          heading ? (
+            <Text
+              accessibilityRole="header"
+              className="text-foreground px-4 pt-1 pb-2 text-xl font-semibold"
+            >
+              {heading}
+            </Text>
+          ) : null
+        }
         ListEmptyComponent={
           list.isPending ? null : (
             <View className="gap-6 px-4 py-6">
@@ -104,7 +119,7 @@ export const InboxList = () => {
                   {empty.body}
                 </Text>
               </View>
-              {place.view === "needs" ? <Elsewhere /> : null}
+              {place.view === "needs" ? <Elsewhere isTinted /> : null}
             </View>
           )
         }

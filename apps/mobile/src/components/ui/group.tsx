@@ -9,10 +9,13 @@ import { Icon } from "./icon";
 export const Group = ({
   title,
   footer,
+  isTinted = false,
   children,
 }: {
   title?: string;
   footer?: ReactNode;
+  /** On a page as white as the card, which would not show there. */
+  isTinted?: boolean;
   children: ReactNode;
 }) => (
   <View className="gap-1.5">
@@ -24,7 +27,9 @@ export const Group = ({
         {title}
       </Text>
     ) : null}
-    <ListGroup className="overflow-hidden">
+    <ListGroup
+      className={cn("overflow-hidden", isTinted && "bg-surface-secondary")}
+    >
       {/* Each row draws the line above it. This hides the first one. */}
       <View className="-mt-px">{children}</View>
     </ListGroup>

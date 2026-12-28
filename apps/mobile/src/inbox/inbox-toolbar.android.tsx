@@ -1,11 +1,10 @@
-import ArrowBack from "@expo/material-symbols/arrow_back.xml";
-import Menu from "@expo/material-symbols/menu.xml";
 import type { InboxCounts, SourceListItem } from "@rebots/client/types";
 import { Stack } from "expo-router";
 import type { BottomSheetRef } from "heroui-native/bottom-sheet";
 import { useEffect, useRef } from "react";
 import { BackHandler, View } from "react-native";
 
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { MenuSheet, MenuSheetItem } from "@/components/ui/menu-sheet";
 import { SourceTile } from "@/components/ui/source-tile";
@@ -48,22 +47,29 @@ export const InboxToolbar = ({
 
   return (
     <>
-      <Stack.Toolbar placement="left">
-        <Stack.Toolbar.Button
-          accessibilityLabel="Back to the inbox"
-          icon={ArrowBack}
-          hidden={!isAway}
-          onPress={goHome}
-        />
-      </Stack.Toolbar>
-      <Stack.Toolbar placement="right">
-        <Stack.Toolbar.Button
+      {isAway ? (
+        <Stack.Toolbar asChild placement="left">
+          <Button
+            isIconOnly
+            variant="ghost"
+            accessibilityLabel="Back to the inbox"
+            onPress={goHome}
+          >
+            <Icon name="back" size={22} />
+          </Button>
+        </Stack.Toolbar>
+      ) : null}
+      <Stack.Toolbar asChild placement="right">
+        <Button
+          isIconOnly
+          variant="ghost"
           accessibilityLabel="Views and sources"
-          icon={Menu}
           onPress={() => {
             sheet.current?.present();
           }}
-        />
+        >
+          <Icon name="menu" size={22} />
+        </Button>
       </Stack.Toolbar>
       <MenuSheet ref={sheet} title="Go to">
         {VIEWS.map(({ view, label, icon }) => (

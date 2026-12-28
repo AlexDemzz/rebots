@@ -31,7 +31,13 @@ const DUE_CLASS = {
 
 type AnsweredItem = Pick<
   ItemDetailData,
-  "id" | "bot" | "actions" | "allowText" | "defaultAction" | "expiresAt"
+  | "id"
+  | "bot"
+  | "series"
+  | "actions"
+  | "allowText"
+  | "defaultAction"
+  | "expiresAt"
 >;
 
 interface Reply {
@@ -140,7 +146,8 @@ export const Answers = ({
               <BallotChoice
                 key={id}
                 label={label}
-                variant={CHOICE_VARIANT[style]}
+                // Nobody suggests having read an update.
+                variant={item.series ? "default" : CHOICE_VARIANT[style]}
                 isOutdone={reply.isWritten}
                 hint={
                   id === item.defaultAction ? (

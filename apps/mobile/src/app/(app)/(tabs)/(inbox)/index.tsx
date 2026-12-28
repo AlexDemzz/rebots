@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { cn } from "heroui-native/utils";
 import { useEffect } from "react";
-import { View, useWindowDimensions } from "react-native";
+import { Platform, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-screens/experimental";
 import { useCSSVariable } from "uniwind";
 
@@ -69,22 +69,27 @@ const InboxScreen = () => {
   useAskConsent(isSuccess && isFetchedAfterMount);
   const paper = String(useCSSVariable("--color-background"));
   const source = sources.find(({ id }) => id === place.sourceId);
+  const title =
+    source?.name ?? VIEWS.find(({ view }) => view === place.view)?.label;
+  // The tab bar of an iPad lies over the narrow list, and over its title.
+  const isTitleHidden = isWide && Platform.OS === "ios" && Platform.isPad;
   return (
     <>
-      {isPile ? <CardsInbox sourceId={place.sourceId} /> : <InboxList />}
+      {isPile ? (
+        <CardsInbox sourceId={place.sourceId} />
+      ) : (
+        <InboxList heading={isTitleHidden ? title : undefined} />
+      )}
       <Stack.Screen
         options={{
           ...(isPile ? CARDS_HEADER : TAB_ROOT),
-          // The tab bar of an iPad lies over the narrow list, and has the title in it.
           ...(isWide && !isTitleLeading && { headerLargeTitleEnabled: false }),
           ...centeredTitle(width, isCards),
           headerStyle: isPile ? { backgroundColor: paper } : undefined,
           headerLargeStyle: isPile ? { backgroundColor: paper } : undefined,
           // On an iPhone Duo the header starts below the top, and this shows above it.
           contentStyle: isPile ? { backgroundColor: paper } : undefined,
-          title:
-            source?.name ??
-            VIEWS.find(({ view }) => view === place.view)?.label,
+          title,
         }}
       />
       <InboxToolbar sources={sources} counts={counts} place={place} />

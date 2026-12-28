@@ -5,6 +5,7 @@ import { useCSSVariable } from "uniwind";
 
 /** One icon of the app: an SF Symbol on iOS and the Material Symbol that means the same on Android. */
 const SYMBOLS = {
+  back: { ios: "chevron.backward", android: "arrow_back" },
   check: { ios: "checkmark", android: "check" },
   chevron: { ios: "chevron.right", android: "chevron_right" },
   copy: { ios: "doc.on.doc", android: "content_copy" },
@@ -12,6 +13,7 @@ const SYMBOLS = {
   dismiss: { ios: "xmark", android: "close" },
   inbox: { ios: "tray", android: "inbox" },
   list: { ios: "chevron.up", android: "keyboard_arrow_up" },
+  menu: { ios: "line.3.horizontal", android: "menu" },
   open: { ios: "arrow.up.right", android: "arrow_outward" },
   share: { ios: "square.and.arrow.up", android: "share" },
   snooze: { ios: "moon.zzz", android: "snooze" },
