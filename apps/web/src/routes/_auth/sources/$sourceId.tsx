@@ -7,6 +7,14 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@rebots/ui/components/collapsible";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from "@rebots/ui/components/item";
 import { Spinner } from "@rebots/ui/components/spinner";
 import {
   useMutation,
@@ -97,42 +105,39 @@ const Agents = ({ source }: { source: SourceDetail }) => {
     })
   );
   return (
-    <ul className="grid grid-cols-[minmax(0,1fr)_auto] divide-y border-y text-sm">
+    <ItemGroup>
       {source.agents.map((agent) => {
         const name = agent.name ?? UNNAMED_AGENT;
         return (
-          <li
-            key={agent.clientId}
-            className="col-span-2 grid grid-cols-subgrid items-center gap-x-4 py-2"
-          >
-            <div className="flex min-w-0 flex-col">
-              <p className="font-medium [overflow-wrap:anywhere]">{name}</p>
-              <p className="text-muted-foreground [overflow-wrap:anywhere]">
-                {agentMeta(agent)}
-              </p>
-            </div>
-            <Button
-              size="sm"
-              variant="secondary"
-              aria-label={`Disconnect ${name}`}
-              disabled={disconnect.isPending}
-              onClick={() =>
-                disconnect.mutate(
-                  { id: source.id, clientId: agent.clientId },
-                  {
-                    onSuccess: () => {
-                      toast.success(`${name} disconnected`);
-                    },
-                  }
-                )
-              }
-            >
-              Disconnect
-            </Button>
-          </li>
+          <Item key={agent.clientId} render={<li />} variant="muted" size="sm">
+            <ItemContent>
+              <ItemTitle>{name}</ItemTitle>
+              <ItemDescription>{agentMeta(agent)}</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <Button
+                size="sm"
+                variant="secondary"
+                aria-label={`Disconnect ${name}`}
+                disabled={disconnect.isPending}
+                onClick={() =>
+                  disconnect.mutate(
+                    { id: source.id, clientId: agent.clientId },
+                    {
+                      onSuccess: () => {
+                        toast.success(`${name} disconnected`);
+                      },
+                    }
+                  )
+                }
+              >
+                Disconnect
+              </Button>
+            </ItemActions>
+          </Item>
         );
       })}
-    </ul>
+    </ItemGroup>
   );
 };
 
