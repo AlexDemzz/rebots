@@ -439,30 +439,6 @@ body {
   box-shadow: 0 4px 24px rgb(0 0 0 / 0.08);
 }
 
-.phone-views {
-  top: 172px;
-  left: 16px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  place-items: center;
-  width: 370px;
-  height: 32px;
-  border-radius: 16px;
-  background: rgb(118 118 128 / 0.12);
-  font-weight: 500;
-  font-size: 13px;
-}
-
-.phone-views span:first-child {
-  justify-self: stretch;
-  margin: 2px;
-  border-radius: 14px;
-  background: #fff;
-  font-weight: 600;
-  line-height: 28px;
-  text-align: center;
-}
-
 .phone-card {
   overflow: hidden;
   border: 1px solid oklch(0.84 0.012 95);

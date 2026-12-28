@@ -141,7 +141,8 @@ export const Deck = ({ sourceId }: { sourceId: string | undefined }) => {
       {top ? (
         <GestureDetector gesture={gesture}>
           <View className="flex-1">
-            <View className="mx-4 mt-1 mb-8 flex-1">
+            {/* The room above is for the corner of a tilted card, which the title would cut. */}
+            <View className="mx-4 mt-7 mb-8 flex-1">
               {shown.map((item, depth) => {
                 const answer = swipeAnswer(item);
                 const snooze = swipeSnooze(item, new Date(now));

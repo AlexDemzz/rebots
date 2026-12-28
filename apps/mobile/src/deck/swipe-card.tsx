@@ -27,6 +27,8 @@ const COMMIT_AT = 0.36;
 const GLIDE = 0.12;
 /** The most a card gives on a side that means nothing, in points. */
 const GIVE = 48;
+/** The most a card is lifted: the page's title is above it, and cuts what goes under. */
+const RISE = 12;
 const TILT_DEGREES = 7;
 /** Below this part of the screen, the finger holds the card by its bottom. */
 const HELD_LOW = 0.6;
@@ -52,6 +54,12 @@ const rubberBand = (distance: number) => {
   "worklet";
   const pull = Math.abs(distance);
   return Math.sign(distance) * GIVE * (1 - 1 / (pull / (GIVE * 2) + 1));
+};
+
+/** Follows the finger down, and resists on the way up. */
+const lifted = (y: number) => {
+  "worklet";
+  return y < 0 ? RISE * (1 / (1 - y / RISE) - 1) : y;
 };
 
 const Stamp = ({
@@ -280,7 +288,8 @@ export const SwipeCard = ({
         { translateX: x.get() },
         {
           translateY:
-            place * BEHIND_DROP + (pile.id.get() === id ? pile.y.get() : 0),
+            place * BEHIND_DROP +
+            (pile.id.get() === id ? lifted(pile.y.get()) : 0),
         },
         { rotate: `${tilt}deg` },
         { scale: 1 - place * BEHIND_SCALE },

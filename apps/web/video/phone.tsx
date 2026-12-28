@@ -2,7 +2,7 @@ import { MARK_PATH } from "@rebots/client/mark-path";
 import {
   InboxIcon,
   LayersIcon,
-  ListFilterIcon,
+  MenuIcon,
   MoonIcon,
   PencilIcon,
   SettingsIcon,
@@ -18,7 +18,7 @@ import { HEIGHT, Headline, WIDTH } from "./pieces";
 // Everything on the phone is in points, on an iPhone 402 by 874. The sizes, the limits of a swipe
 // and the words are those of apps/mobile/src/deck: change them there first.
 const SCREEN = { width: 402, height: 874 };
-const CARD = { left: 16, top: 216, width: 370, height: 483 };
+const CARD = { left: 16, top: 196, width: 370, height: 503 };
 const COMMIT_AT = SCREEN.width * 0.36;
 const TILT_DEGREES = 7;
 const BEHIND_SCALE = 0.05;
@@ -210,14 +210,9 @@ const Screen = ({
         <i />
       </span>
       <span className="phone-filter">
-        <ListFilterIcon size={24} strokeWidth={1.75} />
+        <MenuIcon size={24} strokeWidth={1.75} />
       </span>
       <h1>Inbox</h1>
-      <div className="phone-views">
-        {["Needs you", "Snoozed", "Waiting", "Done"].map((view) => (
-          <span key={view}>{view}</span>
-        ))}
-      </div>
       {top ? (
         <>
           {ASKS.slice(answered).map((ask, depth) => (
@@ -232,7 +227,7 @@ const Screen = ({
         <div className="phone-clear">
           <Release time={time - clear} />
           <b>All clear</b>
-          <p>Nothing needs you. New asks from your bots land here.</p>
+          <p>New asks and updates from your bots land here.</p>
         </div>
       )}
       <nav>
