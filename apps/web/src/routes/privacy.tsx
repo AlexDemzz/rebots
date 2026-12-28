@@ -68,8 +68,9 @@ const PrivacyPage = () => {
           </li>
           <li>
             <strong>Your sources:</strong> the name of each platform, the agents
-            you allowed, and the webhook address that answers go to. Webhook
-            secrets are encrypted before they are stored.
+            you allowed, whether they said a webhook can reach them, and the
+            webhook address that answers go to. Webhook secrets are encrypted
+            before they are stored.
           </li>
           <li>
             <strong>Your phones:</strong> a push token for each one where you
