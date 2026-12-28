@@ -11,12 +11,14 @@ import {
   ANSWERS_WAIT,
   ASK_IN_CHAT,
   IF_FILING_FAILS,
+  REPLIED_TO_UPDATE,
+  UPDATE_POSTED,
   WITHDRAW_BEFORE_ACTING,
   WRITE_BODY,
   answersReady,
 } from "./agent-rules";
 import { InboxError, toErrorBody } from "./errors";
-import { LIMITS, itemInputSchema } from "./item-input";
+import { LIMITS, itemInputSchema, updateInputSchema } from "./item-input";
 import { canSendReplies } from "./items";
 import type { SourceRow } from "./items";
 import type { InboxRuntime } from "./runtime";
@@ -131,11 +133,42 @@ Returns each item with its outcome: created, updated, reopened, or already_answe
   );
 
   server.registerTool(
+    TOOLS.postUpdate,
+    {
+      title: "Post an update to the owner's inbox",
+      // What goes elsewhere comes first: said last, or in fewer words, Haiku acted without asking more often.
+      description: `First, anything that needs the owner's answer or approval goes in ${TOOLS.fileItems}, never here. This tool posts what they asked to receive and only have to read, such as a daily recap. Keep the same series each time: a new edition takes the place of the last.`,
+      inputSchema: updateInputSchema,
+      // A new edition overwrites the last one.
+      annotations: {
+        title: "Post an update to the owner's inbox",
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    (input) =>
+      run(
+        async () => {
+          const posted = await api.postUpdate(input);
+          return { posted, ready: await readyFacts([posted.bot]) };
+        },
+        ({ posted, ready }) => ({
+          content: [
+            ...asResult(posted).content,
+            ...texts([UPDATE_POSTED, ...ready]),
+          ],
+        })
+      )
+  );
+
+  server.registerTool(
     TOOLS.listItems,
     {
       title: "List filed items",
       description:
-        'List the items this platform filed, oldest first. Use status ["open", "snoozed"] to see what still waits on the owner.',
+        'List the asks this platform filed, oldest first. Use status ["open", "snoozed"] to see what still waits on the owner.',
       inputSchema: listItemsQuerySchema,
       annotations: {
         title: "List filed items",
@@ -151,7 +184,7 @@ Returns each item with its outcome: created, updated, reopened, or already_answe
     TOOLS.listAnswers,
     {
       title: "Pick up answers",
-      description: `Pick up the answers the owner gave in the inbox. With bot, only those to asks filed under that name. Without it, those of every bot on this connection.
+      description: `Pick up the answers the owner gave in the inbox, and their replies to updates. With bot, only those to asks filed under that name. Without it, those of every bot on this connection.
 - items: the answers and expired asks nobody has picked up yet.
 - unfinished: those picked up over an hour ago and never resolved.
 Finish both in this run, down to a ${TOOLS.resolveItem} call for each that is yours.
@@ -181,6 +214,11 @@ A scheduled run that finds no items and nothing unfinished ends there, without a
             ...asResult(page).content,
             ...texts(
               page.items.length + page.unfinished.length ? [ACT_NOW] : []
+            ),
+            ...texts(
+              [...page.items, ...page.unfinished].some(({ series }) => series)
+                ? [REPLIED_TO_UPDATE]
+                : []
             ),
             ...texts(hasSeveralNames ? [SEVERAL_NAMES] : []),
           ],

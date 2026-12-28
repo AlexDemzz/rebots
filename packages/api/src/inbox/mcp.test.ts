@@ -297,6 +297,7 @@ describe("MCP", () => {
 
     expect(hints).toStrictEqual({
       [TOOLS.fileItems]: [false, true],
+      [TOOLS.postUpdate]: [false, true],
       [TOOLS.listItems]: [true, false],
       [TOOLS.listAnswers]: [false, false],
       [TOOLS.resolveItem]: [false, true],

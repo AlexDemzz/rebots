@@ -1,0 +1,2 @@
+ALTER TABLE `item` ADD `series` text;--> statement-breakpoint
+CREATE UNIQUE INDEX `item_series_idx` ON `item` (`source_id`,`series`,lower("bot")) WHERE "item"."series" is not null and "item"."answer" is null;

@@ -72,6 +72,8 @@ export const item = sqliteTable(
       .references(() => source.id, { onDelete: "cascade" }),
     bot: text("bot").notNull(),
     dedupeKey: text("dedupe_key").notNull(),
+    /** Set on an update, which the owner only has to read: the name its editions share. Null on an ask. */
+    series: text("series"),
     title: text("title").notNull(),
     body: text("body"),
     blocks: text("blocks", { mode: "json" }).$type<ItemBlock[]>(),
@@ -101,6 +103,10 @@ export const item = sqliteTable(
       table.dedupeKey,
       sql`lower(${table.bot})`
     ),
+    // A new edition takes the row of the last one, unless the owner replied to it.
+    uniqueIndex("item_series_idx")
+      .on(table.sourceId, table.series, sql`lower(${table.bot})`)
+      .where(sql`${table.series} is not null and ${table.answer} is null`),
     index("item_user_status_idx").on(
       table.userId,
       table.status,

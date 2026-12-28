@@ -1,6 +1,16 @@
 import type { InboxDatabase } from "@rebots/db";
 import { item } from "@rebots/db/schema/inbox";
-import { and, count, eq, gt, inArray, lte, or, sql } from "drizzle-orm";
+import {
+  and,
+  count,
+  eq,
+  gt,
+  inArray,
+  isNotNull,
+  lte,
+  or,
+  sql,
+} from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 
 export const INBOX_VIEWS = ["needs", "snoozed", "waiting", "done"] as const;
@@ -41,6 +51,16 @@ export const viewCondition = (view: InboxView, now: Date): SQL | undefined => {
   }
 };
 
+/** An update the owner hasn't cleared. It is in their inbox, but nothing waits on it. */
+export const isUnreadUpdate = and(
+  isNotNull(item.series),
+  eq(item.status, "open")
+);
+
+/** What the badge counts: the inbox without its updates, which nothing waits on. */
+export const needsAnswer = (now: Date) =>
+  and(viewCondition("needs", now), sql`not (${isUnreadUpdate})`);
+
 /** How many items each view holds, in all and by source. A source without items is left out. */
 export const countItems = async (
   db: InboxDatabase,
@@ -52,7 +72,7 @@ export const countItems = async (
   const rows = await db
     .select({
       sourceId: item.sourceId,
-      needs: countIn("needs"),
+      needs: count(sql`case when ${needsAnswer(now)} then 1 end`),
       snoozed: countIn("snoozed"),
       waiting: countIn("waiting"),
       done: countIn("done"),

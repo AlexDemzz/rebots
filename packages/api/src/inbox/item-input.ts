@@ -125,6 +125,32 @@ export const itemInputSchema = z
 
 export type ItemInput = z.infer<typeof itemInputSchema>;
 
+export const updateInputSchema = z.object({
+  bot: z.string().trim().min(1).max(LIMITS.bot),
+  series: z
+    .string()
+    .trim()
+    .min(1)
+    .max(LIMITS.dedupeKey)
+    .describe(
+      "Names the update, such as daily-recap. Without a date: it stays the same each time."
+    ),
+  title: z
+    .string()
+    .trim()
+    .min(1)
+    .max(LIMITS.title)
+    .describe("The news itself, such as: Signups up 12% this week"),
+  body: z.string().trim().min(1).max(LIMITS.body),
+  blocks: blocksSchema.default([]),
+  open_url: z
+    .url({ protocol: /^https?$/u })
+    .max(LIMITS.url)
+    .optional(),
+});
+
+export type UpdateInput = z.infer<typeof updateInputSchema>;
+
 const LIST_MARKER = /^\s*(?:\d+[.)]|[-*•])\s+/u;
 
 export interface BundleProblem {

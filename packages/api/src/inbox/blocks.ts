@@ -109,7 +109,8 @@ const tableBlockSchema = z
   .strictObject({
     type: z.literal("table"),
     columns: z
-      .array(text(BLOCK_LIMITS.columnName))
+      // The column that names the rows often has no name of its own.
+      .array(z.string().trim().max(BLOCK_LIMITS.columnName))
       .min(1)
       .max(BLOCK_LIMITS.columns)
       .refine((columns) => new Set(columns).size === columns.length, {

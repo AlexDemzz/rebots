@@ -6,7 +6,9 @@ Any bot on any platform plugs in through this contract: **MCP in, webhook out**.
 
 - **Source**: one platform, or one dispatcher routine on a platform. Holds the OAuth grants of the agents connected as it, and an optional reply webhook.
 - **Bot**: a free label inside a source (`seo`, `grok/sales`). Not registered anywhere.
-- **Item**: one ask that waits on the owner. One question, decision, approval or to-do. Never a bundle.
+- **Item**: what a bot puts in the inbox, an ask or an update.
+- **Ask**: one thing that waits on the owner's answer. One question, decision, approval or to-do. Never a bundle.
+- **Update**: something the owner asked to receive and only has to read, such as a daily recap. Nothing waits on it.
 - **Answer**: the owner's action id and/or free text, plus `by: "owner" | "default"`.
 
 ## In: the MCP server
@@ -26,13 +28,14 @@ An answer given in the inbox doesn't wake a bot by itself. A webhook sends it at
 | Tool | Does |
 | --- | --- |
 | `file_items` | Files one ask (`item`) or up to 25 asks (`items`). Returns each with its `outcome`, as JSON in the first content block. While one still waits, two more blocks remind the bot to ask in chat too, and say whether the source has a working webhook. |
-| `list_items` | This source's items, oldest first. Filter by `status`, `bot`, `limit`. |
+| `post_update` | Posts one update. See [Updates](#updates). Returns it, with a reminder that what the bot needs from the owner goes in `file_items`. |
+| `list_items` | This source's asks, oldest first. Filter by `status`, `bot`, `limit`. |
 | `list_answers` | The pull route for sources without a webhook. The inbox remembers what was handed out, so there is no cursor to keep. `bot` keeps to one bot's asks: without it, they are those of every bot on the source. See [Pickup](#pickup-without-a-webhook). |
 | `resolve_item` | The bot acted on an answer given in the inbox. The item moves to Done. An expired ask stays expired, so it can be asked again. |
 | `withdraw_item` | The owner answered in chat, or the ask no longer matters. A pending answer delivery is cancelled. Returns the item, with its `answer` if the owner also answered in the inbox. |
 | `instant_answers` | Sets up how answers reach the bot. `webhook` says whether a webhook can start a routine of it. Returns the steps for that: the routine a webhook starts and where the owner pastes its URL and key, or the routine that checks. The source keeps what the bot said, for the window that connects it. |
 
-Each tool carries MCP annotations, so a client knows when to ask before a call. Only `list_items` is read-only: `list_answers` also marks the answers as picked up, and `instant_answers` keeps what the bot said. `file_items`, `resolve_item` and `withdraw_item` are marked destructive, because they replace or close an ask that waits on the owner.
+Each tool carries MCP annotations, so a client knows when to ask before a call. Only `list_items` is read-only: `list_answers` also marks the answers as picked up, and `instant_answers` keeps what the bot said. `file_items`, `post_update`, `resolve_item` and `withdraw_item` are marked destructive, because they replace or close something the owner may not have seen.
 
 Outcomes of `file_items`:
 
@@ -47,9 +50,12 @@ Errors come back as tool errors the bot can act on: a schema error names the fie
 
 - 120 calls a minute per source. Over it, `/mcp` answers `429` with `Retry-After`.
 - 1,000 open asks per owner. A `file_items` call that would pass it files nothing.
+- 1,000 unread updates per owner. A new edition of a series always fits.
 - 50 sources per owner.
 
-## Items
+## Asks
+
+What `file_items` takes.
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -67,12 +73,26 @@ Errors come back as tool errors the bot can act on: a schema error names the fie
 
 A title with two `?`, or a body or markdown block that lists several questions, is a `bundled_asks` error: file one item per ask.
 
+## Updates
+
+What `post_update` takes: `bot`, `title` (the news itself), `body` and `blocks` as for an ask, `open_url`, and:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `series` | string ≤ 200, required | Names the update, such as `daily-recap`. Unique per `bot`. It stays the same each time. |
+
+- An update is in the inbox, after the asks. It sends no notification and isn't counted in the badge.
+- A new edition takes the place of the last one, read or not, and is unread again. The same content sent twice changes nothing.
+- "Got it" moves it to Done. The bot isn't told: there is nothing to act on.
+- The owner can reply. The reply takes the way of any answer, with the `series`, and that edition is kept: the next one is a new item.
+- It can't be snoozed, and `resolve_item` leaves it: only the owner says it is read. `withdraw_item` takes it back.
+
 ## Blocks
 
-`blocks` shows the owner the evidence behind an ask, rendered by the inbox. It's a closed catalog: anything outside it is an error naming the field, so a bot can fix it and retry. The inbox draws your numbers exactly as sent. It never smooths, interpolates, adds trends or invents targets.
+`blocks` shows the owner the numbers behind an ask, or those of an update, rendered by the inbox. It's a closed catalog: anything outside it is an error naming the field, so a bot can fix it and retry. The inbox draws your numbers exactly as sent. It never smooths, interpolates, adds trends or invents targets.
 
 - `body` stays plain text and is always shown above the blocks. Say in it what the blocks show.
-- Blocks are evidence, not a report. The answer buttons stay in `actions`.
+- In an ask, blocks are evidence. The answer buttons stay in `actions`.
 - At most 8 blocks, 2 charts and 16,000 characters of JSON per item. Unknown fields are rejected, not ignored.
 - Asking again with the same `dedupe_key` replaces the blocks. Leaving `blocks` out clears them.
 
@@ -81,7 +101,7 @@ A title with two `?`, or a body or markdown block that lists several questions, 
 | `markdown` | `text` ≤ 2000. Bold, italic, inline code, lists and `https` links. Headings, images and HTML are dropped. |
 | `stats` | `items`: 1 to 4 `{value ≤ 32, label ≤ 48, note? ≤ 64, tone?: "good" \| "bad" \| "neutral"}`. Labels are unique. |
 | `chart` | `chart`: `line` \| `bar`, `title` ≤ 80, `unit` ≤ 24, `x`: 1 to 60 labels (2 for a line), `series`: 1 to 4 `{name, values}`, `target?`: `{value, label?}`, `better?`: `higher` \| `lower`. |
-| `table` | `columns`: 1 to 6 unique names, `rows`: 1 to 20 rows of strings ≤ 120, numbers or `null`, one cell per column. |
+| `table` | `columns`: 1 to 6 unique names, one of which can be empty, `rows`: 1 to 20 rows of strings ≤ 120, numbers or `null`, one cell per column. |
 
 Charts:
 
@@ -114,6 +134,7 @@ When a source has a reply URL, each answer is POSTed there:
   "data": {
     "item_id": "itm_…",
     "dedupe_key": "pause-x-ads-w51",
+    "series": null,
     "bot": "x",
     "title": "Pause the X ads campaign?",
     "answer": {

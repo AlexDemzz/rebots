@@ -24,6 +24,7 @@ import { requestOrigin } from "@/lib/request-origin";
 const PROMPTS = [
   "Go through my open pull requests and file one approval in Re:bots for each one that is ready to merge.",
   "File a decision in Re:bots: should we renew the design tool? Add the price as a number, and make “No” the default on Friday.",
+  "From now on, send me your daily recap on Re:bots too.",
   "What is still waiting for me in Re:bots? Then pick up the answers I already gave and act on them.",
 ] as const;
 
@@ -31,6 +32,10 @@ const TOOL_NOTES = [
   {
     name: TOOLS.fileItems,
     does: "files one ask, or up to 25 at once. Filing the same ask again replaces what it said.",
+  },
+  {
+    name: TOOLS.postUpdate,
+    does: "posts an update you asked for and only have to read, such as a daily recap. A new edition takes the place of the last.",
   },
   {
     name: TOOLS.listItems,

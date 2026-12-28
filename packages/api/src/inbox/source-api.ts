@@ -9,7 +9,7 @@ import {
 } from "./agent-rules";
 import { InboxError } from "./errors";
 import { findBundledAsks, normalizeItem } from "./item-input";
-import type { ItemInput } from "./item-input";
+import type { ItemInput, UpdateInput } from "./item-input";
 import {
   assertRoomFor,
   canSendReplies,
@@ -20,6 +20,7 @@ import {
   fileItem,
   listSourceItems,
   listUnfinished,
+  postUpdate,
   resolveItem,
   withdrawItem,
 } from "./items";
@@ -82,6 +83,12 @@ export const sourceApi = (runtime: InboxRuntime, caller: SourceRow) => ({
       item: toPublicItem(item, runtime.baseUrl),
     }));
   },
+
+  postUpdate: async (input: UpdateInput) =>
+    toPublicItem(
+      await postUpdate(runtime.db, caller, input, runtime.now()),
+      runtime.baseUrl
+    ),
 
   listItems: async (query: z.infer<typeof listItemsQuerySchema>) => {
     const rows = await listSourceItems(runtime.db, caller.id, {

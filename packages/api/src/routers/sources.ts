@@ -21,7 +21,7 @@ import {
   deleteSource,
   updateSourceIdentity,
 } from "../inbox/sources";
-import { viewCondition } from "../inbox/views";
+import { needsAnswer } from "../inbox/views";
 import {
   outboundProcedure,
   protectedProcedure,
@@ -93,9 +93,7 @@ export const sourcesRouter = router({
       ctx.inbox.db
         .select({ sourceId: item.sourceId, value: count() })
         .from(item)
-        .where(
-          and(eq(item.userId, userId), viewCondition("needs", ctx.inbox.now()))
-        )
+        .where(and(eq(item.userId, userId), needsAnswer(ctx.inbox.now())))
         .groupBy(item.sourceId),
       lastAllowed(ctx.inbox.db, userId),
     ]);

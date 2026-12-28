@@ -17,6 +17,7 @@ There is no API key. The plugin connects to the hosted MCP server at `https://re
 | Tool | What it does |
 | --- | --- |
 | `file_items` | Files one ask, or several at once. Filing the same `dedupe_key` again replaces the ask that waits under it. |
+| `post_update` | Posts an update you asked for and only have to read, such as a daily recap. A new edition takes the place of the last. |
 | `list_items` | Lists the asks filed under your bot's name. Read-only. |
 | `list_answers` | Returns your answers and marks them as picked up. |
 | `resolve_item` | Moves an ask to Done. |

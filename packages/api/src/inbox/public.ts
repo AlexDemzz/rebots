@@ -23,11 +23,13 @@ export const publicAnswer = (answer: ItemAnswer | null) => {
 export const toPublicItem = (row: ItemRow, baseUrl: string) => ({
   id: row.id,
   dedupe_key: row.dedupeKey,
+  /** Names an update. Null on an ask. */
+  series: row.series,
   bot: row.bot,
   title: row.title,
   body: row.body,
   blocks: row.blocks ?? [],
-  actions: row.actions,
+  actions: row.series ? [] : row.actions,
   allow_text: row.allowText,
   default_action: row.defaultAction,
   expires_at: iso(row.expiresAt),
@@ -68,6 +70,7 @@ export const answerEvent = (
   data: {
     item_id: row.id,
     dedupe_key: row.dedupeKey,
+    series: row.series,
     bot: row.bot,
     title: row.title,
     answer: publicAnswer(row.answer ?? null),

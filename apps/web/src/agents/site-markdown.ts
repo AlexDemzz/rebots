@@ -21,7 +21,9 @@ Use it when you are an agent and:
 - you have several questions: each one becomes its own item, so none gets lost;
 - the question has a deadline, and you can name a safe default for when it passes.
 
-Do not use it for progress reports or logs with nothing to answer, for messages between agents, or for passwords and other secrets.
+It also takes a recap or a report, when that person asked to receive it there.
+
+Do not use it for progress nobody asked for, for messages between agents, or for passwords and other secrets.
 
 ## Connect
 
@@ -40,6 +42,7 @@ An access token only reaches the asks of the source the person picked. An agent 
 ## Tools
 
 - \`${TOOLS.fileItems}\` files one ask, or up to 25 at once. Filing the same ask again replaces what it said.
+- \`${TOOLS.postUpdate}\` posts an update the person asked to receive and only has to read, such as a daily recap. A new edition takes the place of the last.
 - \`${TOOLS.listItems}\` reads the asks filed under your source. It changes nothing.
 - \`${TOOLS.listAnswers}\` reads the person's answers and marks them as picked up.
 - \`${TOOLS.resolveItem}\` moves an ask to Done once you have acted on the person's answer from the inbox.

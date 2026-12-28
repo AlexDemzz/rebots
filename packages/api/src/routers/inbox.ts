@@ -14,7 +14,12 @@ import {
   undoAnswer,
 } from "../inbox/items";
 import { UNDO_WINDOW_MS } from "../inbox/retry";
-import { INBOX_VIEWS, countItems, viewCondition } from "../inbox/views";
+import {
+  INBOX_VIEWS,
+  countItems,
+  isUnreadUpdate,
+  viewCondition,
+} from "../inbox/views";
 import { outboundProcedure, protectedProcedure, router } from "../index";
 
 // What only the item itself shows stays out of the list, which is polled.
@@ -84,6 +89,8 @@ export const inboxRouter = router({
         .orderBy(
           ...(input.view === "needs"
             ? [
+                // What a bot waits for comes before what is only to be read.
+                sql`${isUnreadUpdate}`,
                 sql`${item.expiresAt} is null`,
                 asc(item.expiresAt),
                 asc(item.createdAt),

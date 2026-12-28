@@ -1,5 +1,9 @@
 import type { InboxDatabase } from "@rebots/db";
-import type { DeliveryState, ItemAnswer } from "@rebots/db/inbox-types";
+import type {
+  DeliveryState,
+  ItemAction,
+  ItemAnswer,
+} from "@rebots/db/inbox-types";
 import { delivery, item, source } from "@rebots/db/schema/inbox";
 import {
   and,
@@ -22,7 +26,7 @@ import type { SQL } from "drizzle-orm";
 import { newId, toBase64 } from "./crypto";
 import { InboxError } from "./errors";
 import { inTurn } from "./in-turn";
-import type { NormalizedItem } from "./item-input";
+import type { NormalizedItem, UpdateInput } from "./item-input";
 import { answerEvent, eventBody, expiredEvent } from "./public";
 import type { InboxEvent, ItemRow } from "./public";
 import { UNDO_WINDOW_MS } from "./retry";
@@ -57,6 +61,13 @@ export const RESERVED_ACTIONS = {
   dismissed: "Dismissed",
   handled_elsewhere: "Done in the platform",
 } as const;
+
+/** The one button of an update. It closes it, and its bot isn't told. */
+export const GOT_IT: ItemAction = {
+  id: "read",
+  label: "Got it",
+  style: "primary",
+};
 
 const CLOSING_ACTIONS = new Set<string>(Object.keys(RESERVED_ACTIONS));
 
@@ -224,6 +235,107 @@ export const fileItem = async (
   return { outcome: "reopened", item: reopened ?? existing };
 };
 
+/** The row of a series that its next edition takes: read or not, but not one the owner replied to. */
+const currentEdition = async (
+  db: InboxDatabase,
+  sourceId: string,
+  { bot, series }: { bot: string; series: string | null }
+) => {
+  if (!series) {
+    return;
+  }
+  const [row] = await db
+    .select()
+    .from(item)
+    .where(
+      and(
+        eq(item.sourceId, sourceId),
+        eq(item.series, series),
+        sql`lower(${item.bot}) = lower(${bot})`,
+        isNull(item.answer)
+      )
+    )
+    .limit(1);
+  return row;
+};
+
+const assertRoomForUpdate = async (db: InboxDatabase, userId: string) => {
+  const open = await countWhere(
+    db,
+    eq(item.userId, userId),
+    eq(item.status, "open"),
+    isNotNull(item.series)
+  );
+  if (open >= MAX_OPEN_ITEMS) {
+    throw new InboxError(
+      "quota_exceeded",
+      `The owner's inbox holds ${MAX_OPEN_ITEMS} unread updates at most`,
+      {
+        hint: "Keep the same series each time: a new edition takes the place of the last.",
+      }
+    );
+  }
+};
+
+/** Puts an update in the owner's inbox. An edition of the same series that they haven't replied to makes way for it. */
+export const postUpdate = async (
+  db: InboxDatabase,
+  owner: Pick<SourceRow, "id" | "userId">,
+  input: UpdateInput,
+  now: Date
+): Promise<ItemRow> => {
+  const content = {
+    bot: input.bot,
+    title: input.title,
+    body: input.body,
+    blocks: input.blocks.length > 0 ? input.blocks : null,
+    openUrl: input.open_url ?? null,
+  };
+  const last = await currentEdition(db, owner.id, input);
+  if (!last) {
+    await assertRoomForUpdate(db, owner.userId);
+    const id = newId("itm");
+    const [created] = await db
+      .insert(item)
+      .values({
+        id,
+        userId: owner.userId,
+        sourceId: owner.id,
+        dedupeKey: id,
+        series: input.series,
+        actions: [GOT_IT],
+        createdAt: now,
+        ...content,
+      })
+      .onConflictDoNothing()
+      .returning();
+    // Without a row, another run has just posted the first edition: this one takes its place.
+    return created ?? postUpdate(db, owner, input, now);
+  }
+  // Sent twice, it is still the same news: what the owner has seen of it stands.
+  const isSame =
+    last.status === "open" &&
+    (await contentVersion(last)) ===
+      (await contentVersion({ ...last, ...content }));
+  if (isSame) {
+    return last;
+  }
+  const [updated] = await db
+    .update(item)
+    .set({
+      ...content,
+      status: "open",
+      answeredAt: null,
+      resolvedAt: null,
+      seenAt: null,
+      createdAt: now,
+    })
+    .where(and(eq(item.id, last.id), isNull(item.answer)))
+    .returning();
+  // The owner has just replied to it: that edition stays, and this one gets its own row.
+  return updated ?? postUpdate(db, owner, input, now);
+};
+
 /** Refuses a call that would leave the owner with more open asks than an inbox holds. Nothing of it is filed then. */
 export const assertRoomFor = async (
   db: InboxDatabase,
@@ -236,7 +348,8 @@ export const assertRoomFor = async (
     .where(
       and(
         eq(item.userId, owner.userId),
-        inArray(item.status, [...OPEN_STATUSES])
+        inArray(item.status, [...OPEN_STATUSES]),
+        isNull(item.series)
       )
     );
   const known = await db
@@ -363,6 +476,19 @@ const validateAnswer = (
   return label;
 };
 
+/** Closes an update the owner has read. It keeps no answer, so nothing is sent and its next edition takes its row. */
+const readUpdate = async (db: InboxDatabase, row: ItemRow, now: Date) => {
+  const [read] = await db
+    .update(item)
+    .set({ status: "resolved", answeredAt: now, resolvedAt: now })
+    .where(and(eq(item.id, row.id), eq(item.status, "open"), saysTheSame(row)))
+    .returning();
+  if (!read) {
+    throw contentChanged();
+  }
+  return read;
+};
+
 export const answerItem = async (
   db: InboxDatabase,
   input: {
@@ -390,6 +516,9 @@ export const answerItem = async (
   }
 
   const text = input.text?.trim() || null;
+  if (row.series && !text) {
+    return { item: await readUpdate(db, row, input.now), deliveryId: null };
+  }
   const answer: ItemAnswer = {
     action: input.action,
     actionLabel: validateAnswer(row, input.action, text),
@@ -447,7 +576,9 @@ export const undoAnswer = async (
   const row = await loadOwnedItem(db, input.userId, input.itemId);
   const answeredAt = row.answeredAt?.getTime() ?? 0;
   const stillInWindow = input.now.getTime() - answeredAt < UNDO_WINDOW_MS;
-  if (row.status !== "answered" || !stillInWindow) {
+  const isReadUpdate =
+    row.series !== null && row.status === "resolved" && !row.answer;
+  if (!(row.status === "answered" || isReadUpdate) || !stillInWindow) {
     throw new InboxError(
       "not_answerable",
       "Too late to undo: the answer has left"
@@ -464,6 +595,12 @@ export const undoAnswer = async (
       "Too late to undo: the answer has left"
     );
   }
+  if (row.answer && (await currentEdition(db, row.sourceId, row))) {
+    throw new InboxError(
+      "not_answerable",
+      "Too late to undo: a newer edition has arrived"
+    );
+  }
   await cancelDeliveries(db, row.id);
   const [reopened] = await db
     .update(item)
@@ -471,6 +608,7 @@ export const undoAnswer = async (
       status: "open",
       answer: null,
       answeredAt: null,
+      resolvedAt: null,
       deliveryState: null,
     })
     .where(eq(item.id, row.id))
@@ -509,6 +647,12 @@ export const snoozeItem = async (
   const row = await loadOwnedItem(db, input.userId, input.itemId);
   if (!isOpen(row.status)) {
     throw notAnswerable();
+  }
+  if (row.series) {
+    throw new InboxError(
+      "invalid_request",
+      "An update can't be snoozed: it stays in the inbox until it is read"
+    );
   }
   let { until } = input;
   if (until && row.expiresAt) {
@@ -583,6 +727,10 @@ export const resolveItem = async (
   if (row.status === "resolved" || isReopenable(row.status)) {
     return row;
   }
+  // Only the owner says that they have read an update.
+  if (row.series && row.status === "open") {
+    return row;
+  }
   const [resolved] = await db
     .update(item)
     .set({ status: "resolved", resolvedAt: now, snoozedUntil: null })
@@ -614,7 +762,7 @@ export const listSourceItems = (
   sourceId: string,
   filters: { statuses?: string[]; bot?: string; limit: number }
 ) => {
-  const conditions = [eq(item.sourceId, sourceId)];
+  const conditions = [eq(item.sourceId, sourceId), isNull(item.series)];
   if (filters.statuses?.length) {
     conditions.push(
       inArray(item.status, filters.statuses as ItemRow["status"][])
@@ -786,6 +934,7 @@ const worthACheck = (now: Date) =>
       expiredLately(now),
       and(
         inArray(item.status, [...OPEN_STATUSES]),
+        isNull(item.series),
         gt(item.updatedAt, new Date(now.getTime() - CHECKED_FOR_MS))
       )
     )
