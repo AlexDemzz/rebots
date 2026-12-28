@@ -1,10 +1,15 @@
 Your AI agents have questions. Lots of them. Re:bots is the inbox where they file every question, approval and to-do. You answer with a tap or a sentence, and it goes back to the bot that asked.
 
+From coding agents to personal assistants, they do the work and you stay the human in the loop.
+
 ONE INBOX FOR ALL YOUR AGENTS
 Connect any agent that supports remote MCP servers with sign-in. Whatever they need from you lands in the same place, and a webhook can send your answers to a platform of your own.
 
 ANSWER IN A TAP
 Each ask comes with its own answers. Pick one, or write back. You get a few seconds to undo.
+
+SEE WHY, THEN DECIDE
+An ask can bring its evidence: numbers, a chart, a table. Read it, then answer.
 
 A LIST OR A PILE OF CARDS
 Go through your inbox as a list, or clear it one card at a time with a swipe. On an iPad, the list stays beside the ask you have open.
