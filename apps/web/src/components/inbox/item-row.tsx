@@ -1,6 +1,7 @@
 import { compactAge, dueLabel, dueUrgency } from "@rebots/client/format";
 import { TONE_CLASS, outcomeLine } from "@rebots/client/outcome";
 import type { InboxListItem } from "@rebots/client/types";
+import { Separator } from "@rebots/ui/components/separator";
 import { cn } from "@rebots/ui/lib/utils";
 import { renderElement } from "@ui-sdk/react/primitive";
 import type { RenderProp } from "@ui-sdk/react/primitive";
@@ -74,7 +75,7 @@ export const ItemRow = ({
               "forced-colors:bg-canvas-text absolute -end-1 -top-1 size-2.5 rounded-full",
               // Orange waits for an answer, and nothing waits on an update.
               item.series
-                ? "bg-muted-foreground ring-card ring-2"
+                ? "bg-muted-foreground ring-page ring-2"
                 : "waiting-marker"
             )}
           />
@@ -131,6 +132,8 @@ export const ItemRow = ({
           </p>
         ) : null}
       </div>
+      {/* On a phone the list is the whole page, and its rows are told apart as in the phone app. */}
+      <Separator className="absolute start-12 end-2.5 -bottom-px w-auto! md:hidden [li:last-child>&]:hidden" />
     </li>
   );
 };

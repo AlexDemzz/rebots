@@ -32,6 +32,9 @@ const isAndroid = process.env.EXPO_OS === "android";
 
 const keyOf = (row: RowData) => row.id;
 
+/** Between two rows, from the text of the first to its end. */
+const RowSeparator = () => <View className="bg-border ms-16 me-4 h-px" />;
+
 /** After the last row, the way to more of them. */
 const ListEnd = ({
   next,
@@ -145,6 +148,7 @@ export const InboxList = ({
             </View>
           )
         }
+        ItemSeparatorComponent={RowSeparator}
         ListFooterComponent={<ListEnd {...list.more} />}
         renderItem={({ item }: { item: RowData }) => (
           <InboxRow

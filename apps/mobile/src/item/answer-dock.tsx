@@ -73,7 +73,7 @@ export const AnswerDock = ({
         >
           <View
             className={cn(
-              "bg-surface border-hairline shrink border-t pt-3",
+              "bg-page border-hairline shrink border-t pt-3",
               isPane ? "px-4 pb-3" : "px-safe-offset-4 pb-safe-or-3"
             )}
           >

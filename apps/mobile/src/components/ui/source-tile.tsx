@@ -84,7 +84,7 @@ export const SourceTile = ({
             "absolute -end-1 -top-1 size-3",
             unread === "ask"
               ? "waiting-marker"
-              : "border-surface bg-muted rounded-full border-2"
+              : "border-page bg-muted rounded-full border-2"
           )}
         />
       ) : null}

@@ -14,7 +14,7 @@ export const Group = ({
 }: {
   title?: string;
   footer?: ReactNode;
-  /** On a page as white as the card, which would not show there. */
+  /** On a page without cards, which is as white as this one in light. */
   isTinted?: boolean;
   children: ReactNode;
 }) => (
@@ -28,7 +28,10 @@ export const Group = ({
       </Text>
     ) : null}
     <ListGroup
-      className={cn("overflow-hidden", isTinted && "bg-surface-secondary")}
+      className={cn(
+        "overflow-hidden",
+        isTinted && "bg-surface-secondary dark:bg-surface"
+      )}
     >
       {/* Each row draws the line above it. This hides the first one. */}
       <View className="-mt-px">{children}</View>

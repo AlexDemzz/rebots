@@ -128,7 +128,7 @@ export const ItemView = ({
   }));
 
   return (
-    <View className={cn("bg-surface flex-1", !isPane && "px-safe")}>
+    <View className={cn("bg-page flex-1", !isPane && "px-safe")}>
       <KeyboardChatScrollView
         // Each item opens at its top.
         key={id}

@@ -13,8 +13,8 @@ const FACES = {
 /** The colors of global.css, for what React Native Screens draws: headers, tab bars, sheets. */
 export const useNavigationTheme = (): Theme => {
   const { theme } = useUniwind();
-  const [surface, foreground, hairline, accent, waiting] = useCSSVariable([
-    "--color-surface",
+  const [page, foreground, hairline, accent, waiting] = useCSSVariable([
+    "--color-page",
     "--color-foreground",
     "--color-hairline",
     "--color-accent",
@@ -27,13 +27,13 @@ export const useNavigationTheme = (): Theme => {
       ...base,
       colors: {
         primary: accent,
-        background: surface,
-        card: surface,
+        background: page,
+        card: page,
         text: foreground,
         border: hairline,
         notification: waiting,
       },
       fonts: FACES,
     };
-  }, [theme, surface, foreground, hairline, accent, waiting]);
+  }, [theme, page, foreground, hairline, accent, waiting]);
 };

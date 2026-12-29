@@ -32,6 +32,9 @@
       --background: oklch(0.975 0.012 95);
       --foreground: oklch(0 0 0);
 
+      /* A page without cards, such as the inbox: as white as a card in light, the base in dark. */
+      --page: oklch(1 0 0);
+
       --surface: oklch(1 0 0);
       --surface-foreground: oklch(0 0 0);
       --surface-secondary: oklch(0.94 0.012 95);
@@ -108,6 +111,8 @@
 
       --background: oklch(0.17 0 0);
       --foreground: oklch(0.975 0.012 95);
+
+      --page: oklch(0.17 0 0);
 
       --surface: oklch(0.215 0 0);
       --surface-foreground: oklch(0.975 0.012 95);
@@ -196,6 +201,7 @@
   --color-separator: var(--separator);
   --color-link: var(--link);
 
+  --color-page: var(--page);
   --color-ink: var(--ink);
   --color-paper: var(--paper);
   --color-brand: var(--brand);

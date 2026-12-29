@@ -122,6 +122,7 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-page: var(--page);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
   --color-success: var(--success);
@@ -196,6 +197,8 @@
   --foreground: var(--ink);
   --card: oklch(1 0 none);
   --card-foreground: var(--foreground);
+  /* A page without cards, such as the inbox. */
+  --page: var(--card);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
   --primary: var(--ink);
@@ -266,6 +269,13 @@
     --chart-4: oklch(0.72 0.13 300);
     --sidebar: oklch(0.15 0 none);
     --sidebar-accent: oklch(1 0 none / 12%);
+  }
+}
+
+/* On a phone the page fills the window, and in dark every page then has the same base, as on iOS. */
+@media (prefers-color-scheme: dark) and (width < 48rem) {
+  :root:not(.scheme-light) {
+    --page: var(--background);
   }
 }
 
@@ -530,7 +540,7 @@
     margin-inline: -1.5rem;
     padding: 0.75rem 1.5rem;
     border-block-start: 1px solid var(--hairline);
-    background-color: var(--card);
+    background-color: var(--page);
     max-block-size: var(--docked-actions-max);
     overflow-y: auto;
     scrollbar-width: thin;

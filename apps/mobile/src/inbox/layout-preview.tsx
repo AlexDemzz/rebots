@@ -248,7 +248,7 @@ export const LayoutPreview = ({
       className={
         layout === "cards"
           ? "bg-background h-68 overflow-hidden rounded-3xl"
-          : "bg-surface h-68 overflow-hidden rounded-3xl"
+          : "bg-page h-68 overflow-hidden rounded-3xl"
       }
     >
       {layout === "list" ? (

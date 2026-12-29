@@ -72,7 +72,7 @@ const MoveBeside = () => {
     selectItem(id);
     router.dismissTo("/");
   }, [id, router]);
-  return <View className="bg-surface flex-1" />;
+  return <View className="bg-page flex-1" />;
 };
 
 const ItemScreen = () => (usePanes().isWide ? <MoveBeside /> : <ItemPage />);

@@ -146,6 +146,8 @@ Three printing inks (black, yellow, orange) on warm paper. Use the semantic toke
 
 **The Orange Means You Rule.** Orange says "this waits on your answer", so it disappears when the inbox is empty. A count is a plain gray number. Orange is otherwise only a printing ink: in the illustrations, and on the misregistered edge of drawn tickets.
 
+**The Page Follows Its List Rule.** On a phone, in the app and on the web, the background follows Apple's lists. A page of cards is `background`. A page without cards, such as the inbox as a list and an open item, is `page`: white in light, and in dark the same base as every other page, never the lighter tone of a card. So two tabs may differ in light, and never in dark. Its rows have no card around them: an inset `border` line parts them, from the text of the row to its end, with none after the last.
+
 **The Yellow Is a Surface Rule.** Yellow on paper has a 1.25:1 contrast, so on light it is a fill with ink on top. Yellow text sits only on ink or on the dark background.
 
 **The On-Brand Rule.** A yellow surface that holds text gets the `on-brand` utility, which darkens the tones that fail AA on yellow.
@@ -184,7 +186,7 @@ App:
 
 ## Layout
 
-**App.** The page itself never scrolls. One sheet (`card`) with rounded corners and no outline lies 8px inside the window, on the sidebar's tone (`sidebar`). It holds the list and the item, with a `hairline` between them. On the pages of settings and sources, which hold cards, the sheet is paper instead: a `PageHeader` turns it. Each pane scrolls alone, in a `PaneScroller`, which fades the edge where there is more. Panes collapse one at a time as the window narrows: first list and item become one pane with a back button, then the sidebar becomes a menu and the sheet fills the window. An item fills its pane, from its bar to its answers. Only the pages of settings and sources keep a centred column (`max-w-2xl`).
+**App.** The page itself never scrolls. One sheet (`card`) with rounded corners and no outline lies 8px inside the window, on the sidebar's tone (`sidebar`). It holds the list and the item, with a `hairline` between them. On the pages of settings and sources, which hold cards, the sheet is paper instead: a `PageHeader` turns it. On a phone the page fills the window and follows the Page Follows Its List rule. Each pane scrolls alone, in a `PaneScroller`, which fades the edge where there is more. Panes collapse one at a time as the window narrows: first list and item become one pane with a back button, then the sidebar becomes a menu and the sheet fills the window. An item fills its pane, from its bar to its answers. Only the pages of settings and sources keep a centred column (`max-w-2xl`).
 
 Every page has the same 3rem top bar: the list's title and the item's bar in the inbox, a `PageHeader` elsewhere, with the page's title and its one action. The page of one thing, such as a source, has only "Back" in its bar. The thing opens the column below: its tile, its name at the size of an item's title, a line of gray facts, and the actions at the end of that line.
 

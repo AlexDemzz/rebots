@@ -44,7 +44,7 @@ export const ItemPane = () => {
   const { height } = useWindowDimensions();
   const [inside, setInside] = useState({ y: 0, height: 0 });
   return (
-    <View className="bg-surface border-border pe-safe flex-1 border-s">
+    <View className="bg-page border-border pe-safe flex-1 border-s">
       {/* Measured itself: its margins, which are the safe area, are not in the place of what it holds. */}
       <SafeAreaView
         edges={EDGES}
