@@ -1,5 +1,10 @@
-import { wakeLabel } from "@rebots/client/format";
-import { markAdvanced, routeLine, unsentReplies } from "@rebots/client/triage";
+import {
+  answeredLine,
+  CLOSED_LINE,
+  markAdvanced,
+  snoozedLine,
+  unsentReplies,
+} from "@rebots/client/triage";
 import type { TriageTarget } from "@rebots/client/triage";
 import type { InboxListItem } from "@rebots/client/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -177,15 +182,8 @@ export const useTriage = ({
           trpc.inbox.get.queryKey({ id: target.id }),
           (detail) => detail && { ...detail, ...item, undoUntil }
         );
-        const label = item.answer?.actionLabel ?? (text ? "Reply" : "Got it");
         toast.info({
-          title: `${label} · ${target.bot}`,
-          // One line, as tall as the header it covers: the next question is right under it. Where
-          // the answer goes only matters when it goes nowhere.
-          description:
-            item.deliveryState === "not_sent"
-              ? (routeLine(item.deliveryState, target.sourceName) ?? undefined)
-              : undefined,
+          title: answeredLine(action, text, item.deliveryState),
           duration: Math.max(1000, undoUntil.getTime() - Date.now()),
           action: {
             label: "Undo",
@@ -221,7 +219,7 @@ export const useTriage = ({
         }
         count("snoozed", {});
         toast.info({
-          title: `Snoozed until ${wakeLabel(row.snoozedUntil)}`,
+          title: snoozedLine(row.snoozedUntil),
           action: {
             label: "Undo",
             onPress: async () => {
@@ -255,7 +253,7 @@ export const useTriage = ({
       settle(
         target.id,
         () => sendClose({ id: target.id }),
-        () => toast.info({ title: `Closed · ${target.bot}` })
+        () => toast.info({ title: CLOSED_LINE })
       ),
     retry: (deliveryId: string) => sendRetry({ id: deliveryId }),
     undo,

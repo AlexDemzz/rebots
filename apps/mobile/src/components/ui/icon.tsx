@@ -9,7 +9,7 @@ const SYMBOLS = {
   check: { ios: "checkmark", android: "check" },
   chevron: { ios: "chevron.right", android: "chevron_right" },
   copy: { ios: "doc.on.doc", android: "content_copy" },
-  done: { ios: "checkmark.circle", android: "done_all" },
+  done: { ios: "checkmark.circle", android: "check_circle" },
   dismiss: { ios: "xmark", android: "close" },
   inbox: { ios: "tray", android: "inbox" },
   list: { ios: "chevron.up", android: "keyboard_arrow_up" },

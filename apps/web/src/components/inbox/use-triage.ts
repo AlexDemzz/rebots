@@ -1,6 +1,12 @@
-import { wakeLabel } from "@rebots/client/format";
 import type { listInput } from "@rebots/client/paging";
-import { markAdvanced, routeLine, unsentReplies } from "@rebots/client/triage";
+import {
+  answeredLine,
+  CLOSED_LINE,
+  markAdvanced,
+  routeLine,
+  snoozedLine,
+  unsentReplies,
+} from "@rebots/client/triage";
 import type { Triage, TriageTarget } from "@rebots/client/triage";
 import type { InboxListItem } from "@rebots/client/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -91,12 +97,10 @@ export const useTriage = (input: {
       {
         onSuccess: async (result) => {
           unsentReplies.delete(target.id);
-          const label =
-            result.item.answer?.actionLabel ?? (text ? "Reply" : "Got it");
           setUndoStack((stack) => [...stack, result.item.id]);
           // One slot: a new answer replaces the last one's toast, so no queued toast offers
           // an undo whose window has passed.
-          toast.success(`${label} · ${target.bot}`, {
+          toast.success(answeredLine(action, text, result.item.deliveryState), {
             id: "answer",
             description:
               routeLine(result.item.deliveryState, target.sourceName) ??
@@ -138,7 +142,7 @@ export const useTriage = (input: {
         {
           onSuccess: async (row) => {
             if (row.snoozedUntil) {
-              toast.info(`Snoozed until ${wakeLabel(row.snoozedUntil)}`, {
+              toast.info(snoozedLine(row.snoozedUntil), {
                 id: "snooze",
                 action: {
                   label: "Undo",
@@ -168,7 +172,7 @@ export const useTriage = (input: {
         { id: target.id },
         {
           onSuccess: async () => {
-            toast.info(`Closed · ${target.bot}`);
+            toast.info(CLOSED_LINE);
             await refresh();
           },
           onError: fail(rollback),

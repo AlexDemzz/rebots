@@ -29,6 +29,7 @@ const Root = ({
   variant = "default",
   size = "md",
   isPicked,
+  isPill = false,
   className,
   children,
   ...props
@@ -37,6 +38,8 @@ const Root = ({
   size?: "sm" | "md" | "lg";
   /** One of a few answers of equal weight, and whether it is the one given. */
   isPicked?: boolean;
+  /** Fully round, inside a notice. */
+  isPill?: boolean;
   className?: string;
   children: ReactNode;
 } & Pick<
@@ -61,6 +64,7 @@ const Root = ({
       className={cn(
         raised && "overflow-visible",
         isPicked && "border-foreground",
+        isPill && "rounded-full px-4",
         raised &&
           !reducedMotion &&
           "active:translate-y-0.5 disabled:translate-y-0.5",

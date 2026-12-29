@@ -1,3 +1,4 @@
+import { wakeLabel } from "./format";
 import type { InboxItemDetail, InboxListItem, ItemDetailData } from "./types";
 
 export type TriageTarget = Pick<InboxListItem, "id" | "bot" | "sourceName"> &
@@ -42,6 +43,26 @@ export const markAdvanced = () => {
 export const recentlyAdvanced = () =>
   performance.now() - lastAdvanceAt < DOUBLE_TAP_MS;
 
+/** What a notice says once an item is answered: a sentence, without the bot's name. */
+export const answeredLine = (
+  action: string | null,
+  text: string | null,
+  deliveryState: string | null
+) => {
+  if (action === "dismissed") {
+    return "Question dismissed";
+  }
+  if (deliveryState === "not_sent") {
+    return "Answer saved, webhook paused";
+  }
+  return action || text ? "Answer sent" : "Got it";
+};
+
+export const snoozedLine = (until: Date) =>
+  `Snoozed until ${wakeLabel(until).replace(/^To/u, "to")}`;
+
+export const CLOSED_LINE = "Question closed";
+
 /** Says where an answer goes next, from the delivery state the server gave it. */
 export const routeLine = (state: string | null, sourceName: string) => {
   switch (state) {
@@ -50,9 +71,6 @@ export const routeLine = (state: string | null, sourceName: string) => {
     }
     case "awaiting_pickup": {
       return `${sourceName} picks it up on its next run.`;
-    }
-    case "not_sent": {
-      return `Not sent: answers to ${sourceName} are paused.`;
     }
     default: {
       return null;

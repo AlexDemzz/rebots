@@ -298,6 +298,8 @@ The answers are one `Ballot` (`packages/ui/src/components/ballot.tsx`): a full-w
 
 One look everywhere: `card` with a `border`. The line is light, so every field keeps a visible label.
 
+**A notice is a sentence:** "Answer sent", "Question dismissed", "Snoozed until tomorrow 9:00 AM". No dot separators and no bot's name. The words for answers are shared by the web and the phone (`packages/client/src/triage.ts`).
+
 **A setting saves itself:** a choice when it is picked, a text when its field is left or on Enter. The change shows at once and nothing confirms it. If it is refused, the last saved value comes back, and a toast says so with a Retry (`useOptimisticSave`). A Save button is for fields that only make sense together, or a save that sets something off, such as a source's webhook.
 
 ### States
@@ -324,6 +326,7 @@ The app's rules, with the system's own parts: tab bar, header and its title, men
 - **Text to copy.** One yellow button, "Copy", on the text to copy now; the one that comes later is white. Share is a white icon button beside it, never yellow. A long text is cut after four lines, on a whole word, and ends with "… more", as in the App Store.
 - **Two panes.** From 640 points wide (an open iPhone Duo, a tablet), the List layout keeps the list and opens the ask beside it. The cards stay one pile. There is no sidebar at any size: the menu button and the tab bar stay.
 - **Safe area.** An iPhone Duo keeps its clock and its bars in a column at the side. Every page is inside the safe area on its four sides, sheets stay below the clock.
+- **Notices.** One line in a pill over the header, never at the bottom, where the answers are. It is the system's glass on iOS 26 and later, and opaque elsewhere, since a pill without a blur shows the header through. Its button is the app's own `secondary`, fully round. Only a failure may take more lines.
 - **Answers.** They stay at the bottom, on top of the keyboard, and grow upward. The reply field grows with its text, then scrolls.
 
 ### Motion

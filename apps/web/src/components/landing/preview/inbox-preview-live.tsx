@@ -1,5 +1,9 @@
-import { wakeLabel } from "@rebots/client/format";
-import { markAdvanced, routeLine } from "@rebots/client/triage";
+import {
+  answeredLine,
+  markAdvanced,
+  routeLine,
+  snoozedLine,
+} from "@rebots/client/triage";
 import type { Triage, TriageTarget } from "@rebots/client/triage";
 import { Button } from "@rebots/ui/components/button";
 import { RotateCcwIcon } from "lucide-react";
@@ -118,7 +122,7 @@ export const InboxPreviewLive = ({
     }
     const now = Date.now();
     run({ type: "answer", id: target.id, action, text, now });
-    toast.success(`${given.actionLabel ?? "Reply"} · ${target.bot}`, {
+    toast.success(answeredLine(action, text, "sending"), {
       id: ANSWER_TOAST,
       description: routeLine("sending", target.sourceName) ?? undefined,
       duration: UNDO_WINDOW_MS,
@@ -154,7 +158,7 @@ export const InboxPreviewLive = ({
     snooze: (target, until) => {
       run({ type: "snooze", id: target.id, until, now: Date.now() });
       if (until) {
-        toast.info(`Snoozed until ${wakeLabel(until)}`);
+        toast.info(snoozedLine(until));
       }
       return settled();
     },
