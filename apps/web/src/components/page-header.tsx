@@ -14,7 +14,10 @@ import { ShowSidebar } from "./show-sidebar";
 export const PageHeader = ({ children }: { children: ReactNode }) => {
   const { open } = useSidebar();
   return (
-    <div className={cn("flex-none overflow-hidden", GUTTERS)}>
+    <div
+      data-slot="page-header"
+      className={cn("flex-none overflow-hidden", GUTTERS)}
+    >
       <header className="grid h-12 grid-cols-[minmax(auto,1fr)_minmax(0,42rem)_minmax(0,1fr)] items-center max-md:mx-auto max-md:max-w-2xl max-md:grid-cols-[auto_minmax(0,1fr)]">
         <div
           className={cn(

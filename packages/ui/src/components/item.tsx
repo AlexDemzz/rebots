@@ -6,14 +6,31 @@ import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import * as React from "react";
 
-function ItemGroup({ className, ...props }: React.ComponentProps<"ul">) {
+/** The last row of a group never shows its separator. */
+const itemGroupVariants = cva(
+  "group/item-group flex w-full flex-col [&>:last-child_[data-slot=separator]]:hidden",
+  {
+    variants: {
+      variant: {
+        default: "gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
+        /** One card for all the rows. End each row with an `ItemInsetSeparator`. */
+        card: "bg-card overflow-clip rounded-4xl **:data-[slot=item]:rounded-none **:data-[slot=item]:focus-visible:ring-inset",
+      },
+    },
+    defaultVariants: { variant: "default" },
+  }
+);
+
+function ItemGroup({
+  className,
+  variant = "default",
+  ...props
+}: React.ComponentProps<"ul"> & VariantProps<typeof itemGroupVariants>) {
   return (
     <ul
       data-slot="item-group"
-      className={cn(
-        "group/item-group flex w-full flex-col gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
-        className
-      )}
+      data-variant={variant}
+      className={cn(itemGroupVariants({ variant }), className)}
       {...props}
     />
   );
@@ -40,7 +57,9 @@ const itemVariants = cva(
       variant: {
         default: "border-transparent",
         outline: "border-border",
-        muted: "bg-surface [a]:hover:bg-surface-hover border-transparent",
+        muted: "bg-muted/50 border-transparent",
+        /** Alone on a page, as one row of a `card` group. */
+        card: "bg-card rounded-4xl border-transparent",
       },
       size: {
         default: "gap-3.5 px-4 py-3.5",
@@ -78,7 +97,7 @@ function Item({
 }
 
 const itemMediaVariants = cva(
-  "flex shrink-0 items-center justify-center gap-2 group-has-data-[slot=item-description]/item:translate-y-0.5 group-has-data-[slot=item-description]/item:self-start [&_svg]:pointer-events-none",
+  "flex shrink-0 items-center justify-center gap-2 group-has-data-[slot=item-description]/item:translate-y-0.5 group-has-data-[slot=item-description]/item:self-start in-data-[variant=card]:translate-y-0! in-data-[variant=card]:self-center! [&_svg]:pointer-events-none",
   {
     variants: {
       variant: {

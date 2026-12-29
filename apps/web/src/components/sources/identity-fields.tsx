@@ -95,7 +95,6 @@ export const IdentityFields = ({
           </FieldLabel>
           <Input
             id={nameId}
-            variant="outline"
             autoComplete="off"
             maxLength={SOURCE_NAME_MAX}
             placeholder={fallbackName}

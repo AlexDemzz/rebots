@@ -1,10 +1,14 @@
 import { Button } from "@rebots/ui/components/button";
 import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldTitle,
-} from "@rebots/ui/components/field";
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from "@rebots/ui/components/item";
+import { ItemInsetSeparator } from "@rebots/ui/components/item-inset-separator";
 
 import {
   Heading,
@@ -18,30 +22,35 @@ import type { MobileOs } from "@/lib/downloads";
 const PhoneApp = ({ os }: { os: MobileOs }) => {
   const beta = MOBILE_BETAS[os];
   return (
-    <Field orientation="horizontal" className="[--logo-knockout:var(--card)]">
-      <PlatformLogo os={os} className="size-5" />
-      <FieldContent>
-        <FieldTitle>{MOBILE_OS_NAMES[os]}</FieldTitle>
-        <FieldDescription>{beta ? "In beta" : "Coming soon"}</FieldDescription>
-      </FieldContent>
+    <Item render={<li />} size="sm" className="[--logo-knockout:var(--card)]">
+      <ItemMedia>
+        <PlatformLogo os={os} className="size-5" />
+      </ItemMedia>
+      <ItemContent>
+        <ItemTitle>{MOBILE_OS_NAMES[os]}</ItemTitle>
+        <ItemDescription>{beta ? "In beta" : "Coming soon"}</ItemDescription>
+      </ItemContent>
       {beta ? (
-        <Button
-          variant="secondary"
-          size="sm"
-          render={
-            <a
-              // The download page has the two steps of a beta with a group.
-              href={beta.group ? "/download" : beta.url}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Join the ${MOBILE_OS_NAMES[os]} beta`}
-            />
-          }
-        >
-          Join the beta
-        </Button>
+        <ItemActions>
+          <Button
+            variant="secondary"
+            size="sm"
+            render={
+              <a
+                // The download page has the two steps of a beta with a group.
+                href={beta.group ? "/download" : beta.url}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Join the ${MOBILE_OS_NAMES[os]} beta`}
+              />
+            }
+          >
+            Join the beta
+          </Button>
+        </ItemActions>
       ) : null}
-    </Field>
+      <ItemInsetSeparator aria-hidden />
+    </Item>
   );
 };
 
@@ -54,8 +63,10 @@ export const PhoneApps = () => (
         The phone app notifies you of each new item, and you answer it there.
       </HeadingDescription>
     </Heading>
-    {MOBILE_OSES.map((os) => (
-      <PhoneApp key={os} os={os} />
-    ))}
+    <ItemGroup variant="card">
+      {MOBILE_OSES.map((os) => (
+        <PhoneApp key={os} os={os} />
+      ))}
+    </ItemGroup>
   </section>
 );

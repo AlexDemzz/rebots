@@ -13,7 +13,7 @@ const cardVariants = cva("group/card text-card-foreground", {
     variant: {
       default: cn(
         PADDED,
-        "ring-foreground/5 dark:ring-foreground/10 overflow-hidden rounded-[min(var(--radius-4xl),24px)] text-sm shadow-sm ring-1 has-[>img:first-child]:pt-0 *:[img:first-child]:rounded-t-[min(var(--radius-4xl),24px)] *:[img:last-child]:rounded-b-[min(var(--radius-4xl),24px)]"
+        "overflow-hidden rounded-[min(var(--radius-4xl),24px)] text-sm has-[>img:first-child]:pt-0 *:[img:first-child]:rounded-t-[min(var(--radius-4xl),24px)] *:[img:last-child]:rounded-b-[min(var(--radius-4xl),24px)]"
       ),
       /** An ink frame, for one choice among several. */
       outline: cn(PADDED, "border-ink dark:border-border rounded-3xl border-2"),

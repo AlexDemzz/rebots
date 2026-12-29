@@ -1,4 +1,3 @@
-import { Separator } from "@rebots/ui/components/separator";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { DeleteAccount } from "@/components/delete-account";
@@ -20,14 +19,9 @@ const SettingsPage = () => {
       <PaneScroller className={GUTTERS}>
         <div className="mx-auto flex max-w-2xl flex-col gap-8 px-6 pt-3 pb-12">
           <PhoneApps />
-          <Separator />
           <DesktopNotifications />
-          <Separator />
           {methods.length > 0 && (
-            <>
-              <SignInMethods methods={methods} isDesktop={isDesktop} />
-              <Separator />
-            </>
+            <SignInMethods methods={methods} isDesktop={isDesktop} />
           )}
           <DeleteAccount />
         </div>

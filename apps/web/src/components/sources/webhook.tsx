@@ -135,7 +135,6 @@ export const TurnOn = ({
                 <Input
                   ref={urlField}
                   id="webhook-url"
-                  variant="outline"
                   autoFocus={autoFocus}
                   type="url"
                   inputMode="url"
@@ -168,7 +167,6 @@ export const TurnOn = ({
                   <FieldLabel htmlFor="webhook-key">Key</FieldLabel>
                   <Input
                     id="webhook-key"
-                    variant="outline"
                     type="password"
                     autoComplete="off"
                     spellCheck={false}
@@ -324,7 +322,7 @@ export const Webhook = ({ source }: { source: WebhookSource }) => {
       );
     }
     return (
-      <Item variant="muted" size="sm">
+      <Item variant="card" size="sm">
         {/* The actions go under it once it would be narrower than this. */}
         <ItemContent className="min-w-48">
           <ItemTitle>On</ItemTitle>

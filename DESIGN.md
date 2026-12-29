@@ -12,7 +12,6 @@ colors:
   card: "oklch(1 0 none)"
   muted: "oklch(0.925 0.014 95)"
   muted-foreground: "oklch(0.45 0 none)"
-  surface: "oklch(0.94 0.012 95)"
   border: "oklch(0 0 none / 12%)"
   hairline: "oklch(0 0 none / 5%)"
   sidebar: "oklch(0.95 0.013 95)"
@@ -23,7 +22,6 @@ colors:
   card-dark: "oklch(0.215 0 none)"
   muted-dark: "oklch(0.3 0 none)"
   accent-dark: "oklch(0.27 0 none)"
-  surface-dark: "oklch(0.27 0 none)"
   muted-foreground-dark: "oklch(0.76 0 none)"
   border-dark: "oklch(1 0 none / 14%)"
   hairline-dark: "oklch(1 0 none / 4%)"
@@ -144,7 +142,7 @@ Three printing inks (black, yellow, orange) on warm paper. Use the semantic toke
 
 ### Named Rules
 
-**The One Surface Rule.** In the app, what lies on a page has one tone, `surface`: a `muted` item, a field, a text to copy. Side by side, they differ by what they hold and never by their background. `muted` is for a selected row and for code inside a sentence.
+**The One Surface Rule.** In the app, a page of cards is paper (`background`), and all that lies on it is `card` with `rounded-4xl`: a list, a field, a text to copy, a tile to pick. The same holds in a dialog and in the phone app. They differ by what they hold and never by their background. Only a field has a line around it, `border`; a tile has a `hairline`, and an ink one once picked. `muted` is for a selected row and for code inside a sentence.
 
 **The Orange Means You Rule.** Orange says "this waits on your answer", so it disappears when the inbox is empty. A count is a plain gray number. Orange is otherwise only a printing ink: in the illustrations, and on the misregistered edge of drawn tickets.
 
@@ -186,7 +184,7 @@ App:
 
 ## Layout
 
-**App.** The page itself never scrolls. One sheet (`card`) with rounded corners and no outline lies 8px inside the window, on the sidebar's tone (`sidebar`). It holds the list and the item, with a `hairline` between them. Each pane scrolls alone, in a `PaneScroller`, which fades the edge where there is more. Panes collapse one at a time as the window narrows: first list and item become one pane with a back button, then the sidebar becomes a menu and the sheet fills the window. An item fills its pane, from its bar to its answers. Only the pages of settings and sources keep a centred column (`max-w-2xl`).
+**App.** The page itself never scrolls. One sheet (`card`) with rounded corners and no outline lies 8px inside the window, on the sidebar's tone (`sidebar`). It holds the list and the item, with a `hairline` between them. On the pages of settings and sources, which hold cards, the sheet is paper instead: a `PageHeader` turns it. Each pane scrolls alone, in a `PaneScroller`, which fades the edge where there is more. Panes collapse one at a time as the window narrows: first list and item become one pane with a back button, then the sidebar becomes a menu and the sheet fills the window. An item fills its pane, from its bar to its answers. Only the pages of settings and sources keep a centred column (`max-w-2xl`).
 
 Every page has the same 3rem top bar: the list's title and the item's bar in the inbox, a `PageHeader` elsewhere, with the page's title and its one action. The page of one thing, such as a source, has only "Back" in its bar. The thing opens the column below: its tile, its name at the size of an item's title, a line of gray facts, and the actions at the end of that line.
 
@@ -213,7 +211,7 @@ A component that appears in both registers, such as the inbox preview, responds 
 
 **App.** Panes, rows and the sidebar are flat. Their tones tell them apart, and a `hairline` is barely there where two blocks share a tone. Only what floats (menus, dialogs, toasts) gets a soft shadow.
 
-A list of things, such as sources or connected bots, is an `ItemGroup` of `muted` items: each has its own tone and no line. Never rule a list above and below.
+A list of things, such as sources or connected bots, is one card, as in the phone app: an `ItemGroup` with the variant `card`, whose rows each end with an `ItemInsetSeparator`. The line starts on the row's text and runs to the end of the card, and the last row has none. A row that leads to a page ends with a chevron. A thing alone is an `Item` with the variant `card`. Never rule a list above and below.
 
 Buttons are the exception: `shadow-raised` is the calm version of the marketing shadow, a 2px ledge straight down in the color of the button's 1px edge (`--edge`). The button rises a pixel on hover, and lies flat on the page when pressed, open or disabled.
 
@@ -227,7 +225,7 @@ Buttons are the exception: `shadow-raised` is the calm version of the marketing 
 
 **The radius scale is custom.** `rounded-2xl` is 8px here, half of Tailwind's default, so read the scale above before you pick a class.
 
-- **App:** key caps `lg`, menu items and source tiles `xl` (tiles of 18px `md`), controls, menus, rows and nav items `2xl`, toolbars `3xl`, the sheet, cards and dialogs `4xl`.
+- **App:** key caps `lg`, menu items and source tiles `xl` (tiles of 18px `md`), controls, menus, rows and nav items `2xl`, toolbars `3xl`, the sheet, cards, fields, text to copy and dialogs `4xl`.
 - **Marketing:** controls and their hover fills are pills (`full`). Toasts and the footer ticket use `xl`; the inbox preview uses `window`, the sheet's radius plus the gap and the frame around it, so the two curves are concentric; download cards and menus use `3xl`.
 - **Tickets:** paper with notches bitten out of its edges, made with the `Card` variants `torn` (printed out of register) and `ticket` (with a perforated stub).
 
@@ -296,7 +294,7 @@ The answers are one `Ballot` (`packages/ui/src/components/ballot.tsx`): a full-w
 
 ### Inputs
 
-The fill (`surface`) is borderless and too faint on a card, so there use the `outline` variant of `Input`. Every field keeps a visible label.
+One look everywhere: `card` with a `border`. The line is light, so every field keeps a visible label.
 
 **A setting saves itself:** a choice when it is picked, a text when its field is left or on Enter. The change shows at once and nothing confirms it. If it is refused, the last saved value comes back, and a toast says so with a Retry (`useOptimisticSave`). A Save button is for fields that only make sense together, or a save that sets something off, such as a source's webhook.
 

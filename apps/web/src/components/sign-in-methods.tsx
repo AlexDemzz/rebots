@@ -1,12 +1,16 @@
 import { SESSION_NOT_FRESH } from "@rebots/auth/sign-in-error";
 import { Button } from "@rebots/ui/components/button";
+import { FieldError } from "@rebots/ui/components/field";
 import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldError,
-  FieldTitle,
-} from "@rebots/ui/components/field";
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from "@rebots/ui/components/item";
+import { ItemInsetSeparator } from "@rebots/ui/components/item-inset-separator";
 import { useMutation } from "@tanstack/react-query";
 import { useLocation, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -108,29 +112,37 @@ export const SignInMethods = ({
             : null}
         </HeadingDescription>
       </Heading>
-      {methods.map((method) => (
-        <Field
-          key={method.accountId ?? method.provider}
-          orientation="horizontal"
-        >
-          <SocialLogo provider={method.provider} className="size-5" />
-          <FieldContent>
-            <FieldTitle>{SOCIAL_NAME[method.provider]}</FieldTitle>
-            <FieldDescription>{describe(method)}</FieldDescription>
-          </FieldContent>
-          {method.isLocked ? null : (
-            <Button
-              variant="secondary"
-              size="sm"
-              aria-label={`${method.accountId ? "Disconnect" : "Connect"} ${SOCIAL_NAME[method.provider]}`}
-              disabled={change.isPending}
-              onClick={() => connectOrDisconnect(method)}
-            >
-              {method.accountId ? "Disconnect" : "Connect"}
-            </Button>
-          )}
-        </Field>
-      ))}
+      <ItemGroup variant="card">
+        {methods.map((method) => (
+          <Item
+            key={method.accountId ?? method.provider}
+            render={<li />}
+            size="sm"
+          >
+            <ItemMedia>
+              <SocialLogo provider={method.provider} className="size-5" />
+            </ItemMedia>
+            <ItemContent>
+              <ItemTitle>{SOCIAL_NAME[method.provider]}</ItemTitle>
+              <ItemDescription>{describe(method)}</ItemDescription>
+            </ItemContent>
+            {method.isLocked ? null : (
+              <ItemActions>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  aria-label={`${method.accountId ? "Disconnect" : "Connect"} ${SOCIAL_NAME[method.provider]}`}
+                  disabled={change.isPending}
+                  onClick={() => connectOrDisconnect(method)}
+                >
+                  {method.accountId ? "Disconnect" : "Connect"}
+                </Button>
+              </ItemActions>
+            )}
+            <ItemInsetSeparator aria-hidden />
+          </Item>
+        ))}
+      </ItemGroup>
       <FieldError errors={returnedError ? [{ message: returnedError }] : []} />
       <SignInAgainDialog open={isStale} onOpenChange={setIsStale} />
     </section>

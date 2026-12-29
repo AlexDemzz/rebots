@@ -12,13 +12,13 @@ const toggleVariants = cva(
     variants: {
       variant: {
         default: "bg-transparent",
-        outline: "border-input hover:bg-muted border bg-transparent",
+        outline: "border-hairline hover:bg-muted bg-card border",
       },
       size: {
         default:
           "h-8 min-w-8 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         sm: "h-7 min-w-7 px-2.5 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
-        tile: "aria-pressed:border-foreground h-auto min-w-0 flex-col justify-start gap-1.5 px-1.5 py-2.5 text-xs whitespace-normal",
+        tile: "aria-pressed:border-foreground aria-pressed:bg-card h-auto min-w-0 flex-col justify-start gap-1.5 px-1.5 py-2.5 text-xs whitespace-normal",
         lg: "h-9 min-w-9 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
       },
     },

@@ -15,6 +15,7 @@ import {
   ItemGroup,
   ItemTitle,
 } from "@rebots/ui/components/item";
+import { ItemInsetSeparator } from "@rebots/ui/components/item-inset-separator";
 import { Spinner } from "@rebots/ui/components/spinner";
 import {
   useMutation,
@@ -105,11 +106,11 @@ const Agents = ({ source }: { source: SourceDetail }) => {
     })
   );
   return (
-    <ItemGroup>
+    <ItemGroup variant="card">
       {source.agents.map((agent) => {
         const name = agent.name ?? UNNAMED_AGENT;
         return (
-          <Item key={agent.clientId} render={<li />} variant="muted" size="sm">
+          <Item key={agent.clientId} render={<li />} size="sm">
             <ItemContent>
               <ItemTitle>{name}</ItemTitle>
               <ItemDescription>{agentMeta(agent)}</ItemDescription>
@@ -134,6 +135,7 @@ const Agents = ({ source }: { source: SourceDetail }) => {
                 Disconnect
               </Button>
             </ItemActions>
+            <ItemInsetSeparator aria-hidden />
           </Item>
         );
       })}

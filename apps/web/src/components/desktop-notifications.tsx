@@ -1,10 +1,12 @@
 import { Button } from "@rebots/ui/components/button";
 import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldTitle,
-} from "@rebots/ui/components/field";
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "@rebots/ui/components/item";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { GlobeIcon } from "lucide-react";
 import { useEffect } from "react";
@@ -33,16 +35,16 @@ const NotificationRow = ({
   status: string;
   action?: ReactNode;
 }) => (
-  <Field orientation="horizontal" className="[--logo-knockout:var(--card)]">
-    {icon}
-    <FieldContent>
-      <FieldTitle>{title}</FieldTitle>
-      <FieldDescription>
+  <Item variant="card" size="sm" className="[--logo-knockout:var(--card)]">
+    <ItemMedia>{icon}</ItemMedia>
+    <ItemContent>
+      <ItemTitle>{title}</ItemTitle>
+      <ItemDescription>
         <output>{status}</output>
-      </FieldDescription>
-    </FieldContent>
-    {action}
-  </Field>
+      </ItemDescription>
+    </ItemContent>
+    {action ? <ItemActions>{action}</ItemActions> : null}
+  </Item>
 );
 
 // A system can take a notification and still not show it, so a sent test proves nothing.

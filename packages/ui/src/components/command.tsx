@@ -18,7 +18,7 @@ function Command({
   return (
     <CommandPrimitive.Command
       className={cn(
-        "bg-popover text-popover-foreground flex size-full flex-col overflow-hidden rounded-3xl p-1",
+        "bg-background text-popover-foreground flex size-full flex-col overflow-hidden rounded-3xl p-1",
         className
       )}
       {...props}
@@ -62,7 +62,7 @@ function CommandInput({
 }: React.ComponentProps<typeof CommandPrimitive.CommandInput>) {
   return (
     <div data-slot="command-input-wrapper" className="p-1 pb-0">
-      <InputGroup className="bg-surface h-8!">
+      <InputGroup className="h-8!">
         <CommandPrimitive.CommandInput
           aria-label={props.placeholder || "Search"}
           className={cn(

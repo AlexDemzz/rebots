@@ -11,9 +11,10 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@rebots/ui/components/item";
+import { ItemInsetSeparator } from "@rebots/ui/components/item-inset-separator";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { PlusIcon } from "lucide-react";
+import { ChevronRightIcon, PlusIcon } from "lucide-react";
 
 import { PageHeader, PageTitle } from "@/components/page-header";
 import { GUTTERS, PaneScroller } from "@/components/pane";
@@ -45,7 +46,6 @@ const SourceRow = ({
 }) => (
   <li>
     <Item
-      variant="muted"
       size="sm"
       render={<Link to="/sources/$sourceId" params={{ sourceId: source.id }} />}
     >
@@ -69,13 +69,26 @@ const SourceRow = ({
           <ItemDescription>Not connected</ItemDescription>
         )}
       </ItemContent>
-      {source.openCount > 0 ? (
-        <ItemActions>
-          <span className="text-xs tabular-nums">
-            {countOf(source.openCount, "item needs you", "items need you")}
-          </span>
-        </ItemActions>
-      ) : null}
+      <ItemActions>
+        {source.openCount > 0 ? (
+          <>
+            <span
+              aria-hidden
+              className="text-muted-foreground text-sm tabular-nums"
+            >
+              {source.openCount}
+            </span>
+            <span className="sr-only">
+              {countOf(source.openCount, "item needs you", "items need you")}
+            </span>
+          </>
+        ) : null}
+        <ChevronRightIcon
+          aria-hidden
+          className="text-muted-foreground size-4 rtl:rotate-180"
+        />
+      </ItemActions>
+      <ItemInsetSeparator aria-hidden />
     </Item>
   </li>
 );
@@ -96,11 +109,18 @@ const SourceList = ({
     );
   }
   return (
-    <ItemGroup>
-      {sources.map((source) => (
-        <SourceRow key={source.id} source={source} now={now} />
-      ))}
-    </ItemGroup>
+    <div className="flex flex-col gap-2">
+      <ItemGroup variant="card">
+        {sources.map((source) => (
+          <SourceRow key={source.id} source={source} now={now} />
+        ))}
+      </ItemGroup>
+      {sources.some(({ openCount }) => openCount > 0) ? (
+        <p aria-hidden className="text-muted-foreground px-3.5 text-sm">
+          The number is how many items need you.
+        </p>
+      ) : null}
+    </div>
   );
 };
 
