@@ -62,7 +62,7 @@ function CommandInput({
 }: React.ComponentProps<typeof CommandPrimitive.CommandInput>) {
   return (
     <div data-slot="command-input-wrapper" className="p-1 pb-0">
-      <InputGroup className="bg-input/50 h-8!">
+      <InputGroup className="bg-surface h-8!">
         <CommandPrimitive.CommandInput
           aria-label={props.placeholder || "Search"}
           className={cn(

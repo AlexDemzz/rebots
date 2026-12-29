@@ -12,6 +12,7 @@ colors:
   card: "oklch(1 0 none)"
   muted: "oklch(0.925 0.014 95)"
   muted-foreground: "oklch(0.45 0 none)"
+  surface: "oklch(0.94 0.012 95)"
   border: "oklch(0 0 none / 12%)"
   hairline: "oklch(0 0 none / 5%)"
   sidebar: "oklch(0.95 0.013 95)"
@@ -22,6 +23,7 @@ colors:
   card-dark: "oklch(0.215 0 none)"
   muted-dark: "oklch(0.3 0 none)"
   accent-dark: "oklch(0.27 0 none)"
+  surface-dark: "oklch(0.27 0 none)"
   muted-foreground-dark: "oklch(0.76 0 none)"
   border-dark: "oklch(1 0 none / 14%)"
   hairline-dark: "oklch(1 0 none / 4%)"
@@ -141,6 +143,8 @@ Three printing inks (black, yellow, orange) on warm paper. Use the semantic toke
 - **Status:** `destructive` for reject, failed and overdue; `success` for enabled and good numbers; `warning` for retrying and a deadline that is close. `warning` is a dark yellow so it can't be read as the waiting orange.
 
 ### Named Rules
+
+**The One Surface Rule.** In the app, what lies on a page has one tone, `surface`: a `muted` item, a field, a text to copy. Side by side, they differ by what they hold and never by their background. `muted` is for a selected row and for code inside a sentence.
 
 **The Orange Means You Rule.** Orange says "this waits on your answer", so it disappears when the inbox is empty. A count is a plain gray number. Orange is otherwise only a printing ink: in the illustrations, and on the misregistered edge of drawn tickets.
 
@@ -292,7 +296,7 @@ The answers are one `Ballot` (`packages/ui/src/components/ballot.tsx`): a full-w
 
 ### Inputs
 
-The fill is borderless and too faint on a card, so there use the `outline` variant of `Input`. Every field keeps a visible label.
+The fill (`surface`) is borderless and too faint on a card, so there use the `outline` variant of `Input`. Every field keeps a visible label.
 
 **A setting saves itself:** a choice when it is picked, a text when its field is left or on Enter. The change shows at once and nothing confirms it. If it is refused, the last saved value comes back, and a toast says so with a Retry (`useOptimisticSave`). A Save button is for fields that only make sense together, or a save that sets something off, such as a source's webhook.
 
