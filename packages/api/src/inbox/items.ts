@@ -135,7 +135,7 @@ const saysTheSame = (row: ItemRow) =>
   );
 
 const contentChanged = () =>
-  new InboxError("content_changed", "Question changed, answer it again");
+  new InboxError("content_changed", "This question has changed");
 
 /** Bots of one source pick their keys without knowing each other's, so a key belongs to its bot. */
 const findByDedupeKey = async (
@@ -657,7 +657,7 @@ export const snoozeItem = async (
   if (until && row.expiresAt) {
     const latest = latestSnooze(row.expiresAt, input.now);
     if (!latest) {
-      throw new InboxError("invalid_request", "Deadline too close to snooze");
+      throw new InboxError("invalid_request", "Its deadline is too close");
     }
     until = until > latest ? latest : until;
   }
