@@ -6,12 +6,12 @@ import {
 } from "@rebots/client/triage";
 import type { Triage, TriageTarget } from "@rebots/client/triage";
 import { Button } from "@rebots/ui/components/button";
+import { Toaster, createToaster } from "@rebots/ui/components/toast";
 import { IconRotate } from "@tabler/icons-react";
 import { useEffect, useReducer, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { useInboxHotkeys } from "@/components/inbox/use-inbox-hotkeys";
-import { toast } from "@/lib/toast";
 
 import { LiquidRelease } from "./liquid-release";
 import { PreviewWindow } from "./preview-window";
@@ -25,9 +25,19 @@ import {
 } from "./triage-machine";
 import type { PreviewEvent } from "./triage-machine";
 
+// The preview's own notices, apart from the page's.
+const toast = createToaster();
+
 // One slot: a new answer replaces the last one's toast, so no queued toast offers an undo
 // whose window has passed.
 const ANSWER_TOAST = "preview-answer";
+
+// The region is in the top layer, so it follows the window by its anchor. It covers the
+// window, less a margin, and clips a notice at the frame as it slides in. Once the window's
+// top scrolls away, notices stay under the page's header. Without anchor support, they show
+// at the top of the page.
+const OVER_THE_WINDOW =
+  "supports-[anchor-name:--a]:inset-[calc(anchor(inside)+1rem)] supports-[anchor-name:--a]:top-[max(anchor(top)+1rem,5.75rem)] supports-[anchor-name:--a]:[clip-path:inset(-1rem)] supports-[anchor-name:--a]:[position-anchor:--inbox-preview]";
 
 const settled = () => Promise.resolve();
 
@@ -110,6 +120,13 @@ export const InboxPreviewLive = ({
     }
   }, [state]);
 
+  useEffect(
+    () => () => {
+      toast.dismiss();
+    },
+    []
+  );
+
   const answer: Triage["answer"] = (target, action, text) => {
     const item = state.items.find((entry) => entry.id === target.id);
     const given = item && answerOf(item, action, text);
@@ -186,34 +203,42 @@ export const InboxPreviewLive = ({
   });
 
   return (
-    <PreviewWindow
-      ref={regionRef}
-      state={state}
-      triage={triage}
-      onOpen={(id) => run({ type: "select", id, now: Date.now() })}
-      onStep={(offset) => run({ type: "step", offset, now: Date.now() })}
-      replyRef={replyRef}
-      snoozeOpen={snoozeOpen}
-      onSnoozeOpenChange={setSnoozeOpen}
-      empty={
-        <AllAnswered
-          snoozed={state.snoozed}
-          action={emptyAction}
-          onReplay={() =>
-            run({ type: "replay", items: sampleItems(new Date()) })
-          }
-        />
-      }
-      // In the capture phase: the reply field keeps its Escape to itself as it blurs,
-      // and the keys must stay alive after it.
-      onKeyDownCapture={(event) => {
-        if (
-          event.key === "Escape" &&
-          event.target instanceof HTMLTextAreaElement
-        ) {
-          regionRef.current?.focus({ preventScroll: true });
+    <>
+      <PreviewWindow
+        ref={regionRef}
+        state={state}
+        triage={triage}
+        onOpen={(id) => run({ type: "select", id, now: Date.now() })}
+        onStep={(offset) => run({ type: "step", offset, now: Date.now() })}
+        replyRef={replyRef}
+        snoozeOpen={snoozeOpen}
+        onSnoozeOpenChange={setSnoozeOpen}
+        empty={
+          <AllAnswered
+            snoozed={state.snoozed}
+            action={emptyAction}
+            onReplay={() =>
+              run({ type: "replay", items: sampleItems(new Date()) })
+            }
+          />
         }
-      }}
-    />
+        // In the capture phase: the reply field keeps its Escape to itself as it blurs,
+        // and the keys must stay alive after it.
+        onKeyDownCapture={(event) => {
+          if (
+            event.key === "Escape" &&
+            event.target instanceof HTMLTextAreaElement
+          ) {
+            regionRef.current?.focus({ preventScroll: true });
+          }
+        }}
+      />
+      <Toaster
+        toaster={toast.toaster}
+        className={OVER_THE_WINDOW}
+        pauseOnHover={false}
+        pauseOnWindowBlur={false}
+      />
+    </>
   );
 };

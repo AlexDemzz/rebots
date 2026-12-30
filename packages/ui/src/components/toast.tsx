@@ -12,28 +12,36 @@ import * as ToastPrimitive from "@ui-sdk/react/toast";
 import { cn } from "cn";
 import * as React from "react";
 
-const { createToaster } = ToastPrimitive;
-
-type Show = typeof ToastPrimitive.toast.success;
-
-let shownId: ReturnType<Show> | undefined;
-
 // One at a time: no older notice offers an undo whose window has passed.
-const oneAtATime =
-  (show: Show): Show =>
-  (message, options) => {
-    if (shownId !== undefined && shownId !== options?.id) {
-      ToastPrimitive.toast.dismiss(shownId);
-    }
-    shownId = show(message, options);
-    return shownId;
-  };
+const oneAtATime = (toaster: typeof ToastPrimitive.toast) => {
+  type Show = typeof toaster.success;
+  let shownId: ReturnType<Show> | undefined;
 
-const toast = {
-  success: oneAtATime(ToastPrimitive.toast.success),
-  error: oneAtATime(ToastPrimitive.toast.error),
-  dismiss: ToastPrimitive.toast.dismiss,
+  const only =
+    (show: Show): Show =>
+    (message, options) => {
+      if (shownId !== undefined && shownId !== options?.id) {
+        toaster.dismiss(shownId);
+      }
+      shownId = show(message, options);
+      return shownId;
+    };
+
+  return {
+    success: only(toaster.success),
+    error: only(toaster.error),
+    dismiss: toaster.dismiss,
+    /** The queue, for the `Toaster` that shows it. */
+    toaster,
+  };
 };
+
+const toast = oneAtATime(ToastPrimitive.toast);
+
+/** Notices of their own, for a second `Toaster`: pass it their `toaster`. */
+const createToaster = (
+  options?: Parameters<typeof ToastPrimitive.createToaster>[0]
+) => oneAtATime(ToastPrimitive.createToaster(options));
 
 function ToastRegion({
   className,

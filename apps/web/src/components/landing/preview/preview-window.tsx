@@ -191,7 +191,11 @@ export const PreviewWindow = ({
     >
       {/* One height at every width, like an app window: the panes scroll inside it, so
           opening or answering an ask never moves the page under it. PREVIEW_HEIGHT follows. */}
-      <Card variant="window" size="flush" className="h-[35rem] overflow-clip">
+      <Card
+        variant="window"
+        size="flush"
+        className="h-[35rem] overflow-clip [anchor-name:--inbox-preview]"
+      >
         <div
           className={cn(
             "docked-actions bg-sidebar flex min-h-0 flex-1 flex-col @4xl:flex-row",
