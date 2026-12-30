@@ -227,8 +227,8 @@ Buttons are the exception: `shadow-raised` is the calm version of the marketing 
 
 **The radius scale is custom.** `rounded-2xl` is 8px here, half of Tailwind's default, so read the scale above before you pick a class.
 
-- **App:** key caps `lg`, menu items and source tiles `xl` (tiles of 18px `md`), controls, menus, rows and nav items `2xl`, toolbars `3xl`, the sheet, cards, fields, text to copy and dialogs `4xl`.
-- **Marketing:** controls and their hover fills are pills (`full`). Toasts and the footer ticket use `xl`; the inbox preview uses `window`, the sheet's radius plus the gap and the frame around it, so the two curves are concentric; download cards and menus use `3xl`.
+- **App:** key caps `lg`, menu items and source tiles `xl` (tiles of 18px `md`), controls, menus, rows and nav items `2xl`, toolbars `3xl`, notices a pill, the sheet, cards, fields, text to copy and dialogs `4xl`.
+- **Marketing:** controls and their hover fills are pills (`full`). The cookie toast and the footer ticket use `xl`; the inbox preview uses `window`, the sheet's radius plus the gap and the frame around it, so the two curves are concentric; download cards and menus use `3xl`.
 - **Tickets:** paper with notches bitten out of its edges, made with the `Card` variants `torn` (printed out of register) and `ticket` (with a perforated stub).
 
 ## Components
@@ -298,7 +298,7 @@ The answers are one `Ballot` (`packages/ui/src/components/ballot.tsx`): a full-w
 
 One look everywhere: `card` with a `border`. The line is light, so every field keeps a visible label.
 
-**A notice is a sentence:** "Answer sent", "Question dismissed", "Snoozed until tomorrow 9:00 AM". No dot separators and no bot's name. The words for answers are shared by the web and the phone (`packages/client/src/triage.ts`).
+**A notice is a sentence:** "Answer sent", "Question dismissed", "Snoozed until tomorrow 9:00 AM". No dot separators and no bot's name. The words for answers are shared by the web and the phone (`packages/client/src/triage.ts`). It is one line in a pill at the top, never at the bottom, where the answers are, with nothing under the sentence and no close button. Its button is the app's own `secondary`, fully round. One shows at a time, and only a failure may take more lines. On the web and the desktop the pill is opaque, as wide as its words, and centered.
 
 **A setting saves itself:** a choice when it is picked, a text when its field is left or on Enter. The change shows at once and nothing confirms it. If it is refused, the last saved value comes back, and a toast says so with a Retry (`useOptimisticSave`). A Save button is for fields that only make sense together, or a save that sets something off, such as a source's webhook.
 
@@ -326,7 +326,7 @@ The app's rules, with the system's own parts: tab bar, header and its title, men
 - **Text to copy.** One yellow button, "Copy", on the text to copy now; the one that comes later is white. Share is a white icon button beside it, never yellow. A long text is cut after four lines, on a whole word, and ends with "… more", as in the App Store.
 - **Two panes.** From 640 points wide (an open iPhone Duo, a tablet), the List layout keeps the list and opens the ask beside it. The cards stay one pile. There is no sidebar at any size: the menu button and the tab bar stay.
 - **Safe area.** An iPhone Duo keeps its clock and its bars in a column at the side. Every page is inside the safe area on its four sides, sheets stay below the clock.
-- **Notices.** One line in a pill over the header, never at the bottom, where the answers are. It is the system's glass on iOS 26 and later, and opaque elsewhere, since a pill without a blur shows the header through. Its button is the app's own `secondary`, fully round. Only a failure may take more lines.
+- **Notices.** The pill covers the header. It is the system's glass on iOS 26 and later, and opaque elsewhere, since a pill without a blur shows the header through.
 - **Answers.** They stay at the bottom, on top of the keyboard, and grow upward. The reply field grows with its text, then scrolls.
 
 ### Motion

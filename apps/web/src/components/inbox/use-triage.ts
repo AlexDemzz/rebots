@@ -3,7 +3,6 @@ import {
   answeredLine,
   CLOSED_LINE,
   markAdvanced,
-  routeLine,
   snoozedLine,
   unsentReplies,
 } from "@rebots/client/triage";
@@ -102,9 +101,6 @@ export const useTriage = (input: {
           // an undo whose window has passed.
           toast.success(answeredLine(action, text, result.item.deliveryState), {
             id: "answer",
-            description:
-              routeLine(result.item.deliveryState, target.sourceName) ??
-              undefined,
             duration: Math.max(1000, result.undoUntil.getTime() - Date.now()),
             action: {
               label: "Undo",
@@ -142,7 +138,7 @@ export const useTriage = (input: {
         {
           onSuccess: async (row) => {
             if (row.snoozedUntil) {
-              toast.info(snoozedLine(row.snoozedUntil), {
+              toast.success(snoozedLine(row.snoozedUntil), {
                 id: "snooze",
                 action: {
                   label: "Undo",
@@ -158,7 +154,7 @@ export const useTriage = (input: {
                 },
               });
             } else {
-              toast.info("Back in your inbox");
+              toast.success("Back in your inbox");
             }
             await refresh();
           },
@@ -172,7 +168,7 @@ export const useTriage = (input: {
         { id: target.id },
         {
           onSuccess: async () => {
-            toast.info(CLOSED_LINE);
+            toast.success(CLOSED_LINE);
             await refresh();
           },
           onError: fail(rollback),

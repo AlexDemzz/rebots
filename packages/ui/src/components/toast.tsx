@@ -8,13 +8,32 @@ import {
   CircleCheckIcon,
   InfoIcon,
   TriangleAlertIcon,
-  OctagonXIcon,
   Loader2Icon,
 } from "lucide-react";
 import * as React from "react";
 
-const { toast } = ToastPrimitive;
 const { createToaster } = ToastPrimitive;
+
+type Show = typeof ToastPrimitive.toast.success;
+
+let shownId: ReturnType<Show> | undefined;
+
+// One at a time: no older notice offers an undo whose window has passed.
+const oneAtATime =
+  (show: Show): Show =>
+  (message, options) => {
+    if (shownId !== undefined && shownId !== options?.id) {
+      ToastPrimitive.toast.dismiss(shownId);
+    }
+    shownId = show(message, options);
+    return shownId;
+  };
+
+const toast = {
+  success: oneAtATime(ToastPrimitive.toast.success),
+  error: oneAtATime(ToastPrimitive.toast.error),
+  dismiss: ToastPrimitive.toast.dismiss,
+};
 
 function ToastRegion({
   className,
@@ -22,8 +41,10 @@ function ToastRegion({
 }: React.ComponentProps<typeof ToastPrimitive.ToastRegion>) {
   return (
     <ToastPrimitive.ToastRegion
+      side="top"
+      align="center"
       className={cn(
-        "pointer-events-none fixed inset-x-4 top-auto bottom-4 z-50 m-0 mx-auto w-auto max-w-sm overflow-visible border-0 bg-transparent p-0 outline-none sm:right-4 sm:left-auto sm:mx-0 sm:w-full",
+        "pointer-events-none fixed inset-x-4 top-4 bottom-auto z-50 m-0 mx-auto w-auto max-w-lg translate-none overflow-visible border-0 bg-transparent p-0 outline-none",
         className
       )}
       {...props}
@@ -38,21 +59,9 @@ function Toast({
   return (
     <ToastPrimitive.Toast
       className={cn(
-        "group/toast bg-popover text-popover-foreground focus-visible:border-ring focus-visible:ring-ring/50 pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-2xl! border shadow-lg will-change-transform outline-none select-none focus-visible:ring-[3px]",
-        "[--gap:0.75rem] [--height:var(--toast-front-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset,0px)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-y,0px))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
-        "h-(--height) [transform:translateX(var(--toast-swipe-x,0px))_translateY(calc(var(--toast-swipe-y,0px)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms] data-swiping:transition-none",
-        "after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
-        "data-expanded:h-(--toast-height) data-expanded:[transform:translateX(var(--toast-swipe-x,0px))_translateY(var(--offset-y))]",
-        "data-starting-style:[transform:translateY(150%)]",
-        "[&[data-ending-style]:not([data-swipe-direction])]:[transform:translateY(150%)]",
-        "data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-y,0px)+150%))]",
-        "data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-x,0px)-150%))_translateY(var(--offset-y))]",
-        "data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-x,0px)+150%))_translateY(var(--offset-y))]",
-        "data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-y,0px)-150%))]",
-        "data-expanded:data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-y,0px)+150%))]",
-        "data-expanded:data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-x,0px)-150%))_translateY(var(--offset-y))]",
-        "data-expanded:data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-x,0px)+150%))_translateY(var(--offset-y))]",
-        "data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-y,0px)-150%))]",
+        "bg-popover text-popover-foreground focus-visible:border-ring focus-visible:ring-ring/50 rounded-notice pointer-events-auto absolute inset-x-0 top-0 z-[calc(1000-var(--toast-index))] mx-auto w-fit max-w-full border shadow-lg outline-none select-none focus-visible:ring-3",
+        "translate-y-(--toast-swipe-y,0px) transition duration-300 ease-out data-swiping:transition-none",
+        "data-ending-style:-translate-y-full data-ending-style:opacity-0 data-starting-style:-translate-y-full data-starting-style:opacity-0",
         className
       )}
       {...props}
@@ -65,7 +74,7 @@ function ToastContent({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="toast-content"
       className={cn(
-        "flex h-full items-center gap-3 overflow-hidden p-4 transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-not-data-front/toast:opacity-0 group-data-expanded/toast:opacity-100",
+        "flex min-h-10 items-center gap-2 py-1.5 ps-3.5 pe-4 has-[button]:pe-1.5",
         className
       )}
       {...props}
@@ -105,7 +114,7 @@ function ToastAction({
   return (
     <ToastPrimitive.ToastAction
       render={render}
-      className={cn("shrink-0", className)}
+      className={cn("ms-1 shrink-0 rounded-full", className)}
       {...props}
     />
   );
@@ -148,7 +157,9 @@ function ToastIcon({ type }: { type: string | undefined }) {
   }
 
   if (type === "error") {
-    icon = <OctagonXIcon className="text-destructive" aria-hidden="true" />;
+    icon = (
+      <TriangleAlertIcon className="text-destructive" aria-hidden="true" />
+    );
   }
 
   if (type === "loading") {
@@ -183,12 +194,11 @@ function Toaster({
           <Toast>
             <ToastContent>
               <ToastIcon type={toastItem.type} />
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <ToastTitle />
-                <ToastDescription />
+              <div className="min-w-0 text-sm">
+                <ToastTitle className="inline" />
+                <ToastDescription className="ms-2 inline" />
               </div>
               <ToastAction />
-              <ToastClose />
             </ToastContent>
           </Toast>
         )}

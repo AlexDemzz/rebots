@@ -135,6 +135,8 @@
   --radius-2xl: 0.5rem;
   --radius-3xl: 0.625rem;
   --radius-4xl: 0.75rem;
+  /* Half the height of a notice of one line: one that takes several keeps the same corners. */
+  --radius-notice: 21px;
   /* Concentric with the 4xl sheet inside it: the sheet's radius, its 8px gap, the 2px frame. */
   --radius-window: calc(var(--radius-4xl) + 0.5rem + 2px);
   /* The app's calm take on the hard shadow: straight down, in the color of the edge. */
@@ -943,12 +945,6 @@
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
     @apply font-sans;
-  }
-
-  /* A toast is measured by setting its height to auto and reading it back. With keyword
-     interpolation that read happens mid-transition and returns the old height. */
-  [data-slot="toast"] {
-    interpolate-size: numeric-only;
   }
 
   html {

@@ -60,7 +60,7 @@ const RootDocument = () => {
         <div aria-hidden data-window-drag />
         <Outlet />
         <Toaster
-          className="bottom-[calc(1rem+env(safe-area-inset-bottom))]"
+          className="top-[calc(1rem+env(safe-area-inset-top))]"
           pauseOnHover={false}
           pauseOnWindowBlur={false}
         />
