@@ -3,7 +3,7 @@ import { toast } from "@rebots/ui/components/toast";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
-import { CheckIcon, CopyIcon } from "lucide-react";
+import { IconCheck, IconCopy } from "@tabler/icons-react";
 import * as React from "react";
 
 const codeBlockVariants = cva(
@@ -142,7 +142,7 @@ function CodeBlockCopyButton({
         }}
         {...props}
       >
-        {copied ? <CheckIcon /> : <CopyIcon />}
+        {copied ? <IconCheck /> : <IconCopy />}
       </Button>
       <span aria-live="polite" className="sr-only">
         {copied ? "Copied" : ""}

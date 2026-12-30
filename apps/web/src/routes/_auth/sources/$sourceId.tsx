@@ -17,6 +17,7 @@ import {
 } from "@rebots/ui/components/item";
 import { ItemInsetSeparator } from "@rebots/ui/components/item-inset-separator";
 import { Spinner } from "@rebots/ui/components/spinner";
+import { IconChevronDown, IconChevronLeft } from "@tabler/icons-react";
 import {
   useMutation,
   useQueryClient,
@@ -28,7 +29,6 @@ import {
   notFound,
   useNavigate,
 } from "@tanstack/react-router";
-import { ChevronDownIcon, ChevronLeftIcon } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
@@ -189,7 +189,7 @@ const BackBar = () => (
       className="-ms-3.75 max-md:-ms-2"
       render={<Link to="/sources" />}
     >
-      <ChevronLeftIcon data-icon="inline-start" className="rtl:rotate-180" />
+      <IconChevronLeft data-icon="inline-start" className="rtl:rotate-180" />
       Back
     </Button>
   </PageHeader>
@@ -260,7 +260,7 @@ const SourcePage = () => {
             <Collapsible>
               <CollapsibleTrigger render={<Button variant="secondary" />}>
                 Change
-                <ChevronDownIcon
+                <IconChevronDown
                   data-icon="inline-end"
                   className="group-aria-expanded/button:rotate-180"
                 />

@@ -17,11 +17,11 @@
   "dependencies": {
     "@fontsource-variable/geist": "5.2.8",
     "@fontsource/londrina-solid": "5.3.1",
+    "@tabler/icons-react": "catalog:",
     "@ui-sdk/core": "0.1.0-beta.26",
     "@ui-sdk/react": "0.1.0-beta.26",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
-    "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "recharts": "3.8.0",

@@ -37,9 +37,9 @@ import {
   ItemDescription,
   ItemTitle,
 } from "@rebots/ui/components/item";
+import { IconAlertTriangle } from "@tabler/icons-react";
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { TriangleAlertIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { z } from "zod";
@@ -207,7 +207,7 @@ export const WebhookPaused = ({
   fix?: string | null;
 }) => (
   <Alert variant="destructive">
-    <TriangleAlertIcon />
+    <IconAlertTriangle />
     <AlertTitle>{title}</AlertTitle>
     <AlertDescription>
       {pauseReason(source)} {fix}

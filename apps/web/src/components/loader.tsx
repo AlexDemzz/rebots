@@ -1,8 +1,8 @@
-import { Loader2 } from "lucide-react";
+import { IconLoader2 } from "@tabler/icons-react";
 
 const Loader = () => (
   <div className="flex h-full items-center justify-center pt-8">
-    <Loader2 className="animate-spin" />
+    <IconLoader2 className="animate-spin" />
   </div>
 );
 

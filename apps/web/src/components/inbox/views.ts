@@ -1,7 +1,10 @@
 import type { InboxView } from "@rebots/client/types";
-import { CheckCheckIcon, HourglassIcon, InboxIcon } from "lucide-react";
-
-import { SnoozeIcon } from "./snooze-icon";
+import {
+  IconChecks,
+  IconHourglass,
+  IconInbox,
+  IconMoonZzz,
+} from "@tabler/icons-react";
 
 export const VIEW_LABEL: Record<InboxView, string> = {
   needs: "Inbox",
@@ -12,10 +15,10 @@ export const VIEW_LABEL: Record<InboxView, string> = {
 
 /** The inbox, then where its items go. In the order of the sidebar. */
 export const VIEWS = [
-  { view: "needs", label: VIEW_LABEL.needs, icon: InboxIcon },
-  { view: "snoozed", label: VIEW_LABEL.snoozed, icon: SnoozeIcon },
-  { view: "waiting", label: VIEW_LABEL.waiting, icon: HourglassIcon },
-  { view: "done", label: VIEW_LABEL.done, icon: CheckCheckIcon },
+  { view: "needs", label: VIEW_LABEL.needs, icon: IconInbox },
+  { view: "snoozed", label: VIEW_LABEL.snoozed, icon: IconMoonZzz },
+  { view: "waiting", label: VIEW_LABEL.waiting, icon: IconHourglass },
+  { view: "done", label: VIEW_LABEL.done, icon: IconChecks },
 ] as const;
 
 /** What is done only piles up: its total asks nothing of anyone, so it is not shown. */

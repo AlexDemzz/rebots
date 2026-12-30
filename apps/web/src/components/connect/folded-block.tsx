@@ -8,7 +8,7 @@ import {
   CodeBlockHeader,
   CodeBlockTitle,
 } from "@rebots/ui/components/code-block";
-import { ChevronDownIcon } from "lucide-react";
+import { IconChevronDown } from "@tabler/icons-react";
 import { useId, useState } from "react";
 import type { ComponentProps } from "react";
 
@@ -48,7 +48,7 @@ export const FoldedBlock = ({
           aria-controls={id}
           onClick={() => setExpanded(!expanded)}
         >
-          <ChevronDownIcon className="transition-transform in-aria-expanded:rotate-180" />
+          <IconChevronDown className="transition-transform in-aria-expanded:rotate-180" />
           {expanded ? "Show less" : "Show more"}
         </Button>
       </CodeBlockFooter>

@@ -8,10 +8,15 @@ import {
   CommandList,
   CommandShortcut,
 } from "@rebots/ui/components/command";
+import {
+  IconKeyboard,
+  IconPlug,
+  IconPlus,
+  IconSettings,
+} from "@tabler/icons-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { KeyboardIcon, PlugIcon, PlusIcon, SettingsIcon } from "lucide-react";
 
 import { createDialogStore } from "@/lib/dialog-store";
 import { useModalOpen, useTrackModal } from "@/lib/modal-open";
@@ -95,13 +100,13 @@ export const GoTo = () => {
               onSelect={choose(() => navigate({ to: "/sources" }))}
             >
               <NavIcon>
-                <PlugIcon />
+                <IconPlug />
               </NavIcon>
               Manage sources
             </CommandItem>
             <CommandItem label="Connect a bot" onSelect={choose(openConnect)}>
               <NavIcon>
-                <PlusIcon />
+                <IconPlus />
               </NavIcon>
               Connect a bot
             </CommandItem>
@@ -110,7 +115,7 @@ export const GoTo = () => {
               onSelect={choose(() => navigate({ to: "/settings" }))}
             >
               <NavIcon>
-                <SettingsIcon />
+                <IconSettings />
               </NavIcon>
               Settings
             </CommandItem>
@@ -119,7 +124,7 @@ export const GoTo = () => {
               onSelect={choose(openShortcuts)}
             >
               <NavIcon>
-                <KeyboardIcon />
+                <IconKeyboard />
               </NavIcon>
               Keyboard shortcuts
               <CommandShortcut>?</CommandShortcut>

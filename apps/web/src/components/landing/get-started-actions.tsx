@@ -13,8 +13,12 @@ import {
   DropdownMenuTrigger,
 } from "@rebots/ui/components/dropdown-menu";
 import { cn } from "@rebots/ui/lib/utils";
+import {
+  IconArrowRight,
+  IconChevronDown,
+  IconDownload,
+} from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRightIcon, ChevronDownIcon, DownloadIcon } from "lucide-react";
 import { useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -50,7 +54,7 @@ const DownloadLink = ({
 /** A button to the page with every build. It names no system, so it holds for any visitor. */
 export const DownloadPageLink = ({ variant = "brand", size = "2xl" }: Look) => (
   <Button variant={variant} size={size} render={<Link to="/download" />}>
-    <DownloadIcon data-icon="inline-start" aria-hidden />
+    <IconDownload data-icon="inline-start" aria-hidden />
     Download
   </Button>
 );
@@ -70,7 +74,7 @@ export const BuildLink = ({
     size={size}
     render={<DownloadLink platform={platform} />}
   >
-    <DownloadIcon data-icon="inline-start" aria-hidden />
+    <IconDownload data-icon="inline-start" aria-hidden />
     {children}
   </Button>
 );
@@ -150,7 +154,7 @@ export const DownloadButton = ({
             />
           }
         >
-          <ChevronDownIcon
+          <IconChevronDown
             aria-hidden
             className="in-aria-expanded:rotate-180 motion-safe:transition-transform"
           />
@@ -188,7 +192,7 @@ export const DownloadButton = ({
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem variant="brand" render={<Link to="/download" />}>
-            <DownloadIcon aria-hidden />
+            <IconDownload aria-hidden />
             All downloads
           </DropdownMenuItem>
         </DropdownMenuGroup>
@@ -214,7 +218,7 @@ export const BrowserLink = () => (
     render={<Link to="/inbox" search={{ view: "needs" }} />}
   >
     Open in your browser
-    <ArrowRightIcon data-icon="inline-end" aria-hidden />
+    <IconArrowRight data-icon="inline-end" aria-hidden />
   </Button>
 );
 

@@ -26,8 +26,8 @@ import {
 } from "@rebots/ui/components/collapsible";
 import { Spinner } from "@rebots/ui/components/spinner";
 import { cn } from "@rebots/ui/lib/utils";
+import { IconCheck, IconChevronDown, IconCopy } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
-import { CheckIcon, ChevronDownIcon, CopyIcon } from "lucide-react";
 import { useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -93,9 +93,9 @@ const CopyText = ({
         }}
       >
         {copied ? (
-          <CheckIcon data-icon="inline-start" />
+          <IconCheck data-icon="inline-start" />
         ) : (
-          <CopyIcon data-icon="inline-start" />
+          <IconCopy data-icon="inline-start" />
         )}
         {copied ? "Copied" : label}
       </Button>
@@ -221,7 +221,7 @@ export const Connected = ({
         <Collapsible defaultOpen={takesWebhook === null} className="w-full">
           <CollapsibleTrigger render={<Button variant="secondary" />}>
             Set up a webhook{takesWebhook === null ? "" : " anyway"}
-            <ChevronDownIcon
+            <IconChevronDown
               data-icon="inline-end"
               className="group-aria-expanded/button:rotate-180"
             />
@@ -278,7 +278,7 @@ export const ConnectSteps = ({ allowed }: { allowed: boolean }) => {
       <Collapsible>
         <CollapsibleTrigger render={<Button variant="secondary" />}>
           It didn&apos;t work?
-          <ChevronDownIcon
+          <IconChevronDown
             data-icon="inline-end"
             className="group-aria-expanded/button:rotate-180"
           />

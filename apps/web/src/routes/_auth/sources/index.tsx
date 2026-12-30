@@ -12,9 +12,9 @@ import {
   ItemTitle,
 } from "@rebots/ui/components/item";
 import { ItemInsetSeparator } from "@rebots/ui/components/item-inset-separator";
+import { IconChevronRight, IconPlus } from "@tabler/icons-react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ChevronRightIcon, PlusIcon } from "lucide-react";
 
 import { PageHeader, PageTitle } from "@/components/page-header";
 import { GUTTERS, PaneScroller } from "@/components/pane";
@@ -83,7 +83,7 @@ const SourceRow = ({
             </span>
           </>
         ) : null}
-        <ChevronRightIcon
+        <IconChevronRight
           aria-hidden
           className="text-muted-foreground size-4 rtl:rotate-180"
         />
@@ -133,7 +133,7 @@ const SourcesPage = () => {
       <PageHeader>
         <PageTitle>Sources</PageTitle>
         <Button size="sm" className="ms-auto" onClick={openConnect}>
-          <PlusIcon data-icon="inline-start" />
+          <IconPlus data-icon="inline-start" />
           Connect a bot
         </Button>
       </PageHeader>

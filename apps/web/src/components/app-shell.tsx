@@ -33,11 +33,11 @@ import {
   TooltipTrigger,
 } from "@rebots/ui/components/tooltip";
 import { cn } from "@rebots/ui/lib/utils";
+import { IconPlus, IconSearch, IconSettings } from "@tabler/icons-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { createResizableController } from "@ui-sdk/react/resizable";
-import { PlusIcon, SearchIcon, SettingsIcon } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import type { ReactNode } from "react";
 
@@ -125,7 +125,7 @@ const AccountBar = () => (
               />
             }
           >
-            <SettingsIcon aria-hidden />
+            <IconSettings aria-hidden />
           </TooltipTrigger>
           <TooltipContent>Settings</TooltipContent>
         </Tooltip>
@@ -191,7 +191,7 @@ const SourcesNav = ({ counts }: { counts: InboxCounts | undefined }) => {
           <SidebarMenuItem>
             <SidebarMenuButton variant="muted" onClick={openConnect}>
               <NavIcon>
-                <PlusIcon />
+                <IconPlus />
               </NavIcon>
               <span>Connect a bot</span>
             </SidebarMenuButton>
@@ -235,7 +235,7 @@ const SourceNavItem = ({
           <Link to="/sources/$sourceId" params={{ sourceId: source.id }} />
         }
       >
-        <SettingsIcon />
+        <IconSettings />
       </SidebarMenuAction>
     </SidebarMenuItem>
   );
@@ -253,7 +253,7 @@ const AppSidebar = ({ counts }: { counts: InboxCounts | undefined }) => (
         aria-keyshortcuts="Meta+K Control+K"
         onClick={() => openGoTo()}
       >
-        <SearchIcon />
+        <IconSearch />
       </Button>
       <SidebarTrigger />
     </div>

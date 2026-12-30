@@ -7,8 +7,8 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@rebots/ui/components/item";
+import { IconWorld } from "@tabler/icons-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { GlobeIcon } from "lucide-react";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
 
@@ -141,7 +141,7 @@ const BROWSER_STATUS = {
 
 const BrowserRow = ({ access }: { access: keyof typeof BROWSER_STATUS }) => (
   <NotificationRow
-    icon={<GlobeIcon aria-hidden className="size-5" />}
+    icon={<IconWorld aria-hidden className="size-5" />}
     title="This browser"
     status={BROWSER_STATUS[access]}
     action={

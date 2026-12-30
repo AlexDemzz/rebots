@@ -17,18 +17,17 @@ import {
 } from "@rebots/ui/components/toolbar";
 import { cn } from "@rebots/ui/lib/utils";
 import {
-  ArrowUpRightIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
-  XIcon,
-} from "lucide-react";
+  IconArrowUpRight,
+  IconChevronDown,
+  IconChevronUp,
+  IconMoonZzz,
+  IconX,
+} from "@tabler/icons-react";
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
 import { SourceTile } from "@/components/sources/source-tile";
 import { useNow } from "@/lib/use-now";
-
-import { SnoozeIcon } from "./snooze-icon";
 
 const SnoozeMenu = ({
   item,
@@ -57,7 +56,7 @@ const SnoozeMenu = ({
       <DropdownMenuTrigger
         render={<ToolbarButton label="Snooze" shortcut="H" />}
       >
-        <SnoozeIcon />
+        <IconMoonZzz />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         ref={menu}
@@ -165,7 +164,7 @@ export const ItemBar = ({
                 }
               >
                 <span className="@max-md:hidden">Open</span>
-                <ArrowUpRightIcon data-icon="inline-end" />
+                <IconArrowUpRight data-icon="inline-end" />
               </ToolbarButton>
             ) : null}
             {canPutOff ? (
@@ -185,7 +184,7 @@ export const ItemBar = ({
                   disabled={triage.busy}
                   onClick={() => triage.dismiss(targetOf(item))}
                 >
-                  <XIcon />
+                  <IconX />
                 </ToolbarButton>
               </>
             ) : null}
@@ -198,7 +197,7 @@ export const ItemBar = ({
                   disabled={position.index === 0}
                   onClick={() => position.step(-1)}
                 >
-                  <ChevronUpIcon />
+                  <IconChevronUp />
                 </ToolbarButton>
                 <ToolbarButton
                   label="Next item"
@@ -206,7 +205,7 @@ export const ItemBar = ({
                   disabled={position.index === position.total - 1}
                   onClick={() => position.step(1)}
                 >
-                  <ChevronDownIcon />
+                  <IconChevronDown />
                 </ToolbarButton>
               </div>
             ) : null}

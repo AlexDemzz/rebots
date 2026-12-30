@@ -1,8 +1,8 @@
 import { installMessage } from "@rebots/client/install";
 import { Button } from "@rebots/ui/components/button";
 import { cn } from "@rebots/ui/lib/utils";
+import { IconArrowRight } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRightIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { FunkyHeadline } from "@/components/brand/funky-headline";
@@ -93,7 +93,7 @@ export const HowItWorks = ({ origin }: { origin: string }) => (
           render={<Link to="/connect" />}
         >
           Connect yours
-          <ArrowRightIcon data-icon="inline-end" aria-hidden />
+          <IconArrowRight data-icon="inline-end" aria-hidden />
         </Button>
       </Step>
       <Step

@@ -7,8 +7,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@rebots/ui/components/dropdown-menu";
+import { IconMenu2 } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
-import { MenuIcon } from "lucide-react";
 
 import { AccountMenuItems } from "./account-menu";
 import { openGoTo } from "./go-to";
@@ -29,7 +29,7 @@ export const MobileMenu = () => (
         />
       }
     >
-      <MenuIcon />
+      <IconMenu2 />
     </DropdownMenuTrigger>
     <DropdownMenuContent className="w-56">
       <DropdownMenuGroup>

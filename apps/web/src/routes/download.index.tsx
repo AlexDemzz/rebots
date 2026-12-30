@@ -7,8 +7,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@rebots/ui/components/card";
+import { IconArrowRight } from "@tabler/icons-react";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRightIcon } from "lucide-react";
 
 import { FunkyHeadline } from "@/components/brand/funky-headline";
 import { BetaLinks } from "@/components/download/beta-links";
@@ -66,7 +66,7 @@ const OsCard = ({ os }: { os: DesktopOs }) => (
         render={<Link to="/download/$os" params={{ os }} />}
       >
         Install on {OS_NAMES[os]}
-        <ArrowRightIcon data-icon="inline-end" aria-hidden />
+        <IconArrowRight data-icon="inline-end" aria-hidden />
       </Button>
     </CardFooter>
   </Card>
@@ -122,7 +122,7 @@ const MobileStart = () => (
       render={<Link to="/inbox" search={{ view: "needs" }} />}
     >
       Open in your browser
-      <ArrowRightIcon data-icon="inline-end" aria-hidden />
+      <IconArrowRight data-icon="inline-end" aria-hidden />
     </Button>
   </div>
 );

@@ -1,7 +1,7 @@
 import { Button } from "@rebots/ui/components/button";
+import { IconX } from "@tabler/icons-react";
 import * as DialogPrimitive from "@ui-sdk/react/dialog";
 import { cn } from "cn";
-import { XIcon } from "lucide-react";
 import * as React from "react";
 
 function Dialog({
@@ -70,7 +70,7 @@ function DialogContent({
               />
             }
           >
-            <XIcon />
+            <IconX />
             <span className="sr-only">Close</span>
           </DialogPrimitive.DialogClose>
         )}

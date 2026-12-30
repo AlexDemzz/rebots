@@ -1,6 +1,6 @@
 import { Button } from "@rebots/ui/components/button";
 import { DropdownMenuItem } from "@rebots/ui/components/dropdown-menu";
-import { RotateCwIcon } from "lucide-react";
+import { IconRotateClockwise } from "@tabler/icons-react";
 
 import { useDesktopUpdate } from "@/lib/use-desktop-update";
 
@@ -12,7 +12,7 @@ export const UpdateButton = () => {
   return restart ? (
     <div className="flex flex-none px-3 pb-2">
       <Button variant="secondary" className="flex-1" onClick={restart}>
-        <RotateCwIcon aria-hidden />
+        <IconRotateClockwise aria-hidden />
         {LABEL}
       </Button>
     </div>

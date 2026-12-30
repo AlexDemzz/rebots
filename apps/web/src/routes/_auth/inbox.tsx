@@ -10,6 +10,7 @@ import {
 import { useSidebar } from "@rebots/ui/components/sidebar";
 import { Skeleton } from "@rebots/ui/components/skeleton";
 import { cn } from "@rebots/ui/lib/utils";
+import { IconArrowLeft } from "@tabler/icons-react";
 import {
   noop,
   useQuery,
@@ -17,7 +18,6 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeftIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { ReactNode, Ref } from "react";
 import { z } from "zod";
@@ -225,7 +225,7 @@ const BackToList = ({
       aria-label={`Back to ${VIEW_LABEL[view]}`}
       render={<Link to="/inbox" search={{ view, source }} />}
     >
-      <ArrowLeftIcon className="rtl:rotate-180" />
+      <IconArrowLeft className="rtl:rotate-180" />
     </Button>
   </div>
 );

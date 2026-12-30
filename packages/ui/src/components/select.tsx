@@ -1,6 +1,6 @@
+import { IconChevronDown, IconCheck } from "@tabler/icons-react";
 import * as SelectPrimitive from "@ui-sdk/react/select";
 import { cn } from "cn";
-import { ChevronDownIcon, CheckIcon } from "lucide-react";
 import * as React from "react";
 
 const { Select } = SelectPrimitive;
@@ -51,7 +51,7 @@ function SelectTrigger({
       {...props}
     >
       {children}
-      <ChevronDownIcon className="text-muted-foreground pointer-events-none size-4" />
+      <IconChevronDown className="text-muted-foreground pointer-events-none size-4" />
     </SelectPrimitive.SelectTrigger>
   );
 }
@@ -114,7 +114,7 @@ function SelectItem({
         {typeof children === "string" ? children : () => children}
       </SelectPrimitive.SelectItemText>
       <SelectPrimitive.SelectItemIndicator className="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
-        <CheckIcon className="pointer-events-none" />
+        <IconCheck className="pointer-events-none" />
       </SelectPrimitive.SelectItemIndicator>
     </SelectPrimitive.SelectItem>
   );

@@ -1,15 +1,15 @@
 "use client";
 
 import { Button } from "@rebots/ui/components/button";
+import {
+  IconX,
+  IconCircleCheck,
+  IconInfoCircle,
+  IconAlertTriangle,
+  IconLoader2,
+} from "@tabler/icons-react";
 import * as ToastPrimitive from "@ui-sdk/react/toast";
 import { cn } from "cn";
-import {
-  XIcon,
-  CircleCheckIcon,
-  InfoIcon,
-  TriangleAlertIcon,
-  Loader2Icon,
-} from "lucide-react";
 import * as React from "react";
 
 const { createToaster } = ToastPrimitive;
@@ -136,7 +136,7 @@ function ToastClose({
       )}
       {...props}
     >
-      {children ?? <XIcon aria-hidden="true" />}
+      {children ?? <IconX aria-hidden="true" />}
     </ToastPrimitive.ToastClose>
   );
 }
@@ -145,25 +145,25 @@ function ToastIcon({ type }: { type: string | undefined }) {
   let icon: React.ReactNode = null;
 
   if (type === "success") {
-    icon = <CircleCheckIcon aria-hidden="true" />;
+    icon = <IconCircleCheck aria-hidden="true" />;
   }
 
   if (type === "info") {
-    icon = <InfoIcon aria-hidden="true" />;
+    icon = <IconInfoCircle aria-hidden="true" />;
   }
 
   if (type === "warning") {
-    icon = <TriangleAlertIcon aria-hidden="true" />;
+    icon = <IconAlertTriangle aria-hidden="true" />;
   }
 
   if (type === "error") {
     icon = (
-      <TriangleAlertIcon className="text-destructive" aria-hidden="true" />
+      <IconAlertTriangle className="text-destructive" aria-hidden="true" />
     );
   }
 
   if (type === "loading") {
-    icon = <Loader2Icon className="animate-spin" aria-hidden="true" />;
+    icon = <IconLoader2 className="animate-spin" aria-hidden="true" />;
   }
 
   if (!icon) {

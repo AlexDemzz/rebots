@@ -2,7 +2,7 @@ import { initials } from "@rebots/client/format";
 import type { SourceIdentity } from "@rebots/db/inbox-types";
 import { Avatar, AvatarFallback } from "@rebots/ui/components/avatar";
 import { cn } from "@rebots/ui/lib/utils";
-import { PlusIcon } from "lucide-react";
+import { IconPlus } from "@tabler/icons-react";
 import type { ComponentProps } from "react";
 
 import { PLATFORMS } from "@/components/brand/platforms";
@@ -40,7 +40,7 @@ export const SourceTile = ({
 export const NewBotTile = () => (
   <Avatar aria-hidden variant="tile" size="xs">
     <AvatarFallback>
-      <PlusIcon className="size-[64%]" />
+      <IconPlus className="size-[64%]" />
     </AvatarFallback>
   </Avatar>
 );

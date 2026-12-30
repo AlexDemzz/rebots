@@ -3,7 +3,7 @@ import { Button } from "@rebots/ui/components/button";
 import { Card } from "@rebots/ui/components/card";
 import { Kbd } from "@rebots/ui/components/kbd";
 import { cn } from "@rebots/ui/lib/utils";
-import { ArrowLeftIcon, MenuIcon } from "lucide-react";
+import { IconArrowLeft, IconMenu2 } from "@tabler/icons-react";
 import { useState } from "react";
 import type { ComponentProps, ReactNode, Ref } from "react";
 
@@ -64,7 +64,7 @@ const Panes = ({
             aria-hidden
             className="grid size-7 place-items-center @4xl/window:hidden"
           >
-            <MenuIcon className="size-4" />
+            <IconMenu2 className="size-4" />
           </span>
           <h3 className="text-sm font-medium @4xl/window:ps-2.5">Inbox</h3>
         </div>
@@ -117,7 +117,7 @@ const Panes = ({
                   className="-ms-2 @2xl/window:hidden"
                   onClick={() => onOpen(undefined)}
                 >
-                  <ArrowLeftIcon />
+                  <IconArrowLeft />
                 </Button>
               }
             />

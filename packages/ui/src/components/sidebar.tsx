@@ -15,12 +15,12 @@ import {
   TooltipTrigger,
 } from "@rebots/ui/components/tooltip";
 import { useIsMobile } from "@rebots/ui/hooks/use-mobile";
+import { IconLayoutSidebar } from "@tabler/icons-react";
 import { mergeProps, renderElement } from "@ui-sdk/react/primitive";
 import type { RenderProp } from "@ui-sdk/react/primitive";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
-import { PanelLeftIcon } from "lucide-react";
 import * as React from "react";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";
@@ -271,7 +271,7 @@ function SidebarTrigger({
       }}
       {...props}
     >
-      <PanelLeftIcon />
+      <IconLayoutSidebar />
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
   );

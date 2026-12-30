@@ -5,7 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@rebots/ui/components/dialog";
-import { CheckIcon } from "lucide-react";
+import { IconCheck } from "@tabler/icons-react";
 import { useEffect, useRef } from "react";
 
 import {
@@ -64,7 +64,7 @@ const ConnectContent = () => {
       <DialogHeader>
         {connection.step === "connected" ? (
           <div className="flex gap-2">
-            <CheckIcon aria-hidden className="text-success size-5 flex-none" />
+            <IconCheck aria-hidden className="text-success size-5 flex-none" />
             <DialogTitle
               ref={title}
               tabIndex={-1}

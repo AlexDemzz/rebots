@@ -1,9 +1,9 @@
 "use client";
 
 import { Button } from "@rebots/ui/components/button";
+import { IconX } from "@tabler/icons-react";
 import * as SheetPrimitive from "@ui-sdk/react/dialog";
 import { cn } from "cn";
-import { XIcon } from "lucide-react";
 import * as React from "react";
 
 function Sheet({
@@ -76,7 +76,7 @@ function SheetContent({
               />
             }
           >
-            <XIcon />
+            <IconX />
             <span className="sr-only">Close</span>
           </SheetPrimitive.DialogClose>
         )}

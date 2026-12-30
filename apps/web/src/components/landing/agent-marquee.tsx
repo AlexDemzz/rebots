@@ -1,6 +1,9 @@
 import type { SourceLogo } from "@rebots/db/inbox-types";
 import { Button } from "@rebots/ui/components/button";
-import { PauseIcon, PlayIcon } from "lucide-react";
+import {
+  IconPlayerPauseFilled,
+  IconPlayerPlayFilled,
+} from "@tabler/icons-react";
 import { useId, useState } from "react";
 
 import { PLATFORMS } from "@/components/brand/platforms";
@@ -59,9 +62,9 @@ export const AgentMarquee = () => {
           className="relative after:absolute after:-inset-1.5 motion-reduce:hidden"
         >
           {paused ? (
-            <PlayIcon aria-hidden className="size-3.5 fill-current" />
+            <IconPlayerPlayFilled aria-hidden className="size-3.5" />
           ) : (
-            <PauseIcon aria-hidden className="size-3.5 fill-current" />
+            <IconPlayerPauseFilled aria-hidden className="size-3.5" />
           )}
         </Button>
       </div>

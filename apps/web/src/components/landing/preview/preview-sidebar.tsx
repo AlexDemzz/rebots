@@ -8,7 +8,7 @@ import {
   sidebarMenuButtonVariants,
 } from "@rebots/ui/components/sidebar";
 import { cn } from "@rebots/ui/lib/utils";
-import { PanelLeftIcon, SettingsIcon } from "lucide-react";
+import { IconLayoutSidebar, IconSettings } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
 import { Wordmark } from "@/components/brand/wordmark";
@@ -32,7 +32,7 @@ export const PreviewSidebarToggle = ({
     aria-label="Toggle Sidebar"
     onClick={onToggle}
   >
-    <PanelLeftIcon />
+    <IconLayoutSidebar />
   </Button>
 );
 
@@ -114,7 +114,7 @@ export const PreviewSidebar = ({
             <span className="text-foreground">Sam Rivera</span>
           </Row>
         </SidebarMenu>
-        <SettingsIcon className="text-muted-foreground mx-3 size-4 flex-none" />
+        <IconSettings className="text-muted-foreground mx-3 size-4 flex-none" />
       </div>
     </div>
   </div>

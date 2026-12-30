@@ -1,6 +1,6 @@
+import { IconMinus } from "@tabler/icons-react";
 import * as OTPInputPrimitive from "@ui-sdk/react/otp-input";
 import { cn } from "cn";
-import { MinusIcon } from "lucide-react";
 import * as React from "react";
 
 const REGEXP_ONLY_DIGITS = /^\d+$/;
@@ -78,7 +78,7 @@ function InputOTPSeparator({
       className="flex items-center [&_svg:not([class*='size-'])]:size-4"
       {...props}
     >
-      <MinusIcon />
+      <IconMinus />
     </OTPInputPrimitive.OTPInputSeparator>
   );
 }

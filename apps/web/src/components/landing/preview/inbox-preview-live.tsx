@@ -6,7 +6,7 @@ import {
 } from "@rebots/client/triage";
 import type { Triage, TriageTarget } from "@rebots/client/triage";
 import { Button } from "@rebots/ui/components/button";
-import { RotateCcwIcon } from "lucide-react";
+import { IconRotate } from "@tabler/icons-react";
 import { useEffect, useReducer, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
@@ -54,7 +54,7 @@ const AllAnswered = ({
     <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-4">
       {action}
       <Button variant="brand-outline" size="xl" onClick={onReplay}>
-        <RotateCcwIcon data-icon="inline-start" aria-hidden />
+        <IconRotate data-icon="inline-start" aria-hidden />
         Answer them again
       </Button>
     </div>

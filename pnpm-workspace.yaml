@@ -14,7 +14,7 @@ catalog:
   zod: ^4.6.7
   typescript: ^6.0.3
   varlock: 1.26.0
-  lucide-react: ^1.92.0
+  "@tabler/icons-react": ^3.64.0
   next-themes: ^0.4.6
   react: ^19.3.1
   react-dom: ^19.3.1

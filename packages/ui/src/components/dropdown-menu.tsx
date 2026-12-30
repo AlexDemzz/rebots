@@ -1,10 +1,10 @@
 "use client";
 
+import { IconChevronRight, IconCheck } from "@tabler/icons-react";
 import * as MenuPrimitive from "@ui-sdk/react/menu";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
-import { ChevronRightIcon, CheckIcon } from "lucide-react";
 import * as React from "react";
 
 const menuContentVariants = cva(
@@ -136,7 +136,7 @@ function DropdownMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto" />
+      <IconChevronRight className="ml-auto" />
     </MenuPrimitive.MenuSubTrigger>
   );
 }
@@ -194,7 +194,7 @@ function DropdownMenuCheckboxItem({
     >
       <span className="pointer-events-none absolute right-2 flex items-center justify-center">
         <MenuPrimitive.MenuItemIndicator>
-          <CheckIcon />
+          <IconCheck />
         </MenuPrimitive.MenuItemIndicator>
       </span>
       {children}
@@ -231,7 +231,7 @@ function DropdownMenuRadioItem({
     >
       <span className="pointer-events-none absolute right-2 flex items-center justify-center">
         <MenuPrimitive.MenuItemIndicator>
-          <CheckIcon />
+          <IconCheck />
         </MenuPrimitive.MenuItemIndicator>
       </span>
       {children}

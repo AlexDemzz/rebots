@@ -1,14 +1,14 @@
 import { MARK_PATH } from "@rebots/client/mark-path";
 import {
-  InboxIcon,
-  LayersIcon,
-  MenuIcon,
-  MoonIcon,
-  PencilIcon,
-  SettingsIcon,
-  SignalIcon,
-  WifiIcon,
-} from "lucide-react";
+  IconInboxFilled,
+  IconStack2,
+  IconMenu2,
+  IconMoonZzz,
+  IconPencil,
+  IconSettings,
+  IconAntennaBars5,
+  IconWifi,
+} from "@tabler/icons-react";
 import type { CSSProperties } from "react";
 
 import hand from "../illustrations/video/phone/hand.png";
@@ -125,10 +125,8 @@ const Card = ({ ask, depth, x }: { ask: Ask; depth: number; x: number }) => {
           <br />
           <small>{ask.source}</small>
         </p>
-        <PencilIcon size={18} />
-        <MoonIcon size={19}>
-          <path d="M14 2h3l-3 4h3M19 7h3l-3 4h3" strokeWidth={1.5} />
-        </MoonIcon>
+        <IconPencil size={18} />
+        <IconMoonZzz size={19} />
       </header>
       <h2>{ask.title}</h2>
       <p className="phone-body">{ask.body}</p>
@@ -179,9 +177,9 @@ const Release = ({ time }: { time: number }) => {
 };
 
 const TABS = [
-  ["Inbox", InboxIcon],
-  ["Sources", LayersIcon],
-  ["Settings", SettingsIcon],
+  ["Inbox", IconInboxFilled],
+  ["Sources", IconStack2],
+  ["Settings", IconSettings],
 ] as const;
 
 const Screen = ({
@@ -205,12 +203,12 @@ const Screen = ({
     <div className="phone-screen">
       <span className="phone-clock">9:41</span>
       <span className="phone-status">
-        <SignalIcon size={18} strokeWidth={4} />
-        <WifiIcon size={18} strokeWidth={3} />
+        <IconAntennaBars5 size={18} strokeWidth={4} />
+        <IconWifi size={18} strokeWidth={3} />
         <i />
       </span>
       <span className="phone-filter">
-        <MenuIcon size={24} strokeWidth={1.75} />
+        <IconMenu2 size={24} strokeWidth={1.75} />
       </span>
       <h1>Inbox</h1>
       {top ? (
@@ -233,15 +231,7 @@ const Screen = ({
       <nav>
         {TABS.map(([label, Icon], index) => (
           <span key={label}>
-            <Icon size={25} strokeWidth={1.75}>
-              {index === 0 ? (
-                // The open tab's tray is a full one.
-                <path
-                  d="M2 12h6l2 3h4l2-3h6v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"
-                  fill="currentColor"
-                />
-              ) : null}
-            </Icon>
+            <Icon size={25} strokeWidth={1.75} />
             {label}
             {index === 0 && left > 0 ? <b>{left}</b> : null}
           </span>

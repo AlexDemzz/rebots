@@ -1,9 +1,9 @@
+import { IconCheck } from "@tabler/icons-react";
 import {
   CheckboxIndicator,
   Checkbox as CheckboxPrimitive,
 } from "@ui-sdk/react/checkbox";
 import { cn } from "cn";
-import { CheckIcon } from "lucide-react";
 import * as React from "react";
 
 function Checkbox({
@@ -19,7 +19,7 @@ function Checkbox({
       {...props}
     >
       <CheckboxIndicator className="grid place-content-center text-current transition-none [&>svg]:size-3.5">
-        <CheckIcon />
+        <IconCheck />
       </CheckboxIndicator>
     </CheckboxPrimitive>
   );

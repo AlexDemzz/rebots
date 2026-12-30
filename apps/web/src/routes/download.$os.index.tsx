@@ -1,6 +1,6 @@
 import { Button } from "@rebots/ui/components/button";
+import { IconArrowRight } from "@tabler/icons-react";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
-import { ArrowRightIcon } from "lucide-react";
 
 import { FunkyHeadline } from "@/components/brand/funky-headline";
 import { BuildLinks } from "@/components/download/build-links";
@@ -84,7 +84,7 @@ const OsDownloadPage = () => {
             render={<Link to="/download" />}
           >
             All downloads
-            <ArrowRightIcon data-icon="inline-end" aria-hidden />
+            <IconArrowRight data-icon="inline-end" aria-hidden />
           </Button>
         </section>
       </div>
