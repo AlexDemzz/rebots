@@ -59,3 +59,9 @@ export const snoozedLine = (until: Date) =>
   `Snoozed until ${wakeLabel(until).replace(/^To/u, "to")}`;
 
 export const CLOSED_LINE = "Question closed";
+
+export const TOO_LATE_LINE = "Too late to undo";
+
+/** What another try at the webhook came to. The item itself says why it failed. */
+export const deliveredLine = (ok: boolean) =>
+  ok ? "Answer delivered" : "Answer not delivered";

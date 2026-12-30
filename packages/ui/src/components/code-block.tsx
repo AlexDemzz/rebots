@@ -138,9 +138,7 @@ function CodeBlockCopyButton({
           navigator.clipboard
             .writeText(value)
             .then(() => setCopied(true))
-            .catch(() =>
-              toast.error("Unable to copy. Select the text and copy it.")
-            );
+            .catch(() => toast.error("Unable to copy, select the text"));
         }}
         {...props}
       >

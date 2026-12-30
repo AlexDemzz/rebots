@@ -59,7 +59,7 @@ function Toast({
   return (
     <ToastPrimitive.Toast
       className={cn(
-        "bg-popover text-popover-foreground focus-visible:border-ring focus-visible:ring-ring/50 rounded-notice pointer-events-auto absolute inset-x-0 top-0 z-[calc(1000-var(--toast-index))] mx-auto w-fit max-w-full border shadow-lg outline-none select-none focus-visible:ring-3",
+        "bg-popover text-popover-foreground dark:bg-accent focus-visible:border-ring focus-visible:ring-ring/50 rounded-notice pointer-events-auto absolute inset-x-0 top-0 z-[calc(1000-var(--toast-index))] mx-auto w-fit max-w-full border shadow-lg outline-none select-none focus-visible:ring-3",
         "translate-y-(--toast-swipe-y,0px) transition duration-300 ease-out data-swiping:transition-none",
         "data-ending-style:-translate-y-full data-ending-style:opacity-0 data-starting-style:-translate-y-full data-starting-style:opacity-0",
         className
@@ -194,10 +194,7 @@ function Toaster({
           <Toast>
             <ToastContent>
               <ToastIcon type={toastItem.type} />
-              <div className="min-w-0 text-sm">
-                <ToastTitle className="inline" />
-                <ToastDescription className="ms-2 inline" />
-              </div>
+              <ToastTitle className="min-w-0" />
               <ToastAction />
             </ToastContent>
           </Toast>

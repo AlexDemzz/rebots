@@ -41,11 +41,11 @@ export const DeleteAccount = () => {
       } else if (error.code === STALE_SIGN_IN) {
         setStale(true);
       } else {
-        toast.error(error.message ?? "Your account wasn't deleted. Try again.");
+        toast.error(error.message ?? "Your account wasn't deleted");
       }
     },
     onError: () => {
-      toast.error("Your account wasn't deleted. Try again.");
+      toast.error("Your account wasn't deleted");
     },
   });
 

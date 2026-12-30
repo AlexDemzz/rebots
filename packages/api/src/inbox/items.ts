@@ -135,10 +135,7 @@ const saysTheSame = (row: ItemRow) =>
   );
 
 const contentChanged = () =>
-  new InboxError(
-    "content_changed",
-    "The bot changed this ask while you were reading it. Check it, then answer again."
-  );
+  new InboxError("content_changed", "Question changed, answer it again");
 
 /** Bots of one source pick their keys without knowing each other's, so a key belongs to its bot. */
 const findByDedupeKey = async (
@@ -508,10 +505,7 @@ export const answerItem = async (
 ): Promise<{ item: ItemRow; deliveryId: string | null }> => {
   const row = await loadOwnedItem(db, input.userId, input.itemId);
   if (!isOpen(row.status)) {
-    throw new InboxError(
-      "not_answerable",
-      "This ask is already closed, maybe by its deadline or by your answer in chat"
-    );
+    throw new InboxError("not_answerable", "Question already closed");
   }
 
   if (input.version && input.version !== (await contentVersion(row))) {
@@ -552,10 +546,7 @@ export const answerItem = async (
     if (isOpen(current.status)) {
       throw contentChanged();
     }
-    throw new InboxError(
-      "not_answerable",
-      "This ask is already closed, maybe by its deadline or by your answer in chat"
-    );
+    throw new InboxError("not_answerable", "Question already closed");
   }
   if (!canSendReplies(owner)) {
     return { item: answered, deliveryId: null };
@@ -582,10 +573,7 @@ export const undoAnswer = async (
   const isReadUpdate =
     row.series !== null && row.status === "resolved" && !row.answer;
   if (!(row.status === "answered" || isReadUpdate) || !stillInWindow) {
-    throw new InboxError(
-      "not_answerable",
-      "Too late to undo: the answer has left"
-    );
+    throw new InboxError("not_answerable", "Too late to undo");
   }
   const [attempted] = await db
     .select({ id: delivery.id })
@@ -593,10 +581,7 @@ export const undoAnswer = async (
     .where(and(eq(delivery.itemId, row.id), gt(delivery.attempts, 0)))
     .limit(1);
   if (attempted) {
-    throw new InboxError(
-      "not_answerable",
-      "Too late to undo: the answer has left"
-    );
+    throw new InboxError("not_answerable", "Too late to undo");
   }
   const newer = alias(item, "newer");
   const [reopened] = await db
@@ -630,10 +615,7 @@ export const undoAnswer = async (
     )
     .returning();
   if (!reopened) {
-    throw new InboxError(
-      "not_answerable",
-      "Too late to undo: a newer edition has arrived"
-    );
+    throw new InboxError("not_answerable", "Too late to undo");
   }
   await cancelDeliveries(db, row.id);
   return reopened;
@@ -657,10 +639,7 @@ export const closeItem = async (
 };
 
 const notAnswerable = () =>
-  new InboxError(
-    "not_answerable",
-    "This ask is already closed, maybe by its deadline or by your answer in chat"
-  );
+  new InboxError("not_answerable", "Question already closed");
 
 /** Puts an ask off until a time, or brings it back with null. It always returns in time to be answered. */
 export const snoozeItem = async (
@@ -672,19 +651,13 @@ export const snoozeItem = async (
     throw notAnswerable();
   }
   if (row.series) {
-    throw new InboxError(
-      "invalid_request",
-      "An update can't be snoozed: it stays in the inbox until it is read"
-    );
+    throw new InboxError("invalid_request", "Updates can't be snoozed");
   }
   let { until } = input;
   if (until && row.expiresAt) {
     const latest = latestSnooze(row.expiresAt, input.now);
     if (!latest) {
-      throw new InboxError(
-        "invalid_request",
-        "Its deadline is too close to snooze it"
-      );
+      throw new InboxError("invalid_request", "Deadline too close to snooze");
     }
     until = until > latest ? latest : until;
   }

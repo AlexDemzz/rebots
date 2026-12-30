@@ -43,7 +43,7 @@ const useAnswer = (userCode: string) =>
       if ("error" in error) {
         return { kind: "expired" };
       }
-      throw new Error("Unable to answer. Check your connection and try again.");
+      throw new Error("Unable to answer. Try again.");
     },
     onError: (error) => {
       toast.error(error.message);

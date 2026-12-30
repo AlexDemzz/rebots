@@ -10,7 +10,6 @@ import { Icon } from "./icon";
 
 export interface NoticeContent {
   title: string;
-  description?: string;
   action?: { label: string; onPress: () => void };
 }
 
@@ -40,7 +39,6 @@ export const Notice = ({
   toast,
   isFailure,
   title,
-  description,
   action,
 }: NoticeContent & { toast: ToastComponentProps; isFailure: boolean }) => {
   // Half the height of one line, so that a failure on several keeps the same corners.
@@ -63,9 +61,6 @@ export const Notice = ({
       />
       <Toast.Title numberOfLines={isFailure ? 4 : 1} className="flex-1">
         {title}
-        {description ? (
-          <Toast.Description>{`  ${description}`}</Toast.Description>
-        ) : null}
       </Toast.Title>
       {action ? (
         <Button

@@ -88,7 +88,7 @@ const CopyText = ({
             await navigator.clipboard.writeText(value);
             setCopied(true);
           } catch {
-            toast.error("Unable to copy. Select the text and copy it.");
+            toast.error("Unable to copy, select the text");
           }
         }}
       >

@@ -95,7 +95,7 @@ export const InboxList = ({
       );
       await triage.dismiss(targetOf(item));
     } catch {
-      toast.error({ title: "Couldn't reach the inbox. Try again." });
+      toast.error({ title: "Couldn't reach the inbox" });
     }
   };
 

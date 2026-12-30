@@ -1,4 +1,9 @@
-import { answeredLine, markAdvanced, snoozedLine } from "@rebots/client/triage";
+import {
+  answeredLine,
+  markAdvanced,
+  snoozedLine,
+  TOO_LATE_LINE,
+} from "@rebots/client/triage";
 import type { Triage, TriageTarget } from "@rebots/client/triage";
 import { Button } from "@rebots/ui/components/button";
 import { RotateCcwIcon } from "lucide-react";
@@ -23,7 +28,6 @@ import type { PreviewEvent } from "./triage-machine";
 // One slot: a new answer replaces the last one's toast, so no queued toast offers an undo
 // whose window has passed.
 const ANSWER_TOAST = "preview-answer";
-const TOO_LATE = "Too late to undo: the answer has left";
 
 const settled = () => Promise.resolve();
 
@@ -125,7 +129,7 @@ export const InboxPreviewLive = ({
         onAction: () => {
           const clickedAt = Date.now();
           if (clickedAt >= now + UNDO_WINDOW_MS) {
-            toast.error(TOO_LATE);
+            toast.error(TOO_LATE_LINE);
             return;
           }
           dispatch({ type: "undo", id: target.id, now: clickedAt });
@@ -141,7 +145,7 @@ export const InboxPreviewLive = ({
     if (last) {
       toast.dismiss(ANSWER_TOAST);
     } else if (state.answered.length > 0) {
-      toast.error(TOO_LATE);
+      toast.error(TOO_LATE_LINE);
     }
     run({ type: "undo", now });
   };

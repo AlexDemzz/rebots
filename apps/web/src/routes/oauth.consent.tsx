@@ -63,7 +63,7 @@ const answerConsent = async (accept: boolean, sourceId?: string) => {
   });
   const next = oauthRedirect(data);
   if (error || !next) {
-    throw new Error("Unable to connect. Start again from your bot.");
+    throw new Error("Not connected. Start again from your bot.");
   }
   window.location.assign(next);
 };

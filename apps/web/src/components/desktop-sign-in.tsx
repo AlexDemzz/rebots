@@ -45,7 +45,7 @@ export const askBrowser = async (
     client_id: DESKTOP_CLIENT_ID,
   });
   if (error) {
-    throw new Error("Unable to open your browser. Try again.");
+    throw new Error("Unable to open your browser");
   }
   const url = new URL(data.verification_uri_complete);
   url.searchParams.set("provider", provider);

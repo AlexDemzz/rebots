@@ -57,7 +57,7 @@ export const SignInGroup = ({ email }: { email: string }) => {
       if (error?.code === STALE_SIGN_IN) {
         askToSignInAgain("change how you sign in");
       } else if (error?.code === TAKEN) {
-        toast.error({ title: "That account already opens another inbox" });
+        toast.error({ title: "Account used by another inbox" });
       } else if (error) {
         toast.error({ title: error.message ?? FAILED });
       } else {

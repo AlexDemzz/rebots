@@ -48,11 +48,7 @@ const DisconnectRow = ({ source }: { source: SourceDetail }) => {
           }),
         ]);
       },
-      onError: (error) =>
-        toast.error({
-          title: `${source.name} wasn't deleted`,
-          description: error.message,
-        }),
+      onError: () => toast.error({ title: `${source.name} wasn't deleted` }),
     })
   );
   const ask = () =>

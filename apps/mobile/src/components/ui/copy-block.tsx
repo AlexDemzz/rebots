@@ -77,7 +77,7 @@ export const CopyBlock = ({
                 await Clipboard.setStringAsync(value);
               } catch {
                 toast.error({
-                  title: "Unable to copy. Select the text and copy it.",
+                  title: "Unable to copy, select the text",
                 });
                 return;
               }

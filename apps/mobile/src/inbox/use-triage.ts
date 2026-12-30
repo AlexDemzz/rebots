@@ -1,8 +1,10 @@
 import {
   answeredLine,
   CLOSED_LINE,
+  deliveredLine,
   markAdvanced,
   snoozedLine,
+  TOO_LATE_LINE,
   unsentReplies,
 } from "@rebots/client/triage";
 import type { TriageTarget } from "@rebots/client/triage";
@@ -133,7 +135,7 @@ export const useTriage = ({
     trpc.inbox.retryDelivery.mutationOptions({
       onSuccess: async (result) => {
         const say = result.ok ? toast.info : toast.error;
-        say({ title: result.message });
+        say({ title: deliveredLine(result.ok) });
         await refresh();
       },
       onError: (error) => toast.error({ title: error.message }),
@@ -190,7 +192,7 @@ export const useTriage = ({
             onPress: () => {
               if (Date.now() >= undoUntil.getTime()) {
                 toast.error({
-                  title: "Too late to undo: the answer has left",
+                  title: TOO_LATE_LINE,
                 });
                 return;
               }

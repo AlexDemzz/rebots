@@ -2,8 +2,10 @@ import type { listInput } from "@rebots/client/paging";
 import {
   answeredLine,
   CLOSED_LINE,
+  deliveredLine,
   markAdvanced,
   snoozedLine,
+  TOO_LATE_LINE,
   unsentReplies,
 } from "@rebots/client/triage";
 import type { Triage, TriageTarget } from "@rebots/client/triage";
@@ -106,7 +108,7 @@ export const useTriage = (input: {
               label: "Undo",
               onAction: () => {
                 if (Date.now() >= result.undoUntil.getTime()) {
-                  toast.error("Too late to undo: the answer has left");
+                  toast.error(TOO_LATE_LINE);
                   return;
                 }
                 undo.mutate({ id: result.item.id });
@@ -181,9 +183,9 @@ export const useTriage = (input: {
         {
           onSuccess: async (result) => {
             if (result.ok) {
-              toast.success(result.message);
+              toast.success(deliveredLine(true));
             } else {
-              toast.error(result.message);
+              toast.error(deliveredLine(false));
             }
             await refresh();
           },

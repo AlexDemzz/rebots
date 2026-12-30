@@ -59,7 +59,7 @@ export const useOptimisticSave = <Values>({
     onSuccess: (_result: unknown, values: Values) => {
       confirmed.current = values;
     },
-    onError: (error: { message: string }, values: Values) => {
+    onError: (_error: unknown, values: Values) => {
       if (!isOnlySave()) {
         return;
       }
@@ -69,7 +69,6 @@ export const useOptimisticSave = <Values>({
       haptics.fail();
       refusal.current = toast.error({
         title: "Your change wasn't saved",
-        description: error.message,
         action: { label: "Retry", onPress: () => retry(values) },
         duration: 8000,
       });

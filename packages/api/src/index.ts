@@ -36,7 +36,7 @@ export const protectedProcedure = t.procedure.use(async ({ ctx, next }) => {
 /** For what makes the inbox call another server on demand. */
 export const spendOutbound = async (inbox: InboxRuntime, userId: string) => {
   if (!(await inbox.allow("outbound", userId))) {
-    throw tooManyRequests("Too many tries in a row. Wait a minute.");
+    throw tooManyRequests("Too many tries. Wait a minute.");
   }
 };
 

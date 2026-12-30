@@ -9,7 +9,7 @@ import { forgetAccount } from "./sign-out";
 
 /** Better Auth only deletes an account within a day of signing in. */
 const STALE_SIGN_IN = "SESSION_EXPIRED";
-const FAILED = "Your account wasn't deleted. Try again.";
+const FAILED = "Your account wasn't deleted";
 
 export const useDeleteAccount = () => {
   const remove = useMutation({

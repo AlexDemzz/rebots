@@ -22,7 +22,7 @@ const check = ({ value }: { value: { url: string; key: string } }) =>
     ? undefined
     : { fields: { url: "Paste the full https:// URL of the webhook" } };
 
-/** The title of a notice is one line on a phone, so the details go under it. */
+/** The person has just pressed the button, so a failure only gives its reason. */
 const tellTest = ({
   ok,
   message,
@@ -34,15 +34,14 @@ const tellTest = ({
 }) => {
   if (!ok) {
     haptics.fail();
-    toast.error({ title: "The test failed", description: message });
+    toast.error({ title: message ?? "The test failed" });
     return;
   }
   toast.info({
-    title: "Test delivered",
-    description:
+    title:
       requeued > 0
-        ? `With ${countOf(requeued, "answer", "answers")} that waited.`
-        : undefined,
+        ? `Test delivered with ${countOf(requeued, "answer", "answers")}`
+        : "Test delivered",
   });
 };
 
