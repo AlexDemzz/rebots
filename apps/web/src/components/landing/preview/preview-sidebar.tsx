@@ -27,7 +27,7 @@ export const PreviewSidebarToggle = ({
   onToggle: () => void;
 }) => (
   <Button
-    variant="ghost"
+    variant="ghost-muted"
     size="icon-sm"
     aria-label="Toggle Sidebar"
     onClick={onToggle}

@@ -247,7 +247,7 @@ const AppSidebar = ({ counts }: { counts: InboxCounts | undefined }) => (
     <div className="window-bar mt-2 flex h-12 flex-none items-center pe-2.25">
       <HomeLink className="me-auto min-h-7" />
       <Button
-        variant="ghost"
+        variant="ghost-muted"
         size="icon-sm"
         aria-label="Go to"
         aria-keyshortcuts="Meta+K Control+K"
