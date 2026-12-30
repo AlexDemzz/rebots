@@ -1,10 +1,12 @@
 import type { InboxDatabase } from "@rebots/db";
 import { verification } from "@rebots/db/schema/auth";
 import { makeSignature } from "better-auth/crypto";
-import { and, count, eq, gt } from "drizzle-orm";
+import { and, eq, gt } from "drizzle-orm";
 
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_SENDS = 5;
+/** The value of a counted send whose email could not leave. */
+const FAILED = "failed";
 
 /** Remembers that this browser has signed in to an address, for six months. */
 export const KNOWN_BROWSER_COOKIE = "known_browser";
@@ -16,7 +18,8 @@ export const knownBrowserToken = (secret: string, email: string) =>
 /**
  * Counts a code sent to an address, whoever asks for it, and says whether it may leave. A
  * browser that has signed in to the address has a count of its own: strangers who use up the
- * shared one don't keep its owner out.
+ * shared one don't keep its owner out. One that fails stays counted, because its code can still
+ * be guessed. `isUnreachable` is for an address that none of the counted ones could reach.
  */
 export const claimCodeSend = async (
   database: InboxDatabase,
@@ -32,8 +35,8 @@ export const claimCodeSend = async (
     value: "",
     expiresAt: new Date(now + WINDOW_MS),
   });
-  const [sends] = await database
-    .select({ value: count() })
+  const sends = await database
+    .select({ id: verification.id, value: verification.value })
     .from(verification)
     .where(
       and(
@@ -41,10 +44,22 @@ export const claimCodeSend = async (
         gt(verification.expiresAt, new Date(now))
       )
     );
-  if ((sends?.value ?? 0) <= MAX_SENDS) {
-    return true;
+  if (sends.length <= MAX_SENDS) {
+    return { id, maySend: true, isUnreachable: false };
   }
   // A refused request must not make the wait longer.
   await database.delete(verification).where(eq(verification.id, id));
-  return false;
+  return {
+    id,
+    maySend: false,
+    isUnreachable: sends.every(
+      (send) => send.id === id || send.value === FAILED
+    ),
+  };
 };
+
+export const markCodeSendFailed = (database: InboxDatabase, id: string) =>
+  database
+    .update(verification)
+    .set({ value: FAILED })
+    .where(eq(verification.id, id));

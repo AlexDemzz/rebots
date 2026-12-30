@@ -38,14 +38,17 @@ import {
   KNOWN_BROWSER_SECONDS,
   claimCodeSend,
   knownBrowserToken,
+  markCodeSendFailed,
 } from "./sign-in-codes";
 import {
+  CODE_NOT_SENT,
   SESSION_NOT_FRESH,
   SIGN_IN_RESTRICTED,
   TOO_MANY_CODES,
   USE_PASSWORD,
 } from "./sign-in-error";
 import {
+  enabledSocialProviders,
   isAppleRelayEmail,
   revokeAppleToken,
   socialOrigins,
@@ -199,11 +202,40 @@ const assertSignsInWithCode = (env: AuthConfig, email: unknown) => {
   }
 };
 
+// Better Auth logs an email that fails and answers that it left. The failure is kept for the
+// request, so that the after hook can answer with it.
+const codeSendFailed = defineRequestState(() => false);
+const claimedSend = defineRequestState<string | null>(() => null);
+
+const PROVIDER_NAMES = { google: "Google", apple: "Apple" };
+
+// The same whether or not the address has an account, and whatever went wrong. The apps show this
+// message as it is.
+const codeNotSent = (env: AuthConfig) => {
+  const providers = enabledSocialProviders(env)
+    .map((provider) => PROVIDER_NAMES[provider])
+    .join(" or ");
+  return new APIError("UNPROCESSABLE_ENTITY", {
+    code: CODE_NOT_SENT,
+    message: `The code couldn't be sent to this address. Try another address${
+      providers && `, or continue with ${providers}`
+    }.`,
+  });
+};
+
+// The error's own message can hold the address.
+const failureName = (error: unknown) => {
+  if (!(error instanceof Error)) {
+    return "unknown";
+  }
+  return "code" in error ? String(error.code) : error.name;
+};
+
 // An address gets a few codes at a time, whatever the number of machines that ask: each code
 // is a few more guesses at the account, and one more email to somebody who may not want it.
 const assertMayGetCode = async (
   database: InboxDatabase,
-  secret: string,
+  env: AuthConfig,
   { body, knownBrowser }: { body: unknown; knownBrowser: string | null }
 ) => {
   const parsed = signInCodeSchema.safeParse(body);
@@ -212,13 +244,16 @@ const assertMayGetCode = async (
     return;
   }
   const mailbox = mailboxOf(parsed.data.email);
-  const maySend = await claimCodeSend(database, {
+  const { id, maySend, isUnreachable } = await claimCodeSend(database, {
     email: mailbox,
     isKnownBrowser: constantTimeEqual(
       knownBrowser ?? "",
-      await knownBrowserToken(secret, mailbox)
+      await knownBrowserToken(env.BETTER_AUTH_SECRET, mailbox)
     ),
   });
+  if (isUnreachable) {
+    throw codeNotSent(env);
+  }
   if (!maySend) {
     throw new APIError("TOO_MANY_REQUESTS", {
       code: TOO_MANY_CODES,
@@ -226,6 +261,7 @@ const assertMayGetCode = async (
         "Too many codes were sent to this address. Use the one in the latest email, or try again in 15 minutes.",
     });
   }
+  await claimedSend.set(id);
 };
 
 const CALLBACK_FIELDS = new Set([
@@ -279,7 +315,7 @@ const beforeHook = (
       if (ctx.path === SEND_CODE_PATH) {
         assertSignsInWithCode(env, ctx.body?.email);
         const { name } = ctx.context.createAuthCookie(KNOWN_BROWSER_COOKIE);
-        await assertMayGetCode(database, secret, {
+        await assertMayGetCode(database, env, {
           body: ctx.body,
           knownBrowser: ctx.getCookie(name),
         });
@@ -318,8 +354,16 @@ const beforeHook = (
   });
 };
 
-const afterHook = (secret: string) =>
-  createAuthMiddleware(async (ctx) => {
+const afterHook = (database: InboxDatabase, env: AuthConfig) => {
+  const { BETTER_AUTH_SECRET: secret } = env;
+  return createAuthMiddleware(async (ctx) => {
+    if (ctx.path === SEND_CODE_PATH && (await codeSendFailed.get())) {
+      const send = await claimedSend.get();
+      if (send) {
+        await markCodeSendFailed(database, send);
+      }
+      throw codeNotSent(env);
+    }
     if (ctx.path === "/device/approve" && !isAPIError(ctx.context.returned)) {
       return ctx.json({
         success: true,
@@ -343,6 +387,7 @@ const afterHook = (secret: string) =>
       return ctx.json({ success: true });
     }
   });
+};
 
 // Nothing here calls Google or Apple for the person afterwards. Only the refresh token stays,
 // encrypted: Apple wants it back to cut the link.
@@ -368,7 +413,7 @@ export const createAuth = (
     ],
     hooks: {
       before: beforeHook(database, env, allowedEmails),
-      after: afterHook(env.BETTER_AUTH_SECRET),
+      after: afterHook(database, env),
     },
     // The browser sign-in of the Expo plugin, which the app doesn't use.
     disabledPaths: ["/expo-authorization-proxy"],
@@ -457,11 +502,16 @@ export const createAuth = (
           if (type !== "sign-in" || isReview(email)) {
             return;
           }
-          await sendSignInCode({
-            email,
-            code: otp,
-            expiresInMinutes: CODE_LIFETIME_SECONDS / 60,
-          });
+          try {
+            await sendSignInCode({
+              email,
+              code: otp,
+              expiresInMinutes: CODE_LIFETIME_SECONDS / 60,
+            });
+          } catch (error) {
+            console.error("A sign-in code was not sent:", failureName(error));
+            await codeSendFailed.set(true);
+          }
         },
       }),
       // Google refuses to sign anyone in inside an app's window, so the desktop app asks the
