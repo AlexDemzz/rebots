@@ -300,6 +300,8 @@ One look everywhere: `card` with a `border`. The line is light, so every field k
 
 **A notice is a sentence:** "Answer sent", "Question dismissed", "Snoozed until tomorrow 9:00 AM". No dot separators and no bot's name. The words for answers are shared by the web and the phone (`packages/client/src/triage.ts`). It is one line in a pill at the top, never at the bottom, where the answers are, with nothing under the sentence and no close button. Aim for 35 characters at most, 30 beside a button, failures too, so it holds on one line on a phone: say what happened, and leave the why to the page. Its button is the app's own `secondary`, fully round. One shows at a time, and only a failure may take more lines. On the web and the desktop the pill is opaque, as wide as its words, and centered, in the tone of a raised button as on Android. The landing's sample inbox shows its own at the top of its window, not of the page.
 
+**Settings go from the account to the exit:** the account first, how to sign in, the rest, and deleting the account last. A row shows its state only when its button doesn't say it: "Connect" already means not connected. A note under a title adds something the rows don't say, or there is none.
+
 **A setting saves itself:** a choice when it is picked, a text when its field is left or on Enter. The change shows at once and nothing confirms it. If it is refused, the last saved value comes back, and a toast says so with a Retry (`useOptimisticSave`). A Save button is for fields that only make sense together, or a save that sets something off, such as a source's webhook.
 
 ### States

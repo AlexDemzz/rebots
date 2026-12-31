@@ -73,7 +73,6 @@ const AddressStep = ({
         {(field) => (
           <GroupedField
             label="New email"
-            help={`To check it's you, a code goes to ${email} first.`}
             error={refusal ?? field.state.meta.errors[0]}
             autoCapitalize="none"
             autoComplete="email"
@@ -104,7 +103,7 @@ const AddressStep = ({
               form.handleSubmit();
             }}
           >
-            {isSubmitting ? "Sending…" : "Send code"}
+            {isSubmitting ? "Sending…" : "Continue"}
           </Button>
         )}
       </form.Subscribe>
@@ -123,6 +122,7 @@ const CodeStep = ({
   onCode,
   onAccepted,
   onResend,
+  onRestart,
 }: {
   notice?: string | null;
   description: ReactNode;
@@ -130,8 +130,9 @@ const CodeStep = ({
   onCode: (code: string) => Promise<string | null>;
   /** The way out, after the last code. */
   onAccepted?: () => Promise<void>;
-  /** Without it, the way to another code is in the description. */
   onResend?: () => Promise<string | null>;
+  /** For a code that can't be sent again: the one before it is used up. */
+  onRestart?: () => void;
 }) => {
   const [refusal, setRefusal] = useState(notice);
   const input = useRef<InputOTPRef>(null);
@@ -182,6 +183,21 @@ const CodeStep = ({
               return refused === null;
             }}
           />
+        ) : null}
+        {onRestart ? (
+          <form.Subscribe selector={(state) => state.isSubmitting}>
+            {(isSubmitting) => (
+              <Button
+                variant="secondary"
+                size="lg"
+                className="flex-1"
+                isDisabled={isSubmitting}
+                onPress={onRestart}
+              >
+                Start again
+              </Button>
+            )}
+          </form.Subscribe>
         ) : null}
         <form.Subscribe selector={(state) => state.isSubmitting}>
           {(isSubmitting) => (
@@ -241,8 +257,8 @@ export const ChangeEmailForm = ({
         notice={notice}
         description={
           <>
-            Sent to <Address>{email}</Address>, your current email. It expires
-            in 10 minutes.
+            To check it&apos;s you, enter the code sent to{" "}
+            <Address>{email}</Address>.
           </>
         }
         action={{ label: "Continue", pending: "Checking…" }}
@@ -276,21 +292,12 @@ export const ChangeEmailForm = ({
     <CodeStep
       description={
         <>
-          Sent to <Address>{newEmail}</Address>, your new email. It expires in
-          10 minutes. Nothing there? The address may already have a Re:bots
-          account.{" "}
-          <Text
-            accessibilityRole="link"
-            className="text-foreground underline"
-            onPress={() =>
-              setProgress({ step: "address", newEmail, notice: null })
-            }
-          >
-            Start again
-          </Text>
+          Enter the code sent to <Address>{newEmail}</Address>. Nothing there?
+          That address may already have an account.
         </>
       }
-      action={{ label: "Change email", pending: "Changing…" }}
+      action={{ label: "Confirm", pending: "Confirming…" }}
+      onRestart={() => setProgress({ step: "address", newEmail, notice: null })}
       onCode={async (otp) => {
         const { error } = await authClient.emailOtp.changeEmail({
           newEmail,

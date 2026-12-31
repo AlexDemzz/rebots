@@ -10,11 +10,7 @@ import {
 } from "@rebots/ui/components/item";
 import { ItemInsetSeparator } from "@rebots/ui/components/item-inset-separator";
 
-import {
-  Heading,
-  HeadingDescription,
-  HeadingTitle,
-} from "@/components/heading";
+import { Heading, HeadingTitle } from "@/components/heading";
 import { PlatformLogo } from "@/components/landing/platform-logos";
 import { MOBILE_BETAS, MOBILE_OSES, MOBILE_OS_NAMES } from "@/lib/downloads";
 import type { MobileOs } from "@/lib/downloads";
@@ -28,7 +24,7 @@ const PhoneApp = ({ os }: { os: MobileOs }) => {
       </ItemMedia>
       <ItemContent>
         <ItemTitle>{MOBILE_OS_NAMES[os]}</ItemTitle>
-        <ItemDescription>{beta ? "In beta" : "Coming soon"}</ItemDescription>
+        {beta ? null : <ItemDescription>Coming soon</ItemDescription>}
       </ItemContent>
       {beta ? (
         <ItemActions>
@@ -59,9 +55,6 @@ export const PhoneApps = () => (
   <section className="flex flex-col gap-4">
     <Heading>
       <HeadingTitle>Re:bots on your phone</HeadingTitle>
-      <HeadingDescription>
-        The phone app notifies you of each new item, and you answer it there.
-      </HeadingDescription>
     </Heading>
     <ItemGroup variant="card">
       {MOBILE_OSES.map((os) => (

@@ -23,7 +23,7 @@ import { DESKTOP_BUILDS, OS_NAMES } from "@/lib/downloads";
 import { useDetectedPlatform } from "@/lib/use-detected-platform";
 import { useNotificationAccess } from "@/lib/use-notification-access";
 
-// The status is a live region, so a screen reader hears it change.
+// The status is a live region, so a screen reader hears it change. Empty, it stays there without a gap.
 const NotificationRow = ({
   icon,
   title,
@@ -32,14 +32,15 @@ const NotificationRow = ({
 }: {
   icon: ReactNode;
   title: string;
-  status: string;
+  /** Null when the button says it already. */
+  status: string | null;
   action?: ReactNode;
 }) => (
   <Item variant="card" size="sm" className="[--logo-knockout:var(--card)]">
     <ItemMedia>{icon}</ItemMedia>
     <ItemContent>
       <ItemTitle>{title}</ItemTitle>
-      <ItemDescription>
+      <ItemDescription className="has-[output:empty]:-mt-1">
         <output>{status}</output>
       </ItemDescription>
     </ItemContent>
@@ -56,7 +57,7 @@ const TEST_REFUSED =
 const ACCESS_STATUS = {
   granted: "On",
   denied: "Turned off in your system settings",
-  default: "Send a test to see if your system shows them",
+  default: null,
 };
 
 const DesktopAppRow = () => {
@@ -135,7 +136,7 @@ const DesktopAppRow = () => {
 const BROWSER_STATUS = {
   granted: "On",
   denied: "Blocked in this browser's site settings",
-  default: "Off",
+  default: null,
   unsupported: "This browser has no notifications",
 };
 
@@ -167,8 +168,8 @@ export const DesktopNotifications = () => {
         <HeadingTitle>Desktop notifications</HeadingTitle>
         <HeadingDescription>
           {isApp
-            ? "Each new item raises a notification of your system for as long as Re:bots runs, its window closed or not."
-            : "New items raise a system notification while Re:bots is open in a tab."}
+            ? "For each new item, even with the window closed."
+            : "For each new item, while Re:bots is open in a tab."}
         </HeadingDescription>
       </Heading>
       {isApp ? <DesktopAppRow /> : <BrowserRow access={access} />}

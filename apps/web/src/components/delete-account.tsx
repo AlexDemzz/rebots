@@ -9,14 +9,15 @@ import {
   AlertDialogTitle,
 } from "@rebots/ui/components/alert-dialog";
 import { Button } from "@rebots/ui/components/button";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemTitle,
+} from "@rebots/ui/components/item";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 
-import {
-  Heading,
-  HeadingDescription,
-  HeadingTitle,
-} from "@/components/heading";
 import { authClient } from "@/lib/auth-client";
 import { useTrackModal } from "@/lib/modal-open";
 import { toast } from "@/lib/toast";
@@ -50,23 +51,25 @@ export const DeleteAccount = () => {
   });
 
   return (
-    <section className="flex flex-col gap-3">
-      <Heading>
-        <HeadingTitle>Delete account</HeadingTitle>
-        <HeadingDescription>
-          Erases your sources, your items, your answers and your sign-in.
-        </HeadingDescription>
-      </Heading>
-      <Button
-        variant="destructive"
-        className="self-start"
-        onClick={() => {
-          setStale(false);
-          setOpen(true);
-        }}
-      >
-        Delete account
-      </Button>
+    <section>
+      <Item variant="card" size="sm">
+        <ItemContent>
+          <ItemTitle>Delete account</ItemTitle>
+        </ItemContent>
+        <ItemActions>
+          <Button
+            variant="destructive"
+            size="sm"
+            aria-label="Delete account"
+            onClick={() => {
+              setStale(false);
+              setOpen(true);
+            }}
+          >
+            Delete
+          </Button>
+        </ItemActions>
+      </Item>
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>

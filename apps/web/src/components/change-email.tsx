@@ -12,12 +12,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@rebots/ui/components/dialog";
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from "@rebots/ui/components/field";
+import { Field, FieldError, FieldLabel } from "@rebots/ui/components/field";
 import { Input } from "@rebots/ui/components/input";
 import { useForm } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
@@ -113,10 +108,6 @@ const AddressStep = ({
                   field.handleChange(event.target.value.trim())
                 }
               />
-              <FieldDescription>
-                To check it&apos;s you, a code goes to{" "}
-                <Address>{email}</Address> first.
-              </FieldDescription>
               <FieldError errors={errors} />
             </Field>
           );
@@ -125,7 +116,7 @@ const AddressStep = ({
       <form.Subscribe selector={(state) => state.isSubmitting}>
         {(isSubmitting) => (
           <Button type="submit" size="lg" disabled={isSubmitting}>
-            {isSubmitting ? "Sending…" : "Send code"}
+            {isSubmitting ? "Sending…" : "Continue"}
           </Button>
         )}
       </form.Subscribe>
@@ -143,13 +134,15 @@ const CodeStep = ({
   action,
   onCode,
   onResend,
+  onRestart,
 }: {
   notice?: string | null;
   description: ReactNode;
   action: { label: string; pending: string };
   onCode: (code: string) => Promise<string | null>;
-  /** Without it, the way to another code is in the description. */
   onResend?: () => Promise<string | null>;
+  /** For a code that can't be sent again: the one before it is used up. */
+  onRestart?: () => void;
 }) => {
   const [error, setError] = useState(notice);
   const form = useForm({
@@ -191,6 +184,21 @@ const CodeStep = ({
               return refusal === null;
             }}
           />
+        ) : null}
+        {onRestart ? (
+          <form.Subscribe selector={(state) => state.isSubmitting}>
+            {(isSubmitting) => (
+              <Button
+                type="button"
+                variant="secondary"
+                size="lg"
+                disabled={isSubmitting}
+                onClick={onRestart}
+              >
+                Start again
+              </Button>
+            )}
+          </form.Subscribe>
         ) : null}
         <form.Subscribe selector={(state) => state.isSubmitting}>
           {(isSubmitting) => (
@@ -243,9 +251,8 @@ const ChangeEmailSteps = ({
         notice={notice}
         description={
           <>
-            {notice ? "Look for the latest email to" : "Sent to"}{" "}
-            <Address>{email}</Address>, your current email.
-            {notice ? null : " It expires in 10 minutes."}
+            To check it&apos;s you, enter the code sent to{" "}
+            <Address>{email}</Address>.
           </>
         }
         action={{ label: "Continue", pending: "Checking…" }}
@@ -279,21 +286,12 @@ const ChangeEmailSteps = ({
     <CodeStep
       description={
         <>
-          Sent to <Address>{newEmail}</Address>, your new email. It expires in
-          10 minutes. Nothing there? The address may already have a Re:bots
-          account.{" "}
-          <Button
-            type="button"
-            variant="link"
-            onClick={() =>
-              setProgress({ step: "address", newEmail, notice: null })
-            }
-          >
-            Start again
-          </Button>
+          Enter the code sent to <Address>{newEmail}</Address>. Nothing there?
+          That address may already have an account.
         </>
       }
-      action={{ label: "Change email", pending: "Changing…" }}
+      action={{ label: "Confirm", pending: "Confirming…" }}
+      onRestart={() => setProgress({ step: "address", newEmail, notice: null })}
       onCode={async (otp) => {
         const { error } = await authClient.emailOtp.changeEmail({
           newEmail,

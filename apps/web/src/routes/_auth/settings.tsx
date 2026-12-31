@@ -19,12 +19,12 @@ const SettingsPage = () => {
       </PageHeader>
       <PaneScroller className={GUTTERS}>
         <div className="mx-auto flex max-w-2xl flex-col gap-8 px-6 pt-3 pb-12">
-          <PhoneApps />
-          <DesktopNotifications />
           <AccountEmail />
           {methods.length > 0 && (
             <SignInMethods methods={methods} isDesktop={isDesktop} />
           )}
+          <DesktopNotifications />
+          <PhoneApps />
           <DeleteAccount />
         </div>
       </PaneScroller>

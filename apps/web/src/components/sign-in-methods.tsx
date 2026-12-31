@@ -31,13 +31,6 @@ import { SignInAgainDialog } from "./sign-in-again";
 
 const SECTION_ID = "sign-in";
 
-const describe = ({ accountId, isLocked }: SignInMethod) => {
-  if (isLocked) {
-    return "Connected. Apple hides your email and forwards your codes, so it stays connected.";
-  }
-  return accountId ? "Connected" : "Not connected";
-};
-
 export const SignInMethods = ({
   methods,
   isDesktop,
@@ -103,12 +96,14 @@ export const SignInMethods = ({
     <section id={SECTION_ID} className="flex flex-col gap-4">
       <Heading>
         <HeadingTitle>Sign-in</HeadingTitle>
-        <HeadingDescription>
-          Connect an account to skip the code.
-          {isDesktop
-            ? " Connecting opens your browser: sign in to Re:bots there with this same address."
-            : null}
-        </HeadingDescription>
+        {methods.some(({ accountId }) => !accountId) ? (
+          <HeadingDescription>
+            Connect an account to skip the emailed code.
+            {isDesktop
+              ? " Connecting opens your browser: sign in to Re:bots there with this same address."
+              : null}
+          </HeadingDescription>
+        ) : null}
       </Heading>
       <ItemGroup variant="card">
         {methods.map((method) => (
@@ -122,7 +117,12 @@ export const SignInMethods = ({
             </ItemMedia>
             <ItemContent>
               <ItemTitle>{SOCIAL_NAME[method.provider]}</ItemTitle>
-              <ItemDescription>{describe(method)}</ItemDescription>
+              {method.isLocked ? (
+                <ItemDescription>
+                  Apple hides your email and forwards your codes, so it stays
+                  connected.
+                </ItemDescription>
+              ) : null}
             </ItemContent>
             {method.isLocked ? null : (
               <ItemActions>

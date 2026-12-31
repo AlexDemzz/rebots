@@ -103,15 +103,17 @@ export const SignInGroup = ({ email }: { email: string }) => {
     accountId !== undefined &&
     email.toLowerCase().endsWith(APPLE_RELAY);
 
+  const footer = () => {
+    if (methods.some(isLocked)) {
+      return "Apple hides your email and forwards your codes, so it stays connected.";
+    }
+    return methods.some(({ accountId }) => !accountId)
+      ? "Connect an account to skip the emailed code."
+      : undefined;
+  };
+
   return (
-    <Group
-      title="Sign-in"
-      footer={
-        methods.some(isLocked)
-          ? "Apple hides your email and forwards your codes, so it stays connected."
-          : "Connect an account to skip the code sent to your email."
-      }
-    >
+    <Group title="Sign-in" footer={footer()}>
       {methods.map((method) => {
         const locked = isLocked(method);
         return (

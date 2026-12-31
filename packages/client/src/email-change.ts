@@ -22,8 +22,10 @@ export const codeRefusalMessage = (error: Refusal, wayOut: string) => {
     case "TOO_MANY_ATTEMPTS": {
       return `Too many tries. ${wayOut}.`;
     }
-    case "INVALID_OTP":
     case "OTP_EXPIRED": {
+      return `That code has expired. ${wayOut}.`;
+    }
+    case "INVALID_OTP": {
       return "That code doesn't match. Check the latest email.";
     }
     default: {

@@ -18,20 +18,10 @@ import { SignInGroup } from "@/settings/sign-in-group";
 import { signOut } from "@/settings/sign-out";
 import { COLOR_THEME_NAME, useColorTheme } from "@/theme/color-theme";
 
-const PUSH_COPY: Record<PushAccess, { value: string; footer: string }> = {
-  on: {
-    value: "On",
-    footer: "Each new ask sends a notification to this device.",
-  },
-  off: {
-    value: "Turn on",
-    footer: "Get a notification on this device for each new ask.",
-  },
-  blocked: {
-    value: "Off",
-    footer:
-      "Notifications are off for Re:bots in the system settings. Tap to open them.",
-  },
+const PUSH_COPY: Record<PushAccess, { value: string; footer?: string }> = {
+  on: { value: "On" },
+  off: { value: "Turn on" },
+  blocked: { value: "Off", footer: "Allow them in the system settings." },
 };
 
 const LookGroup = () => {
@@ -113,7 +103,7 @@ const SessionGroup = () => {
           }
         />
       </Group>
-      <Group footer="Erases your sources, your items, your answers and your sign-in.">
+      <Group>
         <GroupRow
           tone="danger"
           title={account.isDeleting ? "Deleting…" : "Delete account"}
@@ -144,10 +134,10 @@ const SettingsScreen = () => {
           />
         </Group>
       ) : null}
+      {data ? <SignInGroup email={data.user.email} /> : null}
       <LookGroup />
       <NotificationsGroup />
       <ConsentGroup />
-      {data ? <SignInGroup email={data.user.email} /> : null}
       <Group title="About">
         {LINKS.map(({ title, path }) => (
           <GroupRow

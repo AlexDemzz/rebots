@@ -2,14 +2,11 @@ import {
   Item,
   ItemActions,
   ItemContent,
+  ItemDescription,
   ItemTitle,
 } from "@rebots/ui/components/item";
 
-import {
-  Heading,
-  HeadingDescription,
-  HeadingTitle,
-} from "@/components/heading";
+import { Heading, HeadingTitle } from "@/components/heading";
 
 import { useAccount } from "./account-menu";
 import { ChangeEmail } from "./change-email";
@@ -19,12 +16,12 @@ export const AccountEmail = () => {
   return (
     <section className="flex flex-col gap-4">
       <Heading>
-        <HeadingTitle>Email</HeadingTitle>
-        <HeadingDescription>Your sign-in codes go there.</HeadingDescription>
+        <HeadingTitle>Account</HeadingTitle>
       </Heading>
       <Item variant="card" size="sm">
         <ItemContent>
-          <ItemTitle className="wrap-anywhere">{email}</ItemTitle>
+          <ItemTitle>Email</ItemTitle>
+          <ItemDescription className="wrap-anywhere">{email}</ItemDescription>
         </ItemContent>
         <ItemActions>
           <ChangeEmail email={email} />
