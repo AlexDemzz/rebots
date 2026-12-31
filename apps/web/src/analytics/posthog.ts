@@ -30,7 +30,7 @@ const scopeNow = (): Scope | null => {
 interface Consent {
   /** Null on a server that counts nothing. */
   choice: Choice | null;
-  /** The toast is showing. */
+  /** The question is open. Only a browser shows it. */
   asking: boolean;
 }
 

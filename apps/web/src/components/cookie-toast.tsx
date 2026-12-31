@@ -25,7 +25,10 @@ const CURRENT = {
   denied: "You said no. ",
 };
 
-/** Asks once, and again whenever the visitor reopens it. Both answers weigh the same. */
+/**
+ * Asks once, and again whenever the visitor reopens it. Both answers weigh the same. The desktop app
+ * never asks: nothing is counted there until it is turned on in the settings.
+ */
 export const CookieToast = ({ posthogKey }: { posthogKey: string | null }) => {
   const { choice, asking } = useConsent();
   const page = useRouterState({
@@ -44,7 +47,7 @@ export const CookieToast = ({ posthogKey }: { posthogKey: string | null }) => {
     }
   }, [page]);
 
-  if (!asking || choice === null) {
+  if (!asking || choice === null || getDesktopBridge()) {
     return null;
   }
 
@@ -70,7 +73,7 @@ export const CookieToast = ({ posthogKey }: { posthogKey: string | null }) => {
               </CardTitle>
               <CardDescription render={<p />}>
                 {CURRENT[choice]}
-                {getDesktopBridge() ? COPY.desktop : COPY.browser}{" "}
+                {COPY.body}{" "}
                 <Link
                   to="/privacy"
                   hash="cookies"
@@ -105,11 +108,11 @@ export const CookieToast = ({ posthogKey }: { posthogKey: string | null }) => {
   );
 };
 
-/** Reopens the toast. Nothing to reopen where nothing is counted. */
+/** Reopens the toast. Nothing to reopen where nothing is counted, or in the desktop app. */
 export const CookieChoice = () => {
   const { choice } = useConsent();
 
-  return choice === null ? null : (
+  return choice === null || getDesktopBridge() ? null : (
     <Button
       variant="brand-outline"
       size="xl"

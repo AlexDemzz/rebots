@@ -17,8 +17,13 @@ import {
   HeadingTitle,
 } from "@/components/heading";
 
-/** The question of the cookie toast, in the settings. Nothing on a server that counts nothing. */
-export const UsageStatistics = () => {
+const DETAILS = "underline underline-offset-4";
+
+/**
+ * The question of the cookie toast, in the settings. In the desktop app it is asked nowhere else.
+ * Nothing on a server that counts nothing.
+ */
+export const UsageStatistics = ({ isDesktop }: { isDesktop: boolean }) => {
   const { posthogKey } = useLoaderData({ from: "__root__" });
   const { choice } = useConsent();
   const id = useId();
@@ -33,19 +38,24 @@ export const UsageStatistics = () => {
         <HeadingTitle>{COPY.settingsTitle}</HeadingTitle>
         <HeadingDescription>
           {COPY.settingsNote}{" "}
-          <Link
-            to="/privacy"
-            hash="cookies"
-            className="underline underline-offset-4"
-          >
-            Details
-          </Link>
+          {isDesktop ? (
+            // The app's window has no way back from a public page: this opens the browser.
+            <a href="/privacy#cookies" target="_blank" className={DETAILS}>
+              Details
+            </a>
+          ) : (
+            <Link to="/privacy" hash="cookies" className={DETAILS}>
+              Details
+            </Link>
+          )}
         </HeadingDescription>
       </Heading>
       <Item variant="card" size="sm">
         <ItemContent>
           <ItemTitle id={`${id}-title`}>{COPY.switchTitle}</ItemTitle>
-          <ItemDescription id={`${id}-body`}>{COPY.switchBody}</ItemDescription>
+          <ItemDescription id={`${id}-body`}>
+            {isDesktop ? COPY.desktopSwitchBody : COPY.switchBody}
+          </ItemDescription>
         </ItemContent>
         <ItemActions>
           <Switch

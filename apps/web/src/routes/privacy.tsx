@@ -194,8 +194,9 @@ const PrivacyPage = () => {
         <p>
           Everything else is for one purpose, usage statistics with PostHog:
           which pages and features are used, and how people find us. Each
-          browser asks you once, and so does the desktop app. Re:bots works the
-          same whatever you answer.
+          browser asks you once. The desktop app doesn’t ask: statistics are off
+          there until you turn them on in Settings. Re:bots works the same
+          either way.
         </p>
         <LegalList>
           <li>
@@ -208,14 +209,14 @@ const PrivacyPage = () => {
             that changes every day. It does not keep your IP address.
           </li>
           <li>
-            <strong>Before you answer, in the desktop app:</strong> nothing is
-            sent.
+            <strong>In the desktop app, until you turn them on:</strong> nothing
+            is sent.
           </li>
           <li>
-            <strong>After a yes,</strong> in a browser or in the desktop app:
-            PostHog keeps an identifier in a cookie and in your browser’s
-            storage, so it can recognise your browser from one visit to the
-            next. It goes with your yes, after 180 days at most. PostHog
+            <strong>After a yes</strong> in a browser, or once they are on in
+            the desktop app: PostHog keeps an identifier in a cookie and in your
+            browser’s storage, so it can recognise your browser from one visit
+            to the next. It goes with your yes, after 180 days at most. PostHog
             receives the pages you open, how long you stay on each and how far
             you scroll, the name of the site you came from and the campaign
             named in the link you followed. It also receives that you started a
@@ -227,9 +228,9 @@ const PrivacyPage = () => {
             your sign-up was counted, so that it is counted once.
           </li>
           <li>
-            <strong>After a no,</strong> in a browser or in the desktop app:
-            nothing is sent. If you had said yes before, the identifier is
-            erased.
+            <strong>After a no</strong> in a browser, or once they are off again
+            in the desktop app: nothing is sent, and the identifier is erased if
+            there was one.
           </li>
         </LegalList>
         <p>
@@ -240,11 +241,13 @@ const PrivacyPage = () => {
           to look up your location from your IP address.
         </p>
         <p>
-          Your answer is kept with its date in your browser, or in the desktop
-          app, for 180 days. Then you are asked again. Change it any time here
-          or in Settings: after a no, nothing more is sent. What was already
-          sent holds no identifier of your account, so we cannot pick it out: it
-          stays until its period ends.
+          Your choice is kept with its date in your browser, or in the desktop
+          app, for 180 days. Then a browser asks you again, and the desktop app
+          turns statistics off until you turn them on again. Change it any time:
+          in Settings for the desktop app, in Settings or here for this browser.
+          After a no, nothing more is sent. What was already sent holds no
+          identifier of your account, so we cannot pick it out: it stays until
+          its period ends.
         </p>
         <CookieChoice />
       </LegalSection>
