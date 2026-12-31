@@ -6,6 +6,7 @@ import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
 
+import { useCountSignUp } from "@/analytics/sign-up";
 import { Wordmark } from "@/components/brand/wordmark";
 import { StepHeading } from "@/components/sign-in-step";
 import { SocialSignIn } from "@/components/social-sign-in";
@@ -142,7 +143,8 @@ const Approve = ({ userCode, email }: { userCode: string; email: string }) => {
 
 const DesktopSignInPage = () => {
   const { user_code: userCode } = Route.useSearch();
-  const { email, isOpen, providers } = Route.useLoaderData();
+  const { email, signedUpAt, isOpen, providers } = Route.useLoaderData();
+  useCountSignUp(signedUpAt);
 
   const content = () => {
     if (!isOpen) {
@@ -218,7 +220,7 @@ export const Route = createFileRoute("/desktop-sign-in")({
     if (hasFailed) {
       // The account they asked for didn't open, so the browser's own doesn't take its place.
       const { providers } = await getSocialProviders();
-      return { email: null, isOpen: true, providers };
+      return { email: null, signedUpAt: null, isOpen: true, providers };
     }
     const [user, { providers }, request] = await Promise.all([
       getUser(),
@@ -228,6 +230,7 @@ export const Route = createFileRoute("/desktop-sign-in")({
     const isMine = !user || request.data?.client_id === DESKTOP_CLIENT_ID;
     return {
       email: user?.email ?? null,
+      signedUpAt: user?.signedUpAt ?? null,
       isOpen: request.data?.status === "pending" && isMine,
       providers,
     };

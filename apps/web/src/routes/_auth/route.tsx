@@ -1,14 +1,19 @@
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 
+import { useCountSignUp } from "@/analytics/sign-up";
 import { AppShell } from "@/components/app-shell";
 import { loginHref } from "@/lib/after-login";
 import { userQuery } from "@/lib/user-query";
 
-const AuthLayout = () => (
-  <AppShell>
-    <Outlet />
-  </AppShell>
-);
+const AuthLayout = () => {
+  const { user } = Route.useRouteContext();
+  useCountSignUp(user.signedUpAt);
+  return (
+    <AppShell>
+      <Outlet />
+    </AppShell>
+  );
+};
 
 export const Route = createFileRoute("/_auth")({
   // The page carries the inbox: Back must not bring it up again after signing out.

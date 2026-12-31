@@ -10,6 +10,7 @@ import {
 } from "@rebots/ui/components/item";
 import { ItemInsetSeparator } from "@rebots/ui/components/item-inset-separator";
 
+import { count } from "@/analytics/posthog";
 import { Heading, HeadingTitle } from "@/components/heading";
 import { PlatformLogo } from "@/components/landing/platform-logos";
 import { MOBILE_BETAS, MOBILE_OSES, MOBILE_OS_NAMES } from "@/lib/downloads";
@@ -31,6 +32,11 @@ const PhoneApp = ({ os }: { os: MobileOs }) => {
           <Button
             variant="secondary"
             size="sm"
+            onClick={() => {
+              if (!beta.group) {
+                count("download_started", { system: os });
+              }
+            }}
             render={
               <a
                 // The download page has the two steps of a beta with a group.
