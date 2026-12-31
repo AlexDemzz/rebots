@@ -41,6 +41,8 @@ export const GroupedForm = ({ children }: { children: ReactNode }) => (
     contentContainerClassName={PAGE}
     keyboardShouldPersistTaps="handled"
     keyboardDismissMode="interactive"
+    // The other mode puts a page shorter than the screen under iOS's header when the keyboard changes.
+    mode="layout"
     bottomOffset={24}
   >
     <View className={CONTENT}>{children}</View>

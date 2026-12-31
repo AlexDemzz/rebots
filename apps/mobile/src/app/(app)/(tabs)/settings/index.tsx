@@ -1,4 +1,3 @@
-import { personName } from "@rebots/client/format";
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
@@ -127,15 +126,21 @@ const SessionGroup = () => {
 };
 
 const SettingsScreen = () => {
+  const router = useRouter();
   const { data } = authClient.useSession();
   const version = Constants.expoConfig?.version;
   return (
     <GroupedScreen>
       {data ? (
         <Group>
+          {/* Without one, `personName` would only repeat the address. */}
+          {data.user.name ? <GroupRow title={data.user.name} /> : null}
           <GroupRow
-            title={personName(data.user)}
-            description={data.user.email}
+            title="Email"
+            value={data.user.email}
+            accessory="chevron"
+            accessibilityHint="Changes it"
+            onPress={() => router.navigate("/settings/email")}
           />
         </Group>
       ) : null}

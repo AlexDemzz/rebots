@@ -1,9 +1,7 @@
 import { useForm } from "@tanstack/react-form";
 import * as WebBrowser from "expo-web-browser";
-import { Description } from "heroui-native/description";
 import { FieldError } from "heroui-native/field-error";
 import { Input } from "heroui-native/input";
-import { InputOTP } from "heroui-native/input-otp";
 import type { InputOTPRef } from "heroui-native/input-otp";
 import { Label } from "heroui-native/label";
 import { TextField } from "heroui-native/text-field";
@@ -13,9 +11,11 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/button";
+import { CodeField, ResendButton, checkCode } from "@/components/ui/code-field";
 import { SocialLogo } from "@/components/ui/social-logo";
 import { Wordmark } from "@/components/ui/wordmark";
 import { authClient } from "@/lib/auth-client";
+import { TOO_MANY_CODES, isEmail } from "@/lib/email";
 import { API_URL } from "@/lib/env";
 import { clearQueryCache } from "@/lib/query-client";
 import {
@@ -24,41 +24,11 @@ import {
   signInWith,
 } from "@/lib/social-sign-in";
 import type { SocialProvider } from "@/lib/social-sign-in";
-import { useNow } from "@/lib/use-now";
-
-const CODE_LENGTH = 6;
-const SLOTS = Array.from({ length: CODE_LENGTH }, (_, index) => index);
-const RESEND_AFTER_SECONDS = 30;
-/** The server's code for an address that was sent too many codes, by anyone. */
-const TOO_MANY_CODES = "TOO_MANY_CODES";
-
-const CODE_INPUT = {
-  // The field keeps its own text: one sent back late would erase the digits typed since.
-  value: undefined,
-  autoFocus: true,
-  autoComplete: "one-time-code",
-  textContentType: "oneTimeCode",
-  // Android's drop under the cursor belongs to the invisible field, not to the box that is active.
-  selectionHandleColor: "transparent",
-} as const;
-
-/** HeroUI's own drops what is typed faster than it renders, because it takes it for a broken paste. */
-const digitsOf = (text: string) => text.replaceAll(/\D/gu, "");
-
-/** zod's own rule, which the server applies. zod itself would be a tenth of the app's code. */
-const EMAIL =
-  /^(?:[\w'+-]+\.)*[\w'+-]*[\w+-]@(?:[a-z\d][a-z\d-]*\.)+[a-z]{2,}$/iu;
-const CODE = /^\d{6}$/u;
 
 const checkEmail = ({ value }: { value: { email: string } }) =>
-  EMAIL.test(value.email.trim())
+  isEmail(value.email)
     ? undefined
     : { fields: { email: "Enter the email you want codes sent to" } };
-
-const checkCode = ({ value }: { value: { code: string } }) =>
-  CODE.test(value.code)
-    ? undefined
-    : { fields: { code: `Enter the ${CODE_LENGTH} digits from the email` } };
 
 const sendCode = async (email: string) => {
   const { error } = await authClient.emailOtp.sendVerificationOtp({
@@ -142,32 +112,6 @@ const EmailStep = ({ onSent }: { onSent: (to: SentTo) => void }) => {
   );
 };
 
-const ResendButton = ({ onResend }: { onResend: () => Promise<boolean> }) => {
-  const [sentAt, setSentAt] = useState(() => Date.now());
-  const now = useNow(1000);
-  const left = Math.max(
-    0,
-    RESEND_AFTER_SECONDS - Math.floor((now - sentAt) / 1000)
-  );
-  return (
-    <Button
-      variant="secondary"
-      size="lg"
-      className="flex-1"
-      isDisabled={left > 0}
-      onPress={async () => {
-        if (await onResend()) {
-          setSentAt(Date.now());
-        }
-      }}
-    >
-      <Button.Label>
-        {left > 0 ? `Resend in ${left}s` : "Resend code"}
-      </Button.Label>
-    </Button>
-  );
-};
-
 const CodeStep = ({
   email,
   notice,
@@ -212,40 +156,22 @@ const CodeStep = ({
   return (
     <View className="gap-4">
       <form.Field name="code">
-        {(field) => {
-          const error = refusal ?? field.state.meta.errors[0];
-          return (
-            <TextField isInvalid={Boolean(error)}>
-              <Label>Code</Label>
-              <InputOTP
-                ref={input}
-                maxLength={CODE_LENGTH}
-                inputMode="numeric"
-                pasteTransformer={digitsOf}
-                textInputProps={CODE_INPUT}
-                value={field.state.value}
-                onChange={(value) => {
-                  // A wrong code is cleared, and the reason must outlive it.
-                  if (value) {
-                    setRefusal(null);
-                  }
-                  field.handleChange(value);
-                }}
-                onComplete={() => {
-                  form.handleSubmit();
-                }}
-              >
-                <InputOTP.Group className="w-full">
-                  {SLOTS.map((index) => (
-                    <InputOTP.Slot
-                      key={index}
-                      index={index}
-                      className="flex-1"
-                    />
-                  ))}
-                </InputOTP.Group>
-              </InputOTP>
-              <Description>
+        {(field) => (
+          <CodeField
+            ref={input}
+            value={field.state.value}
+            onChange={(value) => {
+              // A wrong code is cleared, and the reason must outlive it.
+              if (value) {
+                setRefusal(null);
+              }
+              field.handleChange(value);
+            }}
+            onComplete={() => {
+              form.handleSubmit();
+            }}
+            description={
+              <>
                 Sent to{" "}
                 <Text className="text-foreground font-medium">{email}</Text>. It
                 expires in 10 minutes.{" "}
@@ -256,11 +182,11 @@ const CodeStep = ({
                 >
                   Change email
                 </Text>
-              </Description>
-              <FieldError>{error}</FieldError>
-            </TextField>
-          );
-        }}
+              </>
+            }
+            error={refusal ?? field.state.meta.errors[0]}
+          />
+        )}
       </form.Field>
       <View className="flex-row gap-3">
         <ResendButton

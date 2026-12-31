@@ -101,7 +101,7 @@ describe("a code whose email can't be sent", () => {
     await askCode();
 
     expect(errorLog.mock.calls).toStrictEqual([
-      ["A sign-in code was not sent:", "E_RECIPIENT_SUPPRESSED"],
+      ["A code was not sent:", "E_RECIPIENT_SUPPRESSED"],
     ]);
     expect(codes).toHaveLength(1);
   });

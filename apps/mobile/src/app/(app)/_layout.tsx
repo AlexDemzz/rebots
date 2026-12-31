@@ -24,6 +24,7 @@ const GROUPED_PAGES = {
   "sources/[sourceId]/connect-address": "Add by address",
   "sources/[sourceId]/no-webhook": "No webhook",
   "sources/[sourceId]/answers": "Webhook",
+  "settings/email": "Change email",
   "settings/theme": "Theme",
   "settings/layout": "Inbox layout",
 };

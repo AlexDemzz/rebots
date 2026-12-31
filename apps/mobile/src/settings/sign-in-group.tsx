@@ -109,7 +109,7 @@ export const SignInGroup = ({ email }: { email: string }) => {
       footer={
         methods.some(isLocked)
           ? "Apple hides your email and forwards your codes, so it stays connected."
-          : `A code sent to ${email} always works. Connect an account to skip it.`
+          : "Connect an account to skip the code sent to your email."
       }
     >
       {methods.map((method) => {

@@ -39,6 +39,7 @@ import {
   claimCodeSend,
   knownBrowserToken,
   markCodeSendFailed,
+  releaseCodeSend,
 } from "./sign-in-codes";
 import {
   CODE_NOT_SENT,
@@ -64,9 +65,13 @@ export interface AuthConfig extends SocialConfig, PasswordReviewConfig {
   REVIEW_CODE?: string;
 }
 
-export type SendSignInCode = (input: {
+/** The last two are the steps of a change of address: its owner proves the old one, then the new one. */
+export type CodePurpose = "sign-in" | "current-email" | "new-email";
+
+export type SendCode = (input: {
   email: string;
   code: string;
+  purpose: CodePurpose;
   expiresInMinutes: number;
 }) => Promise<void>;
 
@@ -76,22 +81,42 @@ const MCP_SCOPES = ["openid", "offline_access"];
 
 const SEND_CODE_PATH = "/email-otp/send-verification-otp";
 
+const REQUEST_EMAIL_CHANGE_PATH = "/email-otp/request-email-change";
+const CHANGE_EMAIL_PATH = "/email-otp/change-email";
+
 const TOKEN_PATH = "/oauth2/token";
 
-const RESTRICTED_EMAIL_PATHS = new Set([
-  SEND_CODE_PATH,
-  "/sign-in/email-otp",
-  REVIEW_SIGN_IN_PATH,
+/** Where the address that `ALLOWED_EMAILS` has to allow is in each request. */
+const EMAIL_FIELDS = new Map([
+  [SEND_CODE_PATH, "email"],
+  ["/sign-in/email-otp", "email"],
+  [REVIEW_SIGN_IN_PATH, "email"],
+  [REQUEST_EMAIL_CHANGE_PATH, "newEmail"],
+  [CHANGE_EMAIL_PATH, "newEmail"],
 ]);
+
+/** Each request to one of these emails a code. */
+const CODE_PATHS = new Set([SEND_CODE_PATH, REQUEST_EMAIL_CHANGE_PATH]);
 
 const ACCOUNT_PATHS = new Set(["/link-social", "/unlink-account"]);
 
-const signInCodeSchema = z.object({
-  // Lowercased before it is checked, as Better Auth does: some characters, such as the Kelvin
-  // sign, only become a plain letter then.
-  email: z.string().toLowerCase().pipe(z.email()),
-  type: z.literal("sign-in"),
+// Lowercased before it is checked, as Better Auth does: some characters, such as the Kelvin
+// sign, only become a plain letter then.
+const addressSchema = z.string().toLowerCase().pipe(z.email());
+
+const codeRequestSchema = z.object({
+  email: addressSchema,
+  type: z.enum(["sign-in", "email-verification"]),
 });
+
+const emailChangeSchema = z.object({ newEmail: addressSchema });
+
+/** Better Auth's names for the codes that are sent here. */
+const CODE_PURPOSES: Partial<Record<string, CodePurpose>> = {
+  "sign-in": "sign-in",
+  "email-verification": "current-email",
+  "change-email": "new-email",
+};
 
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
@@ -189,7 +214,10 @@ const assertAllowedEmail = (
   email: unknown
 ) => {
   if (allowedEmails && !isAllowedEmail(allowedEmails, email)) {
-    throw new APIError("FORBIDDEN", { message: RESTRICTED_MESSAGE });
+    throw new APIError("FORBIDDEN", {
+      code: SIGN_IN_RESTRICTED,
+      message: RESTRICTED_MESSAGE,
+    });
   }
 };
 
@@ -205,23 +233,35 @@ const assertSignsInWithCode = (env: AuthConfig, email: unknown) => {
 // Better Auth logs an email that fails and answers that it left. The failure is kept for the
 // request, so that the after hook can answer with it.
 const codeSendFailed = defineRequestState(() => false);
-const claimedSend = defineRequestState<string | null>(() => null);
+const claimedSend = defineRequestState<{
+  id: string;
+  purpose: CodePurpose;
+} | null>(() => null);
 
 const PROVIDER_NAMES = { google: "Google", apple: "Apple" };
 
+const notSentMessage = (env: AuthConfig, purpose: CodePurpose) => {
+  if (purpose === "current-email") {
+    return "The code couldn't be sent to your current address.";
+  }
+  const providers =
+    purpose === "sign-in"
+      ? enabledSocialProviders(env)
+          .map((provider) => PROVIDER_NAMES[provider])
+          .join(" or ")
+      : "";
+  return `The code couldn't be sent to this address. Try another address${
+    providers && `, or continue with ${providers}`
+  }.`;
+};
+
 // The same whether or not the address has an account, and whatever went wrong. The apps show this
 // message as it is.
-const codeNotSent = (env: AuthConfig) => {
-  const providers = enabledSocialProviders(env)
-    .map((provider) => PROVIDER_NAMES[provider])
-    .join(" or ");
-  return new APIError("UNPROCESSABLE_ENTITY", {
+const codeNotSent = (env: AuthConfig, purpose: CodePurpose) =>
+  new APIError("UNPROCESSABLE_ENTITY", {
     code: CODE_NOT_SENT,
-    message: `The code couldn't be sent to this address. Try another address${
-      providers && `, or continue with ${providers}`
-    }.`,
+    message: notSentMessage(env, purpose),
   });
-};
 
 // The error's own message can hold the address.
 const failureName = (error: unknown) => {
@@ -231,37 +271,75 @@ const failureName = (error: unknown) => {
   return "code" in error ? String(error.code) : error.name;
 };
 
+type RequestContext = Parameters<typeof getSessionFromCtx>[0];
+
+interface CodeRequest {
+  email: string;
+  purpose: CodePurpose;
+}
+
+/** The code a request would send. Null for what Better Auth refuses on its own, or never sends. */
+const codeRequestOf = async (
+  ctx: RequestContext
+): Promise<CodeRequest | null> => {
+  if (ctx.path === REQUEST_EMAIL_CHANGE_PATH) {
+    const change = emailChangeSchema.safeParse(ctx.body);
+    return change.success && (await getSessionFromCtx(ctx))
+      ? { email: change.data.newEmail, purpose: "new-email" }
+      : null;
+  }
+  const request = codeRequestSchema.safeParse(ctx.body);
+  if (!request.success) {
+    return null;
+  }
+  const { email, type } = request.data;
+  if (type === "sign-in") {
+    return { email, purpose: "sign-in" };
+  }
+  // Better Auth would send this one to any account, whoever asks.
+  const current = await getSessionFromCtx(ctx);
+  if (current?.user.email.toLowerCase() !== email) {
+    throw new APIError("UNAUTHORIZED", {
+      message: "Sign in to this account to change its email.",
+    });
+  }
+  return { email, purpose: "current-email" };
+};
+
 // An address gets a few codes at a time, whatever the number of machines that ask: each code
 // is a few more guesses at the account, and one more email to somebody who may not want it.
 const assertMayGetCode = async (
   database: InboxDatabase,
   env: AuthConfig,
-  { body, knownBrowser }: { body: unknown; knownBrowser: string | null }
+  ctx: RequestContext
 ) => {
-  const parsed = signInCodeSchema.safeParse(body);
-  // Better Auth refuses a bad address on its own, and the other codes are never sent.
-  if (!parsed.success) {
+  const request = await codeRequestOf(ctx);
+  if (!request) {
     return;
   }
-  const mailbox = mailboxOf(parsed.data.email);
+  const { email, purpose } = request;
+  const { name } = ctx.context.createAuthCookie(KNOWN_BROWSER_COOKIE);
+  const mailbox = mailboxOf(email);
   const { id, maySend, isUnreachable } = await claimCodeSend(database, {
     email: mailbox,
     isKnownBrowser: constantTimeEqual(
-      knownBrowser ?? "",
+      ctx.getCookie(name) ?? "",
       await knownBrowserToken(env.BETTER_AUTH_SECRET, mailbox)
     ),
   });
   if (isUnreachable) {
-    throw codeNotSent(env);
+    throw codeNotSent(env, purpose);
   }
   if (!maySend) {
     throw new APIError("TOO_MANY_REQUESTS", {
       code: TOO_MANY_CODES,
       message:
-        "Too many codes were sent to this address. Use the one in the latest email, or try again in 15 minutes.",
+        purpose === "new-email"
+          ? "Too many codes were sent to this address. Try again in 15 minutes."
+          : "Too many codes were sent to this address. Use the one in the latest email, or try again in 15 minutes.",
     });
   }
-  await claimedSend.set(id);
+  await claimedSend.set({ id, purpose });
 };
 
 const CALLBACK_FIELDS = new Set([
@@ -310,15 +388,13 @@ const beforeHook = (
     if (ctx.path === TOKEN_PATH) {
       return { context: { body: withResource(ctx.body, baseUrl) } };
     }
-    if (RESTRICTED_EMAIL_PATHS.has(ctx.path)) {
-      assertAllowedEmail(allowedEmails, ctx.body?.email);
-      if (ctx.path === SEND_CODE_PATH) {
-        assertSignsInWithCode(env, ctx.body?.email);
-        const { name } = ctx.context.createAuthCookie(KNOWN_BROWSER_COOKIE);
-        await assertMayGetCode(database, env, {
-          body: ctx.body,
-          knownBrowser: ctx.getCookie(name),
-        });
+    const emailField = EMAIL_FIELDS.get(ctx.path);
+    if (emailField) {
+      const email: unknown = ctx.body?.[emailField];
+      assertAllowedEmail(allowedEmails, email);
+      if (CODE_PATHS.has(ctx.path)) {
+        assertSignsInWithCode(env, email);
+        await assertMayGetCode(database, env, ctx);
       }
       return;
     }
@@ -357,12 +433,15 @@ const beforeHook = (
 const afterHook = (database: InboxDatabase, env: AuthConfig) => {
   const { BETTER_AUTH_SECRET: secret } = env;
   return createAuthMiddleware(async (ctx) => {
-    if (ctx.path === SEND_CODE_PATH && (await codeSendFailed.get())) {
-      const send = await claimedSend.get();
-      if (send) {
-        await markCodeSendFailed(database, send);
-      }
-      throw codeNotSent(env);
+    const send = CODE_PATHS.has(ctx.path) ? await claimedSend.get() : null;
+    if (send && (await codeSendFailed.get())) {
+      await markCodeSendFailed(database, send.id);
+      throw codeNotSent(env, send.purpose);
+    }
+    // Refused before any code was made, such as for a wrong code from the current address.
+    if (send && isAPIError(ctx.context.returned)) {
+      await releaseCodeSend(database, send.id);
+      return;
     }
     if (ctx.path === "/device/approve" && !isAPIError(ctx.context.returned)) {
       return ctx.json({
@@ -397,7 +476,7 @@ const withoutUnusedTokens = () =>
 export const createAuth = (
   env: AuthConfig,
   database: InboxDatabase,
-  sendSignInCode: SendSignInCode
+  sendCode: SendCode
 ) => {
   const allowedEmails = parseAllowedEmails(env.ALLOWED_EMAILS);
   const review = parseReviewAccount(env);
@@ -477,6 +556,8 @@ export const createAuth = (
       customRules: {
         "/email-otp/send-verification-otp": { window: 60, max: 3 },
         "/sign-in/email-otp": { window: 60, max: 5 },
+        [REQUEST_EMAIL_CHANGE_PATH]: { window: 60, max: 5 },
+        [CHANGE_EMAIL_PATH]: { window: 60, max: 5 },
         [REVIEW_SIGN_IN_PATH]: { window: 60, max: 5 },
         "/oauth2/register": { window: 60, max: 10 },
         "/device/code": { window: 60, max: 10 },
@@ -493,23 +574,26 @@ export const createAuth = (
         expiresIn: CODE_LIFETIME_SECONDS,
         allowedAttempts: 5,
         storeOTP: "encrypted",
+        changeEmail: { enabled: true, verifyCurrentEmail: true },
         // A stranger who asks for a code doesn't cancel the one its owner is typing.
         resendStrategy: "reuse",
         // Undefined falls back to a random code.
         generateOTP: ({ email, type }) =>
           type === "sign-in" && isReview(email) ? review?.code : undefined,
         sendVerificationOTP: async ({ email, otp, type }) => {
-          if (type !== "sign-in" || isReview(email)) {
+          const purpose = CODE_PURPOSES[type];
+          if (!purpose || isReview(email)) {
             return;
           }
           try {
-            await sendSignInCode({
+            await sendCode({
               email,
               code: otp,
+              purpose,
               expiresInMinutes: CODE_LIFETIME_SECONDS / 60,
             });
           } catch (error) {
-            console.error("A sign-in code was not sent:", failureName(error));
+            console.error("A code was not sent:", failureName(error));
             await codeSendFailed.set(true);
           }
         },

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { AccountEmail } from "@/components/account-email";
 import { DeleteAccount } from "@/components/delete-account";
 import { DesktopNotifications } from "@/components/desktop-notifications";
 import { PageHeader, PageTitle } from "@/components/page-header";
@@ -20,6 +21,7 @@ const SettingsPage = () => {
         <div className="mx-auto flex max-w-2xl flex-col gap-8 px-6 pt-3 pb-12">
           <PhoneApps />
           <DesktopNotifications />
+          <AccountEmail />
           {methods.length > 0 && (
             <SignInMethods methods={methods} isDesktop={isDesktop} />
           )}

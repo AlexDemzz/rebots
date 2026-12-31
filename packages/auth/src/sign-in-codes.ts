@@ -63,3 +63,7 @@ export const markCodeSendFailed = (database: InboxDatabase, id: string) =>
     .update(verification)
     .set({ value: FAILED })
     .where(eq(verification.id, id));
+
+/** Takes back a counted send that was refused before a code was made. */
+export const releaseCodeSend = (database: InboxDatabase, id: string) =>
+  database.delete(verification).where(eq(verification.id, id));

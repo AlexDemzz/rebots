@@ -27,7 +27,6 @@ import { openBrowser } from "@/lib/desktop";
 import { connectErrorMessage } from "@/lib/social-sign-in";
 import { toast } from "@/lib/toast";
 
-import { useAccount } from "./account-menu";
 import { SignInAgainDialog } from "./sign-in-again";
 
 const SECTION_ID = "sign-in";
@@ -46,7 +45,6 @@ export const SignInMethods = ({
   methods: SignInMethod[];
   isDesktop: boolean;
 }) => {
-  const { email } = useAccount();
   const router = useRouter();
   const returnedError = useLocation({
     select: ({ searchStr }) => connectErrorMessage(searchStr),
@@ -106,7 +104,7 @@ export const SignInMethods = ({
       <Heading>
         <HeadingTitle>Sign-in</HeadingTitle>
         <HeadingDescription>
-          A code sent to {email} always works. Connect an account to skip it.
+          Connect an account to skip the code.
           {isDesktop
             ? " Connecting opens your browser: sign in to Re:bots there with this same address."
             : null}
