@@ -53,27 +53,27 @@ typography:
     fontWeight: 400
     lineHeight: 1.625
   page-title:
-    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontFamily: "system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 500
     lineHeight: 1.43
   title:
-    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontFamily: "system-ui, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 500
     lineHeight: 1.25
   body:
-    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontFamily: "system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.625
   control:
-    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontFamily: "system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 500
     lineHeight: 1.43
   label:
-    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontFamily: "system-ui, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 400
     lineHeight: 1.33
@@ -109,7 +109,7 @@ Every ask is a ticket: one question on its own slip, handed over a counter and s
 
 |  | App | Marketing |
 | --- | --- | --- |
-| Headlines | Geist | Londrina Solid, through `FunkyHeadline` |
+| Headlines | the system's font | Londrina Solid, through `FunkyHeadline` |
 | Lines | 1px `hairline` between blocks, `border` around fields and tables | 2px `ink` on controls and frames, slightly heavier on drawn objects |
 | Depth | flat panes, a 2px ledge under buttons, soft shadow on what floats | hard offset shadow |
 | Controls | `Button` and `Card`, standard variants | the same components, `brand` variants |
@@ -154,9 +154,9 @@ Three printing inks (black, yellow, orange) on warm paper. Use the semantic toke
 
 ## Typography
 
-**Display font:** Londrina Solid Black. **Everything else:** Geist Variable.
+**Display font:** Londrina Solid Black. **Other text of the public pages:** Geist Variable. **The app:** the system's own font.
 
-Geist stays out of the way of the question being asked. Londrina looks cut out by hand and is for display headlines, plus the big tilted step numbers (`font-funky`).
+In the app, the system's font stays out of the way of the question being asked: it is the one people already read everywhere else on their device. Londrina looks cut out by hand and is for display headlines, plus the big tilted step numbers (`font-funky`).
 
 ### Hierarchy
 
@@ -178,7 +178,7 @@ App:
 
 ### Named Rules
 
-**The Two Fonts Rule.** Geist and Londrina Solid are the only typefaces. The system monospace is for literal machine values: a URL to copy, code, an event type.
+**The Two Fonts Rule.** Geist and Londrina Solid are the only typefaces we ship, and only for the public pages, the ones with `scheme: "light"`. The app never loads a font: the inbox in a browser, the pages around it such as sign-in, the desktop app and the phones all take the system's (San Francisco on Apple's systems, Segoe UI on Windows). Its widths change with the system, so no app layout may count on where a line breaks. `--font-sans` holds the right one, so never name a font in a component. The system monospace is for literal machine values: a URL to copy, code, an event type.
 
 **The Flush Left Rule.** Every line of a display headline hangs from the left edge at its natural width. Set each line's `scale` so the right edge is clearly ragged: two lines that end almost together look like a failed alignment.
 

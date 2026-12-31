@@ -27,8 +27,8 @@ const TabLayout = () => {
       tintColor={foreground}
       iconColor={{ default: muted, selected: foreground }}
       labelStyle={{
-        default: { color: muted, fontFamily: "Geist-Medium" },
-        selected: { color: foreground, fontFamily: "Geist-Medium" },
+        default: { color: muted },
+        selected: { color: foreground },
       }}
       indicatorColor={fill}
       // A count is gray: orange is for the unread marker. The same dark gray in both schemes,

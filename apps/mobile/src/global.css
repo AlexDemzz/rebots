@@ -241,13 +241,9 @@
   --field-radius: 0.5rem;
   --field-border-width: 1px;
 
-  /* One static face per weight, named after the font's PostScript name on both platforms. HeroUI
-     needs all four: a weight without a face would fall back to the system font. */
-  --font-sans: "Geist-Regular";
-  --font-normal: "Geist-Regular";
-  --font-medium: "Geist-Medium";
-  --font-semibold: "Geist-SemiBold";
-  --font-bold: "Geist-Bold";
+  /* The system's own font. No `--font-medium` or the like: HeroUI and Tailwind would then set a
+     family in place of the weight. */
+  --font-sans: "System";
 
   /* Two letters inside an 18px tile. Never for words. */
   --text-2xs: 0.5625rem;

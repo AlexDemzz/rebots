@@ -79,18 +79,6 @@ const config: ExpoConfig = {
     ],
     "expo-secure-store",
     [
-      "expo-font",
-      {
-        // Named after their PostScript names: Android reads the file name, iOS the font itself.
-        fonts: [
-          "./assets/fonts/Geist-Regular.ttf",
-          "./assets/fonts/Geist-Medium.ttf",
-          "./assets/fonts/Geist-SemiBold.ttf",
-          "./assets/fonts/Geist-Bold.ttf",
-        ],
-      },
-    ],
-    [
       "expo-splash-screen",
       {
         image: "./assets/images/splash-icon.png",

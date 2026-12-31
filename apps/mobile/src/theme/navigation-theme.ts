@@ -3,13 +3,6 @@ import type { Theme } from "expo-router";
 import { useMemo } from "react";
 import { useCSSVariable, useUniwind } from "uniwind";
 
-const FACES = {
-  regular: { fontFamily: "Geist-Regular", fontWeight: "400" },
-  medium: { fontFamily: "Geist-Medium", fontWeight: "500" },
-  bold: { fontFamily: "Geist-SemiBold", fontWeight: "600" },
-  heavy: { fontFamily: "Geist-Bold", fontWeight: "700" },
-} as const satisfies Theme["fonts"];
-
 /** The colors of global.css, for what React Native Screens draws: headers, tab bars, sheets. */
 export const useNavigationTheme = (): Theme => {
   const { theme } = useUniwind();
@@ -33,7 +26,6 @@ export const useNavigationTheme = (): Theme => {
         border: hairline,
         notification: waiting,
       },
-      fonts: FACES,
     };
   }, [theme, page, foreground, hairline, accent, waiting]);
 };
