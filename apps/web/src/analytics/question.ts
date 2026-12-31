@@ -11,7 +11,4 @@ export const COPY = {
   settingsNote: "Re:bots works the same either way.",
   switchTitle: "Usage statistics",
   switchBody: "Which pages and features you use, never what you write or read.",
-  /** Nothing was asked before it, so it says all that a yes allows. */
-  desktopSwitchBody:
-    "Turn it on and PostHog uses a cookie to see which pages and features of the app you use, how long you stay and how far you scroll. Never what you write or read.",
 };

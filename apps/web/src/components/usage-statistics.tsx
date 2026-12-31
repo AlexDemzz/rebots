@@ -53,9 +53,7 @@ export const UsageStatistics = ({ isDesktop }: { isDesktop: boolean }) => {
       <Item variant="card" size="sm">
         <ItemContent>
           <ItemTitle id={`${id}-title`}>{COPY.switchTitle}</ItemTitle>
-          <ItemDescription id={`${id}-body`}>
-            {isDesktop ? COPY.desktopSwitchBody : COPY.switchBody}
-          </ItemDescription>
+          <ItemDescription id={`${id}-body`}>{COPY.switchBody}</ItemDescription>
         </ItemContent>
         <ItemActions>
           <Switch
