@@ -9,6 +9,7 @@ import {
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 
+import { startCrashReports } from "@/analytics/crash-reports";
 import {
   answerConsent,
   askAgain,
@@ -38,6 +39,7 @@ export const CookieToast = ({ posthogKey }: { posthogKey: string | null }) => {
   useEffect(() => {
     if (posthogKey) {
       startAnalytics(posthogKey);
+      startCrashReports(posthogKey);
     }
   }, [posthogKey]);
 

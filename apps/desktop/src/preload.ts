@@ -52,5 +52,7 @@ if (window.location.protocol === "file:") {
     },
     installUpdate: (): Promise<void> =>
       ipcRenderer.invoke("rebots:install-update"),
+    setCrashReports: (isOn: boolean): Promise<void> =>
+      ipcRenderer.invoke("rebots:set-crash-reports", isOn),
   });
 }

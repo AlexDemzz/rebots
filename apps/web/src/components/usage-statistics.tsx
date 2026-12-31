@@ -3,13 +3,19 @@ import {
   ItemActions,
   ItemContent,
   ItemDescription,
+  ItemGroup,
   ItemTitle,
 } from "@rebots/ui/components/item";
+import { ItemInsetSeparator } from "@rebots/ui/components/item-inset-separator";
 import { Switch } from "@rebots/ui/components/switch";
 import { Link, useLoaderData } from "@tanstack/react-router";
 import { useId } from "react";
 
-import { answerConsent, useConsent } from "@/analytics/posthog";
+import {
+  switchCrashReports,
+  useReportsCrashes,
+} from "@/analytics/crash-consent";
+import { switchUsage, useConsent } from "@/analytics/posthog";
 import { COPY } from "@/analytics/question";
 import {
   Heading,
@@ -19,14 +25,46 @@ import {
 
 const DETAILS = "underline underline-offset-4";
 
+const SwitchRow = ({
+  title,
+  body,
+  isOn,
+  onChange,
+}: {
+  title: string;
+  body: string;
+  isOn: boolean;
+  onChange: (isOn: boolean) => void;
+}) => {
+  const id = useId();
+
+  return (
+    <Item render={<li />} size="sm">
+      <ItemContent>
+        <ItemTitle id={`${id}-title`}>{title}</ItemTitle>
+        <ItemDescription id={`${id}-body`}>{body}</ItemDescription>
+      </ItemContent>
+      <ItemActions>
+        <Switch
+          aria-labelledby={`${id}-title`}
+          aria-describedby={`${id}-body`}
+          checked={isOn}
+          onCheckedChange={onChange}
+        />
+      </ItemActions>
+      <ItemInsetSeparator aria-hidden />
+    </Item>
+  );
+};
+
 /**
- * The question of the cookie toast, in the settings. In the desktop app it is asked nowhere else.
- * Nothing on a server that counts nothing.
+ * What the site and the desktop app may send to PostHog. The first switch is the question of the
+ * cookie toast, which the desktop app doesn't ask. Nothing on a server that has no PostHog.
  */
 export const UsageStatistics = ({ isDesktop }: { isDesktop: boolean }) => {
   const { posthogKey } = useLoaderData({ from: "__root__" });
   const { choice } = useConsent();
-  const id = useId();
+  const isReporting = useReportsCrashes();
 
   if (!posthogKey) {
     return null;
@@ -50,20 +88,20 @@ export const UsageStatistics = ({ isDesktop }: { isDesktop: boolean }) => {
           )}
         </HeadingDescription>
       </Heading>
-      <Item variant="card" size="sm">
-        <ItemContent>
-          <ItemTitle id={`${id}-title`}>{COPY.switchTitle}</ItemTitle>
-          <ItemDescription id={`${id}-body`}>{COPY.switchBody}</ItemDescription>
-        </ItemContent>
-        <ItemActions>
-          <Switch
-            aria-labelledby={`${id}-title`}
-            aria-describedby={`${id}-body`}
-            checked={choice === "granted"}
-            onCheckedChange={answerConsent}
-          />
-        </ItemActions>
-      </Item>
+      <ItemGroup variant="card">
+        <SwitchRow
+          title={COPY.switchTitle}
+          body={COPY.switchBody}
+          isOn={choice === "granted"}
+          onChange={switchUsage}
+        />
+        <SwitchRow
+          title={COPY.crashTitle}
+          body={COPY.crashBody}
+          isOn={isReporting}
+          onChange={switchCrashReports}
+        />
+      </ItemGroup>
     </section>
   );
 };

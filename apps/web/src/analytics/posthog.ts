@@ -5,10 +5,12 @@ import { getDesktopBridge } from "@/lib/desktop";
 
 import { daysLeft, readChoice, saveAnswer } from "./consent";
 import type { Choice } from "./consent";
+import { reportsCrashes, switchCrashReports } from "./crash-consent";
 import type { Details, Events } from "./events";
+import { POSTHOG_CONFIG } from "./posthog-config";
 import { forgetIds, refusedBefore } from "./stored-ids";
 import { whatLeaves } from "./what-leaves";
-import type { Scope } from "./what-leaves";
+import type { UsageScope } from "./what-leaves";
 
 /**
  * Whether a browser counts its page views before an answer. False sends nothing until a yes; the
@@ -17,7 +19,7 @@ import type { Scope } from "./what-leaves";
 const COUNTS_BEFORE_ANSWER = true;
 
 /** What may leave now. Null when nothing does. */
-const scopeNow = (): Scope | null => {
+const scopeNow = (): UsageScope | null => {
   const choice = readChoice();
   if (choice === "granted") {
     return "usage";
@@ -35,7 +37,7 @@ interface Consent {
 }
 
 interface Running {
-  scope: Scope;
+  scope: UsageScope;
   client: PostHog;
   /** The last page it counted. */
   path?: string;
@@ -71,7 +73,7 @@ export const useConsent = () =>
   );
 
 const sendAs =
-  (scope: Scope): BeforeSendFn =>
+  (scope: UsageScope): BeforeSendFn =>
   (event) => {
     if (scopeNow() !== scope) {
       // Answered in another tab, or the answer got too old.
@@ -81,31 +83,13 @@ const sendAs =
     return event && whatLeaves(event, scope);
   };
 
-const SHARED = {
-  api_host: "https://eu.i.posthog.com",
-  // No flags are used, and this also keeps PostHog from fetching its settings.
-  advanced_disable_flags: true,
-  disable_external_dependency_loading: true,
-  // Counted by countPage: PostHog only tells the first client of a page where it goes next.
-  capture_pageview: false,
-  autocapture: false,
-  rageclick: false,
-  disable_session_recording: true,
-  disable_surveys: true,
-  // The answer is ours to keep (consent.ts): under a name nothing uses, PostHog never finds its own old one.
-  consent_persistence_name: "rebots-unused",
-  person_profiles: "never",
-  // Sent at once: nothing waits that a no would come too late for.
-  request_batching: false,
-} satisfies Partial<PostHogConfig>;
-
 /** Compressing in the background would be too late for a page that is about to leave for another site. */
 const AT_ONCE = { send_instantly: true };
 
-const configOf = (scope: Scope): Partial<PostHogConfig> =>
+const configOf = (scope: UsageScope): Partial<PostHogConfig> =>
   scope === "pages"
     ? {
-        ...SHARED,
+        ...POSTHOG_CONFIG,
         before_send: sendAs(scope),
         // An anonymous daily id made on PostHog's servers, with nothing stored in the browser.
         cookieless_mode: "always",
@@ -114,7 +98,7 @@ const configOf = (scope: Scope): Partial<PostHogConfig> =>
         capture_pageleave: false,
       }
     : {
-        ...SHARED,
+        ...POSTHOG_CONFIG,
         before_send: sendAs(scope),
         capture_pageleave: true,
         // The identifier goes with the yes it came from.
@@ -203,10 +187,24 @@ export const count = async <Name extends keyof Events>(
   running?.client.capture(name, details, AT_ONCE);
 };
 
-export const answerConsent = (isAllowed: boolean) => {
+const answer = (isAllowed: boolean) => {
   saveAnswer(isAllowed);
   show({ choice: readChoice(), asking: false });
   void followChoice();
+};
+
+/** The answer to the cookie question. A no stops the crash reports too, and a yes is not about them. */
+export const answerConsent = (isAllowed: boolean) => {
+  answer(isAllowed);
+  if (!isAllowed) {
+    switchCrashReports(false);
+  }
+};
+
+/** The switch in the settings, which leaves the one for crash reports where it stands. */
+export const switchUsage = (isOn: boolean) => {
+  switchCrashReports(reportsCrashes());
+  answer(isOn);
 };
 
 export const askAgain = () => {

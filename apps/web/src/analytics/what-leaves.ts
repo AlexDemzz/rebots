@@ -3,10 +3,12 @@ import type { CaptureResult } from "posthog-js";
 import { getDesktopBridge } from "@/lib/desktop";
 
 import { addressOf, pageOf } from "./addresses";
+import { errorReportOf } from "./errors";
 import { usageOf } from "./events";
 
 /** `pages` counts page views before an answer. `usage` is what a yes allows. */
-export type Scope = "pages" | "usage";
+export type UsageScope = "pages" | "usage";
+export type Scope = UsageScope | "errors";
 
 type Properties = CaptureResult["properties"];
 type Clean = (value: unknown) => unknown;
@@ -97,6 +99,33 @@ const USAGE: Record<string, Clean> = {
   ),
 };
 
+/** Around an error: the page and the browser it happened in. Its identifier is gone with the page, and is not the one of a visit. */
+const ERRORS: Record<string, Clean> = {
+  ...cleanAll(
+    [
+      "token",
+      "distinct_id",
+      "$process_person_profile",
+      "$lib",
+      "$lib_version",
+      "$browser",
+      "$browser_version",
+      "$os",
+      "$os_version",
+      "$device_type",
+    ],
+    asIs
+  ),
+  $current_url: address,
+  $pathname: page,
+};
+
+const LISTED: Record<Scope, Record<string, Clean>> = {
+  pages: PAGES,
+  usage: USAGE,
+  errors: ERRORS,
+};
+
 const cleaned = (properties: Properties, listed: Record<string, Clean>) =>
   Object.fromEntries(
     Object.entries(listed).flatMap(([name, clean]) => {
@@ -118,6 +147,9 @@ const seenIn = () => {
 
 /** What is left of an event for its scope, or null when it isn't one of its own. */
 const detailsOf = (event: CaptureResult, scope: Scope) => {
+  if (scope === "errors") {
+    return errorReportOf(event);
+  }
   if (event.event === "$pageview") {
     return {};
   }
@@ -139,7 +171,7 @@ export const whatLeaves = (
       event: event.event,
       timestamp: event.timestamp,
       properties: {
-        ...cleaned(event.properties, scope === "pages" ? PAGES : USAGE),
+        ...cleaned(event.properties, LISTED[scope]),
         $geoip_disable: true,
         ...seenIn(),
         ...details,

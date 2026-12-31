@@ -15,6 +15,12 @@ export default defineConfig({
       ],
     },
   },
+  environments: {
+    client: {
+      // Public, as the code is: PostHog reads them to name the file and the line of an error.
+      build: { sourcemap: true },
+    },
+  },
   resolve: {
     tsconfigPaths: true,
   },

@@ -18,6 +18,7 @@ import {
 import type { MenuItemConstructorOptions } from "electron";
 
 import type { NotificationPayload } from "./bridge";
+import { watchErrors } from "./errors";
 import {
   APP_ID,
   getNotificationAccess,
@@ -35,12 +36,16 @@ const TITLE_BAR_HEIGHT = 64;
 const WINDOW_BUTTONS = { x: 16, y: 25 };
 // Windows says a notification is shown, and only then that its settings refuse it.
 const REFUSAL_DELAY_MS = process.platform === "win32" ? 1000 : 0;
+// The longest an app that fails to start waits for its report to leave.
+const REPORT_DELAY_MS = 2000;
 const MAX_TITLE_LENGTH = 140;
 const MAX_BODY_LENGTH = 300;
 const MAX_ID_LENGTH = 128;
 
 interface Config {
   url?: string;
+  /** The switch of the page's settings. Missing until a page has told it, which means yes. */
+  crashReports?: boolean;
 }
 
 const configPath = () => path.join(app.getPath("userData"), "config.json");
@@ -456,6 +461,16 @@ const launch = async () => {
       installUpdate();
     }
   });
+  ipcMain.handle("rebots:set-crash-reports", (event, isOn: unknown) => {
+    const config = readConfig();
+    if (
+      typeof isOn === "boolean" &&
+      isOn !== config.crashReports &&
+      isAppFrame(event.senderFrame?.url)
+    ) {
+      writeConfig({ ...config, crashReports: isOn });
+    }
+  });
 
   buildMenu();
   createTray();
@@ -474,10 +489,17 @@ const launch = async () => {
 };
 
 const start = async () => {
+  // Another server's owner has not asked for our reports.
+  const errors = watchErrors(
+    () =>
+      readConfig().crashReports !== false && serverUrl() === DEFAULT_SERVER_URL
+  );
   try {
     await launch();
   } catch (error) {
     console.error("Re:bots failed to start", error);
+    errors.captureException(error);
+    await errors.shutdown(REPORT_DELAY_MS);
     app.exit(1);
   }
 };
