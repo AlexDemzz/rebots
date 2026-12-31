@@ -16,6 +16,8 @@ export interface RebotsDesktopBridge {
   getUpdate?: () => Promise<string | null>;
   onUpdateReady?: (handler: (version: string) => void) => () => void;
   installUpdate?: () => Promise<void>;
+  /** Whether the app may report its own crashes. Versions up to 0.3.2 report none. */
+  setCrashReports?: (isOn: boolean) => Promise<void>;
 }
 
 declare global {

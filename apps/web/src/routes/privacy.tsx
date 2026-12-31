@@ -58,6 +58,12 @@ const PrivacyPage = () => {
             statistics says what is sent, and when.
           </li>
           <li>
+            <strong>Crash reports:</strong> when the site or the desktop app
+            fails, the kind of the error and where in our code it happened,
+            unless you turn them off. The section on crash reports says what
+            they hold.
+          </li>
+          <li>
             <strong>Your use of the phone apps:</strong> usage statistics and
             crash reports, each only if you allow it. The section on the phone
             apps says what they hold.
@@ -105,6 +111,11 @@ const PrivacyPage = () => {
             consent, and you can take it back at any time.
           </li>
           <li>
+            To find and fix what fails on the site and in the desktop app. The
+            legal basis is our legitimate interest in a service that works, and
+            you can object by turning crash reports off.
+          </li>
+          <li>
             To know which features of the phone apps are used. The legal basis
             is your consent, and you can take it back at any time.
           </li>
@@ -131,9 +142,10 @@ const PrivacyPage = () => {
             inbox.
           </li>
           <li>
-            <strong>PostHog</strong> counts the visits, and receives what you
-            allow the site, the desktop app and the phone apps to send. It works
-            for us as a processor and stores this data in Germany.
+            <strong>PostHog</strong> counts the visits, and receives crash
+            reports and what you allow the site, the desktop app and the phone
+            apps to send. It works for us as a processor and stores this data in
+            Germany.
           </li>
           <li>
             <strong>The platforms you connect</strong> receive your answers,
@@ -174,8 +186,7 @@ const PrivacyPage = () => {
           <li>Technical logs are kept for up to 30 days.</li>
           <li>
             Visit counts and usage statistics are kept for about one year, and
-            so are the crash reports of the phone apps. PostHog then deletes
-            them in batches.
+            so are crash reports. PostHog then deletes them in batches.
           </li>
           <li>A sign-in code works for 10 minutes.</li>
           <li>
@@ -192,7 +203,7 @@ const PrivacyPage = () => {
           someone asks for too many codes for your address.
         </p>
         <p>
-          Everything else is for one purpose, usage statistics with PostHog:
+          The other cookies are for one purpose, usage statistics with PostHog:
           which pages and features are used, and how people find us. Each
           browser asks you once. The desktop app doesn’t ask: statistics are off
           there until you turn them on in Settings. Re:bots works the same
@@ -209,8 +220,8 @@ const PrivacyPage = () => {
             that changes every day. It does not keep your IP address.
           </li>
           <li>
-            <strong>In the desktop app, until you turn them on:</strong> nothing
-            is sent.
+            <strong>In the desktop app, until you turn them on:</strong> no
+            statistics are sent.
           </li>
           <li>
             <strong>After a yes</strong> in a browser, or once they are on in
@@ -229,8 +240,9 @@ const PrivacyPage = () => {
           </li>
           <li>
             <strong>After a no</strong> in a browser, or once they are off again
-            in the desktop app: nothing is sent, and the identifier is erased if
-            there was one.
+            in the desktop app: no statistics are sent, and the identifier is
+            erased if there was one. A no to the question in a browser stops its
+            crash reports too.
           </li>
         </LegalList>
         <p>
@@ -245,11 +257,37 @@ const PrivacyPage = () => {
           app, for 180 days. Then a browser asks you again, and the desktop app
           turns statistics off until you turn them on again. Change it any time:
           in Settings for the desktop app, in Settings or here for this browser.
-          After a no, nothing more is sent. What was already sent holds no
-          identifier of your account, so we cannot pick it out: it stays until
-          its period ends.
+          After a no, no more statistics are sent. What was already sent holds
+          no identifier of your account, so we cannot pick it out: it stays
+          until its period ends.
         </p>
         <CookieChoice />
+      </LegalSection>
+      <LegalSection
+        id="crashes"
+        title="Crash reports of the site and the desktop app"
+      >
+        <p>
+          When something fails in the site’s or the desktop app’s own code, a
+          report goes to PostHog. It holds the kind of the error, the lines of
+          our code where it happened, the page, the call to our server that
+          failed if there was one, the time, your browser, your system and the
+          version of the desktop app. The error’s own message stays on your
+          computer.
+        </p>
+        <p>
+          A report never holds your asks, your answers, the names of your bots
+          and sources, your email address or an identifier of your account. It
+          carries a random identifier that lasts until the page or the app is
+          closed, is never saved on your computer, and is not the one of usage
+          statistics. As with any request, PostHog’s servers see your IP address
+          when it is sent. We ask PostHog not to look up your location from it.
+        </p>
+        <p>
+          Reports are on until you turn them off in Settings, or say no to the
+          question about cookies. Your choice in Settings is kept in your
+          browser, or in the desktop app, until you change it.
+        </p>
       </LegalSection>
       <LegalSection id="apps" title="The iPhone and Android apps">
         <p>

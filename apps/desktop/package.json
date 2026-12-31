@@ -1,6 +1,6 @@
 {
   "name": "@rebots/desktop",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "private": true,
   "description": "Re:bots desktop app: a thin Electron window around the web inbox.",
   "license": "MIT",
@@ -13,7 +13,8 @@
     "check-types": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "electron-updater": "^6.8.11"
+    "electron-updater": "^6.8.11",
+    "posthog-node": "6.13.3"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

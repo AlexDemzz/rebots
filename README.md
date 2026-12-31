@@ -105,6 +105,15 @@ The macOS build is signed with a Developer ID certificate and notarized: macOS r
 
 `REBOTS_URL=http://localhost:3001` opens a local server during development.
 
+## Crash reports
+
+Failures of the site and the desktop app go to PostHog's error tracking, unless the person turns "Crash reports" off in Settings or says no to the cookie question. A server without a `POSTHOG_KEY` reports nothing.
+
+- **The site**, also when the desktop app shows it: `posthog-js` with `capture_exceptions` (`apps/web/src/analytics/crash-reports.ts`), for what nobody caught, a screen that fails to render and a call from an open page that breaks the server. What breaks while the server renders a page is only in the Worker's log. `errors.ts` beside it keeps the kind of the error and its place in the code, never its message. The build publishes its source maps, which PostHog reads to name the file and the line.
+- **The desktop app around the page:** `posthog-node` with `enableExceptionAutocapture` (`apps/desktop/src/errors.ts`), from an installed app on rebots.app only. `REBOTS_POSTHOG_HOST` names a stand-in for PostHog to test it from the sources. A native crash of the app itself is not reported.
+
+What a report holds is described in `apps/web/src/routes/privacy.tsx`: change both together.
+
 ## Mobile
 
 `apps/mobile` talks to the same API as the web app, and opens on the inbox as a list or as a pile of cards. The choice is made after the first sign-in and changed in Settings, where the theme is too: system, light or dark.

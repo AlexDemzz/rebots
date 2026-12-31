@@ -1,8 +1,10 @@
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
+import { isTRPCClientError } from "@trpc/client";
 import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
 
+import { captureCrash } from "./analytics/crash-reports";
 import Loader from "./components/loader";
 import { RouteError } from "./components/route-error";
 import { toast } from "./lib/toast";
@@ -10,7 +12,7 @@ import { userQuery } from "./lib/user-query";
 import { routeTree } from "./routeTree.gen";
 import { TRPCProvider } from "./utils/trpc";
 import { createTrpcClient } from "./utils/trpc-client";
-import { trpcErrorCode } from "./utils/trpc-error";
+import { failedCall, trpcErrorCode } from "./utils/trpc-error";
 
 export const getRouter = () => {
   // When the API refuses the session, asking who is signed in again leads to the login page.
@@ -19,6 +21,10 @@ export const getRouter = () => {
     if (ended && queryClient.getQueryData(userQuery.queryKey)) {
       queryClient.removeQueries({ queryKey: userQuery.queryKey });
       router.invalidate();
+    }
+    const call = failedCall(error);
+    if (call) {
+      void captureCrash(error, { call });
     }
     return ended;
   };
@@ -70,6 +76,12 @@ export const getRouter = () => {
       </p>
     ),
     defaultErrorComponent: RouteError,
+    defaultOnCatch: (error) => {
+      // What a call was refused is no crash, and a call that failed is already counted above.
+      if (!isTRPCClientError(error)) {
+        void captureCrash(error);
+      }
+    },
     Wrap: ({ children }) => (
       <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
         {children}

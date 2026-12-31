@@ -115,6 +115,9 @@ importers:
       electron-updater:
         specifier: ^6.8.11
         version: 6.8.11
+      posthog-node:
+        specifier: 6.13.3
+        version: 6.13.3(@opentelemetry/api@1.9.1)
     devDependencies:
       '@types/node':
         specifier: ^26.6.12
@@ -6922,6 +6925,21 @@ packages:
       '@types/react':
         optional: true
       react:
+        optional: true
+
+  posthog-node@6.13.3:
+    resolution: {integrity: sha512-8utFQ5uqobs+cGWNZbncC+/vq65spjzkMbi0vWSDOgdqBL0V2AZSBuFzWlVAy/SZ38HzanVrSu3+DKJmxR+rQQ==}
+    engines: {node: '>=22.22.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.2.0
+      '@react-email/render': ^2.1.0
+      rxjs: ^7.0.0
+    peerDependenciesMeta:
+      '@opentelemetry/api':
+        optional: true
+      '@react-email/render':
+        optional: true
+      rxjs:
         optional: true
 
   posthog-react-native@5.5.1:
@@ -15344,6 +15362,12 @@ snapshots:
       react: 19.3.1
     transitivePeerDependencies:
       - preact-render-to-string
+
+  posthog-node@6.13.3(@opentelemetry/api@1.9.1):
+    dependencies:
+      '@posthog/core': 1.74.1
+    optionalDependencies:
+      '@opentelemetry/api': 1.9.1
 
   posthog-react-native@5.5.1(expo-application@58.1.2(expo@58.1.5))(expo-device@58.0.5(expo@58.1.5))(expo-file-system@58.0.18(expo@58.1.5)(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0)))(metro@0.88.2)(react-native-safe-area-context@5.11.1(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-svg@15.16.0(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0):
     dependencies:

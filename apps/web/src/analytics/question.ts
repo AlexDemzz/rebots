@@ -11,4 +11,6 @@ export const COPY = {
   settingsNote: "Re:bots works the same either way.",
   switchTitle: "Usage statistics",
   switchBody: "Which features are used, never what you read or write.",
+  crashTitle: "Crash reports",
+  crashBody: "Technical details when something fails, never your messages.",
 };
