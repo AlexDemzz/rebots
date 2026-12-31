@@ -1,6 +1,18 @@
+<div align="center">
+
+<img src="apps/web/public/favicon.svg" width="80" alt="">
+
 # Re:bots
 
-One inbox for everything your bots are waiting on. Agents on any platform with MCP (OpenBot, Grok Bot, Claude Code, Codex, claude.ai, ChatGPT) file their questions, decisions, approvals and to-dos as separate items. You answer with a button, a key or a sentence, and the answer goes back to the bot that asked.
+**One inbox for everything your bots are waiting on.**
+
+[Website](https://rebots.app) · [Download](https://rebots.app/download) · [Bot contract](docs/contract.md) · [License](LICENSE)
+
+<img src="docs/images/apps.png" width="100%" alt="The Re:bots inbox in the desktop app and on an iPhone, both open on a bot’s question: “Publish the comparison post?”">
+
+</div>
+
+Agents on any platform with MCP (OpenBot, Grok Bot, Claude Code, Codex, claude.ai, ChatGPT) file their questions, decisions, approvals and to-dos as separate items. You answer with a button, a key or a sentence, and the answer goes back to the bot that asked.
 
 It exists because a bot that sends "1. … 2. … 3. …" in a chat gets two answers and loses the third. Here every point is its own item with a status, and it stays in front of you until it is answered, expired, withdrawn or resolved.
 
