@@ -10,5 +10,5 @@ export const COPY = {
   settingsTitle: "Help improve Re:bots",
   settingsNote: "Re:bots works the same either way.",
   switchTitle: "Usage statistics",
-  switchBody: "Which pages and features you use, never what you write or read.",
+  switchBody: "Which features are used, never what you read or write.",
 };
