@@ -1,8 +1,9 @@
 import { connectionSince } from "@rebots/client/connection";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+import { countConnections } from "@/analytics/connections";
 import { useTRPC } from "@/lib/trpc";
 
 /** Follows a bot that is being connected, from the moment the screen opens. */
@@ -24,5 +25,10 @@ export const useConnection = () => {
   if (sources && !before) {
     setBefore(sources);
   }
+  useEffect(() => {
+    if (before && sources) {
+      countConnections(before, sources);
+    }
+  }, [before, sources]);
   return connectionSince(before ?? [], before && sources ? sources : []);
 };

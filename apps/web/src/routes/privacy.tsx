@@ -260,6 +260,7 @@ const PrivacyPage = () => {
             a notification opened it, and whether your inbox is a list or cards.
             That an answer was sent, and whether it was swiped, tapped or
             written. That an ask was snoozed. Whether you allowed notifications.
+            In newer versions of the app, that you connected a bot.
           </li>
           <li>
             <strong>Crash reports:</strong> the kind of an error in the app’s

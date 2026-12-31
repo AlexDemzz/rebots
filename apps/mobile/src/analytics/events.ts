@@ -8,6 +8,8 @@ const EVENTS = {
   answer_sent: { method: ["swipe", "button", "written"] },
   /** The server took a snooze. */
   snoozed: {},
+  /** A source let a bot in while the owner was connecting one: the server took an "Allow". */
+  agent_connected: {},
   /** The system's question was answered. */
   notifications_answered: { result: ["granted", "denied"] },
 } as const satisfies Record<string, Record<string, readonly string[]>>;
