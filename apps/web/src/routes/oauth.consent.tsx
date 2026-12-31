@@ -17,6 +17,8 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
 
+import { count } from "@/analytics/posthog";
+import { useCountSignUp } from "@/analytics/sign-up";
 import { Wordmark } from "@/components/brand/wordmark";
 import { recognizeBot } from "@/components/connect/recognize-bot";
 import {
@@ -64,6 +66,9 @@ const answerConsent = async (accept: boolean, sourceId?: string) => {
   const next = oauthRedirect(data);
   if (error || !next) {
     throw new Error("Not connected. Start again from your bot.");
+  }
+  if (accept) {
+    count("agent_connected", {});
   }
   window.location.assign(next);
 };
@@ -150,6 +155,8 @@ const NewSource = ({
 
 const ConsentPage = () => {
   const { client_id: clientId, redirect_uri: redirectUri } = Route.useSearch();
+  const { signedUpAt } = Route.useRouteContext();
+  useCountSignUp(signedUpAt);
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const givenName = useClientName(clientId).data?.trim();
@@ -299,9 +306,11 @@ export const Route = createFileRoute("/oauth/consent")({
     })
     .loose(),
   beforeLoad: async () => {
-    if (!(await getUser())) {
+    const user = await getUser();
+    if (!user) {
       throw redirect({ to: "/login" });
     }
+    return { signedUpAt: user.signedUpAt };
   },
   component: ConsentPage,
 });

@@ -7,6 +7,7 @@ import { PageHeader, PageTitle } from "@/components/page-header";
 import { GUTTERS, PaneScroller } from "@/components/pane";
 import { PhoneApps } from "@/components/phone-apps";
 import { SignInMethods } from "@/components/sign-in-methods";
+import { UsageStatistics } from "@/components/usage-statistics";
 import { getSignInMethods } from "@/functions/get-sign-in-methods";
 
 const SettingsPage = () => {
@@ -25,6 +26,7 @@ const SettingsPage = () => {
           )}
           <DesktopNotifications />
           <PhoneApps />
+          <UsageStatistics />
           <DeleteAccount />
         </div>
       </PaneScroller>

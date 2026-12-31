@@ -13,6 +13,7 @@ import type { InboxListItem } from "@rebots/client/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { count } from "@/analytics/posthog";
 import { toast } from "@/lib/toast";
 import { useTRPC } from "@/utils/trpc";
 
@@ -98,6 +99,9 @@ export const useTriage = (input: {
       {
         onSuccess: async (result) => {
           unsentReplies.delete(target.id);
+          if (action !== "dismissed" && result.item.answer) {
+            count("answer_sent", { method: text ? "written" : "button" });
+          }
           setUndoStack((stack) => [...stack, result.item.id]);
           // One slot: a new answer replaces the last one's toast, so no queued toast offers
           // an undo whose window has passed.

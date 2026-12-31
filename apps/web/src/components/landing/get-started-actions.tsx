@@ -22,6 +22,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
+import { count } from "@/analytics/posthog";
 import {
   DESKTOP_BUILDS,
   DESKTOP_PLATFORMS,
@@ -42,11 +43,19 @@ type MainVariant = "brand" | "ink";
 const DownloadLink = ({
   platform,
   children,
+  onClick,
   ...props
 }: Omit<ComponentProps<"a">, "href"> & {
   platform: DesktopPlatform;
 }) => (
-  <a href={downloadPath(platform)} {...props}>
+  <a
+    href={downloadPath(platform)}
+    {...props}
+    onClick={(event) => {
+      onClick?.(event);
+      count("download_started", { system: DESKTOP_BUILDS[platform].os });
+    }}
+  >
     {children}
   </a>
 );

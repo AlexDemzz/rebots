@@ -52,10 +52,10 @@ const PrivacyPage = () => {
             made to the site, with their IP address and time.
           </li>
           <li>
-            <strong>Your visits:</strong> the pages you open, without the
-            content of your inbox, and whether you open them in a browser or in
-            the desktop app, with the version of that app. The section on
-            cookies says how.
+            <strong>Your visits:</strong> the pages you open and, only if you
+            say yes, which features you use, in a browser or in the desktop app.
+            Never what your inbox holds. The section on cookies and usage
+            statistics says what is sent, and when.
           </li>
           <li>
             <strong>Your use of the phone apps:</strong> usage statistics and
@@ -95,9 +95,14 @@ const PrivacyPage = () => {
             service.
           </li>
           <li>
-            To know which pages are read and what brings people here. Without a
-            cookie, the legal basis is our legitimate interest. With one, it is
-            your consent, and you can take it back at any time.
+            To count the pages that are opened in a browser, until you answer
+            our question about it. The legal basis is our legitimate interest,
+            and saying no stops it.
+          </li>
+          <li>
+            To know which pages and features are used, on the site and in the
+            desktop app, and what brings people here. The legal basis is your
+            consent, and you can take it back at any time.
           </li>
           <li>
             To know which features of the phone apps are used. The legal basis
@@ -127,8 +132,8 @@ const PrivacyPage = () => {
           </li>
           <li>
             <strong>PostHog</strong> counts the visits, and receives what you
-            allow the phone apps to send. It works for us as a processor and
-            stores this data in Germany.
+            allow the site, the desktop app and the phone apps to send. It works
+            for us as a processor and stores this data in Germany.
           </li>
           <li>
             <strong>The platforms you connect</strong> receive your answers,
@@ -168,9 +173,9 @@ const PrivacyPage = () => {
           </li>
           <li>Technical logs are kept for up to 30 days.</li>
           <li>
-            Visit counts are kept for about one year, and so are the usage
-            statistics and the crash reports of the phone apps. PostHog then
-            deletes them in batches.
+            Visit counts and usage statistics are kept for about one year, and
+            so are the crash reports of the phone apps. PostHog then deletes
+            them in batches.
           </li>
           <li>A sign-in code works for 10 minutes.</li>
           <li>
@@ -179,7 +184,7 @@ const PrivacyPage = () => {
           </li>
         </LegalList>
       </LegalSection>
-      <LegalSection id="cookies" title="Cookies">
+      <LegalSection id="cookies" title="Cookies and usage statistics">
         <p>
           The cookies that sign you in and keep you signed in are strictly
           necessary, so they are not up for a choice. One of them stays for 180
@@ -187,23 +192,59 @@ const PrivacyPage = () => {
           someone asks for too many codes for your address.
         </p>
         <p>
-          Everything else is for one purpose, counting visits with PostHog.
-          Until you say yes, and after you say no, it only counts the pages you
-          open, in a browser or in the desktop app. Nothing is stored in your
-          browser. PostHog tells one visit from the next with an anonymous
-          identifier, made on its servers from your IP address and browser, that
-          changes every day. It does not keep your IP address.
+          Everything else is for one purpose, usage statistics with PostHog:
+          which pages and features are used, and how people find us. Each
+          browser asks you once, and so does the desktop app. Re:bots works the
+          same whatever you answer.
+        </p>
+        <LegalList>
+          <li>
+            <strong>Before you answer, in a browser:</strong> PostHog only
+            counts the pages you open. It receives the address of the page, the
+            name of the site you came from, your time zone, and what your
+            browser says of itself and of your system. Nothing is stored in your
+            browser. PostHog tells one visit from the next with an anonymous
+            identifier, made on its servers from your IP address and browser,
+            that changes every day. It does not keep your IP address.
+          </li>
+          <li>
+            <strong>Before you answer, in the desktop app:</strong> nothing is
+            sent.
+          </li>
+          <li>
+            <strong>After a yes,</strong> in a browser or in the desktop app:
+            PostHog keeps an identifier in a cookie and in your browser’s
+            storage, so it can recognise your browser from one visit to the
+            next. It goes with your yes, after 180 days at most. PostHog
+            receives the pages you open, how long you stay on each and how far
+            you scroll, the name of the site you came from and the campaign
+            named in the link you followed. It also receives that you started a
+            download, and for which system, that you signed up, that you
+            connected an agent, and that you sent an answer, by a button or in
+            writing. All of it comes with the time, your time zone, your
+            browser, your system, the size of your screen and window, and the
+            version of the desktop app if you use it. Your browser notes that
+            your sign-up was counted, so that it is counted once.
+          </li>
+          <li>
+            <strong>After a no,</strong> in a browser or in the desktop app:
+            nothing is sent. If you had said yes before, the identifier is
+            erased.
+          </li>
+        </LegalList>
+        <p>
+          PostHog never receives your asks, your answers, the names of your bots
+          and sources, your email address or an identifier of your account. The
+          address of a page is sent without the identifier of the ask or the
+          source it shows. Nothing records your screen, and we ask PostHog not
+          to look up your location from your IP address.
         </p>
         <p>
-          If you say yes, PostHog keeps an identifier in a cookie for 180 days,
-          and in your browser’s storage, so it can recognise your browser from
-          one visit to the next. It also counts clicks on the public pages,
-          without the text you clicked. It never counts clicks in your inbox,
-          records your screen or learns who you are.
-        </p>
-        <p>
-          Your choice is kept in a cookie for 180 days, then you are asked
-          again.
+          Your answer is kept with its date in your browser, or in the desktop
+          app, for 180 days. Then you are asked again. Change it any time here
+          or in Settings: after a no, nothing more is sent. What was already
+          sent holds no identifier of your account, so we cannot pick it out: it
+          stays until its period ends.
         </p>
         <CookieChoice />
       </LegalSection>

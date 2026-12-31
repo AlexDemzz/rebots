@@ -7,5 +7,7 @@ export default defineConfig({
   },
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
+    // So that each page of a test loads it anew.
+    server: { deps: { inline: ["posthog-js"] } },
   },
 });

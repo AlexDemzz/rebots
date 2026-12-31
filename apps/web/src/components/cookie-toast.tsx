@@ -6,15 +6,18 @@ import {
   CardFooter,
   CardTitle,
 } from "@rebots/ui/components/card";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import {
-  askAboutCookies,
-  chooseCookies,
+  answerConsent,
+  askAgain,
+  countPage,
   startAnalytics,
   useConsent,
-} from "@/lib/analytics";
+} from "@/analytics/posthog";
+import { COPY } from "@/analytics/question";
+import { getDesktopBridge } from "@/lib/desktop";
 
 const CURRENT = {
   pending: "",
@@ -25,12 +28,21 @@ const CURRENT = {
 /** Asks once, and again whenever the visitor reopens it. Both answers weigh the same. */
 export const CookieToast = ({ posthogKey }: { posthogKey: string | null }) => {
   const { choice, asking } = useConsent();
+  const page = useRouterState({
+    select: ({ resolvedLocation }) => resolvedLocation?.pathname,
+  });
 
   useEffect(() => {
     if (posthogKey) {
       startAnalytics(posthogKey);
     }
   }, [posthogKey]);
+
+  useEffect(() => {
+    if (page) {
+      countPage();
+    }
+  }, [page]);
 
   if (!asking || choice === null) {
     return null;
@@ -54,11 +66,11 @@ export const CookieToast = ({ posthogKey }: { posthogKey: string | null }) => {
                   <h2 {...props}>{children}</h2>
                 )}
               >
-                Can we count you?
+                {COPY.title}
               </CardTitle>
               <CardDescription render={<p />}>
-                {CURRENT[choice]}Say yes and PostHog uses a cookie to see what
-                gets used. Say no and it only counts pages, without one.{" "}
+                {CURRENT[choice]}
+                {getDesktopBridge() ? COPY.desktop : COPY.browser}{" "}
                 <Link
                   to="/privacy"
                   hash="cookies"
@@ -75,16 +87,16 @@ export const CookieToast = ({ posthogKey }: { posthogKey: string | null }) => {
             <Button
               variant="brand-outline"
               size="xl"
-              onClick={() => chooseCookies("denied")}
+              onClick={() => answerConsent(false)}
             >
-              No
+              {COPY.refuse}
             </Button>
             <Button
               variant="brand-outline"
               size="xl"
-              onClick={() => chooseCookies("granted")}
+              onClick={() => answerConsent(true)}
             >
-              Yes
+              {COPY.allow}
             </Button>
           </div>
         </CardFooter>
@@ -102,7 +114,7 @@ export const CookieChoice = () => {
       variant="brand-outline"
       size="xl"
       className="self-start"
-      onClick={askAboutCookies}
+      onClick={askAgain}
     >
       Change your choice
     </Button>

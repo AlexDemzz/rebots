@@ -4,8 +4,10 @@ import {
   DESKTOP_CONFIRMATION_HEADER,
 } from "@rebots/auth/desktop";
 import { confirmationCode } from "@rebots/auth/desktop-confirmation";
-import { deviceCode, session } from "@rebots/db/schema/auth";
-import { describe, expect, it } from "vitest";
+import { signedUpAt } from "@rebots/auth/new-account";
+import { deviceCode, session, user } from "@rebots/db/schema/auth";
+import { eq } from "drizzle-orm";
+import { describe, expect, it, vi } from "vitest";
 
 import { purgeSignInRecords } from "./sign-in-records";
 import { createTestRuntime } from "./test-support";
@@ -100,6 +102,26 @@ describe("desktop sign-in", () => {
     await expect(app("/get-session")).resolves.toMatchObject({
       json: { user: { email: EMAIL } },
     });
+  });
+
+  it("counts the sign-up for the browser's session, not again for the app's", async () => {
+    const { db, ask, allow, collect } = await setUp();
+    const request = await ask();
+    const confirmation = await allow(request.user_code);
+    // The time it takes to read the code and type it.
+    vi.useFakeTimers({ now: Date.now() + 5000, toFake: ["Date"] });
+    await collect(request.device_code, confirmation);
+    const signIns = await db
+      .select()
+      .from(session)
+      .innerJoin(user, eq(user.id, session.userId))
+      .orderBy(session.createdAt);
+    vi.useRealTimers();
+
+    expect(signIns.map(signedUpAt)).toStrictEqual([
+      signIns[0]?.user.createdAt.getTime(),
+      null,
+    ]);
   });
 
   it("doesn't sign in whoever sent the link around, even once it is allowed", async () => {

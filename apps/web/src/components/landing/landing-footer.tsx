@@ -6,8 +6,8 @@ import { cn } from "@rebots/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
 import type { ComponentProps, ReactNode } from "react";
 
+import { askAgain } from "@/analytics/posthog";
 import { Wordmark } from "@/components/brand/wordmark";
-import { askAboutCookies } from "@/lib/analytics";
 import { DESKTOP_OSES, OS_NAMES } from "@/lib/downloads";
 
 const FooterLink = (
@@ -141,7 +141,7 @@ export const LandingFooter = ({
               <li>
                 <FooterLink
                   render={<Link to="/privacy" hash="cookies" />}
-                  onClick={askAboutCookies}
+                  onClick={askAgain}
                 >
                   Cookies
                 </FooterLink>

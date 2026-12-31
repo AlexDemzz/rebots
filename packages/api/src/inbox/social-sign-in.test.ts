@@ -1,5 +1,6 @@
 import { createAuth } from "@rebots/auth";
 import type { AuthConfig } from "@rebots/auth";
+import { signedUpAt } from "@rebots/auth/new-account";
 import type { InboxDatabase } from "@rebots/db";
 import { account, session, user } from "@rebots/db/schema/auth";
 import { eq } from "drizzle-orm";
@@ -164,6 +165,31 @@ describe("sign in with Google", () => {
 
     expect(created).toMatchObject({ name: "New", image: null });
   });
+
+  it.each([
+    { email: "new@example.test", account: "new", isSignUp: true },
+    { email: OWNER, account: "a minute old", isSignUp: false },
+  ])(
+    "tells whether it made the account: $account",
+    async ({ email, isSignUp }) => {
+      const { db } = await signInThrough(
+        "google",
+        GOOGLE,
+        { sub: "google-6", email, email_verified: true, name: "Somebody" },
+        (database) =>
+          database
+            .update(user)
+            .set({ createdAt: new Date(Date.now() - 60_000) })
+            .where(eq(user.email, OWNER))
+      );
+      const [signIn] = await db
+        .select()
+        .from(session)
+        .innerJoin(user, eq(user.id, session.userId));
+
+      expect(signIn && signedUpAt(signIn) !== null).toBe(isSignUp);
+    }
+  );
 
   it("sends an email outside ALLOWED_EMAILS back to the sign-in page", async () => {
     const { db, location, hasSession } = await signInThrough(
