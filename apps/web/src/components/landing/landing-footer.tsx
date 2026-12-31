@@ -1,4 +1,5 @@
 import { SITE_REPO_URL } from "@rebots/api/repo-stars";
+import { INSTALL_PATH } from "@rebots/client/install";
 import { Button } from "@rebots/ui/components/button";
 import { Card, CardContent, CardFooter } from "@rebots/ui/components/card";
 import { cn } from "@rebots/ui/lib/utils";
@@ -69,6 +70,17 @@ export const LandingFooter = ({
                 <li>
                   <FooterLink render={<Link to="/connect" />}>
                     Connect your agents
+                  </FooterLink>
+                </li>
+                <li>
+                  <FooterLink
+                    render={({ children, ...props }) => (
+                      <a {...props} href={INSTALL_PATH}>
+                        {children}
+                      </a>
+                    )}
+                  >
+                    Install steps for bots
                   </FooterLink>
                 </li>
                 <li>
