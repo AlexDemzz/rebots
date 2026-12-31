@@ -96,16 +96,6 @@ const ConnectPage = () => {
           Then add this skill. It tells your bot when to use Re:bots:
         </p>
         <SkillBlock variant="outline" />
-        <p>
-          Re:bots is also{" "}
-          <a
-            href="https://glama.ai/mcp/connectors/app.rebots/rebots"
-            className="underline underline-offset-4"
-          >
-            listed on Glama
-          </a>
-          , a directory of MCP servers.
-        </p>
       </LegalSection>
       <LegalSection title="Try it">
         <p>Ask your bot one of these:</p>
