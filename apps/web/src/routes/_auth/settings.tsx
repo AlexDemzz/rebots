@@ -26,7 +26,7 @@ const SettingsPage = () => {
           )}
           <DesktopNotifications />
           <PhoneApps />
-          <UsageStatistics />
+          <UsageStatistics isDesktop={isDesktop} />
           <DeleteAccount />
         </div>
       </PaneScroller>

@@ -116,7 +116,7 @@ Every ask is a ticket: one question on its own slip, handed over a counter and s
 | Illustrations | none, except on split screens | riso cutouts |
 | Motion | instant or about 100ms | drawings loop in stop motion, controls take 100 to 150ms |
 
-Three pieces cross over. The cookie toast is drawn in the marketing register and can appear over the app. The pages outside the inbox (sign-in, consent, not found) are a `SplitScreen`: the content on the left follows the app column, and the right half is one full-bleed riso picture, the same in light and dark and hidden on a phone. Each page has its own picture, except the page that signs the desktop app in, which continues sign-in and keeps its picture. In the narrow column everything starts on the left edge and fills it: one button takes the whole width, two share it in halves, with the way out on the left. No row of links under them: an action that belongs to a value, such as changing the email, is a `link` in the sentence that shows it. The landing's sample inbox is real app UI inside a marketing frame, so its contents follow the app column.
+Three pieces cross over. The cookie toast is drawn in the marketing register and can appear over the app in a browser. The desktop app never asks: usage statistics are off there, with a switch in the settings. The pages outside the inbox (sign-in, consent, not found) are a `SplitScreen`: the content on the left follows the app column, and the right half is one full-bleed riso picture, the same in light and dark and hidden on a phone. Each page has its own picture, except the page that signs the desktop app in, which continues sign-in and keeps its picture. In the narrow column everything starts on the left edge and fills it: one button takes the whole width, two share it in halves, with the way out on the left. No row of links under them: an action that belongs to a value, such as changing the email, is a `link` in the sentence that shows it. The landing's sample inbox is real app UI inside a marketing frame, so its contents follow the app column.
 
 ## Colors
 
@@ -241,7 +241,7 @@ Start from a shadcn component in `packages/ui`. When no variant fits, add one to
 
 - **`brand`:** yellow with a hard shadow. The main action on paper.
 - **`ink`:** ink with yellow text. The main action on yellow.
-- **`brand-outline`:** white, yellow on hover. The quieter action, or two answers of equal weight. It has dark colors, because the cookie toast shows over the app.
+- **`brand-outline`:** white, yellow on hover. The quieter action, or two answers of equal weight. It has dark colors, because the cookie toast shows over the app in a browser.
 - **`brand-ghost`:** bare text, for header and footer links.
 - **`brand-link`:** semibold, underlined, ending with an arrow, for a link that stands alone in a page. On hover the underline thickens; a fill would stick out of the column. A link inside a sentence is a plain underline.
 - **`brand-caption`:** small and gray, underlined on hover with no fill, for a note under the main action that is also a link, such as "Free and open source".
