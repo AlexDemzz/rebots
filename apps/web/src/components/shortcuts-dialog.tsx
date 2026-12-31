@@ -39,7 +39,7 @@ const GROUPS: { title: string; shortcuts: Shortcut[] }[] = [
       { keys: ["E"], label: "Got it, or close" },
       { keys: ["H"], label: "Snooze" },
       { keys: ["D"], label: "Dismiss" },
-      { keys: ["O"], label: "Open where the bot asked" },
+      { keys: ["O"], label: "Open the link" },
       { keys: ["Z"], label: "Undo the last answer" },
     ],
   },

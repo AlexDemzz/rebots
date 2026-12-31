@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { initials, personName, relativeTime } from "./format";
+import { initials, openLabel, personName, relativeTime } from "./format";
 
 describe(initials, () => {
   it.each([
@@ -64,6 +64,33 @@ describe(relativeTime, () => {
           words.format(count * direction, unit)
         );
       }
+    }
+  );
+});
+
+describe(openLabel, () => {
+  it.each([
+    ["https://www.npmjs.com/package/left-pad?tab=readme", "Open npmjs.com"],
+    ["https://chat.example.com:8443/c/42", "Open chat.example.com:8443"],
+    // What stands before the @ is a name to sign in with, not the site.
+    ["https://bank.example@evil.example/login", "Open evil.example"],
+  ])("names the site of %s", (url, label) => {
+    expect(openLabel(url)).toBe(label);
+  });
+
+  it("keeps the end of a long host, which says whose site it is", () => {
+    const label = openLabel(
+      `https://accounts.bank.example.${"a".repeat(60)}.evil.example/`
+    );
+
+    expect(label).toMatch(/^Open ….*\.evil\.example$/u);
+    expect(label.length).toBeLessThanOrEqual(29);
+  });
+
+  it.each(["mailto:someone@example.com", "tel:+15550100", "not a link", ""])(
+    "names no site when there is none: %j",
+    (url) => {
+      expect(openLabel(url)).toBe("Open link");
     }
   );
 });

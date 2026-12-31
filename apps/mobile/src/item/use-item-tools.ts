@@ -3,7 +3,6 @@ import { useRouter } from "expo-router";
 
 import { isAnswerable } from "@/deck/swipes";
 import { useTriage } from "@/inbox/use-triage";
-import { openUrl } from "@/lib/open-url";
 import { useOpenItem } from "@/panes/use-open-item";
 
 import { useItem } from "./use-item";
@@ -17,13 +16,10 @@ export const useItemTools = (id: string) => {
     return null;
   }
   const item = detail.data;
-  const page = known.openUrl;
   return {
     item: known,
     /** An update is read or replied to, and never put off. */
     canPutOff: isAnswerable(known) && !known.series,
-    /** Missing when the bot gave no page. */
-    onOpen: page ? () => openUrl(page) : undefined,
     onSnooze: (until: Date | null) => {
       triage.snooze(known, until, known.snoozedUntil);
     },

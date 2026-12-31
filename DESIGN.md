@@ -288,9 +288,9 @@ Tell facts about an item apart by position, size and tone. A row of texts joined
 
 ### Item Detail
 
-In order: the item's bar, the question, the context, attached blocks, then the answers. Attached blocks sit straight on the surface, without a card around them. The answers are docked at the bottom of the pane at every size (`docked-actions`): a short question leaves the room above them, and a long one scrolls under them. The outcome of an answered item follows its content.
+In order: the item's bar, the question, the link, the context, attached blocks, then the answers. The link is the page the bot gave: a `secondary` button that names its site, "Open npmjs.com", in the same place on the web, in an open ask of the phone app and on a card. It comes before the context, so a long text never pushes it out of sight, and shows nowhere else. Attached blocks sit straight on the surface, without a card around them. The answers are docked at the bottom of the pane at every size (`docked-actions`): a short question leaves the room above them, and a long one scrolls under them. The outcome of an answered item follows its content.
 
-The bar (`ItemBar`) stays above the scrolling item: who asks (tile, bot and time), then a `Toolbar` with what can be done besides answering. Its tools are icons, with their names and keys in tooltips. "Open", which leads to the page the bot gave, keeps its word while there is room. Snooze is a moon with Zs (`IconMoonZzz`).
+The bar (`ItemBar`) stays above the scrolling item: who asks (tile, bot and time), then a `Toolbar` with what can be done besides answering. Its tools are icons, with their names and keys in tooltips. Snooze is a moon with Zs (`IconMoonZzz`).
 
 The answers are one `Ballot` (`packages/ui/src/components/ballot.tsx`): a full-width row each on a faint fill, starting with its key. The free reply is the last row, so it reads as one more answer and not as a second form. A deadline shows on the row it will pick. Only one thing is yellow: the key of the suggested answer, or the send button once a reply is written.
 

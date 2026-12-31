@@ -1,4 +1,9 @@
-import { relativeTime, shortTime, wakeLabel } from "@rebots/client/format";
+import {
+  openLabel,
+  relativeTime,
+  shortTime,
+  wakeLabel,
+} from "@rebots/client/format";
 import { READ_ANSWERS_MESSAGE } from "@rebots/client/install";
 import { TONE_CLASS, isReadUpdate, outcomeLine } from "@rebots/client/outcome";
 import { targetOf } from "@rebots/client/triage";
@@ -7,6 +12,7 @@ import type { ItemDetailData } from "@rebots/client/types";
 import { Button } from "@rebots/ui/components/button";
 import { Kbd } from "@rebots/ui/components/kbd";
 import { Skeleton } from "@rebots/ui/components/skeleton";
+import { IconArrowUpRight } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import type { Ref } from "react";
 
@@ -23,6 +29,31 @@ export const ItemDetailSkeleton = () => (
     <Skeleton className="h-3 w-2/3" />
   </div>
 );
+
+/** The page the bot gave with its item, by the name of its site. */
+const ItemLink = ({ url }: { url: string }) => {
+  const label = openLabel(url);
+  return (
+    <Button
+      variant="secondary"
+      className="my-1 h-9 max-w-full self-start md:h-8"
+      aria-keyshortcuts="O"
+      render={
+        <a
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          title={url}
+          aria-label={label}
+        />
+      }
+    >
+      <span className="truncate">{label}</span>
+      <IconArrowUpRight />
+      <Kbd>O</Kbd>
+    </Button>
+  );
+};
 
 const DeliveryDetail = ({
   item,
@@ -201,6 +232,8 @@ export const ItemDetail = ({
           ) : null}
         </header>
 
+        {/* Before the text, however long it is: a bot often tells the owner to open it. */}
+        {item.openUrl ? <ItemLink url={item.openUrl} /> : null}
         {item.body ? <MarkdownText text={item.body} /> : null}
       </div>
 

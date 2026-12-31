@@ -10,7 +10,6 @@ import type { ItemTools } from "./use-item-tools";
 export const ItemToolbar = ({
   item,
   canPutOff,
-  onOpen,
   onSnooze,
   onPickTime,
   onDismiss,
@@ -19,12 +18,6 @@ export const ItemToolbar = ({
   const { presets, latest } = snoozeOptions(item.expiresAt, now);
   return (
     <Stack.Toolbar placement="right">
-      <Stack.Toolbar.Button
-        accessibilityLabel={`Open in ${item.source.name}`}
-        icon="arrow.up.right"
-        hidden={!onOpen}
-        onPress={onOpen}
-      />
       <Stack.Toolbar.Menu
         accessibilityLabel="Snooze"
         icon="moon.zzz"

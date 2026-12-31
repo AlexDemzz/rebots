@@ -45,10 +45,12 @@ const Root = ({
 } & Pick<
   ButtonRootProps,
   | "accessibilityLabel"
+  | "accessibilityRole"
   | "hitSlop"
   | "isDisabled"
   | "isIconOnly"
   | "onPress"
+  | "onPressIn"
   | "testID"
 >) => {
   const reducedMotion = useReducedMotion();
