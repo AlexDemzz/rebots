@@ -6,6 +6,7 @@ import type { HostInstance } from "react-native";
 
 import { ItemBlocks } from "./blocks/item-blocks";
 import { MarkdownText } from "./blocks/markdown-text";
+import { ItemLink } from "./item-link";
 
 /** What a bot asks: the question, its context and the evidence. It brings no margin of its own. */
 export const ItemContent = ({
@@ -13,7 +14,7 @@ export const ItemContent = ({
   titleRef,
   onOpen,
 }: {
-  item: Pick<ItemDetailData, "title" | "status" | "snoozedUntil"> &
+  item: Pick<ItemDetailData, "title" | "status" | "snoozedUntil" | "openUrl"> &
     // Missing while only the list knows the item.
     Partial<Pick<ItemDetailData, "body" | "blocks">>;
   titleRef?: Ref<HostInstance>;
@@ -34,6 +35,8 @@ export const ItemContent = ({
           Snoozed until {wakeLabel(item.snoozedUntil)}
         </Text>
       ) : null}
+      {/* Before the text, however long it is: a bot often tells the owner to open it. */}
+      {item.openUrl ? <ItemLink url={item.openUrl} /> : null}
       {item.body ? <MarkdownText text={item.body} /> : null}
     </View>
     {item.blocks?.length ? (

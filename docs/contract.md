@@ -68,7 +68,7 @@ What `file_items` takes.
 | `allow_text` | boolean, default `true` | Free-text reply allowed. |
 | `default_action` | action id | Applied when `expires_at` passes without an answer, with no time to undo. Pick only one that leaves things as they are. Does nothing without `expires_at`. |
 | `expires_at` | ISO 8601 | Deadline, for an ask an outside event makes useless after that time. It holds even if the owner snoozed the item, which comes back about 15 minutes before. Without `default_action`, the item expires and the bot is told: by webhook, or in `list_answers`. Expired is not a yes. |
-| `open_url` | URL ≤ 2048 | The page or chat the ask is about. The item's toolbar shows it as "Open", with its host. |
+| `open_url` | URL ≤ 2048 | The page or chat the ask is about, `http` or `https`. It is a button between the title and the body, named after its site: "Open npmjs.com". So the body can say to open it, without giving the address again. |
 | `context` | any JSON ≤ 8 KB | Echoed back with the answer. |
 
 A title with two `?`, or a body or markdown block that lists several questions, is a `bundled_asks` error: file one item per ask.

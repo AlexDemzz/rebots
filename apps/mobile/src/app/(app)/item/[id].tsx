@@ -54,7 +54,7 @@ const ItemPage = () => {
               source={tools.item.source}
               bot={tools.item.bot}
               createdAt={tools.item.createdAt}
-              tools={(tools.canPutOff ? 2 : 0) + (tools.onOpen ? 1 : 0)}
+              tools={tools.canPutOff ? 2 : 0}
             />
           </Stack.Title>
           <ItemToolbar {...tools} />

@@ -112,6 +112,7 @@ export const DeckCard = ({
               title: item.title,
               status: "open",
               snoozedUntil: null,
+              openUrl: item.openUrl,
               body: detail?.body,
               blocks: detail?.blocks,
             }}

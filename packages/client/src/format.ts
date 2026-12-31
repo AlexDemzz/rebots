@@ -135,6 +135,30 @@ export const initials = (name: string): string => {
     : `${letters[0]?.toUpperCase()}${letters[1] ?? ""}`;
 };
 
+/** What fits on one line of a card, on a phone. */
+const LONGEST_HOST = 24;
+
+/** Where a link leads, or nothing for an address without a site, such as an email's. */
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).host.replace(/^www\./u, "");
+  } catch {
+    return "";
+  }
+};
+
+/** What the link of an item says. Its site is named, because it is rarely the bot's own platform. */
+export const openLabel = (url: string): string => {
+  const host = hostOf(url);
+  if (!host) {
+    return "Open link";
+  }
+  // The end is what says whose site it is: "accounts.bank.example.evil.example" is evil's.
+  return host.length > LONGEST_HOST
+    ? `Open …${host.slice(1 - LONGEST_HOST)}`
+    : `Open ${host}`;
+};
+
 /** What to call someone. Signing in with a code asks for no name, so it is read from their address. */
 export const personName = ({
   name,

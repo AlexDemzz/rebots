@@ -17,7 +17,6 @@ import {
 } from "@rebots/ui/components/toolbar";
 import { cn } from "@rebots/ui/lib/utils";
 import {
-  IconArrowUpRight,
   IconChevronDown,
   IconChevronUp,
   IconMoonZzz,
@@ -147,29 +146,10 @@ export const ItemBar = ({
             {shortTime(item.createdAt)}
           </time>
         </p>
-        {item.openUrl || canPutOff || position ? (
+        {canPutOff || position ? (
           <Toolbar aria-label="Item">
-            {item.openUrl ? (
-              <ToolbarButton
-                label={`Open ${new URL(item.openUrl).host}`}
-                shortcut="O"
-                size="sm"
-                render={
-                  <a
-                    href={item.openUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`Open ${new URL(item.openUrl).host}`}
-                  />
-                }
-              >
-                <span className="@max-md:hidden">Open</span>
-                <IconArrowUpRight data-icon="inline-end" />
-              </ToolbarButton>
-            ) : null}
             {canPutOff ? (
               <>
-                {item.openUrl ? <ToolbarSeparator /> : null}
                 <SnoozeMenu
                   item={item}
                   open={snoozeOpen}
@@ -190,7 +170,7 @@ export const ItemBar = ({
             ) : null}
             {position ? (
               <div className="flex items-center @max-[20rem]:hidden">
-                {item.openUrl || canPutOff ? <ToolbarSeparator /> : null}
+                {canPutOff ? <ToolbarSeparator /> : null}
                 <ToolbarButton
                   label="Previous item"
                   shortcut="K"
