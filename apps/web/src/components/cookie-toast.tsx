@@ -56,27 +56,18 @@ export const CookieToast = ({ posthogKey }: { posthogKey: string | null }) => {
     <div className="motion-safe:animate-in motion-safe:slide-in-from-bottom-4 motion-safe:fade-in fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 duration-300 ease-out sm:max-w-sm">
       <Card variant="hard" size="sm" aria-label="Cookies" render={<section />}>
         <CardContent>
-          <div className="flex items-center gap-3">
-            <img
-              src="/illustrations/icon-cookie.webp"
-              alt=""
-              width={48}
-              height={48}
-              className="size-12 flex-none object-contain"
-            />
-            <CardDescription render={<p />}>
-              {CURRENT[choice]}
-              Allow{" "}
-              <Link
-                to="/privacy"
-                hash="cookies"
-                className="underline underline-offset-4"
-              >
-                cookies for usage statistics
-              </Link>
-              ? They never show what you read or write.
-            </CardDescription>
-          </div>
+          <CardDescription render={<p />}>
+            {CURRENT[choice]}
+            Allow{" "}
+            <Link
+              to="/privacy"
+              hash="cookies"
+              className="underline underline-offset-4"
+            >
+              cookies for usage statistics
+            </Link>
+            ? They never show what you read or write.
+          </CardDescription>
         </CardContent>
         <CardFooter>
           <div className="flex gap-2">
