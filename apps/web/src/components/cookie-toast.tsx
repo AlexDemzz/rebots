@@ -79,7 +79,7 @@ export const CookieToast = ({ posthogKey }: { posthogKey: string | null }) => {
           </div>
         </CardContent>
         <CardFooter>
-          <div className="flex gap-3">
+          <div className="flex gap-2">
             <Button
               variant="brand-outline"
               onClick={() => answerConsent(false)}

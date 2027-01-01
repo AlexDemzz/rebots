@@ -113,8 +113,9 @@ const buttonVariants = cva(
       {
         variant: "brand-outline",
         size: "default",
-        // 32px to the eye, 44px to a finger. Keep 12px between two of them.
-        className: "relative before:absolute before:-inset-2",
+        // 32px high to the eye, 44px to a finger.
+        className:
+          "relative before:absolute before:-inset-x-1 before:-inset-y-2",
       },
       { variant: "link", className: "h-auto rounded-sm px-0 align-baseline" },
       { variant: "brand-ghost", className: "px-3" },

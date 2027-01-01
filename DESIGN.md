@@ -247,7 +247,7 @@ Start from a shadcn component in `packages/ui`. When no variant fits, add one to
 - **`brand-caption`:** small and gray, underlined on hover with no fill, for a note under the main action that is also a link, such as "Free and open source".
 - **`brand-segment`:** one part of a `ButtonGroup` with the variant `brand` or `ink`, which draws a single pill around its parts.
 
-Use size `2xl` in a page, and `xl` (44px, the smallest touch target) in a header or a card. The cookie toast has `default`: 32px to the eye, 44px to a finger, with 12px between the two answers. For a link, pass it through `render`.
+Use size `2xl` in a page, and `xl` (44px, the smallest touch target) in a header or a card. The cookie toast has `default`: 32px high to the eye, 44px to a finger. For a link, pass it through `render`.
 
 **The download is the main action of every marketing page.** `GetStartedActions` (`apps/web/src/components/landing/get-started-actions.tsx`) puts "Free and open source" under it, a small link to the GitHub repo. The link to the browser inbox is on `/download`. The download is a split button: "Download for" the detected system, and a menu with every build. Until the system is known it reads "Download" and links to `/download`, as the header's button always does. In a tight spot, use `PrimaryAction`.
 
