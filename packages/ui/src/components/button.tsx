@@ -110,6 +110,12 @@ const buttonVariants = cva(
       },
     },
     compoundVariants: [
+      {
+        variant: "brand-outline",
+        size: "default",
+        // 32px to the eye, 44px to a finger. Keep 12px between two of them.
+        className: "relative before:absolute before:-inset-2",
+      },
       { variant: "link", className: "h-auto rounded-sm px-0 align-baseline" },
       { variant: "brand-ghost", className: "px-3" },
       { variant: "brand-caption", className: "px-0" },
