@@ -85,7 +85,7 @@ function CardTitle({
       { "data-slot": "card-title" },
       {
         className: cn(
-          "font-heading text-base font-medium group-data-[variant=hard]/card:text-lg/tight group-data-[variant=hard]/card:font-semibold group-data-[variant=hard]/card:tracking-tight group-data-[variant=outline]/card:text-2xl/tight group-data-[variant=outline]/card:font-semibold group-data-[variant=outline]/card:tracking-tight",
+          "font-heading text-base font-medium group-data-[variant=outline]/card:text-2xl/tight group-data-[variant=outline]/card:font-semibold group-data-[variant=outline]/card:tracking-tight",
           className
         ),
       },

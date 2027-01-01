@@ -3,8 +3,8 @@ export const QUESTION_VERSION = 2;
 
 /** All the words of the question, and of its switch in the settings. The desktop app has only the switch. */
 export const COPY = {
-  title: "Can we count you?",
-  body: "Say yes and PostHog uses a cookie to see which pages and features you use, here and in your inbox, how long you stay and how far you scroll, and how you found us. Never what you write or read. Until you answer, it only counts pages. Say no and it counts nothing.",
+  question:
+    "Can we use cookies for usage statistics? Never what you read or write.",
   refuse: "No",
   allow: "Yes",
   settingsTitle: "Help improve Re:bots",

@@ -14,7 +14,7 @@ import type { UsageScope } from "./what-leaves";
 
 /**
  * Whether a browser counts its page views before an answer. False sends nothing until a yes; the
- * question and the privacy page then have to say so too.
+ * privacy page then has to say so too.
  */
 const COUNTS_BEFORE_ANSWER = true;
 
