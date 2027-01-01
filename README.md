@@ -52,6 +52,8 @@ pnpm --filter @rebots/api test    # domain tests on an in-memory SQLite
 pnpm exec ultracite check            # lint and format check
 ```
 
+In a fresh worktree, `check-types` needs `expo-env.d.ts` and `uniwind-types.d.ts`, which git ignores: copy them from another checkout.
+
 Alchemy needs a Cloudflare profile (`npx alchemy profile edit --add Cloudflare`, run from `packages/infra`). State lives in a dedicated `rebots-state` store on the account.
 
 After a schema change: `pnpm db:generate`. Alchemy applies migrations on dev and deploy. Dropping a column takes two deploys: stop reading it in one, drop it in the next. Applied migrations stay in the folder, or the next deploy fails.
@@ -81,8 +83,6 @@ Reviewers sign in to an account that has no mailbox. The app stores get `REVIEW_
 ## Phone notifications
 
 New items, wakes, applied defaults, expiries and failed deliveries reach the owner through the [Expo push service](https://docs.expo.dev/push-notifications/sending-notifications/) on every phone the mobile app registered with `devices.register`. The desktop app raises the system's own notifications from the inbox it polls, for as long as it runs. Its Settings say when macOS or Windows has them turned off, and open the system's page for it; Linux has no such setting to read. The per-minute job reads Expo's receipts and forgets phones that are gone. A push that fails is not sent again. It leaves a line that starts with `Push` in the server's log, with the kind of failure and the number of phones, but never the notification or a phone's token. There is nothing to configure: sending through Expo needs no access token unless "enhanced push security" is turned on for the Expo project, which this server does not support yet.
-
-In a fresh worktree, `check-types` needs `expo-env.d.ts` and `uniwind-types.d.ts`, which git ignores: copy them from another checkout.
 
 The app signs in with its URL scheme as its origin: `rebots://` is trusted everywhere, `rebots-dev://` (the development build) only by a server on `localhost`.
 
