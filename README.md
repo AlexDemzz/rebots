@@ -22,7 +22,7 @@ It exists because a bot that sends "1. … 2. … 3. …" in a chat gets two ans
 - **MCP in:** agents connect to the remote MCP server at `/mcp` with OAuth (Better Auth's MCP plugin). Its tools file, list and close items, and its instructions carry the rules. Bundled asks come back as an error that tells the agent to split them.
 - **Webhook out:** answers go back as a signed webhook (Standard Webhooks, Bearer or a secret URL), retried for about three days. Agents without a webhook pick them up with `list_answers`.
 - Deadlines with a default action close loops on their own.
-- **Found by agents:** `/llms.txt` says when to use Re:bots and how to connect, and so does the home page for a client that asks for `text/markdown`. `/install` is what a bot reads to connect itself; [llms-install.md](llms-install.md) is the same for Cline, whose marketplace reads it from this repo. `/openapi.json`, `/.well-known/api-catalog` and `/.well-known/mcp/server-card.json` describe the MCP server. They are built in `apps/web/src/agents` for the address they are read from, so change them with the contract.
+- **Found by agents:** `/llms.txt` says when to use Re:bots and how to connect, and so does the home page for a client that asks for `text/markdown`. `/install` is what a bot reads to connect itself; [llms-install.md](llms-install.md) is the same for Cline, whose marketplace reads it from this repo. `/openapi.json`, `/.well-known/api-catalog` and `/.well-known/mcp/server-card.json` describe the MCP server. They are built in `apps/web/src/agents` for the address they are read from, so change them with the contract. An unknown path answers JSON to `Accept: */*`. is-agentic.com scores production: after a change to the 404s, the home page or the MCP discovery, press "Rescan" on [its page for rebots.app](https://is-agentic.com/scan/rebots.app) once it is live.
 
 The full contract is in [docs/contract.md](docs/contract.md). The product research behind it is in [docs/benchmark](docs/benchmark/README.md).
 
@@ -54,7 +54,7 @@ pnpm exec ultracite check            # lint and format check
 
 Alchemy needs a Cloudflare profile (`npx alchemy profile edit --add Cloudflare`, run from `packages/infra`). State lives in a dedicated `rebots-state` store on the account.
 
-After a schema change: `pnpm db:generate`. Alchemy applies migrations on dev and deploy.
+After a schema change: `pnpm db:generate`. Alchemy applies migrations on dev and deploy. Dropping a column takes two deploys: stop reading it in one, drop it in the next. Applied migrations stay in the folder, or the next deploy fails.
 
 ## Deploy
 
@@ -64,6 +64,8 @@ Every push to `main` deploys the `prod` stage through Cloudflare Workers Builds,
 cd packages/infra && NODE_ENV=production npx alchemy deploy --stage prod --yes
 ```
 
+The deploy token can't edit zone rules or DNS, so a deploy that works with your own login can fail in CI. Keep such behavior in the Worker.
+
 `REBOTS_ENCRYPTION_KEY` (32+ characters, `openssl rand -base64 32`) encrypts the reply secrets stored in D1. Keep it stable: rotating it makes saved webhook secrets unreadable. `BETTER_AUTH_SECRET` only signs sessions, so rotating it just logs everyone out. For private self-hosted deployments, set `ALLOWED_EMAILS` to a comma-separated list of emails allowed to sign in. `DOWNLOADS_URL` is where the desktop builds are published; `prod` defaults to `https://downloads.rebots.app` (see [Desktop](#desktop)). `/download/<os>/latest` (`macos`, `windows` or `linux`, with `?arch=x64` for an Intel Mac) redirects to the build’s file under it, or to `/download` while it is unset. `REBOTS_GITHUB_TOKEN` (optional, a fine-grained token with read access to the repo) lets the landing header read the repo’s star count; without it the count uses GitHub’s anonymous limit, and a private repo shows the GitHub link without a count.
 
 ## Sign-in
@@ -72,11 +74,15 @@ There are no passwords. People continue with Google or Apple, or enter their ema
 
 **Google and Apple** each show up on the sign-in page once their credentials are set (`apps/web/.env.schema` lists them). A sign-in whose verified email already has an account opens that account. Settings connects and disconnects them, whatever their address, within a day of signing in. Disconnecting Apple or deleting the account also revokes Apple's token. The iOS app signs in with Apple's own sheet, so it sends the sheet's code to `/api/auth/apple/grant` for the server to have a token to revoke; `APPLE_APP_BUNDLE_IDS` lists the apps it is taken from. The one link that has to stay is Apple's when it forwards the account's mail. On rebots.app the public ids are in `packages/infra/alchemy.run.ts`, and `GOOGLE_CLIENT_SECRET` and `APPLE_PRIVATE_KEY` are build secrets. The Google client also accepts `http://localhost:3001`; Apple refuses localhost, so test it on a public address. Apple asks for a secret signed with the key, which the server makes itself: nothing expires. For people who hide their email, `mail.rebots.app` and `cf-bounce.mail.rebots.app`, the envelope sender whose SPF Apple checks, are registered with Apple's private relay. Google refuses to sign anyone in inside an app's window, so the desktop app opens `/desktop-sign-in` in the browser, which goes straight to the one that was picked, even if it is already signed in to Re:bots. Once the person allows it there, the browser shows a code to type in the app, which then gets the session (OAuth's device flow, `components/desktop-sign-in.tsx`). Anyone can start a request and send its link around: the code, which only the browser that allowed it shows, is what keeps them out. It needs nothing from the Electron side but opening links in the browser. Connecting an account from the desktop app's Settings opens those of the browser.
 
+Phones sign in with native ID tokens only, because on Android another app can claim `rebots://`. The `google-site-verification` TXT record of the apex domain stays: Google's brand verification depends on it.
+
 Reviewers sign in to an account that has no mailbox. The app stores get `REVIEW_EMAIL`, which signs in with the fixed code of `REVIEW_CODE` (6 digits). OpenAI's form only takes a password: `MCP_REVIEW_EMAIL` signs in with `MCP_REVIEW_PASSWORD` (16 characters or more), which the sign-in page asks for once that address is typed. Neither gets an email. Leave them unset otherwise, and keep only sample data in both accounts. `node scripts/seed-mcp-review.mjs` puts some in OpenAI's, with something for each MCP tool to act on.
 
 ## Phone notifications
 
 New items, wakes, applied defaults, expiries and failed deliveries reach the owner through the [Expo push service](https://docs.expo.dev/push-notifications/sending-notifications/) on every phone the mobile app registered with `devices.register`. The desktop app raises the system's own notifications from the inbox it polls, for as long as it runs. Its Settings say when macOS or Windows has them turned off, and open the system's page for it; Linux has no such setting to read. The per-minute job reads Expo's receipts and forgets phones that are gone. A push that fails is not sent again. It leaves a line that starts with `Push` in the server's log, with the kind of failure and the number of phones, but never the notification or a phone's token. There is nothing to configure: sending through Expo needs no access token unless "enhanced push security" is turned on for the Expo project, which this server does not support yet.
+
+In a fresh worktree, `check-types` needs `expo-env.d.ts` and `uniwind-types.d.ts`, which git ignores: copy them from another checkout.
 
 The app signs in with its URL scheme as its origin: `rebots://` is trusted everywhere, `rebots-dev://` (the development build) only by a server on `localhost`.
 
@@ -96,8 +102,12 @@ The app looks for a new version when it starts and every 4 hours, and downloads 
 To publish a version, set it in `apps/desktop/package.json`, merge, then push the matching tag:
 
 ```sh
-git tag desktop-v0.3.0 && git push origin desktop-v0.3.0
+git tag -m "Desktop 0.3.0" desktop-v0.3.0 && git push origin desktop-v0.3.0
 ```
+
+Release tags are signed, so they need a message. When no macOS runner comes, `gh run rerun <id> --failed` keeps the other builds.
+
+Test an update before publishing it: serve the new files on port 4443 and run the last published app against them with `--host-resolver-rules="MAP downloads.rebots.app:443 127.0.0.1:4443" --ignore-certificate-errors --user-data-dir=<temp>`.
 
 `.github/workflows/desktop.yml` builds on macOS, Windows and Linux, checks that each packaged app starts, uploads the files to the `rebots-downloads` R2 bucket (served at `downloads.rebots.app`) and keeps a copy in the repo’s releases. The `latest*.yml` files uploaded last are what installed apps read to find the new version. The secrets below are in the `desktop-release` environment of the repo, which only a `desktop-v*` tag can read. The upload needs `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`, from an R2 API token with Object Read & Write on that bucket. The Windows build is not signed, so SmartScreen warns on the first launch; the install steps on `/download/windows` say how to go on.
 
