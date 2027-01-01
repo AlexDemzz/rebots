@@ -21,8 +21,8 @@ import { getDesktopBridge } from "@/lib/desktop";
 
 const CURRENT = {
   pending: "",
-  granted: "You said yes. ",
-  denied: "You said no. ",
+  granted: "Statistics are on. ",
+  denied: "Statistics are off. ",
 };
 
 /**
@@ -66,14 +66,15 @@ export const CookieToast = ({ posthogKey }: { posthogKey: string | null }) => {
             />
             <CardDescription render={<p />}>
               {CURRENT[choice]}
-              {COPY.question}{" "}
+              Allow{" "}
               <Link
                 to="/privacy"
                 hash="cookies"
                 className="underline underline-offset-4"
               >
-                Details
+                cookies for usage statistics
               </Link>
+              ? They never show what you read or write.
             </CardDescription>
           </div>
         </CardContent>

@@ -42,7 +42,7 @@ describe("the question about usage statistics", () => {
   it("is asked in a browser", async () => {
     await openPage();
 
-    expect(screen.queryByRole("button", { name: "Yes" })).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "Allow" })).not.toBeNull();
   });
 
   it("is never asked in the desktop app", async () => {
