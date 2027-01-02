@@ -243,7 +243,7 @@ Buttons are the exception: `shadow-raised` is the calm version of the marketing 
 
 **The radius scale is custom.** `rounded-2xl` is 8px here, half of Tailwind's default, so read the scale above before you pick a class.
 
-- **App:** key caps `lg`, menu items `xl`, controls, menus, rows and nav items `2xl`, toolbars `3xl`, notices a pill, the sheet, cards, fields, text to copy and dialogs `4xl`. A tile, for a logo or an icon, grows its corners with its size, about a fifth of it: `md` at 18px, `xl` at 28px, `2xl` at 36 and 40px.
+- **App:** key caps `lg`, menu items `xl`, controls, menus, rows and nav items `2xl`, toolbars `3xl`, notices a pill, the sheet, cards, fields, text to copy and dialogs `4xl`. A card of rows (`ItemGroup`, and an `Item` that is a card) takes `squircle-4xl` instead: the continuous corners of iOS, as round to the eye as `rounded-4xl`, which is what a browser without `corner-shape` shows. A tile, for a logo or an icon, grows its corners with its size, about a fifth of it: `md` at 18px, `xl` at 28px, `2xl` at 36 and 40px.
 - **Marketing:** controls and their hover fills are pills (`full`). The cookie toast and the footer ticket use `xl`; the inbox preview uses `window`, the sheet's radius plus the gap and the frame around it, so the two curves are concentric; download cards and menus use `3xl`.
 - **Tickets:** paper with notches bitten out of its edges, made with the `Card` variants `torn` (printed out of register) and `ticket` (with a perforated stub).
 

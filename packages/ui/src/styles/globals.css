@@ -303,6 +303,18 @@
   );
 }
 
+/* The corners of iOS, for a card of rows: the curve starts 1.528 times further than a circle's and
+   goes through the same middle, so it looks as round as `rounded-*` of the same size. Where
+   `corner-shape` is unknown, it is that circle. */
+@utility squircle-* {
+  border-radius: --value(--radius-*);
+
+  @supports (corner-shape: squircle) {
+    border-radius: calc(--value(--radius-*) * 1.528);
+    corner-shape: superellipse(1.7);
+  }
+}
+
 /* Text on a brand-yellow surface, in light and dark: ink, and the tones that fail AA on yellow darkened. */
 @utility on-brand {
   color: var(--brand-foreground);
