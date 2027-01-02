@@ -161,9 +161,9 @@ const ConnectPage = () => {
             is it?”. Its questions are still there.
           </li>
           <li>
-            <strong>You want to disconnect:</strong> open it under “Sources” in
-            Re:bots. “Disconnect” beside one bot cuts it off and keeps what it
-            filed. “Delete” erases that too.
+            <strong>You want to disconnect:</strong> open it under “All bots” in
+            Re:bots, or “Sources” in the phone app. “Disconnect” beside one bot
+            cuts it off and keeps what it filed. “Delete” erases that too.
           </li>
         </LegalList>
         <p>

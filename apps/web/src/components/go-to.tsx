@@ -10,7 +10,7 @@ import {
 } from "@rebots/ui/components/command";
 import {
   IconKeyboard,
-  IconPlug,
+  IconLayoutGrid,
   IconPlus,
   IconSettings,
 } from "@tabler/icons-react";
@@ -53,10 +53,10 @@ export const GoTo = () => {
       open={open}
       onOpenChange={setOpen}
       title="Go to"
-      description="Search the views, the sources and the pages."
+      description="Search the views, the bots and the pages."
     >
       <Command>
-        <CommandInput placeholder="Go to a view, a source or a page…" />
+        <CommandInput placeholder="Go to a view, a bot or a page…" />
         <CommandList>
           <CommandEmpty>Nothing by that name.</CommandEmpty>
           <CommandGroup heading="Views">
@@ -76,7 +76,7 @@ export const GoTo = () => {
             ))}
           </CommandGroup>
           {sources.data?.length ? (
-            <CommandGroup heading="Sources">
+            <CommandGroup heading="Bots">
               {sources.data.map((source) => (
                 <CommandItem
                   key={source.id}
@@ -96,13 +96,13 @@ export const GoTo = () => {
           ) : null}
           <CommandGroup heading="Pages">
             <CommandItem
-              label="Manage sources"
+              label="All bots"
               onSelect={choose(() => navigate({ to: "/sources" }))}
             >
               <NavIcon>
-                <IconPlug />
+                <IconLayoutGrid />
               </NavIcon>
-              Manage sources
+              All bots
             </CommandItem>
             <CommandItem label="Connect a bot" onSelect={choose(openConnect)}>
               <NavIcon>

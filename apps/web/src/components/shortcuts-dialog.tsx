@@ -46,9 +46,9 @@ const GROUPS: { title: string; shortcuts: Shortcut[] }[] = [
   {
     title: "Go to",
     shortcuts: [
-      { keys: [MOD, "K"], label: "Search every view, source and page" },
+      { keys: [MOD, "K"], label: "Search every view, bot and page" },
       { keys: ["G", "I"], label: "Inbox" },
-      { keys: ["G", "S"], label: "Sources" },
+      { keys: ["G", "S"], label: "All bots" },
       { keys: ["G", ","], label: "Settings" },
       { keys: [MOD, "B"], label: "Show or hide the sidebar" },
       { keys: ["?"], label: "This list" },

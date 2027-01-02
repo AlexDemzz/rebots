@@ -131,7 +131,7 @@ const SourcesPage = () => {
   return (
     <>
       <PageHeader>
-        <PageTitle>Sources</PageTitle>
+        <PageTitle>Bots</PageTitle>
         <Button size="sm" className="ms-auto" onClick={openConnect}>
           <IconPlus data-icon="inline-start" />
           Connect a bot

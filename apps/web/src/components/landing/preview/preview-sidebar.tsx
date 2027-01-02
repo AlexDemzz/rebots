@@ -2,13 +2,19 @@ import { Avatar, AvatarFallback } from "@rebots/ui/components/avatar";
 import { Button } from "@rebots/ui/components/button";
 import {
   SidebarGroup,
+  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuBadge,
   SidebarMenuItem,
   sidebarMenuButtonVariants,
 } from "@rebots/ui/components/sidebar";
 import { cn } from "@rebots/ui/lib/utils";
-import { IconLayoutSidebar, IconSettings } from "@tabler/icons-react";
+import {
+  IconLayoutGrid,
+  IconLayoutSidebar,
+  IconPlus,
+  IconSelector,
+} from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
 import { Wordmark } from "@/components/brand/wordmark";
@@ -29,7 +35,7 @@ export const PreviewSidebarToggle = ({
   <Button
     variant="ghost-muted"
     size="icon-sm"
-    aria-label="Toggle Sidebar"
+    aria-label="Toggle sidebar"
     onClick={onToggle}
   >
     <IconLayoutSidebar />
@@ -66,15 +72,15 @@ export const PreviewSidebar = ({
   onToggle: () => void;
 }) => (
   <div className="bg-sidebar hidden w-48 flex-none flex-col pt-2 @4xl:flex">
-    <div className="flex h-12 flex-none items-center justify-between ps-4 pe-2.25">
+    <div className="flex h-12 flex-none items-center justify-between ps-4 pe-2">
       <Wordmark className="text-xl" />
       <PreviewSidebarToggle onToggle={onToggle} />
     </div>
     <div
       aria-hidden
-      className="pointer-events-none flex min-h-0 flex-1 flex-col gap-2 overflow-hidden"
+      className="pointer-events-none -mt-1 flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <SidebarGroup>
+      <SidebarGroup variant="inset">
         <SidebarMenu>
           {VIEWS.map(({ view, label, icon: Icon }) => (
             <Row
@@ -90,7 +96,11 @@ export const PreviewSidebar = ({
           ))}
         </SidebarMenu>
       </SidebarGroup>
-      <SidebarGroup>
+      <div className="mt-2 flex flex-none items-center justify-between ps-2 pe-3.5">
+        <SidebarGroupLabel variant="muted">Bots</SidebarGroupLabel>
+        <IconPlus className="text-muted-foreground size-4" />
+      </div>
+      <SidebarGroup variant="inset" className="-mt-1">
         <SidebarMenu>
           {SAMPLE_SOURCES.map((source) => {
             const open = state.items.filter(
@@ -103,19 +113,25 @@ export const PreviewSidebar = ({
               </Row>
             );
           })}
-        </SidebarMenu>
-      </SidebarGroup>
-      <div className="mt-auto mb-2 flex h-12 flex-none items-center px-1">
-        <SidebarMenu className="flex-row">
           <Row>
-            <Avatar size="sm">
-              <AvatarFallback>SR</AvatarFallback>
-            </Avatar>
-            <span className="text-foreground">Sam Rivera</span>
+            <NavIcon>
+              <IconLayoutGrid />
+            </NavIcon>
+            <span>All bots</span>
           </Row>
         </SidebarMenu>
-        <IconSettings className="text-muted-foreground mx-3 size-4 flex-none" />
-      </div>
+      </SidebarGroup>
+      <SidebarGroup variant="inset" className="mt-auto mb-3">
+        <SidebarMenu>
+          <Row>
+            <Avatar size="xs">
+              <AvatarFallback>SR</AvatarFallback>
+            </Avatar>
+            <span className="me-auto">Sam Rivera</span>
+            <IconSelector className="-me-0.5" />
+          </Row>
+        </SidebarMenu>
+      </SidebarGroup>
     </div>
   </div>
 );

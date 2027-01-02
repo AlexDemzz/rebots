@@ -17,6 +17,7 @@ import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
+  SidebarGroupLabel,
   SidebarInset,
   SidebarMenu,
   SidebarMenuAction,
@@ -33,7 +34,13 @@ import {
   TooltipTrigger,
 } from "@rebots/ui/components/tooltip";
 import { cn } from "@rebots/ui/lib/utils";
-import { IconPlus, IconSearch, IconSettings } from "@tabler/icons-react";
+import {
+  IconLayoutGrid,
+  IconPlus,
+  IconSearch,
+  IconSelector,
+  IconSettings,
+} from "@tabler/icons-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
@@ -67,76 +74,60 @@ const useWindowBadge = (count: number | undefined) => {
   }, [count]);
 };
 
-const HomeLink = ({ className }: { className?: string }) => (
-  <Link
-    to="/inbox"
-    search={{ view: "needs" }}
-    aria-label="Re:bots, inbox"
-    className={cn(
-      "outline-ring flex items-center rounded-md outline-offset-4 focus-visible:outline-2",
-      className
-    )}
-  >
-    <Wordmark className="text-xl" />
-  </Link>
-);
-
-const AccountMenu = () => {
-  const { name } = useAccount();
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <SidebarMenuButton variant="muted" aria-label={`Account, ${name}`} />
-        }
-      >
-        <Avatar aria-hidden size="sm">
-          <AvatarFallback>{initials(name)}</AvatarFallback>
-        </Avatar>
-        <span className="text-foreground">{name}</span>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" className="w-60">
-        <AccountMenuItems>
-          <DropdownMenuItem render={<Link to="/sources" />}>
-            Manage sources
-          </DropdownMenuItem>
-        </AccountMenuItems>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-};
-
-/** Who is signed in, and the settings: one line that stands as far from the bottom as the top bar does from the top. */
-const AccountBar = () => (
-  <div className="mb-2 flex h-12 flex-none items-center px-1">
-    <SidebarMenu className="flex-row">
-      <SidebarMenuItem className="min-w-0 flex-1">
-        <AccountMenu />
-      </SidebarMenuItem>
-      <SidebarMenuItem className="me-1 flex-none">
-        <Tooltip delay={400}>
-          <TooltipTrigger
-            render={
-              <SidebarMenuButton
-                variant="muted"
-                size="icon"
-                aria-label="Settings"
-                render={<Link to="/settings" activeProps={ACTIVE} />}
-              />
-            }
-          >
-            <IconSettings aria-hidden />
-          </TooltipTrigger>
-          <TooltipContent>Settings</TooltipContent>
-        </Tooltip>
-      </SidebarMenuItem>
-    </SidebarMenu>
+/** The logo, where the macOS app's own window buttons don't already stand: beside them it has no room left, and no width here. */
+const HomeLink = () => (
+  <div className="@container/logo me-auto w-full max-w-[max(0px,7rem-env(titlebar-area-x,0px)*99)]">
+    <Link
+      to="/inbox"
+      search={{ view: "needs" }}
+      aria-label="Re:bots, inbox"
+      className="outline-ring flex min-h-7 w-fit items-center rounded-md outline-offset-4 focus-visible:outline-2 @max-[1rem]/logo:hidden"
+    >
+      <Wordmark className="text-xl" />
+    </Link>
   </div>
 );
 
+/** Who is signed in, as one more row, as far from the bottom as the top bar is from the top. Its menu holds the settings. */
+const AccountBar = () => {
+  const { name } = useAccount();
+  return (
+    <SidebarGroup variant="inset" className="mt-1 mb-3 flex-none">
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <SidebarMenuButton
+                  variant="muted"
+                  aria-label={`${name}, account and settings`}
+                />
+              }
+            >
+              <Avatar aria-hidden size="xs">
+                <AvatarFallback>{initials(name)}</AvatarFallback>
+              </Avatar>
+              <span className="me-auto truncate">{name}</span>
+              {/* Centred under the other icons at the end of a line. */}
+              <IconSelector aria-hidden className="-me-0.5" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" className="w-56">
+              <AccountMenuItems>
+                <DropdownMenuItem render={<Link to="/settings" />}>
+                  Settings
+                </DropdownMenuItem>
+              </AccountMenuItems>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    </SidebarGroup>
+  );
+};
+
 const ViewsNav = ({ counts }: { counts: InboxCounts | undefined }) => (
-  <nav aria-label="Inbox">
-    <SidebarGroup>
+  <nav aria-label="Inbox" className="-mt-1 flex-none">
+    <SidebarGroup variant="inset">
       <SidebarMenu>
         {VIEWS.map(({ view, label, icon: Icon }) => {
           const count = shownCount(counts, view);
@@ -171,33 +162,99 @@ const ViewsNav = ({ counts }: { counts: InboxCounts | undefined }) => (
   </nav>
 );
 
-const SourcesNav = ({ counts }: { counts: InboxCounts | undefined }) => {
+const BotsHeading = () => (
+  <div className="flex flex-none items-center justify-between ps-2 pe-2.5">
+    <SidebarGroupLabel variant="muted">Bots</SidebarGroupLabel>
+    <Tooltip delay={400}>
+      <TooltipTrigger
+        render={
+          <Button
+            variant="ghost-muted"
+            size="icon-xs"
+            aria-label="Connect a bot"
+            onClick={openConnect}
+          />
+        }
+      >
+        <IconPlus aria-hidden className="size-4" />
+      </TooltipTrigger>
+      <TooltipContent>Connect a bot</TooltipContent>
+    </Tooltip>
+  </div>
+);
+
+/** The page that tells how each bot is doing. */
+const AllBots = () => (
+  <SidebarMenuItem>
+    <SidebarMenuButton
+      variant="muted"
+      render={
+        <Link
+          to="/sources"
+          activeOptions={{ exact: true }}
+          activeProps={ACTIVE}
+        />
+      }
+    >
+      <NavIcon>
+        <IconLayoutGrid />
+      </NavIcon>
+      <span>All bots</span>
+    </SidebarMenuButton>
+  </SidebarMenuItem>
+);
+
+/** Nothing to manage yet: the one thing to do is a row, in words. */
+const NoBots = () => (
+  <>
+    <SidebarGroupLabel variant="muted" className="mx-2">
+      Bots
+    </SidebarGroupLabel>
+    <SidebarGroup variant="inset" className="-mt-1">
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton variant="muted" onClick={openConnect}>
+            <NavIcon>
+              <IconPlus />
+            </NavIcon>
+            <span>Connect a bot</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    </SidebarGroup>
+  </>
+);
+
+/** The bots scroll alone, so the views stay in reach whatever their number. */
+const BotsNav = ({ counts }: { counts: InboxCounts | undefined }) => {
   const trpc = useTRPC();
   const sources = useQuery({
     ...trpc.sources.list.queryOptions(),
     refetchInterval: 15_000,
   });
   return (
-    <nav aria-label="Sources">
-      <SidebarGroup>
-        <SidebarMenu>
-          {sources.data?.map((source) => (
-            <SourceNavItem
-              key={source.id}
-              source={source}
-              count={counts?.bySource[source.id]?.needs}
-            />
-          ))}
-          <SidebarMenuItem>
-            <SidebarMenuButton variant="muted" onClick={openConnect}>
-              <NavIcon>
-                <IconPlus />
-              </NavIcon>
-              <span>Connect a bot</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarGroup>
+    <nav aria-label="Bots" className="mt-2 flex min-h-0 flex-1 flex-col">
+      {sources.data?.length === 0 ? (
+        <NoBots />
+      ) : (
+        <>
+          <BotsHeading />
+          <SidebarContent className="-mt-1 scroll-py-8">
+            <SidebarGroup variant="inset">
+              <SidebarMenu>
+                {sources.data?.map((source) => (
+                  <SourceNavItem
+                    key={source.id}
+                    source={source}
+                    count={counts?.bySource[source.id]?.needs}
+                  />
+                ))}
+                {sources.data ? <AllBots /> : null}
+              </SidebarMenu>
+            </SidebarGroup>
+          </SidebarContent>
+        </>
+      )}
     </nav>
   );
 };
@@ -244,8 +301,8 @@ const SourceNavItem = ({
 const AppSidebar = ({ counts }: { counts: InboxCounts | undefined }) => (
   <Sidebar collapsible="none" className="w-full">
     {/* The logo starts where the logos below it do, and the last button ends where the counts do. */}
-    <div className="window-bar mt-2 flex h-12 flex-none items-center pe-2.25">
-      <HomeLink className="me-auto min-h-7" />
+    <div className="window-bar mt-2 flex h-12 flex-none items-center pe-2">
+      <HomeLink />
       <Button
         variant="ghost-muted"
         size="icon-sm"
@@ -258,10 +315,8 @@ const AppSidebar = ({ counts }: { counts: InboxCounts | undefined }) => (
       <SidebarTrigger />
     </div>
 
-    <SidebarContent>
-      <ViewsNav counts={counts} />
-      <SourcesNav counts={counts} />
-    </SidebarContent>
+    <ViewsNav counts={counts} />
+    <BotsNav counts={counts} />
 
     <UpdateButton />
     <AccountBar />

@@ -272,7 +272,7 @@ function SidebarTrigger({
       {...props}
     >
       <IconLayoutSidebar />
-      <span className="sr-only">Toggle Sidebar</span>
+      <span className="sr-only">Toggle sidebar</span>
     </Button>
   );
 }
@@ -284,10 +284,10 @@ function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
     <button
       data-sidebar="rail"
       data-slot="sidebar-rail"
-      aria-label="Toggle Sidebar"
+      aria-label="Toggle sidebar"
       tabIndex={-1}
       onClick={toggleSidebar}
-      title="Toggle Sidebar"
+      title="Toggle sidebar"
       className={cn(
         "hover:after:bg-sidebar-border absolute inset-y-0 z-20 hidden w-4 transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
         "in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize",
@@ -382,34 +382,60 @@ function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function SidebarGroup({ className, ...props }: React.ComponentProps<"div">) {
+const sidebarGroupVariants = cva("relative flex w-full min-w-0 flex-col", {
+  variants: {
+    variant: {
+      default: "p-1",
+      /** The current row as far from the sidebar's edge as the sheet is from the window's. */
+      inset: "px-2 py-1",
+    },
+  },
+  defaultVariants: { variant: "default" },
+});
+
+function SidebarGroup({
+  className,
+  variant = "default",
+  ...props
+}: React.ComponentProps<"div"> & VariantProps<typeof sidebarGroupVariants>) {
   return (
     <div
       data-slot="sidebar-group"
       data-sidebar="group"
-      className={cn("relative flex w-full min-w-0 flex-col p-1", className)}
+      data-variant={variant}
+      className={cn(sidebarGroupVariants({ variant }), className)}
       {...props}
     />
   );
 }
 
+const sidebarGroupLabelVariants = cva(
+  "ring-sidebar-ring flex h-8 shrink-0 items-center rounded-xl text-xs font-medium outline-hidden transition-[margin,opacity] duration-200 ease-linear group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0 focus-visible:ring-3 [&>svg]:size-4 [&>svg]:shrink-0",
+  {
+    variants: {
+      variant: {
+        default: "text-sidebar-foreground/70 px-3",
+        /** In the gray of the rows below, on their icons' edge. */
+        muted: "text-muted-foreground px-2",
+      },
+    },
+    defaultVariants: { variant: "default" },
+  }
+);
+
 function SidebarGroupLabel({
   className,
+  variant = "default",
   render,
   ...props
 }: React.ComponentProps<"div"> & {
   render?: RenderProp;
-} & React.ComponentProps<"div">) {
+} & VariantProps<typeof sidebarGroupLabelVariants>) {
   return renderElement(
     "div",
     mergeProps(
       { "data-slot": "sidebar-group-label", "data-sidebar": "group-label" },
-      {
-        className: cn(
-          "text-sidebar-foreground/70 ring-sidebar-ring flex h-8 shrink-0 items-center rounded-xl px-3 text-xs font-medium outline-hidden transition-[margin,opacity] duration-200 ease-linear group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0 focus-visible:ring-3 [&>svg]:size-4 [&>svg]:shrink-0",
-          className
-        ),
-      },
+      { className: cn(sidebarGroupLabelVariants({ variant }), className) },
       props
     ),
     render
@@ -483,15 +509,13 @@ const sidebarMenuButtonVariants = cva(
         default: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
         /** Quiet until hovered or current, with every row's content on one left edge. A hover is fainter than the current row. */
         muted:
-          "text-muted-foreground not-data-active:fine-hover:bg-sidebar-accent/50 aria-expanded:bg-sidebar-accent/50 rounded-2xl px-3 has-[>svg:first-child]:pl-3 has-[>svg:last-child]:pr-3 data-active:font-normal [@media(hover:none)]:group-has-data-[sidebar=menu-badge]/menu-item:group-has-data-[sidebar=menu-action]/menu-item:pr-16!",
+          "text-muted-foreground not-data-active:fine-hover:bg-sidebar-accent/50 aria-expanded:bg-sidebar-accent/50 rounded-2xl px-2 group-has-data-[sidebar=menu-action]/menu-item:pr-9 group-has-data-[sidebar=menu-badge]/menu-item:pr-9 has-[>svg:first-child]:pl-2 has-[>svg:last-child]:pr-2 data-active:font-normal [@media(hover:none)]:group-has-data-[sidebar=menu-badge]/menu-item:group-has-data-[sidebar=menu-action]/menu-item:pr-16!",
         outline:
           "bg-background hover:bg-sidebar-accent hover:text-sidebar-accent-foreground shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:shadow-[0_0_0_1px_hsl(var(--sidebar-accent))]",
       },
       size: {
         default: "h-8 text-sm",
         sm: "h-7 text-xs",
-        /** A square around an icon alone. */
-        icon: "size-8 flex-none justify-center p-0 has-[>svg:first-child]:pl-0 has-[>svg:last-child]:pr-0",
         lg: "h-12 px-3 text-sm group-data-[collapsible=icon]:p-0!",
       },
     },
@@ -580,7 +604,7 @@ function SidebarMenuAction({
       { "data-slot": "sidebar-menu-action", "data-sidebar": "menu-action" },
       {
         className: cn(
-          "text-muted-foreground ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground absolute top-1.5 right-2.5 flex aspect-square w-5 items-center justify-center rounded-xl p-0 outline-hidden transition-transform group-data-[collapsible=icon]:hidden peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-2.5 peer-data-[size=sm]/menu-button:top-1 after:absolute after:-inset-2 focus-visible:ring-3 md:after:hidden [&>svg]:size-4 [&>svg]:shrink-0",
+          "text-muted-foreground ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground absolute top-1.5 right-1 flex aspect-square w-5 items-center justify-center rounded-xl p-0 outline-hidden transition-transform group-data-[collapsible=icon]:hidden peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-2.5 peer-data-[size=sm]/menu-button:top-1 after:absolute after:-inset-2 focus-visible:ring-3 md:after:hidden [&>svg]:size-4 [&>svg]:shrink-0",
           showOnHover &&
             "peer-data-active/menu-button:text-sidebar-accent-foreground group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 aria-expanded:opacity-100 md:opacity-0 [@media(hover:none)]:opacity-100",
           className
@@ -605,9 +629,9 @@ function SidebarMenuBadge({
       data-slot="sidebar-menu-badge"
       data-sidebar="menu-badge"
       className={cn(
-        "text-muted-foreground peer-hover/menu-button:text-sidebar-accent-foreground peer-data-active/menu-button:text-sidebar-accent-foreground pointer-events-none absolute right-3 flex h-5 items-center justify-end text-xs tabular-nums select-none group-data-[collapsible=icon]:hidden peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-2.5 peer-data-[size=sm]/menu-button:top-1",
+        "text-muted-foreground peer-hover/menu-button:text-sidebar-accent-foreground peer-data-active/menu-button:text-sidebar-accent-foreground pointer-events-none absolute right-2 flex h-5 items-center justify-end text-xs tabular-nums select-none group-data-[collapsible=icon]:hidden peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-2.5 peer-data-[size=sm]/menu-button:top-1",
         hideOnHover &&
-          "group-focus-within/menu-item:opacity-0 group-hover/menu-item:opacity-0 group-has-aria-expanded/menu-item:opacity-0 [@media(hover:none)]:right-9 [@media(hover:none)]:opacity-100!",
+          "group-focus-within/menu-item:opacity-0 group-hover/menu-item:opacity-0 group-has-aria-expanded/menu-item:opacity-0 [@media(hover:none)]:right-8 [@media(hover:none)]:opacity-100!",
         className
       )}
       {...props}
