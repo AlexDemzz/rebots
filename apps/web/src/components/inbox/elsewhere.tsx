@@ -1,6 +1,7 @@
 import type { InboxView } from "@rebots/client/types";
 import { holds } from "@rebots/client/views";
 import { Avatar, AvatarFallback } from "@rebots/ui/components/avatar";
+import { EmptyContent } from "@rebots/ui/components/empty";
 import {
   Item,
   ItemActions,
@@ -10,7 +11,6 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@rebots/ui/components/item";
-import { ItemInsetSeparator } from "@rebots/ui/components/item-inset-separator";
 import { IconChevronRight } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -24,7 +24,7 @@ const MEANING: Partial<Record<InboxView, string>> = {
   waiting: "Answered, not acted on yet",
 };
 
-/** What an empty inbox still has in its other views, in the same rows as the list of bots. */
+/** What an empty inbox still has in its other views, a card each. */
 export const Elsewhere = () => {
   const trpc = useTRPC();
   const { data: counts } = useQuery(trpc.inbox.counts.queryOptions());
@@ -36,41 +36,43 @@ export const Elsewhere = () => {
     return null;
   }
   return (
-    <ItemGroup variant="muted">
-      {others.map(({ view, label, Icon, value }) => (
-        <li key={view}>
-          <Item
-            size="sm"
-            render={<Link to="/inbox" search={{ view, source: undefined }} />}
-          >
-            <ItemMedia>
-              <Avatar aria-hidden variant="tile">
-                <AvatarFallback>
-                  <Icon className="size-4.5" />
-                </AvatarFallback>
-              </Avatar>
-            </ItemMedia>
-            <ItemContent>
-              <ItemTitle>{label}</ItemTitle>
-              <ItemDescription>{MEANING[view]}</ItemDescription>
-            </ItemContent>
-            <ItemActions>
-              <span
-                aria-hidden
-                className="text-muted-foreground text-sm tabular-nums"
-              >
-                {counts?.[view]}
-              </span>
-              <span className="sr-only">{value}</span>
-              <IconChevronRight
-                aria-hidden
-                className="text-muted-foreground size-4 rtl:rotate-180"
-              />
-            </ItemActions>
-            <ItemInsetSeparator aria-hidden />
-          </Item>
-        </li>
-      ))}
-    </ItemGroup>
+    <EmptyContent>
+      <ItemGroup>
+        {others.map(({ view, label, Icon, value }) => (
+          <li key={view}>
+            <Item
+              size="sm"
+              variant="muted"
+              render={<Link to="/inbox" search={{ view, source: undefined }} />}
+            >
+              <ItemMedia>
+                <Avatar aria-hidden variant="tile">
+                  <AvatarFallback>
+                    <Icon className="size-4.5" />
+                  </AvatarFallback>
+                </Avatar>
+              </ItemMedia>
+              <ItemContent>
+                <ItemTitle>{label}</ItemTitle>
+                <ItemDescription>{MEANING[view]}</ItemDescription>
+              </ItemContent>
+              <ItemActions>
+                <span
+                  aria-hidden
+                  className="text-muted-foreground text-sm tabular-nums"
+                >
+                  {counts?.[view]}
+                </span>
+                <span className="sr-only">{value}</span>
+                <IconChevronRight
+                  aria-hidden
+                  className="text-muted-foreground size-4 rtl:rotate-180"
+                />
+              </ItemActions>
+            </Item>
+          </li>
+        ))}
+      </ItemGroup>
+    </EmptyContent>
   );
 };

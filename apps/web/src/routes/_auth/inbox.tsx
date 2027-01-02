@@ -2,6 +2,12 @@ import { PAGE_SIZE, cutLine, listInput, nextRows } from "@rebots/client/paging";
 import type { InboxListItem, InboxView } from "@rebots/client/types";
 import { EMPTY_COPY } from "@rebots/client/views";
 import { Button } from "@rebots/ui/components/button";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@rebots/ui/components/empty";
 import { Kbd } from "@rebots/ui/components/kbd";
 import {
   ResizableHandle,
@@ -23,7 +29,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { ReactNode, Ref } from "react";
 import { z } from "zod";
 
-import { Elsewhere } from "@/components/inbox/elsewhere";
+import { EmptyView } from "@/components/inbox/empty-view";
 import { ItemBar } from "@/components/inbox/item-bar";
 import { ItemDetail, ItemDetailSkeleton } from "@/components/inbox/item-detail";
 import { ItemRow } from "@/components/inbox/item-row";
@@ -35,7 +41,7 @@ import { VirtualRows } from "@/components/inbox/virtual-rows";
 import { MobileMenu } from "@/components/mobile-menu";
 import { PaneScroller, PaneTitle } from "@/components/pane";
 import { ShowSidebar } from "@/components/show-sidebar";
-import { openConnect } from "@/components/sources/connect-dialog";
+import { NoBots } from "@/components/sources/no-bots";
 import { SourceTile } from "@/components/sources/source-tile";
 import { useModalOpen } from "@/lib/modal-open";
 import { paneSize, savePaneSize } from "@/lib/pane-layout";
@@ -71,44 +77,11 @@ const ListSkeleton = () => (
   </ul>
 );
 
-const EmptyList = ({
-  view,
-  noSources,
-}: {
-  view: InboxView;
-  noSources: boolean;
-}) => {
-  if (noSources && view === "needs") {
-    return (
-      <div className="flex flex-col items-start gap-3 px-2.5 py-2 text-sm">
-        <p className="text-foreground font-medium">No bot connected yet</p>
-        <p className="text-muted-foreground">
-          Connect one, and its questions arrive here.
-        </p>
-        <Button size="sm" onClick={openConnect}>
-          Connect a bot
-        </Button>
-      </div>
-    );
-  }
-  const { title, body } = EMPTY_COPY[view];
-  return (
-    <div className="flex flex-col gap-5 px-2.5 py-2 text-sm">
-      <div className="flex flex-col gap-1">
-        <p className="text-foreground font-medium">{title}</p>
-        <p className="text-muted-foreground">{body}</p>
-      </div>
-      {view === "needs" ? <Elsewhere /> : null}
-    </div>
-  );
-};
-
 const ItemList = ({
   view,
   source,
   selectedId,
   items,
-  noSources,
   more,
   rowsRef,
 }: {
@@ -116,45 +89,45 @@ const ItemList = ({
   source: string | undefined;
   selectedId: string | undefined;
   items: InboxListItem[];
-  noSources: boolean;
   more: ReturnType<typeof useLongList>;
   rowsRef: Ref<RowsHandle>;
-}) => {
-  if (items.length === 0) {
-    return <EmptyList view={view} noSources={noSources} />;
-  }
-  return (
-    <>
-      <VirtualRows ref={rowsRef} items={items} selectedId={selectedId}>
-        {(entry, place) => (
-          <ItemRow
-            key={entry.id}
-            place={place}
-            item={entry}
-            selected={entry.id === selectedId}
-            render={
-              <Link to="/inbox" search={{ view, source, item: entry.id }} />
-            }
-          />
-        )}
-      </VirtualRows>
-      {more.next > 0 ? (
-        <Button
-          variant="ghost-muted"
-          size="sm"
-          className="mt-1"
-          aria-disabled={more.isLoading || undefined}
-          onClick={more.handleShow}
-        >
-          Show {more.next} more
-        </Button>
-      ) : null}
-      {more.cut ? (
-        <p className="text-muted-foreground px-2.5 py-2 text-xs">{more.cut}</p>
-      ) : null}
-    </>
-  );
-};
+}) => (
+  <>
+    {/* Only beside an open item: on its own, an empty list is an EmptyPane. */}
+    {items.length === 0 ? (
+      <p className="text-muted-foreground px-2.5 py-2 text-sm">
+        {EMPTY_COPY[view].title}
+      </p>
+    ) : null}
+    <VirtualRows ref={rowsRef} items={items} selectedId={selectedId}>
+      {(entry, place) => (
+        <ItemRow
+          key={entry.id}
+          place={place}
+          item={entry}
+          selected={entry.id === selectedId}
+          render={
+            <Link to="/inbox" search={{ view, source, item: entry.id }} />
+          }
+        />
+      )}
+    </VirtualRows>
+    {more.next > 0 ? (
+      <Button
+        variant="ghost-muted"
+        size="sm"
+        className="mt-1"
+        aria-disabled={more.isLoading || undefined}
+        onClick={more.handleShow}
+      >
+        Show {more.next} more
+      </Button>
+    ) : null}
+    {more.cut ? (
+      <p className="text-muted-foreground px-2.5 py-2 text-xs">{more.cut}</p>
+    ) : null}
+  </>
+);
 
 const Hint = ({ children }: { children: ReactNode }) => (
   <p className="text-muted-foreground grid h-full grid-flow-col place-content-center items-center gap-1 px-6 text-xs">
@@ -229,6 +202,71 @@ const BackToList = ({
   </div>
 );
 
+const usePickedSource = (source: string | undefined) => {
+  const trpc = useTRPC();
+  const sources = useQuery(trpc.sources.list.queryOptions());
+  return sources.data?.find((entry) => entry.id === source);
+};
+
+/** The name of the list, and the ways out of it. */
+const InboxBar = ({
+  view,
+  source,
+}: {
+  view: InboxView;
+  source: string | undefined;
+}) => {
+  const { open: sidebarOpen } = useSidebar();
+  const picked = usePickedSource(source);
+  return (
+    <div
+      className={cn(
+        "window-bar flex h-12 flex-none items-center gap-1 pe-2 [--bar-inset:0.5rem]",
+        // The title on the edge of the rows' logos.
+        sidebarOpen && "md:ps-4.5"
+      )}
+    >
+      <ShowSidebar />
+      <MobileMenu />
+      {/* The sidebar leads back to the whole inbox. While it is away, the source's logo does. */}
+      {picked ? (
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          className={cn("flex-none", sidebarOpen && "md:hidden")}
+          aria-label={`Only ${picked.name}. Show the whole inbox`}
+          render={<Link to="/inbox" search={{ view }} />}
+        >
+          <SourceTile source={picked} size="xs" />
+        </Button>
+      ) : null}
+      <PaneTitle>{picked?.name ?? VIEW_LABEL[view]}</PaneTitle>
+    </div>
+  );
+};
+
+/** Without a list there is nothing to open beside it: one pane, its content in the middle of the sheet. */
+const EmptyPane = ({
+  view,
+  source,
+  children,
+}: {
+  view: InboxView;
+  source: string | undefined;
+  children: ReactNode;
+}) => (
+  <section
+    aria-label={VIEW_LABEL[view]}
+    className="flex min-h-0 flex-1 flex-col"
+  >
+    <InboxBar view={view} source={source} />
+    <PaneScroller>
+      {/* As much under it as the bar takes above. */}
+      <div className="flex min-h-full flex-col pb-12">{children}</div>
+    </PaneScroller>
+  </section>
+);
+
 /** The list and the item, with a handle between them. Narrow windows show one of the two. */
 const InboxPanes = ({
   view,
@@ -245,10 +283,7 @@ const InboxPanes = ({
 }) => {
   const { open: sidebarOpen } = useSidebar();
   const listSize = useMemo(() => paneSize("list", "25rem"), []);
-  const trpc = useTRPC();
-  const sources = useQuery(trpc.sources.list.queryOptions());
-  const filtered = sources.data?.find((entry) => entry.id === source);
-  const title = filtered?.name ?? VIEW_LABEL[view];
+  const title = usePickedSource(source)?.name ?? VIEW_LABEL[view];
 
   return (
     <ResizablePanelGroup
@@ -266,29 +301,7 @@ const InboxPanes = ({
           !sidebarOpen && "lg:min-w-[calc(23rem+env(titlebar-area-x,0px))]!"
         )}
       >
-        <div
-          className={cn(
-            "window-bar flex h-12 flex-none items-center gap-1 pe-2 [--bar-inset:0.5rem]",
-            // The title on the edge of the rows' logos.
-            sidebarOpen && "md:ps-4.5"
-          )}
-        >
-          <ShowSidebar />
-          <MobileMenu />
-          {/* The sidebar leads back to the whole inbox. While it is away, the source's logo does. */}
-          {filtered ? (
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              className={cn("flex-none", sidebarOpen && "md:hidden")}
-              aria-label={`Only ${filtered.name}. Show the whole inbox`}
-              render={<Link to="/inbox" search={{ view }} />}
-            >
-              <SourceTile source={filtered} size="xs" />
-            </Button>
-          ) : null}
-          <PaneTitle>{title}</PaneTitle>
-        </div>
+        <InboxBar view={view} source={source} />
         <PaneScroller>
           <div className="px-2 pb-8">{list}</div>
         </PaneScroller>
@@ -444,6 +457,7 @@ const InboxPage = () => {
     refetchInterval: 15_000,
   });
   const sources = useQuery(trpc.sources.list.queryOptions());
+  const picked = sources.data?.find((entry) => entry.id === source);
   const items = list.data;
   const index = items.findIndex((entry) => entry.id === selectedId);
   const selected = index === -1 ? undefined : items[index];
@@ -555,9 +569,16 @@ const InboxPage = () => {
           <div className="flex h-12 items-center px-6 lg:hidden">{back}</div>
         }
       >
-        <Hint>
-          This item no longer exists. Its source may have been deleted.
-        </Hint>
+        <div className="flex min-h-full flex-col">
+          <Empty>
+            <EmptyHeader>
+              <EmptyTitle>This item no longer exists</EmptyTitle>
+              <EmptyDescription>
+                Its bot may have been deleted.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        </div>
       </ItemPane>
     );
   } else {
@@ -565,6 +586,23 @@ const InboxPage = () => {
       <ItemPane itemId={selectedId} bar={<ItemBarSkeleton leading={back} />}>
         <ItemDetailSkeleton />
       </ItemPane>
+    );
+  }
+
+  if (items.length === 0 && !selectedId) {
+    return (
+      <EmptyPane view={view} source={source}>
+        {view === "needs" && sources.data?.length === 0 ? (
+          <NoBots />
+        ) : (
+          <EmptyView
+            // The drops let go again for another view.
+            key={`${view} ${source}`}
+            view={view}
+            source={picked}
+          />
+        )}
+      </EmptyPane>
     );
   }
 
@@ -579,7 +617,6 @@ const InboxPage = () => {
           source={source}
           selectedId={selectedId}
           items={items}
-          noSources={sources.data?.length === 0}
           more={more}
           rowsRef={rowsRef}
         />

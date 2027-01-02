@@ -24,6 +24,7 @@ import {
 } from "@/components/heading";
 import { Page } from "@/components/page";
 import { openConnect } from "@/components/sources/connect-dialog";
+import { NoBots } from "@/components/sources/no-bots";
 import { SourceTile } from "@/components/sources/source-tile";
 import { useTRPC } from "@/utils/trpc";
 
@@ -106,12 +107,7 @@ const SourceList = ({
   now: number;
 }) => {
   if (sources.length === 0) {
-    return (
-      <p className="text-muted-foreground text-sm">
-        No bot connected yet. Connect one and its questions arrive in your
-        inbox.
-      </p>
-    );
+    return <NoBots />;
   }
   return (
     <ItemGroup variant="card">
@@ -133,12 +129,14 @@ const SourcesPage = () => {
         <HeadingDescription>
           The bots you connected, and how each one gets your answers.
         </HeadingDescription>
-        <HeadingActions>
-          <Button onClick={openConnect}>
-            <IconPlus data-icon="inline-start" />
-            Connect a bot
-          </Button>
-        </HeadingActions>
+        {sources.data.length > 0 ? (
+          <HeadingActions>
+            <Button onClick={openConnect}>
+              <IconPlus data-icon="inline-start" />
+              Connect a bot
+            </Button>
+          </HeadingActions>
+        ) : null}
       </Heading>
       <SourceList sources={sources.data} now={sources.dataUpdatedAt} />
     </Page>

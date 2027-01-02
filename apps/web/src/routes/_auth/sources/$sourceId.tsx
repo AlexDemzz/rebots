@@ -8,6 +8,12 @@ import {
   CollapsibleTrigger,
 } from "@rebots/ui/components/collapsible";
 import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@rebots/ui/components/empty";
+import {
   Item,
   ItemActions,
   ItemContent,
@@ -204,7 +210,9 @@ const Centered = ({ children }: { children: ReactNode }) => (
     <PageBar>
       <BackLink />
     </PageBar>
-    <div className="grid min-h-0 flex-1 place-items-center">{children}</div>
+    <div className="grid min-h-0 flex-1 place-items-center pb-12">
+      {children}
+    </div>
   </>
 );
 
@@ -294,7 +302,14 @@ export const Route = createFileRoute("/_auth/sources/$sourceId")({
   ),
   notFoundComponent: () => (
     <Centered>
-      <p className="text-muted-foreground text-sm">Source not found.</p>
+      <Empty>
+        <EmptyHeader>
+          <EmptyTitle>
+            <h1>Bot not found</h1>
+          </EmptyTitle>
+          <EmptyDescription>It may have been deleted.</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     </Centered>
   ),
   component: SourcePage,

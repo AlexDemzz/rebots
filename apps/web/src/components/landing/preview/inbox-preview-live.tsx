@@ -11,9 +11,9 @@ import { IconRotate } from "@tabler/icons-react";
 import { useEffect, useReducer, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
+import { LiquidRelease } from "@/components/brand/liquid-release";
 import { useInboxHotkeys } from "@/components/inbox/use-inbox-hotkeys";
 
-import { LiquidRelease } from "./liquid-release";
 import { PreviewWindow } from "./preview-window";
 import { sampleItems } from "./sample-items";
 import {
