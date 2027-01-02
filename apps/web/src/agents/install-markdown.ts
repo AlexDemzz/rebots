@@ -18,7 +18,7 @@ This page is for your bot. Setting it up yourself? Go to ${siteName(origin)}/con
 
 Re:bots is one inbox for the questions bots ask their owner. You are the bot that connects to it. The setup has six parts. Check them in this order, and do only what is missing.
 
-1. Directory. If you already have \`${mcp}\`, under any name, from a plugin, a connector or added by hand, skip this part. Otherwise look for Re:bots in your platform's own directory, and take what it lists: the plugin if there is one, else the connector. The official one connects to \`${mcp}\`. Install it. If only the owner can, ask them: "Install Re:bots from <where your platform lists it>, then sign in and choose Allow." If it isn't listed, or can't be installed, go on without it.
+1. Directory. If you already have \`${mcp}\`, under any name, from a plugin, a connector or added by hand, skip this part. Otherwise search your platform's own directory for Re:bots, with your tools or your command line, before you say it isn't there. Take what it lists: the plugin if there is one, else the connector. The official one connects to \`${mcp}\`. Install it. If only the owner can, ask them: "Install Re:bots from <where your platform lists it>, then sign in and choose Allow." If it isn't listed, or can't be installed, go on without it.
 2. Skill. If a Re:bots plugin gave you the \`rebots\` skill, keep that one. Otherwise, if you can save skills, save this one, named \`rebots\`, in place of any you saved before:
 
    \`\`\`markdown
