@@ -25,7 +25,7 @@ function Avatar({
       data-variant={variant}
       data-tone={tone}
       className={cn(
-        "group/avatar after:border-border relative flex size-8 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:mix-blend-darken data-[size=lg]:size-10 data-[size=sm]:size-6 data-[size=xs]:size-4.5 data-[variant=tile]:overflow-hidden data-[variant=tile]:rounded-xl data-[variant=tile]:after:hidden data-[variant=tile]:data-[size=default]:size-9 data-[variant=tile]:data-[size=sm]:size-7 data-[variant=tile]:data-[size=xs]:rounded-md dark:after:mix-blend-lighten",
+        "group/avatar after:border-border relative flex size-8 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:mix-blend-darken data-[size=lg]:size-10 data-[size=sm]:size-6 data-[size=xs]:size-4.5 data-[variant=tile]:overflow-hidden data-[variant=tile]:rounded-2xl data-[variant=tile]:after:hidden data-[variant=tile]:data-[size=default]:size-9 data-[variant=tile]:data-[size=sm]:size-7 data-[variant=tile]:data-[size=sm]:rounded-xl data-[variant=tile]:data-[size=xs]:rounded-md dark:after:mix-blend-lighten",
         className
       )}
       {...props}

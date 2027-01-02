@@ -57,7 +57,7 @@ const itemVariants = cva(
       variant: {
         default: "border-transparent",
         outline: "border-border",
-        muted: "bg-muted/50 border-transparent",
+        muted: "bg-muted/50 rounded-4xl border-transparent",
         /** Alone on a page, as one row of a `card` group. */
         card: "bg-card rounded-4xl border-transparent",
       },
