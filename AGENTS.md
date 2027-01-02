@@ -27,6 +27,10 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 - Until the public launch, keep one path: what a change replaces goes, fallbacks and shims included. Exception: what phone builds already out read from the API.
 - The dev server on port 3001 often runs on the production database (`pnpm dev:web:prod-db`): only read there. To answer, snooze or dismiss, use a throwaway database.
 - The owner's bots and accounts stay as any new user has them. When Re:bots fails with them, fix the product, and test on throwaway accounts.
+- Before a store submission or its images, a directory review, a security fix, or a run of the phone, desktop, usage or cold-install test rigs: read `~/dotfiles/agents/personal/rebots.md`. This repo is public, issues included, so what that file holds stays there.
+- A version waiting at Apple goes live by itself once approved: leave it alone and put the fix in the next one. Check for one before a phone UI change ships.
+- After a dependency override changes, run `gh workflow run desktop.yml --ref <branch>`.
+- Usage statistics that store an identifier start with the person's yes, which France requires; the desktop app never asks for it. Ask only when a decision needs data the server can't count, in a centred `Dialog` over the loaded inbox, after sign-in.
 
 <!-- BEGIN:ultracite-agent-rules -->
 
