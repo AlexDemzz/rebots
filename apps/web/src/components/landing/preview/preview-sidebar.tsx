@@ -1,26 +1,25 @@
-import { Avatar, AvatarFallback } from "@rebots/ui/components/avatar";
 import { Button } from "@rebots/ui/components/button";
 import {
   SidebarGroup,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuBadge,
   SidebarMenuItem,
   sidebarMenuButtonVariants,
 } from "@rebots/ui/components/sidebar";
 import { cn } from "@rebots/ui/lib/utils";
-import {
-  IconLayoutGrid,
-  IconLayoutSidebar,
-  IconPlus,
-  IconSelector,
-} from "@tabler/icons-react";
+import { IconLayoutSidebar, IconPlus, IconSearch } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
 import { BarWordmark } from "@/components/brand/wordmark";
 import { VIEWS, shownCount } from "@/components/inbox/views";
-import { NavIcon } from "@/components/nav-icon";
-import { SourceTile } from "@/components/sources/source-tile";
+import {
+  AccountLabel,
+  AllBotsLabel,
+  BotLabel,
+  BotsHeading,
+  SidebarBar,
+  ViewLabel,
+} from "@/components/sidebar-parts";
 
 import { SAMPLE_SOURCES } from "./sample-items";
 import { countsOf } from "./triage-machine";
@@ -40,6 +39,25 @@ export const PreviewSidebarToggle = ({
   >
     <IconLayoutSidebar />
   </Button>
+);
+
+/** The place and the look of a button of the app that does nothing here. */
+const Inert = ({
+  small,
+  children,
+}: {
+  small?: boolean;
+  children: ReactNode;
+}) => (
+  <span
+    aria-hidden
+    className={cn(
+      "text-muted-foreground grid place-items-center [&_svg]:size-4",
+      small ? "size-6" : "size-7"
+    )}
+  >
+    {children}
+  </span>
 );
 
 const Row = ({
@@ -71,64 +89,62 @@ export const PreviewSidebar = ({
   state: PreviewState;
   onToggle: () => void;
 }) => (
-  <div className="bg-sidebar hidden w-48 flex-none flex-col pt-2 @4xl:flex">
-    <div className="flex h-12 flex-none items-center justify-between ps-4 pe-2">
-      <BarWordmark />
+  <div className="bg-sidebar hidden w-48 flex-none flex-col @4xl:flex">
+    <SidebarBar>
+      <span className="me-auto flex">
+        <BarWordmark />
+      </span>
+      <Inert>
+        <IconSearch />
+      </Inert>
       <PreviewSidebarToggle onToggle={onToggle} />
-    </div>
+    </SidebarBar>
     <div
       aria-hidden
       className="pointer-events-none -mt-1 flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <SidebarGroup variant="inset">
         <SidebarMenu>
-          {VIEWS.map(({ view, label, icon: Icon }) => (
+          {VIEWS.map(({ view, label, icon }) => (
             <Row
               key={view}
               active={view === "needs"}
               badge={shownCount(countsOf(state), view) || null}
             >
-              <NavIcon>
-                <Icon />
-              </NavIcon>
-              <span>{label}</span>
+              <ViewLabel label={label} icon={icon} />
             </Row>
           ))}
         </SidebarMenu>
       </SidebarGroup>
-      <div className="mt-2 flex flex-none items-center justify-between ps-2 pe-3.5">
-        <SidebarGroupLabel variant="muted">Bots</SidebarGroupLabel>
-        <IconPlus className="text-muted-foreground size-4" />
+      <div className="mt-2">
+        <BotsHeading>
+          <Inert small>
+            <IconPlus />
+          </Inert>
+        </BotsHeading>
       </div>
       <SidebarGroup variant="inset" className="-mt-1">
         <SidebarMenu>
-          {SAMPLE_SOURCES.map((source) => {
-            const open = state.items.filter(
-              (item) => item.sourceName === source.name
-            ).length;
-            return (
-              <Row key={source.name} badge={open || null}>
-                <SourceTile source={source} size="xs" />
-                <span>{source.name}</span>
-              </Row>
-            );
-          })}
+          {SAMPLE_SOURCES.map((source) => (
+            <Row
+              key={source.name}
+              badge={
+                state.items.filter((item) => item.sourceName === source.name)
+                  .length || null
+              }
+            >
+              <BotLabel source={source} />
+            </Row>
+          ))}
           <Row>
-            <NavIcon>
-              <IconLayoutGrid />
-            </NavIcon>
-            <span>All bots</span>
+            <AllBotsLabel />
           </Row>
         </SidebarMenu>
       </SidebarGroup>
       <SidebarGroup variant="inset" className="mt-auto mb-3">
         <SidebarMenu>
           <Row>
-            <Avatar size="xs">
-              <AvatarFallback>SR</AvatarFallback>
-            </Avatar>
-            <span className="me-auto">Sam Rivera</span>
-            <IconSelector className="-me-0.5" />
+            <AccountLabel name="Sam Rivera" />
           </Row>
         </SidebarMenu>
       </SidebarGroup>

@@ -1,6 +1,4 @@
-import { initials } from "@rebots/client/format";
 import type { InboxCounts, SourceListItem } from "@rebots/client/types";
-import { Avatar, AvatarFallback } from "@rebots/ui/components/avatar";
 import { Button } from "@rebots/ui/components/button";
 import {
   DropdownMenu,
@@ -34,13 +32,7 @@ import {
   TooltipTrigger,
 } from "@rebots/ui/components/tooltip";
 import { cn } from "@rebots/ui/lib/utils";
-import {
-  IconLayoutGrid,
-  IconPlus,
-  IconSearch,
-  IconSelector,
-  IconSettings,
-} from "@tabler/icons-react";
+import { IconPlus, IconSearch, IconSettings } from "@tabler/icons-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
@@ -48,7 +40,6 @@ import { createResizableController } from "@ui-sdk/react/resizable";
 import { useEffect, useMemo, useRef } from "react";
 import type { ReactNode } from "react";
 
-import { SourceTile } from "@/components/sources/source-tile";
 import { useModalOpen } from "@/lib/modal-open";
 import { paneSize, readSidebarOpen, savePaneSize } from "@/lib/pane-layout";
 import { useTRPC } from "@/utils/trpc";
@@ -59,6 +50,14 @@ import { GoTo, openGoTo } from "./go-to";
 import { VIEWS, shownCount } from "./inbox/views";
 import { NavIcon } from "./nav-icon";
 import { ShortcutsDialog } from "./shortcuts-dialog";
+import {
+  AccountLabel,
+  AllBotsLabel,
+  BotLabel,
+  BotsHeading,
+  SidebarBar,
+  ViewLabel,
+} from "./sidebar-parts";
 import { ConnectDialog, openConnect } from "./sources/connect-dialog";
 import { UpdateButton } from "./update-button";
 import { useNewItemNotifications } from "./use-new-item-notifications";
@@ -101,12 +100,7 @@ const AccountBar = () => {
                 />
               }
             >
-              <Avatar aria-hidden size="xs">
-                <AvatarFallback>{initials(name)}</AvatarFallback>
-              </Avatar>
-              <span className="me-auto truncate">{name}</span>
-              {/* Centred under the other icons at the end of a line. */}
-              <IconSelector aria-hidden className="-me-0.5" />
+              <AccountLabel name={name} />
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" className="w-56">
               <AccountMenuItems>
@@ -126,7 +120,7 @@ const ViewsNav = ({ counts }: { counts: InboxCounts | undefined }) => (
   <nav aria-label="Inbox" className="-mt-1 flex-none">
     <SidebarGroup variant="inset">
       <SidebarMenu>
-        {VIEWS.map(({ view, label, icon: Icon }) => {
+        {VIEWS.map(({ view, label, icon }) => {
           const count = shownCount(counts, view);
           return (
             <SidebarMenuItem key={view}>
@@ -145,10 +139,7 @@ const ViewsNav = ({ counts }: { counts: InboxCounts | undefined }) => (
                   />
                 }
               >
-                <NavIcon>
-                  <Icon />
-                </NavIcon>
-                <span>{label}</span>
+                <ViewLabel label={label} icon={icon} />
               </SidebarMenuButton>
               {count ? <SidebarMenuBadge>{count}</SidebarMenuBadge> : null}
             </SidebarMenuItem>
@@ -159,25 +150,22 @@ const ViewsNav = ({ counts }: { counts: InboxCounts | undefined }) => (
   </nav>
 );
 
-const BotsHeading = () => (
-  <div className="flex flex-none items-center justify-between ps-2 pe-2.5">
-    <SidebarGroupLabel variant="muted">Bots</SidebarGroupLabel>
-    <Tooltip delay={400}>
-      <TooltipTrigger
-        render={
-          <Button
-            variant="ghost-muted"
-            size="icon-xs"
-            aria-label="Connect a bot"
-            onClick={openConnect}
-          />
-        }
-      >
-        <IconPlus aria-hidden className="size-4" />
-      </TooltipTrigger>
-      <TooltipContent>Connect a bot</TooltipContent>
-    </Tooltip>
-  </div>
+const ConnectButton = () => (
+  <Tooltip delay={400}>
+    <TooltipTrigger
+      render={
+        <Button
+          variant="ghost-muted"
+          size="icon-xs"
+          aria-label="Connect a bot"
+          onClick={openConnect}
+        />
+      }
+    >
+      <IconPlus aria-hidden className="size-4" />
+    </TooltipTrigger>
+    <TooltipContent>Connect a bot</TooltipContent>
+  </Tooltip>
 );
 
 /** The page that tells how each bot is doing. */
@@ -193,10 +181,7 @@ const AllBots = () => (
         />
       }
     >
-      <NavIcon>
-        <IconLayoutGrid />
-      </NavIcon>
-      <span>All bots</span>
+      <AllBotsLabel />
     </SidebarMenuButton>
   </SidebarMenuItem>
 );
@@ -235,7 +220,9 @@ const BotsNav = ({ counts }: { counts: InboxCounts | undefined }) => {
         <ConnectFirstBot />
       ) : (
         <>
-          <BotsHeading />
+          <BotsHeading>
+            <ConnectButton />
+          </BotsHeading>
           <SidebarContent className="-mt-1 scroll-py-8">
             <SidebarGroup variant="inset">
               <SidebarMenu>
@@ -278,8 +265,7 @@ const SourceNavItem = ({
           />
         }
       >
-        <SourceTile source={source} size="xs" />
-        <span>{source.name}</span>
+        <BotLabel source={source} />
       </SidebarMenuButton>
       {count ? <SidebarMenuBadge hideOnHover>{count}</SidebarMenuBadge> : null}
       <SidebarMenuAction
@@ -297,8 +283,7 @@ const SourceNavItem = ({
 
 const AppSidebar = ({ counts }: { counts: InboxCounts | undefined }) => (
   <Sidebar collapsible="none" className="w-full">
-    {/* The logo starts where the logos below it do, and the last button is centred on the counts. */}
-    <div className="window-bar mt-2 flex h-12 flex-none items-center pe-2">
+    <SidebarBar>
       <HomeLink />
       <Button
         variant="ghost-muted"
@@ -310,7 +295,7 @@ const AppSidebar = ({ counts }: { counts: InboxCounts | undefined }) => (
         <IconSearch />
       </Button>
       <SidebarTrigger />
-    </div>
+    </SidebarBar>
 
     <ViewsNav counts={counts} />
     <BotsNav counts={counts} />
