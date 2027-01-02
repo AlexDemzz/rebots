@@ -54,6 +54,16 @@ typography:
     lineHeight: 1.625
   page-title:
     fontFamily: "system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 500
+    lineHeight: 1.33
+  section-title:
+    fontFamily: "system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 500
+    lineHeight: 1.5
+  pane-title:
+    fontFamily: "system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 500
     lineHeight: 1.43
@@ -170,7 +180,9 @@ Marketing:
 
 App:
 
-- **Page title:** the h1 of the settings and the list of sources, 0.875rem at weight 500 in their `PageHeader`.
+- **Page title:** the h1 of a `Heading`, 1.5rem at weight 500: the largest text of its page. Its line is 32px high, like a button, so the two share one centre.
+- **Section title:** the h2 of a `Heading`, 1rem.
+- **Pane title:** the name of the list in the inbox, 0.875rem in the pane's bar (`PaneTitle`).
 - **Title:** the question at the top of an open item.
 - **Body:** the ask itself, descriptions.
 - **Control:** buttons and unread row titles. A read row drops to weight 400.
@@ -186,9 +198,11 @@ App:
 
 ## Layout
 
-**App.** The page itself never scrolls. One sheet (`card`) with rounded corners and no outline lies 8px inside the window, on the sidebar's tone (`sidebar`). It holds the list and the item, with a `hairline` between them. On the pages of settings and sources, which hold cards, the sheet is paper instead: a `PageHeader` turns it. On a phone the page fills the window and follows the Page Follows Its List rule. Each pane scrolls alone, in a `PaneScroller`, which fades the edge where there is more. Panes collapse one at a time as the window narrows: first list and item become one pane with a back button, then the sidebar becomes a menu and the sheet fills the window. An item fills its pane, from its bar to its answers. Only the pages of settings and sources keep a centred column (`max-w-2xl`).
+**App.** The page itself never scrolls. One sheet (`card`) with rounded corners and no outline lies 8px inside the window, on the sidebar's tone (`sidebar`). It holds the list and the item, with a `hairline` between them. On the pages of settings and sources, which hold cards, the sheet is paper instead: a `PageBar` turns it. On a phone the page fills the window and follows the Page Follows Its List rule. Each pane scrolls alone, in a `PaneScroller`, which fades the edge where there is more. Panes collapse one at a time as the window narrows: first list and item become one pane with a back button, then the sidebar becomes a menu and the sheet fills the window. An item fills its pane, from its bar to its answers. Only the pages of settings and sources keep a centred column (`max-w-2xl`).
 
-Every page has the same 3rem top bar: the list's title and the item's bar in the inbox, a `PageHeader` elsewhere, with the page's title and its one action. The page of one thing, such as a source, has only "Back" in its bar. The thing opens the column below: its tile, its name at the size of an item's title, a line of gray facts, and the actions at the end of that line.
+Every page has the same 3rem top bar: the list's title and the item's bar in the inbox, a `PageBar` elsewhere.
+
+**A page outside the inbox is a `Page`**, whatever it shows: its bar, then one column that opens with a `Heading`. The bar only leads elsewhere, such as "Back" on the page of one thing, and is empty on the others. The `Heading` says what the page is, always in this order: the thing's logo if it has one (`HeadingMedia`), its name as the h1, its one action at the end of the name's line (`HeadingActions`), and a sentence or the facts under both, on the whole width (`HeadingDescription`). An action never stands beside the description: it would narrow it, and hang between two lines. A section opens with the same `Heading` and an h2.
 
 The inbox is the page, and it has one name: "Inbox", or the source's while one is picked. The other views (Snoozed, Waiting on bots, Done) are where its items go, so they are entries of the sidebar and never tabs beside it. The bots come after them, under the heading "Bots", and each opens its part of the inbox. A group after the first one always has a heading: a gap alone looks like a missing row. The heading is plain text, and its + connects a bot. The last row of the group, "All bots", leads to the page that manages them. With no bot yet, "Connect a bot" is the only row. Only the bots scroll. The counts are of asks only. "Done" has none: its total only grows. An empty inbox says the same on the web and on the phone ("All clear"), then lists what is snoozed and what waits on bots, as rows that lead there (`packages/client/src/views.ts` has the words).
 

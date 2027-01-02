@@ -34,11 +34,12 @@ import type { ReactNode } from "react";
 
 import {
   Heading,
+  HeadingActions,
   HeadingDescription,
+  HeadingMedia,
   HeadingTitle,
 } from "@/components/heading";
-import { PageHeader } from "@/components/page-header";
-import { GUTTERS, PaneScroller } from "@/components/pane";
+import { Page, PageBar } from "@/components/page";
 import { openConnect } from "@/components/sources/connect-dialog";
 import { DisconnectDialog } from "@/components/sources/disconnect-dialog";
 import { IdentityForm } from "@/components/sources/identity-form";
@@ -181,24 +182,24 @@ const DeleteSection = ({ source }: { source: SourceDetail }) => {
 };
 
 /** The way out of the page, on its column. The arrow stands on the edge, not the button around it. */
-const BackBar = () => (
-  <PageHeader>
-    <Button
-      size="sm"
-      variant="ghost-muted"
-      className="-ms-3.75 max-md:-ms-2"
-      render={<Link to="/sources" />}
-    >
-      <IconChevronLeft data-icon="inline-start" className="rtl:rotate-180" />
-      Back
-    </Button>
-  </PageHeader>
+const BackLink = () => (
+  <Button
+    size="sm"
+    variant="ghost-muted"
+    className="-ms-3.75 max-md:-ms-2"
+    render={<Link to="/sources" />}
+  >
+    <IconChevronLeft data-icon="inline-start" className="rtl:rotate-180" />
+    Back
+  </Button>
 );
 
 /** The page while there is no source to show. */
 const Centered = ({ children }: { children: ReactNode }) => (
   <>
-    <BackBar />
+    <PageBar>
+      <BackLink />
+    </PageBar>
     <div className="grid min-h-0 flex-1 place-items-center">{children}</div>
   </>
 );
@@ -211,72 +212,61 @@ const SourcePage = () => {
   );
 
   return (
-    <>
-      <BackBar />
-      <PaneScroller className={GUTTERS}>
-        <div className="mx-auto flex max-w-2xl flex-col gap-8 px-6 pt-3 pb-12">
-          <header className="flex flex-col gap-4">
-            <SourceTile source={data} size="lg" />
-            <div className="flex items-end gap-4">
-              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <h1 className="font-heading text-lg/tight font-medium [overflow-wrap:anywhere]">
-                  {data.name}
-                </h1>
-                <p className="text-muted-foreground text-sm">
-                  {activity(data)}
-                </p>
-              </div>
-              <Button
-                variant="secondary"
-                className="flex-none"
-                render={
-                  <Link
-                    to="/inbox"
-                    search={{ view: "needs", source: data.id }}
-                  />
-                }
-              >
-                Open inbox
-              </Button>
+    <Page bar={<BackLink />}>
+      <Heading>
+        <HeadingMedia>
+          <SourceTile source={data} size="lg" />
+        </HeadingMedia>
+        <HeadingTitle as="h1" className="wrap-anywhere">
+          {data.name}
+        </HeadingTitle>
+        <HeadingActions>
+          <Button
+            variant="secondary"
+            render={
+              <Link to="/inbox" search={{ view: "needs", source: data.id }} />
+            }
+          >
+            Open inbox
+          </Button>
+        </HeadingActions>
+        <HeadingDescription>{activity(data)}</HeadingDescription>
+      </Heading>
+
+      <Section id={WEBHOOK_ID} title="Webhook">
+        <Webhook key={data.id} source={data} />
+      </Section>
+
+      <Section title="Connected bots">
+        {data.agents.length > 0 ? <Agents source={data} /> : null}
+        <Button
+          variant="secondary"
+          className="self-start"
+          onClick={openConnect}
+        >
+          Connect {data.agents.length > 0 ? "another" : "a"} bot
+        </Button>
+      </Section>
+
+      <Section title="Platform and name">
+        <Collapsible>
+          <CollapsibleTrigger render={<Button variant="secondary" />}>
+            Change
+            <IconChevronDown
+              data-icon="inline-end"
+              className="group-aria-expanded/button:rotate-180"
+            />
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <div className="pt-4">
+              <IdentityForm key={data.id} source={data} />
             </div>
-          </header>
+          </CollapsibleContent>
+        </Collapsible>
+      </Section>
 
-          <Section id={WEBHOOK_ID} title="Webhook">
-            <Webhook key={data.id} source={data} />
-          </Section>
-
-          <Section title="Connected bots">
-            {data.agents.length > 0 ? <Agents source={data} /> : null}
-            <Button
-              variant="secondary"
-              className="self-start"
-              onClick={openConnect}
-            >
-              Connect {data.agents.length > 0 ? "another" : "a"} bot
-            </Button>
-          </Section>
-
-          <Section title="Platform and name">
-            <Collapsible>
-              <CollapsibleTrigger render={<Button variant="secondary" />}>
-                Change
-                <IconChevronDown
-                  data-icon="inline-end"
-                  className="group-aria-expanded/button:rotate-180"
-                />
-              </CollapsibleTrigger>
-              <CollapsibleContent>
-                <div className="pt-4">
-                  <IdentityForm key={data.id} source={data} />
-                </div>
-              </CollapsibleContent>
-            </Collapsible>
-          </Section>
-
-          <DeleteSection source={data} />
-        </div>
-      </PaneScroller>
-    </>
+      <DeleteSection source={data} />
+    </Page>
   );
 };
 

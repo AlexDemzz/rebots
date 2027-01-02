@@ -138,7 +138,7 @@ function SidebarProvider({
           } as React.CSSProperties
         }
         className={cn(
-          "group/sidebar-wrapper bg-sidebar max-md:bg-page max-md:has-data-[slot=page-header]:bg-background flex min-h-svh w-full",
+          "group/sidebar-wrapper bg-sidebar max-md:bg-page max-md:has-data-[slot=page-bar]:bg-background flex min-h-svh w-full",
           className
         )}
         {...props}
@@ -307,7 +307,7 @@ function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
     <main
       data-slot="sidebar-inset"
       className={cn(
-        "bg-page has-data-[slot=page-header]:bg-background relative flex w-full flex-1 flex-col md:rounded-4xl md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-2xl md:peer-data-[variant=inset]:shadow-sm md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2",
+        "bg-page has-data-[slot=page-bar]:bg-background relative flex w-full flex-1 flex-col md:rounded-4xl md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-2xl md:peer-data-[variant=inset]:shadow-sm md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2",
         className
       )}
       {...props}

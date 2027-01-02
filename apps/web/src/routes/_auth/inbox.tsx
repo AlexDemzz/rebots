@@ -33,8 +33,7 @@ import { VIEW_LABEL } from "@/components/inbox/views";
 import type { RowsHandle } from "@/components/inbox/virtual-rows";
 import { VirtualRows } from "@/components/inbox/virtual-rows";
 import { MobileMenu } from "@/components/mobile-menu";
-import { PageTitle } from "@/components/page-header";
-import { PaneScroller } from "@/components/pane";
+import { PaneScroller, PaneTitle } from "@/components/pane";
 import { ShowSidebar } from "@/components/show-sidebar";
 import { openConnect } from "@/components/sources/connect-dialog";
 import { SourceTile } from "@/components/sources/source-tile";
@@ -288,7 +287,7 @@ const InboxPanes = ({
               <SourceTile source={filtered} size="xs" />
             </Button>
           ) : null}
-          <PageTitle>{title}</PageTitle>
+          <PaneTitle>{title}</PaneTitle>
         </div>
         <PaneScroller>
           <div className="px-2 pb-8">{list}</div>

@@ -16,8 +16,13 @@ import { IconChevronRight, IconPlus } from "@tabler/icons-react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 
-import { PageHeader, PageTitle } from "@/components/page-header";
-import { GUTTERS, PaneScroller } from "@/components/pane";
+import {
+  Heading,
+  HeadingActions,
+  HeadingDescription,
+  HeadingTitle,
+} from "@/components/heading";
+import { Page } from "@/components/page";
 import { openConnect } from "@/components/sources/connect-dialog";
 import { SourceTile } from "@/components/sources/source-tile";
 import { useTRPC } from "@/utils/trpc";
@@ -122,24 +127,21 @@ const SourcesPage = () => {
   const sources = useSuspenseQuery(trpc.sources.list.queryOptions());
 
   return (
-    <>
-      <PageHeader>
-        <PageTitle>Bots</PageTitle>
-        <Button size="sm" className="ms-auto" onClick={openConnect}>
-          <IconPlus data-icon="inline-start" />
-          Connect a bot
-        </Button>
-      </PageHeader>
-      <PaneScroller className={GUTTERS}>
-        <div className="mx-auto flex max-w-2xl flex-col gap-6 px-6 pt-3 pb-12">
-          <p className="text-muted-foreground text-sm">
-            The bots you connected, and how each one gets your answers.
-          </p>
-
-          <SourceList sources={sources.data} now={sources.dataUpdatedAt} />
-        </div>
-      </PaneScroller>
-    </>
+    <Page>
+      <Heading>
+        <HeadingTitle as="h1">Bots</HeadingTitle>
+        <HeadingActions>
+          <Button onClick={openConnect}>
+            <IconPlus data-icon="inline-start" />
+            Connect a bot
+          </Button>
+        </HeadingActions>
+        <HeadingDescription>
+          The bots you connected, and how each one gets your answers.
+        </HeadingDescription>
+      </Heading>
+      <SourceList sources={sources.data} now={sources.dataUpdatedAt} />
+    </Page>
   );
 };
 
