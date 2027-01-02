@@ -54,7 +54,7 @@ import { paneSize, readSidebarOpen, savePaneSize } from "@/lib/pane-layout";
 import { useTRPC } from "@/utils/trpc";
 
 import { AccountMenuItems, useAccount } from "./account-menu";
-import { Wordmark } from "./brand/wordmark";
+import { BarWordmark } from "./brand/wordmark";
 import { GoTo, openGoTo } from "./go-to";
 import { VIEWS, shownCount } from "./inbox/views";
 import { NavIcon } from "./nav-icon";
@@ -81,7 +81,7 @@ const HomeLink = () => (
     aria-label="Re:bots, inbox"
     className="outline-ring me-auto flex min-h-7 items-center rounded-md outline-offset-4 focus-visible:outline-2"
   >
-    <Wordmark className="text-xl" />
+    <BarWordmark />
   </Link>
 );
 
@@ -298,20 +298,18 @@ const SourceNavItem = ({
 const AppSidebar = ({ counts }: { counts: InboxCounts | undefined }) => (
   <Sidebar collapsible="none" className="w-full">
     {/* The logo starts where the logos below it do, and the last button is centred on the counts. */}
-    <div className="logo-bar relative mt-2 flex-none">
-      <div className="flex h-12 items-center ps-4 pe-(--logo-bar-end)">
-        <HomeLink />
-        <Button
-          variant="ghost-muted"
-          size="icon-sm"
-          aria-label="Go to"
-          aria-keyshortcuts="Meta+K Control+K"
-          onClick={() => openGoTo()}
-        >
-          <IconSearch />
-        </Button>
-      </div>
-      <SidebarTrigger className="absolute end-2 top-2.5" />
+    <div className="window-bar mt-2 flex h-12 flex-none items-center pe-2">
+      <HomeLink />
+      <Button
+        variant="ghost-muted"
+        size="icon-sm"
+        aria-label="Go to"
+        aria-keyshortcuts="Meta+K Control+K"
+        onClick={() => openGoTo()}
+      >
+        <IconSearch />
+      </Button>
+      <SidebarTrigger />
     </div>
 
     <ViewsNav counts={counts} />

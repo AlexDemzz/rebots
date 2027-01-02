@@ -303,14 +303,6 @@
   );
 }
 
-/* The top of the sidebar. In the macOS app the window's own buttons take its first line, so the
-   logo gets a second one under them, 2.5rem lower, and its search goes to the end of it.
-   Elsewhere it is one line, and the search stops before the button at its end. */
-@utility logo-bar {
-  --logo-bar-end: max(0.5rem, 2.25rem - env(titlebar-area-x, 0px) * 99);
-  padding-block-start: min(2.5rem, env(titlebar-area-x, 0px) * 99);
-}
-
 /* Text on a brand-yellow surface, in light and dark: ink, and the tones that fail AA on yellow darkened. */
 @utility on-brand {
   color: var(--brand-foreground);

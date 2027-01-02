@@ -17,7 +17,7 @@ import {
 } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
-import { Wordmark } from "@/components/brand/wordmark";
+import { BarWordmark } from "@/components/brand/wordmark";
 import { VIEWS, shownCount } from "@/components/inbox/views";
 import { NavIcon } from "@/components/nav-icon";
 import { SourceTile } from "@/components/sources/source-tile";
@@ -73,7 +73,7 @@ export const PreviewSidebar = ({
 }) => (
   <div className="bg-sidebar hidden w-48 flex-none flex-col pt-2 @4xl:flex">
     <div className="flex h-12 flex-none items-center justify-between ps-4 pe-2">
-      <Wordmark className="text-xl" />
+      <BarWordmark />
       <PreviewSidebarToggle onToggle={onToggle} />
     </div>
     <div

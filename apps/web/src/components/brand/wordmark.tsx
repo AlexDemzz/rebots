@@ -1,5 +1,6 @@
 import { MARK_PATH } from "@rebots/client/mark-path";
 import {
+  WORDMARK_ICON_BOX,
   WORDMARK_LETTERS,
   WORDMARK_MARK,
   WORDMARK_VIEW_BOX,
@@ -26,4 +27,14 @@ export const Wordmark = ({ className, ...props }: ComponentProps<"svg">) => (
     <path d={WORDMARK_LETTERS} />
     <path transform={WORDMARK_MARK} d={MARK_PATH} />
   </svg>
+);
+
+/** The logo on a line of 16px icons: no taller than them, and its letters stand on the line their drawings end on. */
+export const BarWordmark = () => (
+  <Wordmark
+    viewBox={WORDMARK_ICON_BOX}
+    width="330"
+    height="89"
+    className="h-4"
+  />
 );

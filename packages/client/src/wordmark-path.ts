@@ -7,3 +7,7 @@ export const WORDMARK_LETTERS =
 export const WORDMARK_MARK = "translate(814.5 -586.2) scale(19.324)";
 
 export const WORDMARK_VIEW_BOX = "69 -740 3298 749";
+
+/** The same letters in a box as tall as an icon's: at 16px their body is 10px high and stands 2px above
+ * the bottom, where the icons' drawings end. Both edges then fall on whole pixels. */
+export const WORDMARK_ICON_BOX = "69 -778 3298 889";
