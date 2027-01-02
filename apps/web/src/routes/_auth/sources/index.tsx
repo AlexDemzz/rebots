@@ -130,15 +130,15 @@ const SourcesPage = () => {
     <Page>
       <Heading>
         <HeadingTitle as="h1">Bots</HeadingTitle>
+        <HeadingDescription>
+          The bots you connected, and how each one gets your answers.
+        </HeadingDescription>
         <HeadingActions>
           <Button onClick={openConnect}>
             <IconPlus data-icon="inline-start" />
             Connect a bot
           </Button>
         </HeadingActions>
-        <HeadingDescription>
-          The bots you connected, and how each one gets your answers.
-        </HeadingDescription>
       </Heading>
       <SourceList sources={sources.data} now={sources.dataUpdatedAt} />
     </Page>

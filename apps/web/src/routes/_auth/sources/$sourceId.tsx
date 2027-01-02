@@ -144,11 +144,15 @@ const Agents = ({ source }: { source: SourceDetail }) => {
   );
 };
 
+/** More would push the line under the name to a second one. */
+const MAX_NAMES = 3;
+
 /** What came from this source, and when it last called. */
 const activity = (source: SourceDetail) => {
   const filed = `${countOf(source.itemCount, "item", "items")} filed`;
-  const by = source.bots.length
-    ? ` by ${NAMES.format(source.bots.map((bot) => bot.name))}`
+  const names = source.bots.map((bot) => bot.name);
+  const by = names.length
+    ? ` by ${names.length > MAX_NAMES ? countOf(names.length, "bot", "bots") : NAMES.format(names)}`
     : "";
   const call = source.lastSeenAt
     ? `Last call ${relativeTime(source.lastSeenAt)}.`
@@ -220,6 +224,7 @@ const SourcePage = () => {
         <HeadingTitle as="h1" className="wrap-anywhere">
           {data.name}
         </HeadingTitle>
+        <HeadingDescription>{activity(data)}</HeadingDescription>
         <HeadingActions>
           <Button
             variant="secondary"
@@ -230,7 +235,6 @@ const SourcePage = () => {
             Open inbox
           </Button>
         </HeadingActions>
-        <HeadingDescription>{activity(data)}</HeadingDescription>
       </Heading>
 
       <Section id={WEBHOOK_ID} title="Webhook">

@@ -180,7 +180,7 @@ Marketing:
 
 App:
 
-- **Page title:** the h1 of a `Heading`, 1.5rem at weight 500: the largest text of its page. Its line is 32px high, like a button, so the two share one centre.
+- **Page title:** the h1 of a `Heading`, 1.5rem at weight 500: the largest text of its page.
 - **Section title:** the h2 of a `Heading`, 1rem.
 - **Pane title:** the name of the list in the inbox, 0.875rem in the pane's bar (`PaneTitle`).
 - **Title:** the question at the top of an open item.
@@ -202,7 +202,7 @@ App:
 
 Every page has the same 3rem top bar: the list's title and the item's bar in the inbox, a `PageBar` elsewhere.
 
-**A page outside the inbox is a `Page`**, whatever it shows: its bar, then one column that opens with a `Heading`. The bar only leads elsewhere, such as "Back" on the page of one thing, and is empty on the others. The `Heading` says what the page is, always in this order: the thing's logo if it has one (`HeadingMedia`), its name as the h1, its one action at the end of the name's line (`HeadingActions`), and a sentence or the facts under both, on the whole width (`HeadingDescription`). An action never stands beside the description: it would narrow it, and hang between two lines. A section opens with the same `Heading` and an h2.
+**A page outside the inbox is a `Page`**, whatever it shows: its bar, then one column that opens with a `Heading`. The bar only leads elsewhere, such as "Back" on the page of one thing, and is empty on the others. The `Heading` says what the page is, always in this order: the thing's logo if it has one (`HeadingMedia`), its name as the h1, one short sentence or the facts under it (`HeadingDescription`), and its one action (`HeadingActions`). The action has a column of its own at the end, centred on the name and the sentence together and not on the name's line: the sentence would then run close under the button. Where the column is narrow, as on a phone, the action goes under the sentence. A section opens with the same `Heading` and an h2.
 
 The inbox is the page, and it has one name: "Inbox", or the source's while one is picked. The other views (Snoozed, Waiting on bots, Done) are where its items go, so they are entries of the sidebar and never tabs beside it. The bots come after them, under the heading "Bots", and each opens its part of the inbox. A group after the first one always has a heading: a gap alone looks like a missing row. The heading is plain text, and its + connects a bot. The last row of the group, "All bots", leads to the page that manages them. With no bot yet, "Connect a bot" is the only row. Only the bots scroll. The counts are of asks only. "Done" has none: its total only grows. An empty inbox says the same on the web and on the phone ("All clear"), then lists what is snoozed and what waits on bots, as rows that lead there (`packages/client/src/views.ts` has the words).
 
