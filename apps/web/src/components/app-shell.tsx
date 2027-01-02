@@ -300,7 +300,7 @@ const SourceNavItem = ({
 
 const AppSidebar = ({ counts }: { counts: InboxCounts | undefined }) => (
   <Sidebar collapsible="none" className="w-full">
-    {/* The logo starts where the logos below it do, and the last button ends where the counts do. */}
+    {/* The logo starts where the logos below it do, and the last button is centred on the counts. */}
     <div className="window-bar mt-2 flex h-12 flex-none items-center pe-2">
       <HomeLink />
       <Button
