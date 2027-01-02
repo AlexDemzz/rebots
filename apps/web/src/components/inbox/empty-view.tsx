@@ -8,7 +8,6 @@ import {
   EmptyTitle,
 } from "@rebots/ui/components/empty";
 
-import { LiquidRelease } from "@/components/brand/liquid-release";
 import { SourceTile } from "@/components/sources/source-tile";
 
 import { Elsewhere } from "./elsewhere";
@@ -25,14 +24,6 @@ const ViewMedia = ({
     return (
       <EmptyMedia>
         <SourceTile source={source} size="lg" />
-      </EmptyMedia>
-    );
-  }
-  if (view === "needs") {
-    return (
-      <EmptyMedia>
-        {/* As high as the tiles of the other views, so the title stays in place from one to the next. */}
-        <LiquidRelease play className="h-10 w-auto" />
       </EmptyMedia>
     );
   }

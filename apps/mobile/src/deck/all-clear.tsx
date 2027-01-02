@@ -1,14 +1,16 @@
 import { EMPTY_COPY } from "@rebots/client/views";
 import { Text, View } from "react-native";
 
-import { LiquidRelease } from "@/components/ui/liquid-release";
+import { Icon } from "@/components/ui/icon";
 import { Elsewhere } from "@/inbox/elsewhere";
 
-/** The end of the pile. The one moment the app celebrates. */
+/** The end of the pile. */
 export const AllClear = () => (
   <View className="flex-1 px-4 pb-4">
     <View className="flex-1 items-center justify-center gap-6 px-4">
-      <LiquidRelease size={96} />
+      <View className="bg-key size-14 items-center justify-center rounded-2xl">
+        <Icon name="inbox" size={28} />
+      </View>
       <View className="items-center gap-1">
         <Text
           accessibilityRole="header"

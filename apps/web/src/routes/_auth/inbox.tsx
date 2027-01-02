@@ -595,12 +595,7 @@ const InboxPage = () => {
         {view === "needs" && sources.data?.length === 0 ? (
           <NoBots />
         ) : (
-          <EmptyView
-            // The drops let go again for another view.
-            key={`${view} ${source}`}
-            view={view}
-            source={picked}
-          />
+          <EmptyView view={view} source={picked} />
         )}
       </EmptyPane>
     );

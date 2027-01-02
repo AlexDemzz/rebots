@@ -6,12 +6,12 @@ import {
 } from "@rebots/client/triage";
 import type { Triage, TriageTarget } from "@rebots/client/triage";
 import { Button } from "@rebots/ui/components/button";
+import { EmptyMedia } from "@rebots/ui/components/empty";
 import { Toaster, createToaster } from "@rebots/ui/components/toast";
-import { IconRotate } from "@tabler/icons-react";
+import { IconInbox, IconRotate } from "@tabler/icons-react";
 import { useEffect, useReducer, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-import { LiquidRelease } from "@/components/brand/liquid-release";
 import { useInboxHotkeys } from "@/components/inbox/use-inbox-hotkeys";
 
 import { PreviewWindow } from "./preview-window";
@@ -51,7 +51,9 @@ const AllAnswered = ({
   action: ReactNode;
 }) => (
   <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-5 overflow-y-auto px-6 py-8 text-center">
-    <LiquidRelease play className="h-24 w-auto flex-none" />
+    <EmptyMedia variant="icon">
+      <IconInbox />
+    </EmptyMedia>
     <div className="flex flex-col gap-2">
       <h3 className="font-heading text-3xl font-semibold tracking-tight">
         Inbox zero.
