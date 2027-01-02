@@ -4,7 +4,7 @@ import { initials } from "@rebots/client/format";
 import type { SourceIdentity } from "@rebots/db/inbox-types";
 import { Avatar, AvatarFallback } from "@rebots/ui/components/avatar";
 import { SidebarGroupLabel } from "@rebots/ui/components/sidebar";
-import { IconLayoutGrid, IconSelector } from "@tabler/icons-react";
+import { IconLayoutGrid } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
 import { SourceTile } from "@/components/sources/source-tile";
@@ -64,8 +64,6 @@ export const AccountLabel = ({ name }: { name: string }) => (
     <Avatar aria-hidden size="xs">
       <AvatarFallback>{initials(name)}</AvatarFallback>
     </Avatar>
-    <span className="me-auto truncate">{name}</span>
-    {/* Centred under the other icons at the end of a line. */}
-    <IconSelector aria-hidden className="-me-0.5" />
+    <span>{name}</span>
   </>
 );
