@@ -7,10 +7,10 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@rebots/ui/components/empty";
+import type { ReactNode } from "react";
 
 import { SourceTile } from "@/components/sources/source-tile";
 
-import { Elsewhere } from "./elsewhere";
 import { VIEWS } from "./views";
 
 const ViewMedia = ({
@@ -35,9 +35,12 @@ const ViewMedia = ({
 export const EmptyView = ({
   view,
   source,
+  children,
 }: {
   view: InboxView;
   source: SourceListItem | undefined;
+  /** What follows the words. */
+  children?: ReactNode;
 }) => {
   const { title, body } = EMPTY_COPY[view];
   return (
@@ -49,8 +52,7 @@ export const EmptyView = ({
         </EmptyTitle>
         <EmptyDescription>{body}</EmptyDescription>
       </EmptyHeader>
-      {/* They count every bot, so they say nothing of the one that is picked. */}
-      {view === "needs" && !source ? <Elsewhere /> : null}
+      {children}
     </Empty>
   );
 };

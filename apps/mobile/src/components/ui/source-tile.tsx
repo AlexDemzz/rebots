@@ -32,8 +32,8 @@ const LOGOS: Record<
 
 const SIZE = {
   sm: { tile: "size-7 rounded-xl", initials: "text-xs" },
-  md: { tile: "size-9 rounded-xl", initials: "text-sm" },
-  lg: { tile: "size-14 rounded-2xl", initials: "text-xl" },
+  md: { tile: "size-9 rounded-2xl", initials: "text-sm" },
+  lg: { tile: "size-14 rounded-4xl", initials: "text-xl" },
 } as const;
 
 /**

@@ -202,7 +202,7 @@ const AllBots = () => (
 );
 
 /** Nothing to manage yet: the one thing to do is a row, in words. */
-const NoBots = () => (
+const ConnectFirstBot = () => (
   <>
     <SidebarGroupLabel variant="muted" className="mx-2">
       Bots
@@ -232,7 +232,7 @@ const BotsNav = ({ counts }: { counts: InboxCounts | undefined }) => {
   return (
     <nav aria-label="Bots" className="mt-2 flex min-h-0 flex-1 flex-col">
       {sources.data?.length === 0 ? (
-        <NoBots />
+        <ConnectFirstBot />
       ) : (
         <>
           <BotsHeading />
@@ -246,7 +246,7 @@ const BotsNav = ({ counts }: { counts: InboxCounts | undefined }) => {
                     count={counts?.bySource[source.id]?.needs}
                   />
                 ))}
-                {sources.data ? <AllBots /> : null}
+                <AllBots />
               </SidebarMenu>
             </SidebarGroup>
           </SidebarContent>

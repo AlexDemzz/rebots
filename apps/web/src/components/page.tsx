@@ -42,7 +42,7 @@ const Page = ({ bar, children }: { bar?: ReactNode; children: ReactNode }) => (
   <>
     <PageBar>{bar}</PageBar>
     <PaneScroller className={GUTTERS}>
-      <div className="@container/page mx-auto flex max-w-2xl flex-col gap-8 px-6 pt-3 pb-12">
+      <div className="@container/page mx-auto flex min-h-full max-w-2xl flex-col gap-8 px-6 pt-3 pb-12">
         {children}
       </div>
     </PaneScroller>

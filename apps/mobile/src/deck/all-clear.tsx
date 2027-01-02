@@ -8,7 +8,7 @@ import { Elsewhere } from "@/inbox/elsewhere";
 export const AllClear = () => (
   <View className="flex-1 px-4 pb-4">
     <View className="flex-1 items-center justify-center gap-6 px-4">
-      <View className="bg-key size-14 items-center justify-center rounded-2xl">
+      <View className="bg-key size-14 items-center justify-center rounded-4xl">
         <Icon name="inbox" size={28} />
       </View>
       <View className="items-center gap-1">

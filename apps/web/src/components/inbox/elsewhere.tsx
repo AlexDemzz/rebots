@@ -4,7 +4,6 @@ import { Avatar, AvatarFallback } from "@rebots/ui/components/avatar";
 import { EmptyContent } from "@rebots/ui/components/empty";
 import {
   Item,
-  ItemActions,
   ItemContent,
   ItemDescription,
   ItemGroup,
@@ -12,10 +11,10 @@ import {
   ItemTitle,
 } from "@rebots/ui/components/item";
 import { ItemInsetSeparator } from "@rebots/ui/components/item-inset-separator";
-import { IconChevronRight } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 
+import { RowEnd } from "@/components/row-end";
 import { useTRPC } from "@/utils/trpc";
 
 import { VIEWS } from "./views";
@@ -56,19 +55,7 @@ export const Elsewhere = () => {
                 <ItemTitle>{label}</ItemTitle>
                 <ItemDescription>{MEANING[view]}</ItemDescription>
               </ItemContent>
-              <ItemActions>
-                <span
-                  aria-hidden
-                  className="text-muted-foreground text-sm tabular-nums"
-                >
-                  {counts?.[view]}
-                </span>
-                <span className="sr-only">{value}</span>
-                <IconChevronRight
-                  aria-hidden
-                  className="text-muted-foreground size-4 rtl:rotate-180"
-                />
-              </ItemActions>
+              <RowEnd count={counts?.[view] ?? 0} label={value} />
               <ItemInsetSeparator aria-hidden />
             </Item>
           </li>

@@ -8,12 +8,6 @@ import {
   CollapsibleTrigger,
 } from "@rebots/ui/components/collapsible";
 import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@rebots/ui/components/empty";
-import {
   Item,
   ItemActions,
   ItemContent,
@@ -46,6 +40,7 @@ import {
   HeadingTitle,
 } from "@/components/heading";
 import { Page, PageBar } from "@/components/page";
+import { BotNotFound } from "@/components/sources/bot-not-found";
 import { openConnect } from "@/components/sources/connect-dialog";
 import { DisconnectDialog } from "@/components/sources/disconnect-dialog";
 import { IdentityForm } from "@/components/sources/identity-form";
@@ -302,14 +297,7 @@ export const Route = createFileRoute("/_auth/sources/$sourceId")({
   ),
   notFoundComponent: () => (
     <Centered>
-      <Empty>
-        <EmptyHeader>
-          <EmptyTitle>
-            <h1>Bot not found</h1>
-          </EmptyTitle>
-          <EmptyDescription>It may have been deleted.</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <BotNotFound as="h1" />
     </Centered>
   ),
   component: SourcePage,

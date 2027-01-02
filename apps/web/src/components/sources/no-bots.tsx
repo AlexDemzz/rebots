@@ -22,7 +22,7 @@ export const NoBots = () => (
         <h2>No bot connected yet</h2>
       </EmptyTitle>
       <EmptyDescription>
-        Connect one, and its questions arrive here.
+        Connect one, and its questions arrive in your inbox.
       </EmptyDescription>
     </EmptyHeader>
     <EmptyContent>

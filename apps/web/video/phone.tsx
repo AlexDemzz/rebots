@@ -150,7 +150,7 @@ const Card = ({ ask, depth, x }: { ask: Ask; depth: number; x: number }) => {
   );
 };
 
-/** The app's liquid release, on the film's clock: the colon stretches and its drops let go. */
+/** The end of the pile as the app showed it when the film was made, on the film's clock: the colon stretches and its drops let go. */
 const Release = ({ time }: { time: number }) => {
   const stretch = 1 + 0.12 * easeInOut(progress(time, 0, 0.12));
   const release = easeOut(progress(time, 0.12, 0.3));

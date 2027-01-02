@@ -6,6 +6,9 @@ import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import * as React from "react";
 
+const ROWS_CARD =
+  "squircle-4xl overflow-clip **:data-[slot=item]:rounded-none **:data-[slot=item]:focus-visible:ring-inset";
+
 /** The last row of a group never shows its separator. */
 const itemGroupVariants = cva(
   "group/item-group flex w-full flex-col [&>:last-child_[data-slot=separator]]:hidden",
@@ -14,10 +17,10 @@ const itemGroupVariants = cva(
       variant: {
         default: "gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
         /** One card for all the rows. End each row with an `ItemInsetSeparator`. */
-        card: "bg-card squircle-4xl overflow-clip **:data-[slot=item]:rounded-none **:data-[slot=item]:focus-visible:ring-inset",
+        card: cn(ROWS_CARD, "bg-card"),
         /** The same card on a surface that already has the tone of one. */
         muted:
-          "bg-muted/50 squircle-4xl overflow-clip **:data-[slot=item]:rounded-none **:data-[slot=item]:focus-visible:ring-inset",
+          cn(ROWS_CARD, "bg-muted/50"),
       },
     },
     defaultVariants: { variant: "default" },

@@ -29,6 +29,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { ReactNode, Ref } from "react";
 import { z } from "zod";
 
+import { Elsewhere } from "@/components/inbox/elsewhere";
 import { EmptyView } from "@/components/inbox/empty-view";
 import { ItemBar } from "@/components/inbox/item-bar";
 import { ItemDetail, ItemDetailSkeleton } from "@/components/inbox/item-detail";
@@ -41,6 +42,7 @@ import { VirtualRows } from "@/components/inbox/virtual-rows";
 import { MobileMenu } from "@/components/mobile-menu";
 import { PaneScroller, PaneTitle } from "@/components/pane";
 import { ShowSidebar } from "@/components/show-sidebar";
+import { BotNotFound } from "@/components/sources/bot-not-found";
 import { NoBots } from "@/components/sources/no-bots";
 import { SourceTile } from "@/components/sources/source-tile";
 import { useModalOpen } from "@/lib/modal-open";
@@ -457,7 +459,7 @@ const InboxPage = () => {
     refetchInterval: 15_000,
   });
   const sources = useQuery(trpc.sources.list.queryOptions());
-  const picked = sources.data?.find((entry) => entry.id === source);
+  const picked = usePickedSource(source);
   const items = list.data;
   const index = items.findIndex((entry) => entry.id === selectedId);
   const selected = index === -1 ? undefined : items[index];
@@ -572,7 +574,9 @@ const InboxPage = () => {
         <div className="flex min-h-full flex-col">
           <Empty>
             <EmptyHeader>
-              <EmptyTitle>This item no longer exists</EmptyTitle>
+              <EmptyTitle>
+                <h2>This item no longer exists</h2>
+              </EmptyTitle>
               <EmptyDescription>
                 Its bot may have been deleted.
               </EmptyDescription>
@@ -589,14 +593,25 @@ const InboxPage = () => {
     );
   }
 
+  const emptyContent = () => {
+    if (view === "needs" && sources.data?.length === 0) {
+      return <NoBots />;
+    }
+    if (source && sources.data && !picked) {
+      return <BotNotFound as="h2" />;
+    }
+    return (
+      <EmptyView view={view} source={picked}>
+        {/* It counts every bot, so it says nothing of the one that is picked. */}
+        {view === "needs" && !source ? <Elsewhere /> : null}
+      </EmptyView>
+    );
+  };
+
   if (items.length === 0 && !selectedId) {
     return (
       <EmptyPane view={view} source={source}>
-        {view === "needs" && sources.data?.length === 0 ? (
-          <NoBots />
-        ) : (
-          <EmptyView view={view} source={picked} />
-        )}
+        {emptyContent()}
       </EmptyPane>
     );
   }

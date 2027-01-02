@@ -79,7 +79,7 @@ export const DeleteAccount = () => {
             <AlertDialogDescription>
               {stale
                 ? "You signed in more than a day ago. Sign in again to show it's you, then come back to Settings to delete the account."
-                : "Your sources, items and answers go too, and your agents lose access to the inbox. This can't be undone."}
+                : "Your bots, questions and answers go too, and no bot can reach the inbox any more. This can't be undone."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

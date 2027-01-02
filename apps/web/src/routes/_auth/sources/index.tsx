@@ -4,7 +4,6 @@ import { webhookLabel } from "@rebots/client/webhook";
 import { Button } from "@rebots/ui/components/button";
 import {
   Item,
-  ItemActions,
   ItemContent,
   ItemDescription,
   ItemGroup,
@@ -12,7 +11,7 @@ import {
   ItemTitle,
 } from "@rebots/ui/components/item";
 import { ItemInsetSeparator } from "@rebots/ui/components/item-inset-separator";
-import { IconChevronRight, IconPlus } from "@tabler/icons-react";
+import { IconPlus } from "@tabler/icons-react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 
@@ -23,6 +22,7 @@ import {
   HeadingTitle,
 } from "@/components/heading";
 import { Page } from "@/components/page";
+import { RowEnd } from "@/components/row-end";
 import { openConnect } from "@/components/sources/connect-dialog";
 import { NoBots } from "@/components/sources/no-bots";
 import { SourceTile } from "@/components/sources/source-tile";
@@ -75,25 +75,10 @@ const SourceRow = ({
           <ItemDescription>Not connected</ItemDescription>
         )}
       </ItemContent>
-      <ItemActions>
-        {source.openCount > 0 ? (
-          <>
-            <span
-              aria-hidden
-              className="text-muted-foreground text-sm tabular-nums"
-            >
-              {source.openCount}
-            </span>
-            <span className="sr-only">
-              {countOf(source.openCount, "item needs you", "items need you")}
-            </span>
-          </>
-        ) : null}
-        <IconChevronRight
-          aria-hidden
-          className="text-muted-foreground size-4 rtl:rotate-180"
-        />
-      </ItemActions>
+      <RowEnd
+        count={source.openCount}
+        label={countOf(source.openCount, "item needs you", "items need you")}
+      />
       <ItemInsetSeparator aria-hidden />
     </Item>
   </li>
