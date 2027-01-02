@@ -1,5 +1,6 @@
 import { PAGE_SIZE, cutLine, listInput, nextRows } from "@rebots/client/paging";
 import type { InboxListItem, InboxView } from "@rebots/client/types";
+import { EMPTY_COPY } from "@rebots/client/views";
 import { Button } from "@rebots/ui/components/button";
 import { Kbd } from "@rebots/ui/components/kbd";
 import {
@@ -22,6 +23,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { ReactNode, Ref } from "react";
 import { z } from "zod";
 
+import { Elsewhere } from "@/components/inbox/elsewhere";
 import { ItemBar } from "@/components/inbox/item-bar";
 import { ItemDetail, ItemDetailSkeleton } from "@/components/inbox/item-detail";
 import { ItemRow } from "@/components/inbox/item-row";
@@ -55,13 +57,6 @@ const searchSchema = z
   .transform((search) =>
     search.view === "needs" ? search : { ...search, source: undefined }
   );
-
-const EMPTY_COPY: Record<InboxView, string> = {
-  needs: "You’re all caught up. New asks and updates from your bots land here.",
-  snoozed: "Nothing snoozed.",
-  waiting: "No bot has an answer left to act on.",
-  done: "Nothing closed yet.",
-};
 
 const ListSkeleton = () => (
   <ul aria-hidden className="flex flex-col gap-px">
@@ -97,10 +92,15 @@ const EmptyList = ({
       </div>
     );
   }
+  const { title, body } = EMPTY_COPY[view];
   return (
-    <p className="text-muted-foreground px-2.5 py-2 text-sm">
-      {EMPTY_COPY[view]}
-    </p>
+    <div className="flex flex-col gap-5 px-2.5 py-2 text-sm">
+      <div className="flex flex-col gap-1">
+        <p className="text-foreground font-medium">{title}</p>
+        <p className="text-muted-foreground">{body}</p>
+      </div>
+      {view === "needs" ? <Elsewhere /> : null}
+    </div>
   );
 };
 

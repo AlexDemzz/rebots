@@ -1,4 +1,5 @@
 import type { InboxCounts, SourceListItem } from "@rebots/client/types";
+import { holds } from "@rebots/client/views";
 import { Stack } from "expo-router";
 import { Platform } from "react-native";
 
@@ -6,7 +7,7 @@ import { usePanes } from "@/panes/use-panes";
 
 import { goHome, goToPlace, isHome } from "./place";
 import type { InboxPlace } from "./place";
-import { VIEWS, holds } from "./views";
+import { VIEWS } from "./views";
 
 /** Leads to the other views and to the inbox of one source, and back. Placed after the list: the large title only folds when the list comes first. */
 export const InboxToolbar = ({

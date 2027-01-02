@@ -109,18 +109,11 @@ const SourceList = ({
     );
   }
   return (
-    <div className="flex flex-col gap-2">
-      <ItemGroup variant="card">
-        {sources.map((source) => (
-          <SourceRow key={source.id} source={source} now={now} />
-        ))}
-      </ItemGroup>
-      {sources.some(({ openCount }) => openCount > 0) ? (
-        <p aria-hidden className="text-muted-foreground px-3.5 text-sm">
-          The number is how many items need you.
-        </p>
-      ) : null}
-    </div>
+    <ItemGroup variant="card">
+      {sources.map((source) => (
+        <SourceRow key={source.id} source={source} now={now} />
+      ))}
+    </ItemGroup>
   );
 };
 

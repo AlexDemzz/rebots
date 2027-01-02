@@ -1,8 +1,8 @@
+import { EMPTY_COPY } from "@rebots/client/views";
 import { Text, View } from "react-native";
 
 import { LiquidRelease } from "@/components/ui/liquid-release";
 import { Elsewhere } from "@/inbox/elsewhere";
-import { EMPTY_COPY } from "@/inbox/views";
 
 /** The end of the pile. The one moment the app celebrates. */
 export const AllClear = () => (

@@ -1,5 +1,6 @@
 import { LegendList } from "@legendapp/list/react-native";
 import { targetOf } from "@rebots/client/triage";
+import { EMPTY_COPY } from "@rebots/client/views";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import type { BottomSheetRef } from "heroui-native/bottom-sheet";
@@ -26,7 +27,6 @@ import type { RowData } from "./row-data";
 import { RowMenu } from "./row-menu";
 import { useInboxList } from "./use-inbox-list";
 import { useTriage } from "./use-triage";
-import { EMPTY_COPY } from "./views";
 
 const isAndroid = process.env.EXPO_OS === "android";
 

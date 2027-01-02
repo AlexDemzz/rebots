@@ -74,18 +74,15 @@ const useWindowBadge = (count: number | undefined) => {
   }, [count]);
 };
 
-/** The logo, where the macOS app's own window buttons don't already stand: beside them it has no room left, and no width here. */
 const HomeLink = () => (
-  <div className="@container/logo me-auto w-full max-w-[max(0px,7rem-env(titlebar-area-x,0px)*99)]">
-    <Link
-      to="/inbox"
-      search={{ view: "needs" }}
-      aria-label="Re:bots, inbox"
-      className="outline-ring flex min-h-7 w-fit items-center rounded-md outline-offset-4 focus-visible:outline-2 @max-[1rem]/logo:hidden"
-    >
-      <Wordmark className="text-xl" />
-    </Link>
-  </div>
+  <Link
+    to="/inbox"
+    search={{ view: "needs" }}
+    aria-label="Re:bots, inbox"
+    className="outline-ring me-auto flex min-h-7 items-center rounded-md outline-offset-4 focus-visible:outline-2"
+  >
+    <Wordmark className="text-xl" />
+  </Link>
 );
 
 /** Who is signed in, as one more row, as far from the bottom as the top bar is from the top. Its menu holds the settings. */
@@ -301,18 +298,20 @@ const SourceNavItem = ({
 const AppSidebar = ({ counts }: { counts: InboxCounts | undefined }) => (
   <Sidebar collapsible="none" className="w-full">
     {/* The logo starts where the logos below it do, and the last button is centred on the counts. */}
-    <div className="window-bar mt-2 flex h-12 flex-none items-center pe-2">
-      <HomeLink />
-      <Button
-        variant="ghost-muted"
-        size="icon-sm"
-        aria-label="Go to"
-        aria-keyshortcuts="Meta+K Control+K"
-        onClick={() => openGoTo()}
-      >
-        <IconSearch />
-      </Button>
-      <SidebarTrigger />
+    <div className="logo-bar relative mt-2 flex-none">
+      <div className="flex h-12 items-center ps-4 pe-(--logo-bar-end)">
+        <HomeLink />
+        <Button
+          variant="ghost-muted"
+          size="icon-sm"
+          aria-label="Go to"
+          aria-keyshortcuts="Meta+K Control+K"
+          onClick={() => openGoTo()}
+        >
+          <IconSearch />
+        </Button>
+      </div>
+      <SidebarTrigger className="absolute end-2 top-2.5" />
     </div>
 
     <ViewsNav counts={counts} />

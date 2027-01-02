@@ -1,10 +1,11 @@
+import { holds } from "@rebots/client/views";
 import { useQuery } from "@tanstack/react-query";
 
 import { Group, GroupRow } from "@/components/ui/group";
 import { useTRPC } from "@/lib/trpc";
 
 import { goToPlace } from "./place";
-import { VIEWS, holds } from "./views";
+import { VIEWS } from "./views";
 
 /** What an empty inbox still has in its other views. The menu holds them too, behind an icon that doesn't say so. */
 export const Elsewhere = ({ isTinted }: { isTinted?: boolean }) => {
