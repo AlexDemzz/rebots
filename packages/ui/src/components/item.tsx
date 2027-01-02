@@ -15,6 +15,9 @@ const itemGroupVariants = cva(
         default: "gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
         /** One card for all the rows. End each row with an `ItemInsetSeparator`. */
         card: "bg-card squircle-4xl overflow-clip **:data-[slot=item]:rounded-none **:data-[slot=item]:focus-visible:ring-inset",
+        /** The same card on a surface that already has the tone of one. */
+        muted:
+          "bg-muted/50 squircle-4xl overflow-clip **:data-[slot=item]:rounded-none **:data-[slot=item]:focus-visible:ring-inset",
       },
     },
     defaultVariants: { variant: "default" },
@@ -57,7 +60,7 @@ const itemVariants = cva(
       variant: {
         default: "rounded-2xl border-transparent",
         outline: "border-border rounded-2xl",
-        muted: "bg-muted/50 squircle-4xl border-transparent",
+        muted: "bg-muted/50 rounded-2xl border-transparent",
         /** Alone on a page, as one row of a `card` group. */
         card: "bg-card squircle-4xl border-transparent",
       },
