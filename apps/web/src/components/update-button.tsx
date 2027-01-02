@@ -10,7 +10,7 @@ const LABEL = "Restart to update";
 export const UpdateButton = () => {
   const restart = useDesktopUpdate();
   return restart ? (
-    <div className="flex flex-none px-3 pb-2">
+    <div className="flex flex-none px-2 pb-2">
       <Button variant="secondary" className="flex-1" onClick={restart}>
         <IconRotateClockwise aria-hidden />
         {LABEL}
