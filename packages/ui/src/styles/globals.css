@@ -315,6 +315,16 @@
   }
 }
 
+/* A box that ends where its letters do, so a gap beside it is the one that is seen, at every text
+   size. Without support, half the line that the capitals leave free goes from each side. */
+@utility trim-text {
+  text-box: trim-both cap alphabetic;
+
+  @supports not (text-box: trim-both cap alphabetic) {
+    margin-block: calc((1cap - 1lh) / 2);
+  }
+}
+
 /* Text on a brand-yellow surface, in light and dark: ink, and the tones that fail AA on yellow darkened. */
 @utility on-brand {
   color: var(--brand-foreground);

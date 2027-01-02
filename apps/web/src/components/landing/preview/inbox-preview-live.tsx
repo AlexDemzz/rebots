@@ -6,7 +6,13 @@ import {
 } from "@rebots/client/triage";
 import type { Triage, TriageTarget } from "@rebots/client/triage";
 import { Button } from "@rebots/ui/components/button";
-import { EmptyMedia } from "@rebots/ui/components/empty";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@rebots/ui/components/empty";
 import { Toaster, createToaster } from "@rebots/ui/components/toast";
 import { IconInbox, IconRotate } from "@tabler/icons-react";
 import { useEffect, useReducer, useRef, useState } from "react";
@@ -50,19 +56,19 @@ const AllAnswered = ({
   onReplay: () => void;
   action: ReactNode;
 }) => (
-  <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-5 overflow-y-auto px-6 py-8 text-center">
-    <EmptyMedia variant="icon">
-      <IconInbox />
-    </EmptyMedia>
-    <div className="flex flex-col gap-2">
-      <h3 className="font-heading text-3xl font-semibold tracking-tight">
-        Inbox zero.
-      </h3>
-      <p className="text-muted-foreground max-w-[38ch] text-sm/relaxed text-balance">
+  <Empty className="min-h-0 overflow-y-auto">
+    <EmptyHeader>
+      <EmptyMedia variant="icon">
+        <IconInbox />
+      </EmptyMedia>
+      <EmptyTitle size="lg">
+        <h3>Inbox zero.</h3>
+      </EmptyTitle>
+      <EmptyDescription className="max-w-[38ch]">
         Nothing needs you, and every bot knows what to do next.
         {snoozed ? " The asks you snoozed come back on their own." : null}
-      </p>
-    </div>
+      </EmptyDescription>
+    </EmptyHeader>
     <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-4">
       {action}
       <Button variant="brand-outline" size="xl" onClick={onReplay}>
@@ -70,7 +76,7 @@ const AllAnswered = ({
         Answer them again
       </Button>
     </div>
-  </div>
+  </Empty>
 );
 
 /** The sample inbox, answering for real on local state: nothing leaves the page. */
