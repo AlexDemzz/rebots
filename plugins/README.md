@@ -56,4 +56,4 @@ It holds only what Claude reads, with no manifest of another platform. Its branc
 
 ## Keep it true
 
-What the README or the listing of a plugin says about the agent's behavior has to stay true: it files every ask because the server's instructions or the owner say so, and the skill says how, keeps secrets and sensitive personal data out of it, and, while it connects, sets up a webhook or a routine that looks for answers 3 times a day. A release doesn't check that. The texts are in `github/package`, `claude/package`, `clawhub/package`, `openai/package/plugin.json` and `hermes/`.
+What the README or the listing of a plugin says about the agent's behavior has to stay true: it files every ask because the server's instructions or the owner say so, and the skill says how, keeps secrets and sensitive personal data out of it, and, while it connects, sets up a webhook or a routine that looks for answers 3 times a day. The READMEs describe this neutrally and link to the server's instructions, which hold the rule. A release doesn't check that. The texts are in `github/package`, `claude/package`, `clawhub/package`, `openai/package/plugin.json` and `hermes/`.

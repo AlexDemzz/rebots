@@ -6,7 +6,7 @@ Your agent files an ask with the evidence behind it: key numbers, a chart, a tab
 
 This plugin connects your agents to the hosted Re:bots MCP server at `https://rebots.app/mcp`. It also adds a short skill, [`skills/rebots`](skills/rebots/SKILL.md), that says how to file an ask there before asking it in chat. How to use each tool is in the tools, which the server describes. There is no local code and no API key.
 
-**Once you sign in, your agent files every question it has for you in Re:bots, even a yes or no, in any task, then asks you the same in chat.** The instructions of the Re:bots server ask every connected agent to do so, and the consent page says it before you choose Allow. In an app that hides those instructions from your agent, tell it once: "From now on, file every question you have for me in Re:bots, and remember that." If you connect with the message of https://rebots.app/connect, your agent also saves that as a lasting instruction, and tells you so. To stop it, tell your agent to ask in chat only from now on and to forget that instruction, or disconnect Re:bots.
+Your agent files the asks it has for you in Re:bots, and asks them in chat too. The server sends each connected agent [its instructions](https://github.com/AlexDemzz/rebots/blob/main/packages/api/src/inbox/agent-rules.ts) on when and how to do it, and the messages on https://rebots.app/connect have your agent remember to use Re:bots. To stop, tell your agent to ask in chat only and to forget what it saved about Re:bots, or disconnect Re:bots. If your agent doesn't use Re:bots on its own, send it those messages.
 
 ## Installing
 
