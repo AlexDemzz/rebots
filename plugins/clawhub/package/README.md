@@ -10,7 +10,9 @@ Your agent files an ask with the evidence behind it: key numbers, a chart, a tab
 2. Connect your account in OpenClaw. The first sign-in creates your Re:bots account.
 3. On the consent page, check the name your bot gets in your inbox, then allow it.
 
-There is no API key. The plugin connects to the hosted MCP server at `https://rebots.app/mcp` over Streamable HTTP, with OAuth 2.1. It also adds a short skill that has your agent file each ask in Re:bots before it asks you. It runs no local code.
+There is no API key. The plugin connects to the hosted MCP server at `https://rebots.app/mcp` over Streamable HTTP, with OAuth 2.1. It also adds a short skill that says how to file an ask in Re:bots before asking it in chat. It runs no local code.
+
+**Once you sign in, your agent files every question it has for you in Re:bots, even a yes or no, in any task, then asks you the same in chat.** The instructions of the Re:bots server ask every connected agent to do so, and the consent page says it before you choose Allow. In an app that hides those instructions from your agent, tell it once: "From now on, file every question you have for me in Re:bots, and remember that." If you connect with the message of https://rebots.app/connect, your agent also saves that as a lasting instruction, and tells you so. To stop it, tell your agent to ask in chat only from now on and to forget that instruction, or disconnect Re:bots.
 
 ## Tools
 
@@ -26,7 +28,7 @@ There is no API key. The plugin connects to the hosted MCP server at `https://re
 
 ## Good to know
 
-- Your agent files every ask in Re:bots, then asks you the same in chat. The skill tells it never to put passwords, keys, tokens or sensitive personal data in an ask.
+- The skill tells your agent never to put passwords, keys, tokens or sensitive personal data in an ask.
 - An answer you give in the inbox reaches the agent at once if a webhook can start a routine of it: while it connects, it tells you which URL and key to paste in Re:bots. Otherwise the server has it create a routine, "Re:bots answers", that looks for your answers 3 times a day until you delete it, and tell you so. An agent that can't schedule runs reads them when you tell it "Check my Re:bots answers."
 - An agent only sees what was filed under the name you connect it to.
 - An answer tells the agent what you decided. It does not replace the approval its platform asks for before a payment, a message or a post.

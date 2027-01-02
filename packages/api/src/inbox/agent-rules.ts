@@ -1,7 +1,7 @@
 import { TOOLS } from "./tools";
 
-// What a bot reads once it uses Re:bots, which is all the skill (skill.ts) tells it to do. file_items words two of them its own
-// way, measured on real runs: to ask in chat, and to withdraw an ask first. Changing one of those
+// What a bot reads once it uses Re:bots. The skill (skill.ts) only says how to file an ask: when to file, which is always, is
+// here. file_items words two of these rules its own way, measured on real runs: to ask in chat, and to withdraw an ask first. Changing one of those
 // here means changing it there too.
 export const WRITE_BODY =
   "Write body so that a later run with no memory of this chat can act on the answer.";

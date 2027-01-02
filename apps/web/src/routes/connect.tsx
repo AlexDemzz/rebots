@@ -8,7 +8,6 @@ import {
 } from "@rebots/client/install";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import { SkillBlock } from "@/components/connect/skill-block";
 import { CopyLine } from "@/components/landing/copy-line";
 import {
   ContactLink,
@@ -92,10 +91,7 @@ const ConnectPage = () => {
           settings:
         </p>
         <CopyLine value={serverUrl} copyLabel="Copy the address" />
-        <p id="skill" className="scroll-mt-6">
-          Then add this skill. It tells your bot when to use Re:bots:
-        </p>
-        <SkillBlock variant="outline" />
+        <p>Then sign in, and send your bot the last message above.</p>
       </LegalSection>
       <LegalSection title="Try it">
         <p>Ask your bot one of these:</p>
@@ -149,11 +145,8 @@ const ConnectPage = () => {
           </li>
           <li>
             <strong>The bot asks in chat, but nothing lands here:</strong> some
-            bots don&apos;t open Re:bots on their own. Give yours{" "}
-            <a href="#skill" className="underline underline-offset-4">
-              the skill
-            </a>
-            .
+            bots don&apos;t open Re:bots on their own. Send yours the last
+            message above.
           </li>
           <li>
             <strong>The bot lost access:</strong> remove Re:bots from its

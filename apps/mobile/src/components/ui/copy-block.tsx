@@ -6,7 +6,6 @@ import { haptics } from "@/lib/haptics";
 import { toast } from "@/lib/toast";
 
 import { Button } from "./button";
-import { CutText } from "./cut-text";
 import { Icon } from "./icon";
 
 const COPIED_MS = 2000;
@@ -16,7 +15,6 @@ export const CopyBlock = ({
   label,
   name,
   value,
-  isLong = false,
   help,
   isMessage = false,
   isNext = true,
@@ -25,8 +23,6 @@ export const CopyBlock = ({
   /** What the buttons copy and share, for a screen reader. */
   name: string;
   value: string;
-  /** Cut to its first lines until it is pressed. */
-  isLong?: boolean;
   help?: string;
   /** A sentence to send to someone, rather than something a machine reads. */
   isMessage?: boolean;
@@ -55,18 +51,9 @@ export const CopyBlock = ({
         {label}
       </Text>
       <View className="bg-surface gap-4 rounded-4xl p-4">
-        {isLong ? (
-          <CutText
-            className={textClass}
-            accessibilityLabel={`Show the whole ${name}`}
-          >
-            {value.trimEnd()}
-          </CutText>
-        ) : (
-          <Text selectable className={textClass}>
-            {value}
-          </Text>
-        )}
+        <Text selectable className={textClass}>
+          {value}
+        </Text>
         <View className="flex-row flex-wrap items-center gap-3">
           <Button
             className="min-w-22"

@@ -1,6 +1,6 @@
 interface:
   display_name: "Re:bots"
-  short_description: "File each ask before asking you"
+  short_description: "File an ask and ask it in chat"
   default_prompt: "What is still waiting for me in Re:bots?"
 dependencies:
   tools:

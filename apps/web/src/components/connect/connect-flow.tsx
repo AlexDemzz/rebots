@@ -37,7 +37,6 @@ import { toast } from "@/lib/toast";
 import { useOrigin } from "@/lib/use-origin";
 
 import { MessageLine } from "./message-line";
-import { SkillBlock } from "./skill-block";
 
 const Step = ({
   number,
@@ -287,8 +286,7 @@ export const ConnectSteps = ({ allowed }: { allowed: boolean }) => {
           <div className="flex flex-col gap-2.5 pt-4 text-pretty">
             <p>Add this address in your bot&apos;s settings.</p>
             <Address url={mcpResource(origin)} />
-            <p>Then add this skill. It tells your bot when to use Re:bots.</p>
-            <SkillBlock size="sm" />
+            <p>Then sign in, and send it the last message.</p>
             <p>
               Nothing changes here after “Allow”? Check that you signed in as{" "}
               <span className="wrap-anywhere">{email}</span>.

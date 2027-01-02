@@ -10,9 +10,13 @@ export const siteName = (origin: string) => origin.replace(/^https:\/\//u, "");
 export const installMessage = (origin: string) =>
   `Connect Re:bots for me: read ${siteName(origin)}${INSTALL_PATH} and follow it.`;
 
-/** What the owner says once they signed in. It has a bot that stopped there save the skill too, and proves that questions arrive. */
+/**
+ * What the owner says once they signed in. In their own words, it has the bot file every question
+ * from then on, also where the platform hides the server's instructions. It has a bot that stopped
+ * there save the skill too, and proves that questions arrive.
+ */
 export const FINISH_MESSAGE =
-  "I signed in to Re:bots. Finish the setup, then ask me a test question.";
+  "I signed in to Re:bots. From now on, file every question you have for me there too, and remember that. Finish the setup, then ask me a test question.";
 
 /** Has a connected bot set up its webhook, when it didn't while it was being connected. */
 export const WEBHOOK_MESSAGE = "Set up the webhook for Re:bots.";

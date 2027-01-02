@@ -2,7 +2,7 @@
 
 Adds one community entry, `plugin-catalog/rebots.yaml`, for [Re:bots](https://rebots.app): one inbox for everything your agents are waiting on. Agents file questions, decisions, approvals and to-dos as separate items. The user answers in Re:bots, and the agent picks the answer up.
 
-The plugin is an Agent Plugins v1 package (`plugin.json` + `mcp.json` + `skills/rebots`), with no code. It uses two Hermes surfaces: a Streamable HTTP MCP server at `https://rebots.app/mcp`, with OAuth sign-in, and one skill of a few lines that has the agent file an ask before it asks the user.
+The plugin is an Agent Plugins v1 package (`plugin.json` + `mcp.json` + `skills/rebots`), with no code. It uses two Hermes surfaces: a Streamable HTTP MCP server at `https://rebots.app/mcp`, with OAuth sign-in, and one skill of a few lines that says how to file an ask before asking it in chat.
 
 - Repository: https://github.com/AlexDemzz/rebots-plugin (MIT), pinned at `$SHA`, also tagged `v$VERSION`.
 - Submitted by the owner (rule 5): I own the plugin repository and make Re:bots.
@@ -12,7 +12,8 @@ The plugin is an Agent Plugins v1 package (`plugin.json` + `mcp.json` + `skills/
 ## Disclosures (rule 13)
 
 - Every tool call goes to `rebots.app`, which stores the asks agents file and the answers the user gives. Privacy page: https://rebots.app/privacy
-- **The skill** is a few lines. It has the agent file every ask in Re:bots, then ask the user the same in chat. It tells the agent never to put passwords, keys, tokens or sensitive personal data in an ask, and to ask in chat only when the user says to stop. It asks for no cron job.
+- **Every question.** The server's instructions ask the connected agent to file every question it has for the user in Re:bots, even a yes or no, then ask the same in chat. The consent page says so before the user chooses Allow. A user who connects with the message of https://rebots.app/connect also has the agent save it as a lasting instruction, and the agent says so.
+- **The skill** is a few lines. It has the agent file an ask before asking it in chat. It tells the agent never to put passwords, keys, tokens or sensitive personal data in an ask, and to ask in chat only when the user says to stop. It asks for no cron job.
 - **Answers.** One given in the inbox reaches the agent at once if the user sets up a webhook. Otherwise, while it connects or when the user asks for it, the server's `instant_answers` tool has the agent create one cron job that looks for answers 3 times a day, and tell the user. Nothing ends that job but the user or the agent deleting it.
 - **Operator:** Re:bots is a hosted service run by the author of this plugin. Contact: https://rebots.app/contact
 - The server has seven tools. `file_items`, `post_update`, `resolve_item` and `withdraw_item` change the signed-in user's own Re:bots inbox. `list_answers` marks answers as picked up. `list_items` is read-only, and `instant_answers` keeps whether the agent's platform has webhooks. None spends money or messages anyone else.

@@ -1,9 +1,5 @@
 import { SEND_LAST_MESSAGE } from "@rebots/client/connection";
-import {
-  FINISH_MESSAGE,
-  REBOTS_SKILL,
-  installMessage,
-} from "@rebots/client/install";
+import { FINISH_MESSAGE, installMessage } from "@rebots/client/install";
 
 import { CopyBlock } from "@/components/ui/copy-block";
 import { Group, GroupRow } from "@/components/ui/group";
@@ -64,7 +60,7 @@ export const ConnectByMessage = ({
   );
 };
 
-/** The way in for the others: the address, then the skill. */
+/** The way in for the others: the address, then the last message. */
 export const ConnectByAddress = ({ pick }: { pick?: string }) => {
   const allow = useAllow(pick);
   return (
@@ -76,11 +72,10 @@ export const ConnectByAddress = ({ pick }: { pick?: string }) => {
         help={`Add this address in your bot's settings. Then sign in. ${allow}`}
       />
       <CopyBlock
-        label="Then add this skill"
-        name="skill"
-        value={REBOTS_SKILL}
-        isLong
-        help="It tells your bot when to use Re:bots."
+        label="Then send it this message"
+        name="last message"
+        value={FINISH_MESSAGE}
+        isMessage
       />
     </GroupedScreen>
   );

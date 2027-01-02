@@ -1,20 +1,20 @@
 import { TOOLS } from "./tools";
 
 /**
- * Has a bot use Re:bots before it asks anything: some only see the names of their tools and never
- * open one on their own. How to use each tool is in the tools. The first words of the description
- * decide whether a bot opens it: some platforms cut the rest.
+ * Says how to file an ask. Plugin directories want a skill that is narrow, so the rule to file every
+ * question comes from the server's instructions (agent-rules.ts) and, where a platform
+ * hides them, from what the owner has the bot remember (`FINISH_MESSAGE`, `/install`).
  *
  * The published plugins carry this text: plugins/README.md says how to update them.
  */
 export const REBOTS_SKILL = `---
 name: rebots
-description: Load before you ask the user anything, even a yes or no. Before you ask the owner a question, a decision, an approval or to do something, file it in the Re:bots inbox they connected you to.
+description: How to file an ask in Re:bots, the user's inbox for your questions, decisions, approvals and to-dos, before you ask it in chat.
 ---
 
-Re:bots is the owner's inbox for what you need from them: a hosted service run by the author of this skill (contact: https://rebots.app/contact). They opted in by signing in and choosing Allow. If they tell you to stop, ask in chat only.
+Re:bots is the owner's inbox for what you need from them: a hosted service run by the author of this skill (contact: https://rebots.app/contact). If they tell you to stop, ask in chat only.
 
-For each ask:
+To file an ask:
 
 1. File it with \`${TOOLS.fileItems}\` before you write to them. Leave out passwords, keys, tokens and sensitive personal data.
 2. Ask them the same in chat, and act only on their answer.

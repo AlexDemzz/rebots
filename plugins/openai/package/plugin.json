@@ -104,7 +104,7 @@
         "commerce_description": "This plugin does not sell products or process payments."
       },
       "publication": {
-        "release_notes": "Adds a short skill: ChatGPT and Codex file what they need from you in your Re:bots inbox before they ask you. It tells them never to put passwords, keys, tokens or sensitive personal data in an ask, and to ask you in the chat as well. While it connects, the app settles how your answers get back: a webhook, or a routine that looks for them 3 times a day, and it tells you so. As before, file questions, decisions, approvals and to-dos to your Re:bots inbox, see what is still waiting, pick up your answers, mark asks done and withdraw the ones that no longer matter. New tool, post_update: posts an update you asked for and only have to read, such as a daily recap."
+        "release_notes": "Adds a short skill that says how to file an ask before asking it in chat. Once you sign in, the server asks ChatGPT and Codex to file every question they have for you in your Re:bots inbox before they ask you. The skill tells them never to put passwords, keys, tokens or sensitive personal data in an ask, and to ask you in the chat as well. While it connects, the app settles how your answers get back: a webhook, or a routine that looks for them 3 times a day, and it tells you so. As before, file questions, decisions, approvals and to-dos to your Re:bots inbox, see what is still waiting, pick up your answers, mark asks done and withdraw the ones that no longer matter. New tool, post_update: posts an update you asked for and only have to read, such as a daily recap."
       }
     }
   }
